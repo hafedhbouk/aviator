@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Domain\Billing\Exceptions\InvoiceLockedException;
+use App\Enums\ElectronicInvoiceStatus;
 use App\Enums\InvoiceStatus;
 use App\Enums\InvoiceType;
 use App\Enums\PaymentStatus;
@@ -71,6 +72,12 @@ use Illuminate\Database\Query\Builder as QueryBuilder;
  * @property CarbonImmutable|null $issued_at
  * @property string|null $issued_pdf_path
  * @property string|null $issued_pdf_sha256
+ * @property ElectronicInvoiceStatus $electronic_status
+ * @property string|null $electronic_reference
+ * @property string|null $electronic_signed_file_path
+ * @property string|null $electronic_signed_file_sha256
+ * @property CarbonImmutable|null $electronic_acknowledged_at
+ * @property string|null $electronic_acknowledgement_path
  * @property string|null $cancellation_reason
  * @property CarbonImmutable|null $cancelled_at
  * @property int|null $created_by
@@ -105,7 +112,12 @@ class Invoice extends Model
     ];
 
     /** Colonnes qui changent toujours, même sur une facture validée : règlements (L6, L7). */
-    private const ALWAYS_WRITABLE = ['payment_status', 'paid_amount', 'settled_amount', 'updated_at'];
+    private const ALWAYS_WRITABLE = [
+        'payment_status', 'paid_amount', 'settled_amount', 'updated_at',
+        // Suivi de la facturation électronique (E13), reporté depuis l'opérateur après l'émission.
+        'electronic_status', 'electronic_reference', 'electronic_signed_file_path', 'electronic_signed_file_sha256',
+        'electronic_acknowledged_at', 'electronic_acknowledgement_path',
+    ];
 
     /** Colonnes obligatoires à la validation (D59, référentiel §4.1). */
     private const REQUIRED_AT_VALIDATION = ['number', 'series', 'sequence_key', 'fiscal_year', 'validated_at', 'customer_snapshot', 'issuer_snapshot'];
@@ -114,6 +126,7 @@ class Invoice extends Model
         'currency' => Money::CURRENCY,
         'status' => 'draft',
         'payment_status' => 'unpaid',
+        'electronic_status' => 'not_submitted',
     ];
 
     protected static function booted(): void
@@ -165,6 +178,8 @@ class Invoice extends Model
             'validated_at' => 'immutable_datetime',
             'issued_at' => 'immutable_datetime',
             'cancelled_at' => 'immutable_datetime',
+            'electronic_status' => ElectronicInvoiceStatus::class,
+            'electronic_acknowledged_at' => 'immutable_datetime',
         ];
     }
 

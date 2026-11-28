@@ -28,4 +28,19 @@ return [
 
     'blind_index_key' => env('AVIATOR_BLIND_INDEX_KEY'),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Facturation électronique (E13)
+    |--------------------------------------------------------------------------
+    |
+    | Fournisseur de facturation électronique (TEIF / TTN). Seul « disabled »
+    | existe : aucune transmission, aucune simulation. Le connecteur TTN relève
+    | d'un avenant séparé (Q16, Q84) et ajoutera son fournisseur ici.
+    |
+    */
+
+    'electronic_invoicing' => [
+        'provider' => 'disabled',
+    ],
+
 ];
