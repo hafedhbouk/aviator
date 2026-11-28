@@ -6,7 +6,9 @@ namespace App\Domain\Billing\Documents;
 
 use App\Models\Contract;
 use App\Models\Invoice;
+use App\Models\InvoiceLine;
 use App\Models\InvoiceTax;
+use App\Models\StampDutyRule;
 use App\Support\Money\Money;
 use Barryvdh\DomPDF\Facade\Pdf;
 
@@ -43,6 +45,10 @@ final class InvoiceDocuments
             'creditedNumber' => $invoice->credited_invoice_id === null ? null
                 : Invoice::query()->withoutGlobalScopes()->whereKey($invoice->credited_invoice_id)->value('number'),
             'rates' => $this->rates($invoice),
+            'stampExemptionCode' => $invoice->stamp_exemption_rule_id === null ? null
+                : StampDutyRule::query()->whereKey($invoice->stamp_exemption_rule_id)->value('rule_code'),
+            'justified' => $invoice->lines->filter(fn (InvoiceLine $line): bool => $line->justifications()->exists())
+                ->map(fn (InvoiceLine $line): string => $line->label)->values()->all(),
             'company' => null,
             'unvalidated' => false,
             'fiscalNotice' => ! app()->environment('production'),

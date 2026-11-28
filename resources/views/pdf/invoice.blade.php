@@ -7,6 +7,8 @@
     $tz = config('app.timezone');
     $agency = $issuer['agency'] ?? [];
     $money = fn (\App\Support\Money\Money $amount): string => $amount->format();
+    $isCreditNote = $invoice->type === \App\Enums\InvoiceType::CreditNote;
+    $customerType = ($customer['type'] ?? null) === \App\Enums\CustomerType::Company->value ? 'entreprise' : 'particulier';
 @endphp
 
 @section('title', $invoice->type->label().' n° '.$invoice->number)
@@ -46,7 +48,7 @@
                 @if (! empty($issuer['phone'])) Tél. : {{ $issuer['phone'] }} @endif
             </td>
             <td style="width: 50%">
-                <h2>Client</h2>
+                <h2>Client ({{ $customerType }})</h2>
                 {{ $customer['name'] ?? '' }}<br>
                 @if (! empty($customer['address'])) {{ $customer['address'] }}<br> @endif
                 @if (! empty($customer['city']) || ! empty($customer['country'])) {{ trim(($customer['city'] ?? '').' '.($customer['country'] ?? '')) }}<br> @endif
@@ -71,7 +73,7 @@
         @endforeach
     </table>
 
-    <h2>Totaux (dinar tunisien)</h2>
+    <h2>Totaux — montants en dinars tunisiens (TND)</h2>
     <table class="grid">
         @foreach ($rates as $rate)
             <tr><td class="label">Base {{ $rate['label'] }}</td><td class="right">{{ $money($rate['base']) }}</td><td class="right">{{ $rate['tax']->isZero() ? '' : $money($rate['tax']) }}</td></tr>
@@ -83,17 +85,21 @@
             <td class="label">Timbre fiscal</td>
             <td class="right" colspan="2">
                 @if ($invoice->stamp_exemption_rule_id)
-                    Exonéré — {{ $invoice->stamp_exemption_reason }}
+                    Exonéré ({{ $stampExemptionCode }}) — {{ $invoice->stamp_exemption_reason }}
                 @else
                     {{ $money($invoice->stamp_duty_amount) }}
                 @endif
             </td>
         </tr>
-        <tr><td class="label"><strong>Net à payer</strong></td><td class="right" colspan="2"><strong>{{ $money($invoice->total_due_amount) }}</strong></td></tr>
+        <tr><td class="label"><strong>{{ $isCreditNote ? 'Total de l’avoir' : 'Net à payer' }}</strong></td><td class="right" colspan="2"><strong>{{ $money($invoice->total_due_amount) }}</strong></td></tr>
     </table>
 
-    @if ($invoice->due_on)
+    @if ($invoice->due_on && ! $isCreditNote)
         <p>Échéance : {{ $invoice->due_on->format('d/m/Y') }}</p>
+    @endif
+
+    @if ($justified !== [])
+        <p class="muted">Lignes exonérées ou hors champ de TVA, ou à règle conditionnelle : justificatif conservé ({{ implode(', ', $justified) }}).</p>
     @endif
 
     @if (! empty($issuer['legal_mentions']))
