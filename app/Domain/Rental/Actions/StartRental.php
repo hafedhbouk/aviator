@@ -20,6 +20,7 @@ use App\Enums\InspectionType;
 use App\Enums\VehicleStatus;
 use App\Models\Contract;
 use App\Models\Customer;
+use App\Models\Deposit;
 use App\Models\Inspection;
 use App\Models\Reservation;
 use App\Models\User;
@@ -43,7 +44,7 @@ use Illuminate\Support\Facades\DB;
  *    contrat « En cours », niveau de carburant à rendre, état des lieux validé, donc
  *    figé.
  *
- * Caution (F-01) : ajoutée à ces conditions en phase 6.
+ * 7. caution enregistrée quand le contrat en prévoit une (F-01, D58, phase 6).
  */
 final class StartRental
 {
@@ -80,6 +81,13 @@ final class StartRental
             $this->approvals->assertDiscountCleared($locked->discount_amount, $locked->discount_approval_id);
             $this->assertOverride($locked);
             $this->drivers->assertReadyForDeparture($locked, $departedAt);
+
+            // Caution prévue par le contrat (F-01, D58) : enregistrée avant le départ.
+            $expected = $locked->deposit_expected_amount;
+
+            if ($expected !== null && $expected->isPositive() && ! Deposit::query()->withoutGlobalScopes()->where('contract_id', $locked->id)->exists()) {
+                throw ContractException::depositMissing($expected->format());
+            }
 
             // Départ en avance : l'occupation est avancée sous le verrou du véhicule (refusée
             // si l'avance chevauche une autre occupation, délai de préparation compris).

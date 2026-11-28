@@ -69,6 +69,11 @@ final class ContractException extends RuntimeException
         return new self("État des lieux incomplet : {$missing}.");
     }
 
+    public static function depositMissing(string $amount): self
+    {
+        return new self("Départ impossible : la caution prévue ({$amount}) n'est pas enregistrée (D58).");
+    }
+
     public static function overrideNotApproved(): self
     {
         return new self('Départ impossible : la dérogation du super admin pour ce client n\'est pas approuvée.');

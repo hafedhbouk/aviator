@@ -1,6 +1,12 @@
 <?php
 
 use App\Domain\Approvals\Actions\DecideApproval;
+use App\Domain\Billing\Actions\DraftContractInvoice;
+use App\Domain\Billing\Actions\EditInvoiceDraft;
+use App\Domain\Billing\Actions\IssueInvoice;
+use App\Domain\Billing\Actions\ValidateInvoice;
+use App\Domain\Billing\Cash\CashRegister;
+use App\Domain\Billing\Deposits\DepositDesk;
 use App\Domain\Crm\Actions\AddRecommendation;
 use App\Domain\Rental\Actions\AmendContract;
 use App\Domain\Rental\Actions\CloseContract;
@@ -18,10 +24,16 @@ use App\Enums\InspectionType;
 use App\Filament\Resources\Contracts\Pages\ViewContract;
 use App\Models\Agency;
 use App\Models\ApprovalRequest;
+use App\Models\CashSession;
+use App\Models\Company;
 use App\Models\Contract;
 use App\Models\ContractAmendment;
 use App\Models\Customer;
+use App\Models\Deposit;
 use App\Models\Driver;
+use App\Models\Invoice;
+use App\Models\PaymentMethod;
+use App\Models\TaxCode;
 use App\Models\Vehicle;
 use App\Models\VehicleCategory;
 use App\Models\VehicleDocument;
@@ -29,6 +41,8 @@ use App\Support\Authorization\Role;
 use App\Support\Files\PrivateFiles;
 use App\Support\Sequences\SequenceAllocator;
 use Carbon\CarbonImmutable;
+use Database\Seeders\FiscalReferenceSeeder;
+use Database\Seeders\PaymentMethodSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
@@ -67,6 +81,12 @@ beforeEach(function () {
     }
     $this->customer = Customer::factory()->create(['origin_agency_id' => $this->sfax->id]);
     app(SequenceAllocator::class)->prepare(OpenContract::sequence());
+
+    // Phase 6 : la clôture exige la facture émise (D49), donc le référentiel et la fiche société.
+    $this->seed(FiscalReferenceSeeder::class);
+    $this->seed(PaymentMethodSeeder::class);
+    PaymentMethod::query()->update(['is_active' => true]);
+    Company::query()->forceCreate(['id' => Company::SINGLETON_ID, 'legal_name' => 'Aviator SARL', 'invoice_legal_mentions' => 'Mentions de test']);
 });
 
 afterEach(fn () => CarbonImmutable::setTestNow());
@@ -83,9 +103,24 @@ function clsSignature(): string
 }
 
 /**
- * Contrat parti le 10/03 à 09:00 (retour prévu le 13/03), éventuellement restitué.
+ * Facture de location du contrat établie, validée et émise (condition de clôture, D49).
  */
-function clsContract(bool $returned = true, ?callable $beforeReturn = null): Contract
+function clsInvoice(Contract $contract): Invoice
+{
+    $draft = app(DraftContractInvoice::class)->handle($contract, test()->agent);
+
+    foreach ($draft->lines()->whereNull('tax_code_id')->get() as $line) {
+        app(EditInvoiceDraft::class)->updateLine($line, ['tax_code_id' => TaxCode::query()->where('code', 'EXTRA_RENTAL_PERIOD')->value('id')], test()->agent);
+    }
+
+    return app(IssueInvoice::class)->handle(app(ValidateInvoice::class)->handle($draft, test()->agent), test()->agent);
+}
+
+/**
+ * Contrat parti le 10/03 à 09:00 (retour prévu le 13/03), éventuellement restitué ; sa
+ * facture de location est émise, sauf si `$invoiced` est faux.
+ */
+function clsContract(bool $returned = true, ?callable $beforeReturn = null, bool $invoiced = true, ?callable $beforeDeparture = null): Contract
 {
     $agent = test()->agent;
     $record = app(RecordInspection::class);
@@ -100,6 +135,11 @@ function clsContract(bool $returned = true, ?callable $beforeReturn = null): Con
     $departure = $record->open($contract, InspectionType::Departure, $agent);
     $record->update($departure, ['mileage' => 42100, 'fuel_eighths' => 8], $agent);
     $record->sign($departure, clsSignature(), $agent);
+
+    if ($beforeDeparture !== null) {
+        $beforeDeparture($contract);
+    }
+
     $contract = app(StartRental::class)->handle($contract, $agent);
 
     if ($beforeReturn !== null) {
@@ -115,7 +155,13 @@ function clsContract(bool $returned = true, ?callable $beforeReturn = null): Con
     $record->update($return, ['mileage' => 42500, 'fuel_eighths' => 8], $agent);
     $record->sign($return, clsSignature(), $agent);
 
-    return app(RegisterReturn::class)->handle($contract->fresh(), [], $agent);
+    $returnedContract = app(RegisterReturn::class)->handle($contract->fresh(), [], $agent);
+
+    if ($invoiced) {
+        clsInvoice($returnedContract);
+    }
+
+    return $returnedContract->fresh();
 }
 
 /**
@@ -246,4 +292,48 @@ it('réserve la clôture et les avenants à l\'agence du contrat (RG-13)', funct
 
     expect(fn () => app(AmendContract::class)->handle($contract->fresh(), ['type' => 'note', 'reason' => 'Correction de la saisie', 'note' => 'x'], $this->agentSousse))
         ->toThrow(ContractException::class, 'non autorisée');
+});
+
+// --- Conditions de la phase 6 (lot L11, D49, D58) ---------------------------------------------
+
+it('refuse la clôture tant que la facture de location n\'est pas émise (D49)', function () {
+    $contract = clsContract(invoiced: false);
+
+    expect(fn () => app(CloseContract::class)->handle($contract, $this->agent))->toThrow(ContractException::class, 'facture de location non établie');
+
+    $draft = app(DraftContractInvoice::class)->handle($contract, $this->agent);
+
+    expect(fn () => app(CloseContract::class)->handle($contract->fresh(), $this->agent))->toThrow(ContractException::class, 'non émise (brouillon en cours)');
+
+    $validated = app(ValidateInvoice::class)->handle($draft, $this->agent);
+
+    expect(fn () => app(CloseContract::class)->handle($contract->fresh(), $this->agent))->toThrow(ContractException::class, 'non émise (AVI-000001)');
+
+    app(IssueInvoice::class)->handle($validated, $this->agent);
+
+    expect(app(CloseContract::class)->handle($contract->fresh(), $this->agent)->status)->toBe(ContractStatus::Closed);
+});
+
+it('refuse le départ sans la caution prévue, puis la clôture tant qu\'elle n\'est pas soldée (D58, D49)', function () {
+    $this->category->forceFill(['deposit_amount' => '500.000'])->save();
+    app(CashRegister::class)->open($this->sfax, '0', $this->agent);
+
+    $contract = clsContract(beforeDeparture: function (Contract $c): void {
+        // Départ refusé sans la caution prévue, puis accepté une fois la caution reçue.
+        expect(fn () => app(StartRental::class)->handle($c->fresh(), test()->agent))->toThrow(ContractException::class, 'la caution prévue (500,000');
+
+        app(DepositDesk::class)->receive($c, ['amount' => '500', 'payment_method_id' => PaymentMethod::query()->where('code', 'cash')->value('id')], test()->agent);
+    });
+    $deposit = Deposit::query()->withoutGlobalScopes()->where('contract_id', $contract->id)->sole();
+
+    expect($contract->status)->toBe(ContractStatus::Returned)
+        ->and(fn () => app(CloseContract::class)->handle($contract, $this->agent))->toThrow(ContractException::class, 'caution non soldée (reste 500,000');
+
+    // Caisse du jour du départ clôturée, caisse du jour du retour ouverte.
+    $departureDay = CashSession::query()->withoutGlobalScopes()->whereNull('closed_at')->sole();
+    app(CashRegister::class)->close($departureDay, CashRegister::expected($departureDay)->toDecimalString(), null, $this->agent);
+    app(CashRegister::class)->open($this->sfax, '0', $this->agent);
+    app(DepositDesk::class)->refund($deposit, null, ['payment_method_id' => PaymentMethod::query()->where('code', 'cash')->value('id')], $this->agent);
+
+    expect(app(CloseContract::class)->handle($contract->fresh(), $this->agent)->status)->toBe(ContractStatus::Closed);
 });
