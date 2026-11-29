@@ -126,7 +126,7 @@ it('exige un motif pour tout écart entre le compté et l\'attendu (Q55)', funct
     $session = $this->register->open($this->sfax, '50,000', $this->agent);
     cashPayment('20,000');
 
-    expect(fn () => $this->register->close($session, '69,500', null, $this->agent))->toThrow(CashException::class, 'Écart de -0,500')
+    expect(fn () => $this->register->close($session, '69,500', null, $this->agent))->toThrow(CashException::class, "Écart de \u{2212}0,500")
         ->and(fn () => $this->register->close($session, '69,500', 'court', $this->agent))->toThrow(CashException::class, 'motif')
         ->and($session->refresh()->isOpen())->toBeTrue();
 

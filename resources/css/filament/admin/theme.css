@@ -89,6 +89,98 @@ h2.fi-section-header-heading {
 }
 
 /* ==========================================================================
+   Composants Filament habillés (02-composants : on habille plutôt que recréer)
+   ========================================================================== */
+
+/* Boutons : 40 px sur ordinateur, 48 px sur tablette et smartphone (01-fondations §5). */
+.fi-btn {
+    @apply min-h-10 rounded-md text-body;
+}
+
+.fi-btn:not(.fi-color),
+.fi-btn.fi-color-gray {
+    @apply border border-line-strong bg-surface text-ink shadow-none ring-0 hover:bg-bg;
+}
+
+/* Champs : bordure line-strong, rayon 6 px, focus lagon, 40 px (48 px et texte 16 px hors ordinateur). */
+.fi-input-wrp {
+    @apply rounded-md bg-surface shadow-none ring-line-strong;
+}
+
+input.fi-input,
+.fi-select-input {
+    @apply min-h-10 text-body text-ink placeholder:text-subtle;
+}
+
+.fi-fo-field-label-content {
+    @apply text-label font-semibold text-ink-700;
+}
+
+.fi-fo-field-label-required-mark {
+    @apply text-danger-700;
+}
+
+.fi-fo-field-wrp-error-message {
+    @apply text-caption font-semibold text-danger-700;
+}
+
+/* Cartes et sections : bordure line, rayon 8 px, sans ombre marquée. */
+.fi-section:not(.fi-section-not-contained),
+.fi-ta-ctn,
+.fi-wi-stats-overview-stat {
+    @apply rounded-lg shadow-none ring-1 ring-line;
+}
+
+/* Tableaux (04-tableaux-graphiques §1) : en-tête bg 12 px 600 ink-700, lignes de 48 px au moins. */
+.fi-ta-header-cell {
+    @apply bg-bg py-2.5 text-caption font-semibold text-ink-700;
+}
+
+.fi-ta-cell {
+    @apply text-body text-ink;
+}
+
+.fi-ta-row {
+    @apply min-h-12 hover:bg-bg;
+}
+
+/* Pastilles Filament restantes : forme pilule des statuts. */
+.fi-badge {
+    @apply rounded-pill;
+}
+
+/* Onglets : actif lagon. */
+.fi-tabs-item.fi-active {
+    @apply bg-lagon-50 text-lagon-700;
+}
+
+/* Fenêtres : rayon 12 px, ombre lg (02-composants §6). */
+.fi-modal-window {
+    @apply rounded-xl shadow-lg;
+}
+
+/* Notifications : toast marine, texte blanc (02-composants §2, x-av.toast). */
+.fi-no-notification {
+    @apply rounded-lg bg-marine text-white shadow-lg ring-0;
+
+    & .fi-no-notification-title,
+    & .fi-no-notification-body {
+        @apply text-white;
+    }
+}
+
+@media (max-width: 1279.98px) {
+    .fi-btn {
+        @apply min-h-12;
+    }
+
+    input.fi-input,
+    .fi-select-input {
+        @apply min-h-12 text-input;
+    }
+}
+
+/* ==========================================================================
    Coques du back-office (03-navigation §1, 06-responsive §1)
    Ordinateur ≥ 1 280 px : menu latéral 248 px · tablette 768 à 1 279 px : rail 88 px ·
    smartphone < 768 px : en-tête marine-900 et barre d'onglets en bas (x-av.tabbar).
@@ -110,12 +202,14 @@ html.fi {
     @apply bg-marine-900;
 }
 
+/* Bandeau du logo (maquette : 216 × 84, padding 8 × 16, filet nav-divider). */
 .fi-body-has-topbar .fi-sidebar-header {
-    @apply flex h-20 justify-start border-b border-nav-divider bg-marine-900 px-4 shadow-none ring-0;
+    @apply flex h-auto justify-start border-b border-nav-divider bg-marine-900 px-4 py-2 shadow-none ring-0;
 }
 
-.fi-sidebar-header .av-brand-logo {
-    @apply h-16 w-auto object-contain;
+/* Libellé long sur ordinateur, libellé court dans le rail (MainNavigation::label). */
+.av-nav-short {
+    @apply hidden;
 }
 
 .fi-sidebar-nav {
@@ -199,8 +293,20 @@ html.fi {
     @apply hidden;
 }
 
-/* Le rail et le menu latéral restent toujours visibles : pas de bouton d'ouverture. */
+/* Ordinateur et tablette : menu (ou rail) fixe sur toute la hauteur, à gauche ; l'en-tête
+   et le contenu commencent à sa droite, comme sur les maquettes. Pas de bouton d'ouverture. */
 @media (min-width: 768px) {
+    .fi-body.fi-body-has-topbar .fi-sidebar,
+    .fi-body .fi-sidebar {
+        @apply fixed inset-y-0 start-0 top-0 z-40 h-dvh w-(--sidebar-width) translate-x-0 shadow-none ring-0;
+    }
+
+    .fi-topbar-ctn,
+    .fi-main-ctn {
+        @apply ms-(--sidebar-width);
+    }
+
+    .fi-sidebar-close-overlay,
     .fi-topbar-open-sidebar-btn,
     .fi-topbar-close-sidebar-btn {
         @apply hidden!;
@@ -209,21 +315,16 @@ html.fi {
 
 /* ---------- Tablette : rail de 88 px ---------- */
 @media (min-width: 768px) and (max-width: 1279.98px) {
-    /* Entre 768 et 1 023 px, Filament cache le menu : on le garde en rail, dans le flux. */
-    .fi-body .fi-sidebar {
-        @apply sticky top-0 z-20 h-dvh w-(--sidebar-width) translate-x-0 shadow-none ring-0;
+    .fi-body-has-topbar .fi-sidebar-header {
+        @apply justify-center px-1;
     }
 
-    .fi-body-has-topbar .fi-sidebar {
-        @apply top-0 h-dvh;
-    }
-
-    .fi-sidebar-close-overlay {
+    .av-nav-long {
         @apply hidden;
     }
 
-    .fi-body-has-topbar .fi-sidebar-header {
-        @apply justify-center px-1;
+    .av-nav-short {
+        @apply inline;
     }
 
     .fi-sidebar-header .av-brand-logo {
@@ -238,8 +339,13 @@ html.fi {
         @apply hidden;
     }
 
+    .fi-sidebar-nav-groups,
+    .fi-sidebar-nav {
+        @apply gap-y-0.5;
+    }
+
     .fi-sidebar-item-btn {
-        @apply relative h-14 flex-col justify-center gap-1 rounded-lg px-1;
+        @apply relative h-14 w-full flex-col justify-center gap-1 rounded-lg px-1;
     }
 
     .fi-sidebar-item-label {

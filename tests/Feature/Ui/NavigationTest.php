@@ -32,7 +32,8 @@ function renderedNavigation(User $user, string $url): array
 {
     $html = test()->actingAs($user)->get($url)->assertOk()->getContent();
     $text = fn (string $pattern): array => array_values(array_map(
-        fn (string $label): string => trim(html_entity_decode(strip_tags($label))),
+        // Le libellé court du rail (av-nav-short) n'est pas celui du menu complet.
+        fn (string $label): string => trim(html_entity_decode(strip_tags((string) preg_replace('/<span class="av-nav-short">.*?<\/span>/s', '', $label)))),
         preg_match_all($pattern, $html, $matches) > 0 ? $matches[1] : [],
     ));
 
@@ -114,6 +115,15 @@ it('garde le paramétrage protégé section par section, menu ou pas', function 
     $this->actingAs($this->users['admin'])
         ->get(SettingsCluster::getUrl())
         ->assertRedirect();
+});
+
+it('donne au rail de la tablette les libellés courts de la maquette', function (): void {
+    $html = $this->actingAs($this->users['agent'])->get(DailyMovements::getUrl())->getContent();
+
+    preg_match_all('/<span class="av-nav-short">(.*?)<\/span>/', $html, $short);
+
+    // « Factures » et « Impayés » sont déjà courts pour l'agence : pas de double libellé.
+    expect($short[1])->toBe(['Contrats', 'Caisse']);
 });
 
 it('ouvre les impayés comme la liste des factures filtrée', function (): void {

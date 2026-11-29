@@ -25,6 +25,7 @@ use Filament\Navigation\NavigationItem;
 use Filament\Pages\Dashboard;
 use Filament\Pages\Page;
 use Filament\Support\Icons\Heroicon;
+use Illuminate\Support\HtmlString;
 
 /**
  * Menu du back-office par profil : sections, ordre et libellés normatifs de
@@ -47,7 +48,7 @@ final class MainNavigation
 
         return $builder->groups(array_values(array_filter([
             self::group('Pilotage', [
-                NavigationItem::make('Tableau de bord')
+                NavigationItem::make(self::label('Tableau de bord', 'Accueil'))->key('dashboard')
                     ->icon(Heroicon::OutlinedHome)
                     ->url(fn (): string => Dashboard::getUrl())
                     ->activeWhen(fn (): bool => request()->routeIs(Dashboard::getRouteName()))
@@ -60,14 +61,14 @@ final class MainNavigation
             self::group('Opérations', [
                 self::page(Planning::class, 'Planning', Heroicon::OutlinedCalendarDays),
                 self::resource(ReservationResource::class, 'Réservations', Heroicon::OutlinedClipboardDocumentList),
-                self::resource(ContractResource::class, 'Contrats et états des lieux', Heroicon::OutlinedDocumentText),
+                self::resource(ContractResource::class, 'Contrats et états des lieux', Heroicon::OutlinedDocumentText, 'Contrats'),
                 self::resource(DepositResource::class, 'Cautions', Heroicon::OutlinedShieldCheck),
             ]),
             self::group('Finances', [
-                self::resource(InvoiceResource::class, $isAgency ? 'Factures' : 'Factures et avoirs', Heroicon::OutlinedDocumentCurrencyDollar)
+                self::resource(InvoiceResource::class, $isAgency ? 'Factures' : 'Factures et avoirs', Heroicon::OutlinedDocumentCurrencyDollar, 'Factures')
                     ->activeWhen(fn (): bool => request()->routeIs(InvoiceResource::getNavigationItemActiveRoutePattern()) && ! self::unpaidFilterActive()),
-                self::resource(PaymentResource::class, 'Encaissements et caisse', Heroicon::OutlinedBanknotes),
-                NavigationItem::make($isAgency ? 'Impayés' : 'Impayés et relances')
+                self::resource(PaymentResource::class, 'Encaissements et caisse', Heroicon::OutlinedBanknotes, 'Caisse'),
+                NavigationItem::make(self::label($isAgency ? 'Impayés' : 'Impayés et relances', 'Impayés'))->key('unpaid')
                     ->icon(Heroicon::OutlinedExclamationTriangle)
                     ->url(fn (): string => InvoiceResource::getUrl('index', ['filters' => ['unpaid' => ['isActive' => true]]]))
                     ->activeWhen(fn (): bool => request()->routeIs(InvoiceResource::getRouteBaseName().'.index') && self::unpaidFilterActive())
@@ -75,16 +76,16 @@ final class MainNavigation
             ]),
             self::group('Parc', [
                 self::resource(VehicleResource::class, 'Véhicules', Heroicon::OutlinedTruck),
-                self::resource(VehicleFinancingResource::class, 'Leasing et financements', Heroicon::OutlinedBuildingLibrary),
+                self::resource(VehicleFinancingResource::class, 'Leasing et financements', Heroicon::OutlinedBuildingLibrary, 'Leasing'),
             ]),
             self::group('Administration', [
-                NavigationItem::make('Paramétrage')
+                NavigationItem::make('Paramétrage')->key('settings')
                     ->icon(Heroicon::OutlinedCog6Tooth)
                     ->url(fn (): string => SettingsCluster::getUrl())
                     ->activeWhen(fn (): bool => request()->routeIs(SettingsCluster::getNavigationItemActiveRoutePattern()))
                     ->visible(SettingsCluster::isVisibleTo($user)),
-                self::resource(UserResource::class, 'Utilisateurs et droits', Heroicon::OutlinedUsers),
-                self::resource(ActivityLogResource::class, 'Journal d’audit', Heroicon::OutlinedShieldExclamation),
+                self::resource(UserResource::class, 'Utilisateurs et droits', Heroicon::OutlinedUsers, 'Utilisateurs'),
+                self::resource(ActivityLogResource::class, 'Journal d’audit', Heroicon::OutlinedShieldExclamation, 'Audit'),
             ]),
         ])));
     }
@@ -96,15 +97,16 @@ final class MainNavigation
     {
         $visible = array_values(array_filter($items, fn (NavigationItem $item): bool => $item->isVisible()));
 
-        return $visible === [] ? null : NavigationGroup::make($label)->items($visible);
+        return $visible === [] ? null : NavigationGroup::make($label)->collapsible(false)->items($visible);
     }
 
     /**
      * @param  class-string<\Filament\Resources\Resource>  $resource
      */
-    private static function resource(string $resource, string $label, Heroicon $icon): NavigationItem
+    private static function resource(string $resource, string $label, Heroicon $icon, ?string $short = null): NavigationItem
     {
-        return NavigationItem::make($label)
+        return NavigationItem::make(self::label($label, $short))
+            ->key($resource)
             ->icon($icon)
             ->url(fn (): string => $resource::getUrl())
             ->activeWhen(fn (): bool => request()->routeIs($resource::getNavigationItemActiveRoutePattern()))
@@ -117,10 +119,24 @@ final class MainNavigation
     private static function page(string $page, string $label, Heroicon $icon): NavigationItem
     {
         return NavigationItem::make($label)
+            ->key($page)
             ->icon($icon)
             ->url(fn (): string => $page::getUrl())
             ->activeWhen(fn (): bool => request()->routeIs($page::getNavigationItemActiveRoutePattern()))
             ->visible(fn (): bool => $page::canAccess());
+    }
+
+    /**
+     * Libellé du menu ; le rail de la tablette affiche le libellé court (03-navigation §1).
+     * Un seul des deux est visible (l'autre en display: none, ignoré des lecteurs d'écran).
+     */
+    private static function label(string $label, ?string $short): string|HtmlString
+    {
+        if ($short === null || $short === $label) {
+            return $label;
+        }
+
+        return new HtmlString('<span class="av-nav-long">'.e($label).'</span><span class="av-nav-short">'.e($short).'</span>');
     }
 
     private static function unpaidFilterActive(): bool
