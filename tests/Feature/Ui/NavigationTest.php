@@ -126,6 +126,20 @@ it('donne au rail de la tablette les libellés courts de la maquette', function 
     expect($short[1])->toBe(['Contrats', 'Caisse']);
 });
 
+it('range les sections du paramétrage dans l’ordre de la maquette, avec leur référence', function (): void {
+    $html = $this->actingAs($this->users['super admin'])->get(SettingsCluster::getUrl())->assertRedirect()->headers->get('Location');
+    $page = $this->actingAs($this->users['super admin'])->get((string) $html)->assertOk()->getContent();
+
+    preg_match('/fi-page-sub-navigation-sidebar".*?<\/ul>\s*<\/div>/s', $page, $sidebar);
+    preg_match_all('/class="fi-sidebar-item-label"\s*>\s*(.*?)\s*<\/span>/s', $sidebar[0] ?? $page, $labels);
+
+    expect(array_slice(array_map('trim', $labels[1]), 0, 7))->toBe([
+        'Société et mentions', 'Agences et horaires', 'Catégories', 'Grilles tarifaires', 'Saisons',
+        'Options facturables', 'Règles de réservation',
+    ])
+        ->and($page)->toContain('A-01')->toContain('A-04')->toContain('A-09');
+});
+
 it('ouvre les impayés comme la liste des factures filtrée', function (): void {
     $this->actingAs($this->users['admin'])
         ->get(InvoiceResource::getUrl('index', ['filters' => ['unpaid' => ['isActive' => true]]]))

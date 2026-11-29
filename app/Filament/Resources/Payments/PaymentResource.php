@@ -6,6 +6,7 @@ use App\Domain\Billing\InvoiceBalance;
 use App\Domain\Billing\Payments\CancelPayment;
 use App\Domain\Billing\Payments\PaymentAllocator;
 use App\Filament\Billing\BillingScreens;
+use App\Filament\Concerns\FrenchTitles;
 use App\Filament\Forms\AmountField;
 use App\Filament\Resources\Payments\Pages\ListPayments;
 use App\Models\Agency;
@@ -33,6 +34,8 @@ use UnitEnum;
  */
 class PaymentResource extends Resource
 {
+    use FrenchTitles;
+
     protected static ?string $model = Payment::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBanknotes;

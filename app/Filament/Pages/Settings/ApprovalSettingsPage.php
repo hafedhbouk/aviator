@@ -19,7 +19,7 @@ class ApprovalSettingsPage extends SettingsPage
 
     protected static ?string $navigationLabel = 'Règles d’approbation';
 
-    protected static ?int $navigationSort = 17;
+    protected static ?int $navigationSort = 18;
 
     protected static ?string $slug = 'reglages/approbations';
 

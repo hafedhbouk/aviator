@@ -4,6 +4,7 @@ namespace App\Filament\Resources\CashSessions;
 
 use App\Domain\Billing\Cash\CashRegister;
 use App\Filament\Billing\BillingScreens;
+use App\Filament\Concerns\FrenchTitles;
 use App\Filament\Forms\AmountField;
 use App\Filament\Resources\CashSessions\Pages\ListCashSessions;
 use App\Models\Agency;
@@ -27,6 +28,8 @@ use UnitEnum;
  */
 class CashSessionResource extends Resource
 {
+    use FrenchTitles;
+
     protected static ?string $model = CashSession::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCalculator;

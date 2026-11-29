@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Suppliers;
 use App\Domain\Setup\Actions\SaveSupplier;
 use App\Domain\Setup\Exceptions\SetupException;
 use App\Filament\Clusters\SettingsCluster;
+use App\Filament\Concerns\FrenchTitles;
 use App\Filament\Resources\Suppliers\Pages\ManageSuppliers;
 use App\Models\Supplier;
 use App\Models\User;
@@ -28,11 +29,13 @@ use Filament\Tables\Table;
  */
 class SupplierResource extends Resource
 {
+    use FrenchTitles;
+
     protected static ?string $cluster = SettingsCluster::class;
 
     protected static ?string $navigationLabel = 'Fournisseurs';
 
-    protected static ?int $navigationSort = 16;
+    protected static ?int $navigationSort = 17;
 
     protected static ?string $slug = 'fournisseurs';
 

@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Reservations;
 
+use App\Filament\Concerns\FrenchTitles;
 use App\Filament\Resources\Reservations\Pages\CreateReservation;
 use App\Filament\Resources\Reservations\Pages\ListReservations;
 use App\Filament\Resources\Reservations\Pages\ViewReservation;
@@ -23,6 +24,8 @@ use UnitEnum;
  */
 class ReservationResource extends Resource
 {
+    use FrenchTitles;
+
     protected static ?string $model = Reservation::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedClipboardDocumentList;

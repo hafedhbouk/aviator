@@ -28,6 +28,19 @@ class FiscalConfigurationReportPage extends Page
 
     protected static ?string $slug = 'rapport-fiscal';
 
+    /**
+     * Référence du module A dans la navigation des sections (BO-Parametres).
+     */
+    public static function getNavigationBadge(): ?string
+    {
+        return 'A-08';
+    }
+
+    public static function getNavigationBadgeColor(): ?string
+    {
+        return 'gray';
+    }
+
     protected string $view = 'filament.pages.fiscal-configuration-report';
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedDocumentCheck;

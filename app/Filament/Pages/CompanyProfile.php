@@ -40,6 +40,19 @@ class CompanyProfile extends Page
 
     protected static ?string $slug = 'societe';
 
+    /**
+     * Référence du module A dans la navigation des sections (BO-Parametres).
+     */
+    public static function getNavigationBadge(): ?string
+    {
+        return 'A-01';
+    }
+
+    public static function getNavigationBadgeColor(): ?string
+    {
+        return 'gray';
+    }
+
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBuildingOffice2;
 
     protected static ?string $title = 'Fiche société';
@@ -148,7 +161,7 @@ class CompanyProfile extends Page
             return;
         }
 
-        Notification::make()->success()->title('Fiche société enregistrée')->send();
+        Notification::make()->success()->title('Modifications enregistrées et inscrites au journal d’audit.')->send();
     }
 
     private static function canEditLegalMentions(): bool

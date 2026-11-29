@@ -23,9 +23,22 @@ class NotificationSettingsPage extends SettingsPage
 
     protected static ?string $navigationLabel = 'Notifications';
 
-    protected static ?int $navigationSort = 18;
+    protected static ?int $navigationSort = 15;
 
     protected static ?string $slug = 'reglages/notifications';
+
+    /**
+     * Référence du module A dans la navigation des sections (BO-Parametres).
+     */
+    public static function getNavigationBadge(): ?string
+    {
+        return 'A-09';
+    }
+
+    public static function getNavigationBadgeColor(): ?string
+    {
+        return 'gray';
+    }
 
     protected static ?string $title = 'Notifications';
 

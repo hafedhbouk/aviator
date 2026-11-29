@@ -4,6 +4,7 @@ namespace App\Filament\Resources\TaxCodes;
 
 use App\Enums\TaxNature;
 use App\Filament\Clusters\SettingsCluster;
+use App\Filament\Concerns\FrenchTitles;
 use App\Filament\Resources\TaxCodes\Pages\ListTaxCodes;
 use App\Filament\Resources\TaxCodes\Pages\ViewTaxCode;
 use App\Filament\Resources\TaxCodes\RelationManagers\RulesRelationManager;
@@ -27,6 +28,8 @@ use Filament\Tables\Table;
  */
 class TaxCodeResource extends Resource
 {
+    use FrenchTitles;
+
     protected static ?string $cluster = SettingsCluster::class;
 
     protected static ?string $navigationLabel = 'Taxes';
@@ -34,6 +37,19 @@ class TaxCodeResource extends Resource
     protected static ?int $navigationSort = 12;
 
     protected static ?string $slug = 'taxes';
+
+    /**
+     * Référence du module A dans la navigation des sections (BO-Parametres).
+     */
+    public static function getNavigationBadge(): ?string
+    {
+        return 'A-08';
+    }
+
+    public static function getNavigationBadgeColor(): ?string
+    {
+        return 'gray';
+    }
 
     protected static ?string $model = TaxCode::class;
 

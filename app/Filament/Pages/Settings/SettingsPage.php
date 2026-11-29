@@ -87,6 +87,6 @@ abstract class SettingsPage extends Page
                 ->mapWithKeys(fn (array $messages, string $key): array => ["data.{$key}" => $messages])->all());
         }
 
-        Notification::make()->success()->title('Réglages enregistrés')->send();
+        Notification::make()->success()->title('Modifications enregistrées et inscrites au journal d’audit.')->send();
     }
 }

@@ -4,6 +4,7 @@ namespace App\Filament\Resources\VehicleFinancings;
 
 use App\Enums\FinancingOutcome;
 use App\Enums\FinancingType;
+use App\Filament\Concerns\FrenchTitles;
 use App\Filament\Resources\VehicleFinancings\Pages\CreateVehicleFinancing;
 use App\Filament\Resources\VehicleFinancings\Pages\EditVehicleFinancing;
 use App\Filament\Resources\VehicleFinancings\Pages\ListVehicleFinancings;
@@ -29,6 +30,8 @@ use UnitEnum;
  */
 class VehicleFinancingResource extends Resource
 {
+    use FrenchTitles;
+
     protected static ?string $model = VehicleFinancing::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBanknotes;

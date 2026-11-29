@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Vehicles;
 
+use App\Filament\Concerns\FrenchTitles;
 use App\Filament\Resources\Vehicles\Pages\CreateVehicle;
 use App\Filament\Resources\Vehicles\Pages\EditVehicle;
 use App\Filament\Resources\Vehicles\Pages\ListVehicles;
@@ -25,6 +26,8 @@ use UnitEnum;
  */
 class VehicleResource extends Resource
 {
+    use FrenchTitles;
+
     protected static ?string $model = Vehicle::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedTruck;

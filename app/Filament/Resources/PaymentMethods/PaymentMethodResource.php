@@ -5,6 +5,7 @@ namespace App\Filament\Resources\PaymentMethods;
 use App\Domain\Setup\Actions\SavePaymentMethod;
 use App\Domain\Setup\Exceptions\SetupException;
 use App\Filament\Clusters\SettingsCluster;
+use App\Filament\Concerns\FrenchTitles;
 use App\Filament\Resources\PaymentMethods\Pages\ManagePaymentMethods;
 use App\Models\PaymentMethod;
 use App\Models\User;
@@ -27,11 +28,13 @@ use Filament\Tables\Table;
  */
 class PaymentMethodResource extends Resource
 {
+    use FrenchTitles;
+
     protected static ?string $cluster = SettingsCluster::class;
 
     protected static ?string $navigationLabel = 'Moyens de paiement';
 
-    protected static ?int $navigationSort = 15;
+    protected static ?int $navigationSort = 16;
 
     protected static ?string $slug = 'moyens-de-paiement';
 

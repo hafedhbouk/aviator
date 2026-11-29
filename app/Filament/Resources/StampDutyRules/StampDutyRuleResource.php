@@ -6,6 +6,7 @@ use App\Domain\Tax\Actions\SetFiscalRuleActive;
 use App\Domain\Tax\Exceptions\FiscalSetupException;
 use App\Enums\FiscalValidationStatus;
 use App\Filament\Clusters\SettingsCluster;
+use App\Filament\Concerns\FrenchTitles;
 use App\Filament\Resources\StampDutyRules\Pages\ManageStampDutyRules;
 use App\Models\StampDutyRule;
 use App\Models\User;
@@ -25,6 +26,8 @@ use Filament\Tables\Table;
  */
 class StampDutyRuleResource extends Resource
 {
+    use FrenchTitles;
+
     protected static ?string $cluster = SettingsCluster::class;
 
     protected static ?string $navigationLabel = 'Timbre fiscal';
@@ -32,6 +35,19 @@ class StampDutyRuleResource extends Resource
     protected static ?int $navigationSort = 13;
 
     protected static ?string $slug = 'timbre-fiscal';
+
+    /**
+     * Référence du module A dans la navigation des sections (BO-Parametres).
+     */
+    public static function getNavigationBadge(): ?string
+    {
+        return 'A-08';
+    }
+
+    public static function getNavigationBadgeColor(): ?string
+    {
+        return 'gray';
+    }
 
     protected static ?string $model = StampDutyRule::class;
 

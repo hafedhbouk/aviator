@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Agencies;
 
 use App\Filament\Clusters\SettingsCluster;
+use App\Filament\Concerns\FrenchTitles;
 use App\Filament\Resources\Agencies\Pages\CreateAgency;
 use App\Filament\Resources\Agencies\Pages\EditAgency;
 use App\Filament\Resources\Agencies\Pages\ListAgencies;
@@ -25,6 +26,8 @@ use Illuminate\Database\Eloquent\Builder;
  */
 class AgencyResource extends Resource
 {
+    use FrenchTitles;
+
     protected static ?string $cluster = SettingsCluster::class;
 
     protected static ?string $navigationLabel = 'Agences et horaires';
@@ -32,6 +35,19 @@ class AgencyResource extends Resource
     protected static ?int $navigationSort = 2;
 
     protected static ?string $slug = 'agences';
+
+    /**
+     * Référence du module A dans la navigation des sections (BO-Parametres).
+     */
+    public static function getNavigationBadge(): ?string
+    {
+        return 'A-02';
+    }
+
+    public static function getNavigationBadgeColor(): ?string
+    {
+        return 'gray';
+    }
 
     protected static ?string $model = Agency::class;
 

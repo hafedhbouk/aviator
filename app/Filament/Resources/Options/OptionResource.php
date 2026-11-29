@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Options;
 
 use App\Filament\Clusters\SettingsCluster;
+use App\Filament\Concerns\FrenchTitles;
 use App\Filament\Forms\AmountField;
 use App\Filament\Resources\Options\Pages\CreateOption;
 use App\Filament\Resources\Options\Pages\EditOption;
@@ -31,6 +32,8 @@ use Filament\Tables\Table;
  */
 class OptionResource extends Resource
 {
+    use FrenchTitles;
+
     protected static ?string $cluster = SettingsCluster::class;
 
     protected static ?string $navigationLabel = 'Options facturables';
@@ -38,6 +41,19 @@ class OptionResource extends Resource
     protected static ?int $navigationSort = 6;
 
     protected static ?string $slug = 'options';
+
+    /**
+     * Référence du module A dans la navigation des sections (BO-Parametres).
+     */
+    public static function getNavigationBadge(): ?string
+    {
+        return 'A-05';
+    }
+
+    public static function getNavigationBadgeColor(): ?string
+    {
+        return 'gray';
+    }
 
     protected static ?string $model = Option::class;
 

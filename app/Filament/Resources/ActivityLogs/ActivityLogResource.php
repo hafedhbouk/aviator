@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\ActivityLogs;
 
+use App\Filament\Concerns\FrenchTitles;
 use App\Filament\Resources\ActivityLogs\Pages\ListActivityLogs;
 use App\Filament\Resources\ActivityLogs\Pages\ViewActivityLog;
 use App\Filament\Resources\ActivityLogs\Schemas\ActivityLogInfolist;
@@ -19,6 +20,8 @@ use UnitEnum;
  */
 class ActivityLogResource extends Resource
 {
+    use FrenchTitles;
+
     protected static ?string $model = Activity::class;
 
     protected static ?string $slug = 'journal-audit';

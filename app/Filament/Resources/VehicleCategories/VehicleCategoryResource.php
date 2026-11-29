@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\VehicleCategories;
 
 use App\Filament\Clusters\SettingsCluster;
+use App\Filament\Concerns\FrenchTitles;
 use App\Filament\Resources\VehicleCategories\Pages\CreateVehicleCategory;
 use App\Filament\Resources\VehicleCategories\Pages\EditVehicleCategory;
 use App\Filament\Resources\VehicleCategories\Pages\ListVehicleCategories;
@@ -22,6 +23,8 @@ use Filament\Tables\Table;
  */
 class VehicleCategoryResource extends Resource
 {
+    use FrenchTitles;
+
     protected static ?string $cluster = SettingsCluster::class;
 
     protected static ?string $navigationLabel = 'Catégories';
@@ -29,6 +32,19 @@ class VehicleCategoryResource extends Resource
     protected static ?int $navigationSort = 3;
 
     protected static ?string $slug = 'categories';
+
+    /**
+     * Référence du module A dans la navigation des sections (BO-Parametres).
+     */
+    public static function getNavigationBadge(): ?string
+    {
+        return 'A-03';
+    }
+
+    public static function getNavigationBadgeColor(): ?string
+    {
+        return 'gray';
+    }
 
     protected static ?string $model = VehicleCategory::class;
 

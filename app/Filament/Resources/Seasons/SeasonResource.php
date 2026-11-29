@@ -6,6 +6,7 @@ use App\Domain\Setup\Actions\DeleteSeason;
 use App\Domain\Setup\Actions\SaveSeason;
 use App\Domain\Setup\Exceptions\SetupException;
 use App\Filament\Clusters\SettingsCluster;
+use App\Filament\Concerns\FrenchTitles;
 use App\Filament\Resources\Seasons\Pages\ManageSeasons;
 use App\Models\Season;
 use App\Models\User;
@@ -28,6 +29,8 @@ use Filament\Tables\Table;
  */
 class SeasonResource extends Resource
 {
+    use FrenchTitles;
+
     protected static ?string $cluster = SettingsCluster::class;
 
     protected static ?string $navigationLabel = 'Saisons';
@@ -35,6 +38,19 @@ class SeasonResource extends Resource
     protected static ?int $navigationSort = 5;
 
     protected static ?string $slug = 'saisons';
+
+    /**
+     * Référence du module A dans la navigation des sections (BO-Parametres).
+     */
+    public static function getNavigationBadge(): ?string
+    {
+        return 'A-04';
+    }
+
+    public static function getNavigationBadgeColor(): ?string
+    {
+        return 'gray';
+    }
 
     protected static ?string $model = Season::class;
 

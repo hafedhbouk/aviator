@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Deposits;
 
+use App\Filament\Concerns\FrenchTitles;
 use App\Filament\Resources\Contracts\ContractResource;
 use App\Filament\Resources\Deposits\Pages\ListDeposits;
 use App\Models\Agency;
@@ -26,6 +27,8 @@ use UnitEnum;
  */
 class DepositResource extends Resource
 {
+    use FrenchTitles;
+
     protected static ?string $model = Deposit::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedShieldCheck;
