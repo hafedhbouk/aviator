@@ -443,6 +443,24 @@ html.fi {
     }
 }
 
+/* Plein écran (état des lieux, signature : 03-navigation §1) : ni menu, ni rail, ni onglets. */
+.fi-body:has(.av-fullscreen) {
+    & .fi-main-sidebar,
+    & .av-tabbar,
+    & .fi-header {
+        @apply hidden!;
+    }
+
+    & .fi-topbar-ctn,
+    & .fi-main-ctn {
+        @apply ms-0!;
+    }
+
+    & .fi-main-ctn {
+        @apply pb-0;
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     *,
     *::before,

@@ -55,7 +55,7 @@ class ViewContract extends ViewRecord
         $draft = fn (Contract $record): bool => $record->status === ContractStatus::Draft
             && (auth()->user()?->can('update', $record) ?? false);
 
-        return [
+        $actions = [
             ActionGroup::make([
                 Action::make('contractPdf')->label('Contrat (PDF)')->icon(Heroicon::OutlinedDocumentArrowDown)
                     ->url(fn (Contract $record): string => route('filament.admin.documents.contract', ['contract' => $record->id])),
@@ -246,6 +246,32 @@ class ViewContract extends ViewRecord
                     $this->perform(fn (User $actor) => app(CancelContract::class)->handle($record, (string) $data['reason'], $actor), 'Contrat annulé.');
                 }),
         ];
+
+        return self::arrange($actions);
+    }
+
+    /**
+     * En-tête de BO-Contrat-Detail : actions fréquentes au premier niveau, les autres dans
+     * « Plus d'actions ». Seule la présentation change : chaque action garde sa visibilité.
+     *
+     * @param  list<Action|ActionGroup>  $actions
+     * @return list<Action|ActionGroup>
+     */
+    private static function arrange(array $actions): array
+    {
+        $primary = ['departureInspection', 'returnInspection', 'extend', 'receiveDeposit', 'invoice', 'close'];
+        $top = [];
+        $more = [];
+
+        foreach ($actions as $action) {
+            if ($action instanceof ActionGroup || in_array($action->getName(), $primary, true)) {
+                $top[] = $action;
+            } else {
+                $more[] = $action;
+            }
+        }
+
+        return [...$top, ActionGroup::make($more)->label('Plus d’actions')->icon(Heroicon::OutlinedEllipsisHorizontal)->button()->color('gray')];
     }
 
     /**
