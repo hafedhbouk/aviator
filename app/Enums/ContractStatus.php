@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace App\Enums;
 
+use App\Support\Ui\PresentsStatus;
+use App\Support\Ui\Tone;
+
 /**
  * Statut d'un contrat de location (D49) : brouillon (créé, état des lieux de départ
  * non validé) → en cours (départ validé) → restitué (retour validé, frais figés) →
  * clôturé (non modifiable, D-11). Annulé seulement depuis le brouillon, motif à l'appui.
  */
-enum ContractStatus: string
+enum ContractStatus: string implements PresentsStatus
 {
     case Draft = 'draft';
     case Active = 'active';
@@ -45,5 +48,31 @@ enum ContractStatus: string
     public function holdsVehicle(): bool
     {
         return $this === self::Draft || $this === self::Active;
+    }
+
+    /**
+     * Glyphe affiché avec le libellé (docs/ui/02-composants.md §2).
+     * TODO(UI-C4) : glyphe et ton proposés pour Draft, Returned, Cancelled, absents de la maquette.
+     */
+    public function glyph(): string
+    {
+        return match ($this) {
+            self::Draft => '○',
+            self::Active => '▶',
+            self::Returned => '▲',
+            self::Closed => '▣',
+            self::Cancelled => '×',
+        };
+    }
+
+    public function tone(): Tone
+    {
+        return match ($this) {
+            self::Draft => Tone::Neutral,
+            self::Active => Tone::Brand,
+            self::Returned => Tone::Warning,
+            self::Closed => Tone::Neutral,
+            self::Cancelled => Tone::Danger,
+        };
     }
 }

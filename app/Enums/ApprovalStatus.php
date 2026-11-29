@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace App\Enums;
 
+use App\Support\Ui\PresentsStatus;
+use App\Support\Ui\Tone;
+
 /**
  * État d'une demande d'approbation. Une demande n'est tranchée qu'une fois ; « annulée »
  * quand son objet change ou disparaît avant la décision (remise modifiée, réservation
  * annulée).
  */
-enum ApprovalStatus: string
+enum ApprovalStatus: string implements PresentsStatus
 {
     case Pending = 'pending';
     case Approved = 'approved';
@@ -33,6 +36,30 @@ enum ApprovalStatus: string
             self::Approved => 'success',
             self::Rejected => 'danger',
             self::Cancelled => 'gray',
+        };
+    }
+
+    /**
+     * Glyphe affiché avec le libellé (docs/ui/02-composants.md §2).
+     * TODO(UI-C4) : glyphe et ton proposés pour Approved, Rejected, Cancelled, absents de la maquette.
+     */
+    public function glyph(): string
+    {
+        return match ($this) {
+            self::Pending => '◷',
+            self::Approved => '●',
+            self::Rejected => '×',
+            self::Cancelled => '×',
+        };
+    }
+
+    public function tone(): Tone
+    {
+        return match ($this) {
+            self::Pending => Tone::Approval,
+            self::Approved => Tone::Success,
+            self::Rejected => Tone::Danger,
+            self::Cancelled => Tone::Neutral,
         };
     }
 }

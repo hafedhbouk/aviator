@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace App\Enums;
 
+use App\Support\Ui\PresentsStatus;
+use App\Support\Ui\Tone;
+
 /**
  * Statut d'un véhicule (B-09, cahier §5.1). Écrit uniquement par
  * App\Domain\Fleet\VehicleStatusService (lot L5) ; « retired » est définitif.
  */
-enum VehicleStatus: string
+enum VehicleStatus: string implements PresentsStatus
 {
     case Available = 'available';
     case Reserved = 'reserved';
@@ -38,6 +41,33 @@ enum VehicleStatus: string
             self::Maintenance => 'warning',
             self::Unavailable => 'danger',
             self::Retired => 'gray',
+        };
+    }
+
+    /**
+     * Glyphe affiché avec le libellé (docs/ui/02-composants.md §2).
+     */
+    public function glyph(): string
+    {
+        return match ($this) {
+            self::Available => '●',
+            self::Reserved => '◆',
+            self::Rented => '▶',
+            self::Maintenance => '▲',
+            self::Unavailable => '■',
+            self::Retired => '×',
+        };
+    }
+
+    public function tone(): Tone
+    {
+        return match ($this) {
+            self::Available => Tone::Success,
+            self::Reserved => Tone::Info,
+            self::Rented => Tone::Brand,
+            self::Maintenance => Tone::Warning,
+            self::Unavailable => Tone::Danger,
+            self::Retired => Tone::Neutral,
         };
     }
 }
