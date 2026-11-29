@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Filament\Navigation;
 
 use App\Filament\Pages\DailyMovements;
+use App\Filament\Pages\Dashboard;
 use App\Filament\Pages\Planning;
 use App\Filament\Pages\SwitchAgency;
 use App\Filament\Resources\ApprovalRequests\ApprovalRequestResource;
@@ -16,7 +17,6 @@ use App\Models\User;
 use App\Support\Agency\CurrentAgency;
 use App\Support\Authorization\Role;
 use App\Support\Ui\AgencyColor;
-use Filament\Pages\Dashboard;
 use Filament\Support\Icons\Heroicon;
 
 /**

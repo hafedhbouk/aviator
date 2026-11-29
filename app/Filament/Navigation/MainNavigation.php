@@ -6,6 +6,7 @@ namespace App\Filament\Navigation;
 
 use App\Filament\Clusters\SettingsCluster;
 use App\Filament\Pages\DailyMovements;
+use App\Filament\Pages\Dashboard;
 use App\Filament\Pages\Planning;
 use App\Filament\Resources\ActivityLogs\ActivityLogResource;
 use App\Filament\Resources\ApprovalRequests\ApprovalRequestResource;
@@ -22,7 +23,6 @@ use App\Support\Authorization\Role;
 use Filament\Navigation\NavigationBuilder;
 use Filament\Navigation\NavigationGroup;
 use Filament\Navigation\NavigationItem;
-use Filament\Pages\Dashboard;
 use Filament\Pages\Page;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\HtmlString;

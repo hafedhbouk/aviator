@@ -180,6 +180,48 @@ input.fi-input,
     }
 }
 
+/* Navigation des sections (BO-Parametres) : carte blanche, section active lagon-50,
+   référence du module A en muted (badge de la section). */
+.fi-page-sub-navigation-sidebar-ctn {
+    @apply w-70 shrink-0 rounded-lg border border-line bg-surface p-2;
+}
+
+.fi-page-sub-navigation-sidebar {
+    @apply gap-y-1;
+
+    & .fi-sidebar-item-btn {
+        @apply min-h-11 justify-start rounded-md px-3;
+
+        & > .fi-icon {
+            @apply hidden;
+        }
+    }
+
+    & .fi-sidebar-item-label {
+        @apply text-body font-normal text-ink;
+    }
+
+    & .fi-sidebar-item.fi-sidebar-item-has-url > .fi-sidebar-item-btn {
+        @apply hover:bg-bg;
+    }
+
+    & .fi-sidebar-item.fi-active > .fi-sidebar-item-btn {
+        @apply bg-lagon-50;
+
+        & > .fi-sidebar-item-label {
+            @apply font-semibold text-lagon-700;
+        }
+    }
+
+    & .fi-sidebar-item-badge-ctn .fi-badge {
+        @apply bg-transparent px-0 text-caption font-normal text-muted ring-0;
+    }
+
+    & .fi-sidebar-group-label {
+        @apply text-caption font-semibold tracking-[0.08em] text-muted uppercase;
+    }
+}
+
 /* ==========================================================================
    Coques du back-office (03-navigation §1, 06-responsive §1)
    Ordinateur ≥ 1 280 px : menu latéral 248 px · tablette 768 à 1 279 px : rail 88 px ·
@@ -212,32 +254,32 @@ html.fi {
     @apply hidden;
 }
 
-.fi-sidebar-nav {
+.fi-main-sidebar .fi-sidebar-nav {
     @apply gap-y-3 px-3 py-3;
 }
 
-.fi-sidebar-nav-groups {
+.fi-main-sidebar .fi-sidebar-nav-groups {
     @apply mx-0 gap-y-3;
 }
 
-.fi-sidebar-group {
+.fi-main-sidebar .fi-sidebar-group {
     @apply gap-y-0.5;
 }
 
-.fi-sidebar-group-btn {
+.fi-main-sidebar .fi-sidebar-group-btn {
     @apply px-2.5 pt-0 pb-1;
 }
 
 /* Titres de section en capitales (01-fondations §2 : 12 à 13 px, espacement 0,08 em). */
-.fi-sidebar-group-label {
+.fi-main-sidebar .fi-sidebar-group-label {
     @apply text-caption font-semibold tracking-[0.08em] text-nav-section uppercase;
 }
 
-.fi-sidebar-group-items {
+.fi-main-sidebar .fi-sidebar-group-items {
     @apply gap-y-0.5;
 }
 
-.fi-sidebar-item-btn {
+.fi-main-sidebar .fi-sidebar-item-btn {
     @apply h-9 justify-start gap-2.5 rounded-md px-2.5 py-0;
 
     & > .fi-icon {
@@ -245,15 +287,15 @@ html.fi {
     }
 }
 
-.fi-sidebar-item-label {
+.fi-main-sidebar .fi-sidebar-item-label {
     @apply text-body font-normal text-nav-ink;
 }
 
-.fi-sidebar-item.fi-sidebar-item-has-url > .fi-sidebar-item-btn {
+.fi-main-sidebar .fi-sidebar-item.fi-sidebar-item-has-url > .fi-sidebar-item-btn {
     @apply hover:bg-nav-divider focus-visible:bg-nav-divider;
 }
 
-.fi-sidebar-item.fi-active > .fi-sidebar-item-btn {
+.fi-main-sidebar .fi-sidebar-item.fi-active > .fi-sidebar-item-btn {
     @apply bg-lagon hover:bg-lagon;
 
     & > .fi-icon,
@@ -263,13 +305,13 @@ html.fi {
 }
 
 /* Compteur : violet pour les approbations, texte blanc. */
-.fi-sidebar-item-badge-ctn .fi-badge {
+.fi-main-sidebar .fi-sidebar-item-badge-ctn .fi-badge {
     @apply rounded-pill;
 }
 
 /* Ordinateur : menu sans icônes, comme la maquette. */
 @media (min-width: 1280px) {
-    .fi-sidebar-item-btn > .fi-icon {
+    .fi-main-sidebar .fi-sidebar-item-btn > .fi-icon {
         @apply hidden;
     }
 }
@@ -331,28 +373,28 @@ html.fi {
         @apply h-10 w-20 object-cover;
     }
 
-    .fi-sidebar-nav {
+    .fi-main-sidebar .fi-sidebar-nav {
         @apply px-1.5;
     }
 
-    .fi-sidebar-group-btn {
+    .fi-main-sidebar .fi-sidebar-group-btn {
         @apply hidden;
     }
 
-    .fi-sidebar-nav-groups,
-    .fi-sidebar-nav {
+    .fi-main-sidebar .fi-sidebar-nav-groups,
+    .fi-main-sidebar .fi-sidebar-nav {
         @apply gap-y-0.5;
     }
 
-    .fi-sidebar-item-btn {
+    .fi-main-sidebar .fi-sidebar-item-btn {
         @apply relative h-14 w-full flex-col justify-center gap-1 rounded-lg px-1;
     }
 
-    .fi-sidebar-item-label {
+    .fi-main-sidebar .fi-sidebar-item-label {
         @apply flex-none text-center text-caption leading-tight whitespace-normal;
     }
 
-    .fi-sidebar-item-badge-ctn {
+    .fi-main-sidebar .fi-sidebar-item-badge-ctn {
         @apply absolute end-1 top-1;
     }
 }
