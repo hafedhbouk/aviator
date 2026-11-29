@@ -40,6 +40,20 @@ Le détail complet est dans la skill **`aviator-laravel`** : charge-la pour tout
 - Notifications : **push uniquement** (Web Push + `database`), sans donnée sensible dans le texte ; e-mail seulement pour la sécurité des comptes.
 - Code en anglais ; interface, messages et documentation en français.
 
+## Interface (Aviator)
+
+- Référence UI : `docs/ui/` (README, `01` à `06`, fiches `ecrans/`, captures `captures/<ID>.png`, tokens `tokens/`, code des maquettes `reference/maquettes/`). Lire `01` à `06` avant toute vue, puis la fiche de l'écran ; état des lieux et décisions : `docs/ui/ecarts-phases-2-6.md`.
+- Avant de coder un écran, ouvrir sa capture et reproduire la disposition ; après, comparer le rendu à la capture.
+- Valeur absente des textes (marge, largeur, ordre) : la lire dans `reference/maquettes/<ID>.dc.html`, sans copier ce code.
+- Aucune couleur, taille, rayon ou ombre en dur : uniquement les tokens (`resources/css/aviator-theme.css`, copie exacte de `docs/ui/tokens/aviator-theme.css`, vérifiée par `tests/Feature/Ui/ThemeTest.php`).
+- Composants : réutiliser `x-av.*` (`resources/views/components/av/`) ; habiller Filament plutôt que recréer.
+- Statuts : enums PHP exposant `label()`, `glyph()`, `tone()` ; affichage par `<x-av.badge>`, toujours glyphe + libellé.
+- Menus : ordre et libellés de `docs/ui/03-navigation.md` §2, dans `App\Filament\Navigation\MainNavigation` ; entrée non autorisée = absente ET protégée par policy.
+- Montants : `DECIMAL(15,3)`, affichés « 1 250,500 DT » par un helper unique ; chiffres tabulaires.
+- Aucune disponibilité ni aucun prix calculé dans une vue : services métier côté serveur (RG-01, RG-02, RG-18).
+- Ne pas implémenter les contrôles « Démo » ou « Démonstration » des maquettes.
+- Points ouverts (Q…, P…, C…) : comportement de la maquette derrière un paramètre isolé + `TODO(…)` ; ne rien inventer.
+
 ## Interdits
 
 - Toute action sur les serveurs de recette ou de production : prépare les commandes, le responsable technique les exécute.

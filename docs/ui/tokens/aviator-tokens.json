@@ -1,0 +1,340 @@
+{
+  "color": {
+    "marine": "#12304F",
+    "marine-900": "#0C2238",
+    "lagon": "#0B7A84",
+    "lagon-700": "#075F67",
+    "lagon-50": "#E6F4F5",
+    "cuivre": "#C68A70",
+    "cuivre-50": "#F4E9E3",
+    "cuivre-700": "#5E3320",
+    "ink": "#1A2733",
+    "ink-700": "#3E4B57",
+    "muted": "#56636E",
+    "subtle": "#6B7680",
+    "line": "#DDE3E6",
+    "line-strong": "#C9D2D7",
+    "line-soft": "#EEF1F2",
+    "bg": "#F3F5F6",
+    "bg-client": "#F6F7F8",
+    "surface": "#FFFFFF",
+    "disabled": "#E4E8EB",
+    "nav-ink": "#D5E1EC",
+    "success": "#157F4A",
+    "success-50": "#E8F6EE",
+    "success-700": "#11663B",
+    "warning": "#B45309",
+    "warning-50": "#FEF3E2",
+    "warning-700": "#8A4006",
+    "danger": "#C2261F",
+    "danger-50": "#FDECEC",
+    "danger-700": "#9B1C17",
+    "approval": "#6D3FC0",
+    "approval-50": "#F1ECFB",
+    "approval-700": "#5A2FA6",
+    "neutral": "#8A929E",
+    "neutral-50": "#F0F2F5",
+    "neutral-700": "#3A4350",
+    "info": "#0B7A84",
+    "info-50": "#E6F4F5",
+    "info-700": "#075F67",
+    "agency-djerba": "#00949E",
+    "agency-sfax": "#C0683A",
+    "agency-sousse": "#2F5FD0",
+    "agency-tunis": "#B4457A",
+    "nav-section": "#8FA6BD",
+    "nav-divider": "#1C3754",
+    "on-marine": "#C9D6E2",
+    "on-marine-strong": "#D5E4EE",
+    "row-selected": "#F3FAFA",
+    "row-late": "#FFF7F7",
+    "todo-bg": "#FFF8EE",
+    "todo-line": "#E9B36A",
+    "dropzone-bg": "#F8FAFA",
+    "dropzone-line": "#9FB3BE",
+    "table-head-soft": "#FAFBFC",
+    "icon-off": "#8A949C",
+    "success-200": "#B8E0C9",
+    "info-200": "#B5DDE0",
+    "warning-200": "#F3C98B",
+    "danger-200": "#F2C4C1",
+    "approval-200": "#D6C8F2",
+    "cuivre-200": "#E2B8A4",
+    "marine-50": "#E7EBF0",
+    "chart-positive": "#0B7A84",
+    "chart-negative": "#A35A3C",
+    "chart-track": "#E4EAED",
+    "chart-grid": "#EEF1F2"
+  },
+  "font": {
+    "display": "\"Manrope\", \"Inter\", ui-sans-serif, system-ui, sans-serif",
+    "sans": "\"Inter\", ui-sans-serif, system-ui, sans-serif"
+  },
+  "text": {
+    "display": {
+      "fontSize": "32px",
+      "lineHeight": "40px"
+    },
+    "title-1": {
+      "fontSize": "26px",
+      "lineHeight": "34px"
+    },
+    "title-2": {
+      "fontSize": "20px",
+      "lineHeight": "28px"
+    },
+    "title-3": {
+      "fontSize": "16px",
+      "lineHeight": "24px"
+    },
+    "body": {
+      "fontSize": "14px",
+      "lineHeight": "22px"
+    },
+    "label": {
+      "fontSize": "13px",
+      "lineHeight": "18px"
+    },
+    "caption": {
+      "fontSize": "12px",
+      "lineHeight": "16px"
+    },
+    "amount": {
+      "fontSize": "15px",
+      "lineHeight": "22px"
+    },
+    "kpi": {
+      "fontSize": "28px",
+      "lineHeight": "34px"
+    },
+    "input": {
+      "fontSize": "16px",
+      "lineHeight": "24px"
+    }
+  },
+  "radius": {
+    "sm": "4px",
+    "md": "6px",
+    "lg": "8px",
+    "xl": "12px",
+    "pill": "999px"
+  },
+  "shadow": {
+    "sm": "0 1px 2px rgba(18, 48, 79, 0.06)",
+    "md": "0 4px 12px rgba(18, 48, 79, 0.10)",
+    "lg": "0 12px 32px rgba(18, 48, 79, 0.16)"
+  },
+  "breakpoint": {
+    "md": "768px",
+    "xl": "1280px"
+  },
+  "_meta": {
+    "name": "Aviator Rent Car",
+    "version": "1.0",
+    "validated": "2026-11-28",
+    "source": "docs/ui/01-fondations.md"
+  },
+  "status": {
+    "vehicle": {
+      "available": [
+        "Disponible",
+        "●",
+        "success"
+      ],
+      "reserved": [
+        "Réservé",
+        "◆",
+        "info"
+      ],
+      "rented": [
+        "Loué",
+        "▶",
+        "brand"
+      ],
+      "maintenance": [
+        "En maintenance",
+        "▲",
+        "warning"
+      ],
+      "unavailable": [
+        "Indisponible",
+        "■",
+        "danger"
+      ],
+      "retired": [
+        "Sorti du parc",
+        "×",
+        "neutral"
+      ]
+    },
+    "reservation": {
+      "draft": [
+        "Brouillon",
+        "○",
+        "neutral"
+      ],
+      "confirmed": [
+        "Confirmée",
+        "●",
+        "success"
+      ],
+      "converted": [
+        "Convertie en contrat",
+        "→",
+        "info"
+      ],
+      "expired": [
+        "Expirée",
+        "◌",
+        "warning"
+      ],
+      "cancelled": [
+        "Annulée",
+        "×",
+        "danger"
+      ]
+    },
+    "contract": {
+      "ongoing": [
+        "En cours",
+        "▶",
+        "brand"
+      ],
+      "late": [
+        "Retour en retard",
+        "!",
+        "danger"
+      ],
+      "closed": [
+        "Clôturé",
+        "▣",
+        "neutral"
+      ],
+      "pending_discount": [
+        "Remise à approuver",
+        "◷",
+        "approval"
+      ]
+    },
+    "invoice": {
+      "draft": [
+        "Brouillon",
+        "○",
+        "neutral"
+      ],
+      "validated": [
+        "Validée",
+        "▣",
+        "brand"
+      ],
+      "partially_paid": [
+        "Partiellement payée",
+        "◐",
+        "warning"
+      ],
+      "paid": [
+        "Payée",
+        "●",
+        "success"
+      ],
+      "overdue_30": [
+        "Impayée > 30 j",
+        "!",
+        "danger"
+      ],
+      "credit_note": [
+        "Avoir",
+        "↺",
+        "info"
+      ]
+    },
+    "deposit": {
+      "received": [
+        "Reçue",
+        "◆",
+        "info"
+      ],
+      "to_return": [
+        "À restituer",
+        "▲",
+        "warning"
+      ],
+      "returned": [
+        "Restituée",
+        "●",
+        "success"
+      ],
+      "partially_offset": [
+        "Partiellement compensée",
+        "◐",
+        "neutral"
+      ],
+      "withholding_pending": [
+        "Retenue à approuver",
+        "◷",
+        "approval"
+      ]
+    },
+    "recommendation": {
+      "recommended": [
+        "Recommandé",
+        "★",
+        "success"
+      ],
+      "standard": [
+        "Standard",
+        "○",
+        "neutral"
+      ],
+      "watch": [
+        "Vigilance",
+        "▲",
+        "warning"
+      ],
+      "blacklist": [
+        "Liste noire",
+        "■",
+        "dark"
+      ],
+      "blacklist_proposed": [
+        "Liste noire proposée",
+        "◷",
+        "approval"
+      ]
+    }
+  },
+  "status_tones": {
+    "success": [
+      "success-50",
+      "success-700"
+    ],
+    "info": [
+      "info-50",
+      "info-700"
+    ],
+    "brand": [
+      "marine",
+      "surface"
+    ],
+    "warning": [
+      "warning-50",
+      "warning-700"
+    ],
+    "danger": [
+      "danger-50",
+      "danger-700"
+    ],
+    "approval": [
+      "approval-50",
+      "approval-700"
+    ],
+    "neutral": [
+      "neutral-50",
+      "neutral-700"
+    ],
+    "dark": [
+      "ink",
+      "surface"
+    ]
+  }
+}
