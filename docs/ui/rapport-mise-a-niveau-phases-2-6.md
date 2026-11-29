@@ -1,0 +1,86 @@
+# Rapport · Mise à niveau de l'interface des phases 2 à 6
+
+Branche `ui/mise-a-niveau-phases-2-6` (depuis `main`, `363600d`). État au 29/11/2026 : **rapport d'étape**. Les fondations, les coques, les listes et une partie des écrans sont livrés ; plusieurs écrans restent à refaire (§3). Ce document sera complété à la fin du lot.
+
+Référence : `docs/ui/ecarts-phases-2-6.md` (état des lieux, contradictions C1 à C27, découpage). Décision budgétaire (Hafedh, 29/11/2026) : les 42 j restants vont sur un avenant, sur la marge du lot 1 (`docs/projet.md`).
+
+## 1. Contrôles
+
+- `composer check` (Pint, Larastan, Pest sur MariaDB, `composer audit`, `npm run build`) exécuté avant chaque commit ; dernier résultat cité dans le compte rendu de chaque lot.
+- Rendu comparé aux captures à 1 440 px, 1 024 ou 768 px et 390 px avec des comptes de recette visuelle **locaux** (`qa.ui.*@aviator.test`, base de développement uniquement, autorisés par Hafedh).
+- **Non encore fait** : contrôle automatique axe, navigation complète au clavier écran par écran, quatre parcours manuels de la vérification finale (lot UI-5).
+
+## 2. Écrans traités et état
+
+| Écran | Maquette | État | Commentaire |
+| --- | --- | --- | --- |
+| Thème, polices, logo | DS-Fondations | Conforme | Tokens lus dans la copie exacte de `docs/ui/tokens/aviator-theme.css` (test) ; Inter et Manrope en WOFF2 dans le dépôt ; logo sur `marine-900` ; mode sombre désactivé |
+| Coques (menu, rail, onglets, en-tête) | DS-Navigation, 03-navigation | Conforme avec écarts | Menu normatif par profil (test sur le rendu) ; rail 88 px avec libellés courts ; barre d'onglets et « Plus » ; agence affichée et « + Nouvelle réservation ». Écarts : fil d'Ariane dans l'en-tête de page et non dans la barre du haut ; recherche Ctrl K absente (C27) ; tailles 11 et 10 px du menu ramenées à 12 px (pas de token) ; rail du super admin défilant (12 entrées, seul le rail de l'agence est dessiné) |
+| Connexion, 2FA, réinitialisation | Non maquetté | Conforme | Logo sur bandeau `marine-900`, carte, bouton `lagon` |
+| Accès non autorisé | `x-av.state forbidden` | Conforme | Sans annonce de journalisation (C14) |
+| Profil utilisateur | Non maquetté | Habillé | Composants Filament habillés ; préférences de notification en phase 9 |
+| Paramétrage | BO-Parametres | À ajuster | Une entrée de menu, sections à gauche avec référence A-0x, message de la maquette. Écarts : grilles en liste par tranches et non en matrice (C10) ; agences en tableau et non en cartes ; titre de page = section (la maquette garde « Paramétrage ») |
+| Aujourd'hui | BO-Dashboard-Agence, R-Agence-Tablette | Conforme avec écarts | Titre du jour et horaires, bandeau de retard, tuiles, départs et retours avec action de ligne, cartes, disponibilité ailleurs ; tuiles-filtres et liste unique sur tablette et smartphone. Écarts : « Activité de l'agence » (phase 9, C5) ; grille « Véhicules de l'agence » de la tablette non faite ; « Appeler le client » non ajouté (Q4) |
+| Tableau de bord SA | BO-Dashboard-SA | Partiel | File d'approbations (refus motivé, approbation par le domaine, toast), « Retards et échéances ». Tuiles et graphiques : phase 9 (C5) |
+| Tableau de bord AS | BO-Dashboard-Admin | Partiel | « Loyers de leasing du mois », « Impayés à relancer », « Retards et échéances » ; carte des exports : phase 8 |
+| Véhicules (liste) | BO-Parc-Liste | Conforme avec écarts | Pastilles à compteurs, vignette, statut, échéances d'assurance et de visite ; colonnes réduites sur tablette et smartphone. Écarts : colonne Financement, filtres Financement et Échéances, « Exporter » (C7) |
+| Réservations (liste) | BO-Resa-Liste | À ajuster | Pastilles, vignette ou catégorie, période sur deux lignes, statut. Reste : tuiles, précision sous le statut, badge de recommandation, cartes du smartphone |
+| Contrats (liste) | BO-Contrat-Liste | Conforme avec écarts | Pastilles dont « Retour en retard », action de ligne, ligne en retard en `row-late` |
+| Factures (liste) | BO-Factures | À ajuster | Statut unique (C4), pastilles de la maquette, « Journal de caisse ». Reste : tuiles, barre d'ancienneté (C29), colonnes Contrat, HT, TTC, Payé |
+| Cautions, encaissements, demandes (listes) | BO-Cautions | À ajuster | Statut en pastille ; « Retenue à approuver » dérivé. Reste : tuiles, pastilles |
+| État des lieux | BO-EDL-Tablette | Conforme avec écarts | Plein écran sans menu, sections numérotées, jauge `radiogroup` de 48 px, schéma, photos, signature, bouton final. Écarts : 9 niveaux de carburant (C16), signature du client seule (C17), tuiles photo par angle non faites |
+| Contrat (fiche) | BO-Contrat-Detail | À ajuster | Actions fréquentes au premier niveau, autres dans « Plus d'actions ». Reste : cartes Véhicule, Conditions, État des lieux, Documents (`x-av.doc-link`), Historique |
+
+## 3. Écrans restant à faire dans ce lot
+
+| Écran | Maquette | Charge estimée |
+| --- | --- | --- |
+| Fiche véhicule (onglets, bandeau), formulaire (sections numérotées, sommaire), leasing | BO-Vehicule-Fiche, -Mobile, BO-Vehicule-Form, BO-Leasing | 3,5 j |
+| Planning (frise 14 jours, légende, encart à affecter, vues mobiles) | BO-Planning, R-Planning-Mobile | 3 j |
+| Nouvelle réservation (page unique, estimation collante) et fiche de réservation | BO-Resa-Creation, BO-Resa-Detail | 4 j |
+| Assistant de contrat en 7 étapes (C15) | BO-Contrat-Wizard, R-Contrat-Mobile | 5 j |
+| Restitution (comparaison, frais, caution, bouton unique, C19) | BO-Restitution, R-Restitution-Mobile | 3 j |
+| Fiche de facture (aperçu A4, règlement), avoir (C22) | BO-Facture-Detail, BO-Avoir | 3,5 j |
+| Caisse du jour, fiche de caution | BO-Caisse, BO-Caution-Detail | 4 j |
+| Vérification finale (clavier, axe, quatre parcours, captures), rapport final | — | 2,5 j |
+| **Total restant** | | **28,5 j** |
+
+## 4. Tests adaptés (affichage ou libellé seulement)
+
+| Test | Adaptation | Raison |
+| --- | --- | --- |
+| `tests/Unit/Support/MoneyTest.php` | Montant négatif attendu avec « − » au lieu de « - » | Signe moins de la maquette (04-tableaux-graphiques §1) |
+| `tests/Feature/Billing/CashSessionTest.php` | Message d'écart attendu avec « − » | Même raison (le message utilise `Money::format()`) |
+| `tests/Feature/Setup/SettingsPagesTest.php` | Notification « Modifications enregistrées et inscrites au journal d'audit. » | Libellé de la maquette ; journalisation déjà vérifiée par ce test |
+| `tests/Feature/Setup/CompanyProfileTest.php` | Même notification | Libellé de la maquette ; journalisation vérifiée par ce test |
+
+Aucun autre test existant n'a été modifié. Nouveaux tests : `tests/Feature/Ui/` (thème, navigation, composants, format et états, « Aujourd'hui », file d'approbations, listes).
+
+## 5. Contradictions et points à trancher
+
+Les contradictions C1 à C27 de l'état des lieux restent ouvertes avec leur proposition par défaut appliquée. Compléments constatés pendant le lot :
+
+| N° | Sujet | Constat | Choix appliqué |
+| --- | --- | --- | --- |
+| C1 | Agence de retour | Le réglage « Restitution dans une autre agence » existe déjà (Q3, désactivé par défaut) | Rien à ajouter : le paramètre décide |
+| C28 | Paramétrage et agence | L'agence ne voit plus « Paramétrage » dans le menu (03-navigation), mais les policies lui ouvrent toujours en lecture les agences, catégories, options et moyens de paiement par l'URL | Policies inchangées (interdit de les modifier dans ce lot) ; à trancher |
+| C29 | Tranches d'ancienneté des impayés | Maquette : < 15 j, 15-30, 30-60, > 60 ; domaine (E-07) : à échoir, 0-30, 31-60, 61-90, > 90 | Tranches du domaine |
+| C30 | Statuts sans équivalent dans la maquette | Réservation « En attente », « Non présenté » ; contrat « Restitué », « Annulé » ; facture « Émise », « Avoir total », « Annulée » ; règlement « Non payée » ; approbation « Approuvée », « Refusée », « Annulée » | Glyphe et ton proposés, marqués `TODO(UI-C4)` dans les enums |
+| C31 | Tokens manquants | 11 px (titres de section, libellés du rail), 10 px (libellés des onglets) | 12 px (`text-caption`) |
+
+## 6. Écrans de la maquette non développés dans ce périmètre
+
+Statistiques des tableaux de bord et « Activité de l'agence » (phase 9) ; carte des exports (phase 8) ; numérotation des factures (écran en phase 9, D27) ; onglets Maintenance et Charges de la fiche véhicule (phases 8 et 9) ; recherche et fiche client, recommandations (phase 7) ; préférences de notification et push (phase 9) ; exports de listes (C7) ; envoi de facture par e-mail (C20).
+
+## 7. Charge
+
+| Lot | Charge estimée |
+| --- | --- |
+| UI-0 à UI-3 (dossier, thème, coques, composants) | 6,75 j |
+| UI-4a socle, UI-4b paramétrage | 2,5 j |
+| UI-4c Aujourd'hui, tableaux de bord, approbations | 3,5 j |
+| Listes (UI-4d à UI-4g) | 2,5 j |
+| État des lieux, fiche du contrat (en-tête) | 1,5 j |
+| **Réalisé** | **16,75 j** |
+| Reste (§3) | 28,5 j |
+| **Projection** | **45,25 j** pour 48,75 j estimés |
