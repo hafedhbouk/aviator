@@ -4,6 +4,7 @@ namespace App\Filament\Resources\ApprovalRequests\Tables;
 
 use App\Enums\ApprovalStatus;
 use App\Enums\ApprovalType;
+use App\Filament\Tables\StatusColumn;
 use App\Models\ApprovalRequest;
 use Filament\Actions\ViewAction;
 use Filament\Tables\Columns\TextColumn;
@@ -29,9 +30,7 @@ class ApprovalRequestsTable
                 TextColumn::make('requester.name')->label('Demandeur'),
                 TextColumn::make('created_at')->label('Demandée')->since()->sortable()
                     ->tooltip(fn (ApprovalRequest $record): string => $record->created_at?->timezone((string) config('app.timezone'))->format('d/m/Y H:i') ?? ''),
-                TextColumn::make('status')->label('État')->badge()
-                    ->formatStateUsing(fn (ApprovalStatus $state): string => $state->label())
-                    ->color(fn (ApprovalStatus $state): string => $state->color()),
+                StatusColumn::make('status', 'État'),
             ])
             ->filters([
                 SelectFilter::make('status')->label('État')

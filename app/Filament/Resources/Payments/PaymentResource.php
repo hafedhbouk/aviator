@@ -9,11 +9,15 @@ use App\Filament\Billing\BillingScreens;
 use App\Filament\Concerns\FrenchTitles;
 use App\Filament\Forms\AmountField;
 use App\Filament\Resources\Payments\Pages\ListPayments;
+use App\Filament\Tables\StatusColumn;
 use App\Models\Agency;
 use App\Models\Invoice;
 use App\Models\Payment;
 use App\Models\User;
 use App\Support\Money\Money;
+use App\Support\Ui\PresentsStatus;
+use App\Support\Ui\StatusDisplay;
+use App\Support\Ui\Tone;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Select;
@@ -75,9 +79,9 @@ class PaymentResource extends Resource
                 TextColumn::make('unallocated')->label('Acompte non imputé')
                     ->state(fn (Payment $record): string => PaymentAllocator::unallocated($record)->format()),
                 TextColumn::make('reference')->label('Référence')->placeholder('—'),
-                TextColumn::make('status')->label('Statut')->badge()
-                    ->formatStateUsing(fn (string $state): string => $state === Payment::CANCELLED ? 'Annulé' : 'Enregistré')
-                    ->color(fn (string $state): string => $state === Payment::CANCELLED ? 'danger' : 'success'),
+                StatusColumn::make('status', 'Statut', fn (Payment $record): PresentsStatus => $record->status === Payment::CANCELLED
+                    ? new StatusDisplay('Annulé', '×', Tone::Danger)
+                    : new StatusDisplay('Enregistré', '●', Tone::Success)),
                 TextColumn::make('agency.name')->label('Agence'),
             ])
             ->filters([

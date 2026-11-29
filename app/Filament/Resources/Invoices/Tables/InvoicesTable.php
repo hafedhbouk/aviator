@@ -7,9 +7,12 @@ use App\Domain\Billing\Payments\UnpaidInvoices;
 use App\Enums\InvoiceStatus;
 use App\Enums\InvoiceType;
 use App\Enums\PaymentStatus;
+use App\Filament\Tables\StatusColumn;
 use App\Models\Agency;
 use App\Models\Invoice;
 use App\Support\Money\Money;
+use App\Support\Ui\PresentsStatus;
+use App\Support\Ui\StatusPresenter;
 use Carbon\CarbonImmutable;
 use Filament\Actions\ViewAction;
 use Filament\Tables\Columns\TextColumn;
@@ -33,23 +36,21 @@ class InvoicesTable
         return $table
             ->modifyQueryUsing(fn ($query) => $query->with(['customer', 'agency']))
             ->defaultSort('id', 'desc')
+            ->defaultPaginationPageOption(25)
             ->columns([
-                TextColumn::make('number')->label('Numéro')->placeholder('Brouillon')->searchable()->sortable(),
-                TextColumn::make('type')->label('Type')->formatStateUsing(fn (InvoiceType $state): string => $state->label()),
+                TextColumn::make('number')->label('N°')->placeholder('Brouillon')->searchable()->sortable()
+                    ->weight('semibold')->color('primary')->extraAttributes(['class' => 'av-tabular']),
+                TextColumn::make('type')->label('Type')->formatStateUsing(fn (InvoiceType $state): string => $state->label())->visibleFrom('xl'),
                 TextColumn::make('customer_name')->label('Client')->state(fn (Invoice $record): string => $record->customer->displayName()),
                 TextColumn::make('validated_at')->label('Date')->formatStateUsing($date)->sortable(),
-                TextColumn::make('total_due_amount')->label('Net à payer')->formatStateUsing($money),
-                TextColumn::make('remaining')->label('Reste dû')
+                TextColumn::make('total_due_amount')->label('Net à payer')->formatStateUsing($money)->alignEnd()->extraAttributes(['class' => 'av-tabular']),
+                TextColumn::make('remaining')->label('Solde')->alignEnd()->extraAttributes(['class' => 'av-tabular'])
                     ->state(fn (Invoice $record): string => InvoiceBalance::canReceive($record) ? InvoiceBalance::remaining($record)->format() : '—'),
-                TextColumn::make('overdue')->label('Ancienneté')
+                TextColumn::make('overdue')->label('Ancienneté')->visibleFrom('xl')
                     ->state(fn (Invoice $record): string => self::age($record)),
-                TextColumn::make('status')->label('Statut')->badge()
-                    ->formatStateUsing(fn (InvoiceStatus $state): string => $state->label())
-                    ->color(fn (InvoiceStatus $state): string => $state->color()),
-                TextColumn::make('payment_status')->label('Paiement')->badge()
-                    ->formatStateUsing(fn (PaymentStatus $state): string => $state->label())
-                    ->color(fn (PaymentStatus $state): string => $state->color()),
-                TextColumn::make('agency.name')->label('Agence'),
+                // Un seul statut affiché : document et règlement combinés (C4).
+                StatusColumn::make('status', 'Statut', fn (Invoice $record): PresentsStatus => StatusPresenter::invoice($record)),
+                TextColumn::make('agency.name')->label('Agence')->visibleFrom('xl'),
             ])
             ->filters([
                 Filter::make('unpaid')->label('Impayées (reste dû)')
@@ -67,7 +68,7 @@ class InvoicesTable
                     ->options(fn (): array => Agency::query()->orderBy('name')->pluck('name', 'id')->all()),
             ])
             ->recordActions([
-                ViewAction::make(),
+                ViewAction::make()->iconButton(),
             ])
             ->toolbarActions([]);
     }

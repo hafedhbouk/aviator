@@ -27,6 +27,11 @@
     @apply font-display text-title-1 font-bold text-marine;
 }
 
+/* Sous-titre de page : texte courant muted (maquettes). */
+.fi-header-subheading {
+    @apply mt-1 max-w-none text-body text-muted;
+}
+
 h2.fi-section-header-heading {
     @apply text-title-3 font-semibold text-ink;
 }

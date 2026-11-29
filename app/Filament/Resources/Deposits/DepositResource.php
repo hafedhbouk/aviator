@@ -5,9 +5,12 @@ namespace App\Filament\Resources\Deposits;
 use App\Filament\Concerns\FrenchTitles;
 use App\Filament\Resources\Contracts\ContractResource;
 use App\Filament\Resources\Deposits\Pages\ListDeposits;
+use App\Filament\Tables\StatusColumn;
 use App\Models\Agency;
 use App\Models\Deposit;
 use App\Support\Money\Money;
+use App\Support\Ui\PresentsStatus;
+use App\Support\Ui\StatusPresenter;
 use BackedEnum;
 use Carbon\CarbonImmutable;
 use Filament\Actions\Action;
@@ -71,7 +74,7 @@ class DepositResource extends Resource
                 TextColumn::make('refunded_amount')->label('Restituée')->formatStateUsing($money),
                 TextColumn::make('retained_amount')->label('Retenue')->formatStateUsing($money),
                 TextColumn::make('remaining')->label('Reste')->state(fn (Deposit $record): string => $record->remaining()->format()),
-                TextColumn::make('status')->label('État')->badge()->state(fn (Deposit $record): string => $record->status()->label()),
+                StatusColumn::make('status', 'État', fn (Deposit $record): PresentsStatus => StatusPresenter::deposit($record)),
                 TextColumn::make('agency.name')->label('Agence'),
             ])
             ->filters([
