@@ -15,6 +15,7 @@ use App\Enums\ContractStatus;
 use App\Enums\DamageDocumentKind;
 use App\Enums\InspectionType;
 use App\Filament\Forms\AmountField;
+use App\Filament\Resources\Contracts\ContractBillingActions;
 use App\Filament\Resources\Contracts\ContractResource;
 use App\Filament\Resources\Reservations\ReservationScreens;
 use App\Models\Contract;
@@ -41,9 +42,9 @@ use Filament\Support\Icons\Heroicon;
 use InvalidArgumentException;
 
 /**
- * Fiche d'un contrat et ses actions selon le statut et les droits (RG-13). Lot L2 :
- * annulation d'un brouillon ; départ, prolongation, retour et clôture arrivent avec les
- * lots suivants.
+ * Fiche d'un contrat et ses actions selon le statut et les droits (RG-13) : départ,
+ * prolongation, retour, clôture, avenant, annulation d'un brouillon ; facturation et
+ * caution (phase 6, ContractBillingActions), étapes 5 à 8 du retour (P4).
  */
 class ViewContract extends ViewRecord
 {
@@ -195,6 +196,7 @@ class ViewContract extends ViewRecord
                         }
                     }, 'Pièce ajoutée au dossier de dommage.');
                 }),
+            ...ContractBillingActions::make(),
             Action::make('close')
                 ->label('Clôturer')
                 ->icon(Heroicon::OutlinedLockClosed)

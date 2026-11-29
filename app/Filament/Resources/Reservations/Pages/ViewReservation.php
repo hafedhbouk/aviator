@@ -5,18 +5,24 @@ namespace App\Filament\Resources\Reservations\Pages;
 use App\Domain\Availability\Actions\AssignVehicle;
 use App\Domain\Availability\Actions\CloseReservation;
 use App\Domain\Availability\Actions\SaveReservation;
+use App\Domain\Billing\Payments\RecordPayment;
 use App\Domain\Rental\Actions\OpenContract;
 use App\Enums\ReservationStatus;
+use App\Filament\Billing\BillingScreens;
+use App\Filament\Forms\AmountField;
 use App\Filament\Resources\Contracts\ContractResource;
 use App\Filament\Resources\Reservations\ReservationResource;
 use App\Filament\Resources\Reservations\ReservationScreens;
 use App\Models\Contract;
+use App\Models\Payment;
+use App\Models\PaymentMethod;
 use App\Models\Reservation;
 use App\Models\User;
 use Filament\Actions\Action;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ViewRecord;
 use Filament\Support\Icons\Heroicon;
@@ -38,6 +44,26 @@ class ViewReservation extends ViewRecord
             && (auth()->user()?->can('update', $record) ?? false);
 
         return [
+            // Acompte à la réservation (C-10, D37, Q40) : encaissement rattaché, sans document fiscal.
+            Action::make('deposit')
+                ->label('Acompte')
+                ->icon(Heroicon::OutlinedBanknotes)
+                ->color('gray')
+                ->visible(fn (Reservation $record): bool => in_array($record->status, [ReservationStatus::Pending, ReservationStatus::Confirmed], true)
+                    && (auth()->user()?->can('create', [Payment::class, $record->agency_id]) ?? false))
+                ->schema([
+                    Select::make('payment_method_id')->label('Mode')->required()
+                        ->options(fn (): array => PaymentMethod::query()->where('is_active', true)->orderBy('name')->pluck('name', 'id')->all()),
+                    AmountField::make('amount')->label('Montant de l’acompte')->required(),
+                    TextInput::make('reference')->label('Référence (chèque, virement, autorisation)')->maxLength(64),
+                    TextInput::make('bank_name')->label('Banque (chèque, virement)')->maxLength(120),
+                ])
+                ->modalDescription('Acompte non imputé, rattaché à la réservation, puis imputé sur la facture du contrat. Aucun document fiscal n’est émis (Q40).')
+                ->action(function (Reservation $record, array $data): void {
+                    BillingScreens::perform(fn (User $actor) => app(RecordPayment::class)->handle([
+                        ...$data, 'agency_id' => $record->agency_id, 'customer_id' => $record->customer_id, 'reservation_id' => $record->id,
+                    ], $actor), 'Acompte enregistré.');
+                }),
             Action::make('openContract')
                 ->label('Créer le contrat')
                 ->icon(Heroicon::OutlinedDocumentText)
