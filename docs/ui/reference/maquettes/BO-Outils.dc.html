@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Aviator — Import et sauvegarde</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Manrope:wght@600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#075F67}a:hover{color:#12304F}
+</style>
+</helmet>
+<div style="display: flex; flex-wrap: wrap; align-items: stretch; background: #F3F5F6; font-family: Inter, system-ui, sans-serif; color: #1A2733; min-height: 1500px">
+
+  <nav aria-label="Menu principal" style="flex: 1 1 248px; background: #0C2238; display: flex; flex-direction: column">
+    <div style="background: #0C2238; padding: 8px 16px; border-bottom: 1px solid #1C3754"><img src="/_blob/52e40b95a7f61b34e7a7c6b8720a177b" alt="Aviator Rent Car" style="width: 216px; height: 84px; object-fit: cover; display: block"></div>
+    <div style="padding: 12px; display: flex; flex-direction: column; gap: 14px">
+      <sc-for list="{{ nav }}" as="g" hint-placeholder-count="5">
+        <div style="display: flex; flex-direction: column; gap: 2px">
+          <span style="font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #8FA6BD; padding: 0 10px 4px">{{ g.title }}</span>
+          <sc-for list="{{ g.items }}" as="it" hint-placeholder-count="3">
+            <a href="{{ it.href }}" style="display: flex; align-items: center; gap: 10px; font-size: 14px; height: 36px; padding: 0 10px; border-radius: 6px; background: {{ it.bg }}; color: {{ it.ink }}; font-weight: {{ it.fw }}; text-decoration: none"><span style="flex-grow: 1">{{ it.label }}</span><sc-if value="{{ it.hasCount }}" hint-placeholder-val="{{ false }}"><span style="font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 999px; background: #6D3FC0; color: #FFFFFF">{{ it.count }}</span></sc-if></a>
+          </sc-for>
+        </div>
+      </sc-for>
+    </div>
+  </nav>
+
+  <div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+    <header style="min-height: 60px; background: #FFFFFF; border-bottom: 1px solid #DDE3E6; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 10px 24px; box-sizing: border-box">
+      <div style="font-size: 13px; color: #56636E">Administration › <strong style="color: #1A2733">Import et sauvegarde</strong></div>
+      <div style="margin-left: auto; flex: 0 1 300px; height: 36px; display: flex; align-items: center; padding: 0 12px; border-radius: 6px; border: 1px solid #C9D2D7; font-size: 13px; color: #56636E">Client, véhicule, n° de document</div>
+      <button type="button" style="font-family: inherit; height: 36px; padding: 0 12px; border-radius: 6px; border: 1px solid #C9D2D7; background: #FFFFFF; font-size: 13px; font-weight: 600; color: #1A2733">Toutes agences ▾</button>
+      <span style="width: 34px; height: 34px; border-radius: 50%; background: #12304F; color: #FFFFFF; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center">SA</span>
+    </header>
+
+    <main style="padding: 28px 32px 48px; display: flex; flex-direction: column; gap: 20px; max-width: 1600px; box-sizing: border-box; width: 100%">
+      <div style="display: flex; flex-direction: column; gap: 4px">
+        <h1 style="margin: 0; font-family: Manrope, Inter, sans-serif; font-size: 28px; line-height: 36px; font-weight: 700; color: #12304F">Import et sauvegarde</h1>
+        <span style="font-size: 14px; color: #56636E">Reprise des données existantes (J-07, K-06) et sauvegardes (J-08)</span>
+      </div>
+
+      <section aria-labelledby="imp" style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 8px; overflow: hidden">
+        <div style="padding: 16px 20px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px">
+          <h2 id="imp" style="margin: 0; font-size: 16px; font-weight: 600">Import des clients depuis Excel</h2>
+          <div style="display: flex; gap: 6px; align-items: center">
+            <sc-for list="{{ steps }}" as="s" hint-placeholder-count="4"><span style="font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: {{ s.bg }}; color: {{ s.ink }}">{{ s.label }}</span></sc-for>
+          </div>
+        </div>
+        <div style="padding: 0 20px 20px; display: flex; flex-direction: column; gap: 14px">
+          <div style="display: flex; flex-wrap: wrap; gap: 14px; align-items: center; padding: 14px; border-radius: 8px; border: 1px solid #DDE3E6">
+            <span style="font-size: 11px; font-weight: 700; color: #11663B; border: 1px solid #B8E0C9; border-radius: 4px; padding: 2px 6px">XLSX</span>
+            <div style="flex: 1 1 260px; display: flex; flex-direction: column; gap: 2px"><strong style="font-size: 14px">clients-aviator-2026.xlsx</strong><span style="font-size: 12px; color: #56636E">1 047 lignes · 14 colonnes reconnues sur 15 · format actuel à confirmer (Q18)</span></div>
+            <span style="font-size: 12px; color: #56636E">Colonne ignorée : « Remarques »</span>
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px">
+            <sc-for list="{{ report }}" as="r" hint-placeholder-count="4">
+              <div style="border-radius: 8px; padding: 14px; background: {{ r.bg }}; display: flex; flex-direction: column; gap: 4px"><strong style="font-size: 22px; color: {{ r.ink }}; font-variant-numeric: tabular-nums">{{ r.n }}</strong><span style="font-size: 13px; color: {{ r.ink }}">{{ r.k }}</span></div>
+            </sc-for>
+          </div>
+          <div style="border: 1px solid #DDE3E6; border-radius: 8px; overflow: hidden">
+            <div style="display: grid; grid-template-columns: 70px 1.4fr 2fr 1.6fr; font-size: 12px; font-weight: 600; color: #3E4B57; background: #F3F5F6"><span style="padding: 8px 12px">Ligne</span><span style="padding: 8px 12px">Client</span><span style="padding: 8px 12px">Anomalie</span><span style="padding: 8px 12px">Traitement proposé</span></div>
+            <sc-for list="{{ anomalies }}" as="a" hint-placeholder-count="4">
+              <div style="display: grid; grid-template-columns: 70px 1.4fr 2fr 1.6fr; font-size: 13px; border-top: 1px solid #DDE3E6; align-items: center; min-height: 44px"><span style="padding: 6px 12px; font-variant-numeric: tabular-nums">{{ a.l }}</span><span style="padding: 6px 12px">{{ a.c }}</span><span style="padding: 6px 12px; color: {{ a.ink }}">{{ a.p }}</span><span style="padding: 6px 12px; color: #3E4B57">{{ a.t }}</span></div>
+            </sc-for>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px">
+            <span style="font-size: 13px; color: {{ msgInk }}">{{ msg }}</span>
+            <button type="button" onClick="{{ run }}" disabled="{{ done }}" style="font-family: inherit; font-size: 14px; font-weight: 600; height: 40px; padding: 0 16px; border-radius: 6px; border: none; background: {{ btnBg }}; color: {{ btnInk }}">{{ btnLabel }}</button>
+          </div>
+        </div>
+      </section>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 16px; align-items: start">
+        <section aria-labelledby="bk" style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 8px; overflow: hidden">
+          <div style="padding: 16px 20px; display: flex; justify-content: space-between; align-items: center"><h2 id="bk" style="margin: 0; font-size: 16px; font-weight: 600">Sauvegardes</h2><button type="button" onClick="{{ backup }}" style="font-family: inherit; font-size: 13px; font-weight: 600; height: 36px; padding: 0 12px; border-radius: 6px; border: 1px solid #C9D2D7; background: #FFFFFF; color: #1A2733">Sauvegarder maintenant</button></div>
+          <sc-for list="{{ backups }}" as="b" hint-placeholder-count="5">
+            <div style="display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; padding: 10px 20px; border-top: 1px solid #DDE3E6; font-size: 13px"><strong>{{ b.t }}</strong><span style="font-size: 12px; font-weight: 600; color: {{ b.ink }}">{{ b.s }}</span><span style="font-size: 12px; color: #56636E">{{ b.m }}</span><span></span></div>
+          </sc-for>
+          <div style="padding: 12px 20px; border-top: 1px solid #DDE3E6; font-size: 12px; color: #56636E; line-height: 1.5">Sauvegardes quotidiennes de l'hébergeur, stockées en Tunisie et conservées 30 jours ; copie mensuelle gardée par Aviator ; restauration testée chaque trimestre sur la recette (6.5).</div>
+        </section>
+
+        <section aria-labelledby="np" style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 8px; overflow: hidden">
+          <div style="padding: 16px 20px"><h2 id="np" style="margin: 0; font-size: 16px; font-weight: 600">Mes notifications (J-13)</h2></div>
+          <sc-for list="{{ prefs }}" as="p" hint-placeholder-count="5">
+            <div style="display: flex; gap: 12px; align-items: center; padding: 10px 20px; border-top: 1px solid #DDE3E6">
+              <button type="button" role="switch" aria-checked="{{ p.on }}" aria-label="{{ p.k }}" onClick="{{ p.toggle }}" style="width: 44px; height: 26px; border-radius: 999px; border: none; background: {{ p.track }}; position: relative; flex-shrink: 0"><span style="position: absolute; top: 3px; left: {{ p.knob }}; width: 20px; height: 20px; border-radius: 50%; background: #FFFFFF"></span></button>
+              <span style="font-size: 13px; flex-grow: 1">{{ p.k }}</span>
+            </div>
+          </sc-for>
+          <div style="padding: 12px 20px; border-top: 1px solid #DDE3E6; display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: #56636E; line-height: 1.5">
+            <span><strong style="color: #1A2733">Appareils abonnés :</strong> iPhone (application installée) · ordinateur du siège</span>
+            <span>Sur iPhone, les notifications exigent iOS 16.4 ou plus et l'application ajoutée à l'écran d'accueil (J-11, Q9).</span>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1500}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { done: false, bk: false, off: { reco: true } }; }
+  renderVals() {
+    const nav = [{"title": "Pilotage", "items": [{"label": "Tableau de bord", "href": "BO-Dashboard-SA.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Approbations", "href": "BO-Dashboard-SA.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": true, "count": "3"}, {"label": "Statistiques", "href": "BO-Stats-Renta.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}]}, {"title": "Opérations", "items": [{"label": "Planning", "href": "BO-Planning.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Réservations", "href": "BO-Resa-Liste.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Contrats et états des lieux", "href": "BO-Contrat-Liste.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Cautions", "href": "BO-Cautions.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}]}, {"title": "Finances", "items": [{"label": "Factures et avoirs", "href": "BO-Factures.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Encaissements et caisse", "href": "BO-Caisse.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Impayés et relances", "href": "BO-Factures.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Exports comptables", "href": "BO-Exports.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}]}, {"title": "Parc", "items": [{"label": "Véhicules", "href": "BO-Parc-Liste.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Leasing et financements", "href": "BO-Leasing.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Maintenance et sinistres", "href": "BO-Maintenance.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Dépenses et fournisseurs", "href": "BO-Depenses.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}]}, {"title": "Clients", "items": [{"label": "Recherche de clients", "href": "BO-CRM-Recherche.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Carnet d’adresses", "href": "BO-Carnet.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Recommandations", "href": "BO-Recos.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Suivi clients", "href": "BO-CRM.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}]}, {"title": "Administration", "items": [{"label": "Paramétrage", "href": "BO-Parametres.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Utilisateurs et droits", "href": "BO-Users.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Journal d’audit", "href": "BO-Audit.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Import et sauvegarde", "href": "BO-Outils.dc.html", "bg": "#0B7A84", "ink": "#FFFFFF", "fw": "600", "hasCount": false, "count": ""}]}];
+    const st = this.state;
+    const P = [['approb', 'Demandes d’approbation'], ['retard', 'Retards de restitution'], ['ech', 'Échéances (assurance, visite, leasing)'], ['jour', 'Récapitulatif des réservations du jour'], ['reco', 'Alertes de recommandation']];
+    const B = [{ t: 'Sauvegarde quotidienne', s: '● réussie', ink: '#11663B', m: '28/11/2026 03:00 · base et fichiers · hébergeur, Tunisie' }, { t: 'Sauvegarde quotidienne', s: '● réussie', ink: '#11663B', m: '27/11/2026 03:00' }, { t: 'Copie mensuelle Aviator', s: '● conservée', ink: '#11663B', m: '01/11/2026 · support gardé en Tunisie' }, { t: 'Test de restauration sur la recette', s: '● réussi', ink: '#11663B', m: '15/10/2026 · prochain test avant le 15/01/2027' }];
+    if (st.bk) B.unshift({ t: 'Sauvegarde à la demande', s: '◆ en cours', ink: '#075F67', m: 'lancée à l’instant par le super admin' });
+    return {
+      nav: nav,
+      steps: [['1. Fichier', true], ['2. Colonnes', true], ['3. Contrôle', true], ['4. Import', st.done]].map((s) => ({ label: (s[1] ? '✓ ' : '') + s[0], bg: s[1] ? '#E8F6EE' : '#F0F2F5', ink: s[1] ? '#11663B' : '#3A4350' })),
+      report: [
+        { n: '1 012', k: 'clients prêts à importer', bg: '#E8F6EE', ink: '#11663B' }, { n: '23', k: 'doublons fusionnés (même pièce ou téléphone)', bg: '#E6F4F5', ink: '#075F67' },
+        { n: '9', k: 'sans pièce ni permis : à compléter en agence', bg: '#FEF3E2', ink: '#8A4006' }, { n: '3', k: 'lignes rejetées (illisibles)', bg: '#FDECEC', ink: '#9B1C17' }
+      ],
+      anomalies: [
+        { l: '118', c: 'Rania Ayari', p: '▲ Doublon : même téléphone que la ligne 642', ink: '#8A4006', t: 'Fusion des deux lignes' },
+        { l: '407', c: 'Société Médina Services', p: '▲ Matricule fiscal manquant', ink: '#8A4006', t: 'Import, champ à compléter' },
+        { l: '880', c: '(vide)', p: '■ Nom et pièce absents', ink: '#9B1C17', t: 'Ligne rejetée' },
+        { l: '903', c: 'Walid Saïdi', p: '▲ Permis expiré en 2024', ink: '#8A4006', t: 'Import ; contrôle au prochain contrat (D-03)' }
+      ],
+      msg: st.done ? '● 1 012 clients importés ; rapport téléchargeable et import inscrit au journal d’audit.' : 'Aucune donnée n’est écrite avant de lancer l’import. Le rapport reste téléchargeable.',
+      msgInk: st.done ? '#11663B' : '#56636E',
+      done: st.done, btnBg: st.done ? '#E4E8EB' : '#0B7A84', btnInk: st.done ? '#6B7680' : '#FFFFFF', btnLabel: st.done ? '✓ Import terminé' : 'Importer 1 012 clients',
+      run: () => this.setState({ done: true }),
+      backup: () => this.setState({ bk: true }), backups: B,
+      prefs: P.map((p) => { const on = !st.off[p[0]]; return { k: p[1], on: on ? 'true' : 'false', track: on ? '#0B7A84' : '#C9D2D7', knob: on ? '21px' : '3px', toggle: () => { const o = Object.assign({}, this.state.off); o[p[0]] = !o[p[0]]; this.setState({ off: o }); } }; })
+    };
+  }
+
+}
+</script>
+</body>
+</html>

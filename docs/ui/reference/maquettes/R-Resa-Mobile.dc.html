@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Aviator — Réservations sur smartphone</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Manrope:wght@600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#075F67}a:hover{color:#12304F}
+button{cursor:pointer}
+</style>
+</helmet>
+<div style="width: 390px; min-height: 1000px; box-sizing: border-box; background: #F3F5F6; font-family: Inter, system-ui, sans-serif; color: #1A2733; display: flex; flex-direction: column; position: relative">
+  <header style="background: #0C2238; display: flex; align-items: center; justify-content: space-between; padding: 6px 8px 6px 8px; gap: 6px">
+    <img src="/_blob/52e40b95a7f61b34e7a7c6b8720a177b" alt="Aviator Rent Car" style="width: 130px; height: 52px; object-fit: cover; display: block">
+    <div style="display: flex; align-items: center; gap: 4px">
+      <span style="font-size: 12px; font-weight: 600; color: #D5E4EE; padding: 0 6px">Sousse</span>
+      <button type="button" aria-label="Notifications, 2 non lues" style="position: relative; width: 44px; height: 44px; border: none; background: transparent">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0112 0v5l2 2H4zM10 21h4"></path></svg>
+        <span style="position: absolute; top: 6px; right: 6px; min-width: 16px; height: 16px; border-radius: 999px; background: #C2261F; color: #FFFFFF; font-size: 10px; font-weight: 700; display: flex; align-items: center; justify-content: center">2</span>
+      </button>
+    </div>
+  </header>
+  <main style="padding: 16px; display: flex; flex-direction: column; gap: 14px; flex-grow: 1">
+    <h1 style="margin: 0; font-family: Manrope, Inter, sans-serif; font-size: 24px; line-height: 30px; font-weight: 700; color: #12304F">Réservations</h1>
+    <label style="display: flex; align-items: center; gap: 8px; height: 48px; padding: 0 12px; border-radius: 8px; border: 1px solid #C9D2D7; background: #FFFFFF">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#56636E" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M11 18a7 7 0 100-14 7 7 0 000 14zM21 21l-5-5"></path></svg>
+      <span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Rechercher une réservation</span>
+      <span style="font-size: 15px; color: #6B7680">N°, client, téléphone, immatriculation</span>
+    </label>
+    <div role="tablist" aria-label="Filtrer" style="display: flex; gap: 6px; overflow-x: auto; margin: 0 -16px; padding: 0 16px">
+      <sc-for list="{{ chips }}" as="c" hint-placeholder-count="4"><button type="button" role="tab" aria-selected="{{ c.sel }}" onClick="{{ c.pick }}" style="font-family: inherit; flex-shrink: 0; font-size: 13px; font-weight: 600; height: 40px; padding: 0 14px; border-radius: 999px; border: {{ c.border }}; background: {{ c.bg }}; color: {{ c.ink }}">{{ c.label }}</button></sc-for>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 10px">
+      <sc-for list="{{ cards }}" as="r" hint-placeholder-count="4">
+        <a href="#" style="display: flex; flex-direction: column; gap: 8px; background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 8px; padding: 12px; color: #1A2733; text-decoration: none">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px">
+            <span style="font-size: 12px; font-weight: 600; color: #56636E; font-variant-numeric: tabular-nums">{{ r.no }}</span>
+            <span style="font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: {{ r.sb }}; color: {{ r.si }}">{{ r.status }}</span>
+          </div>
+          <div style="display: flex; gap: 10px; align-items: center">
+            <dc-import name="CarIllu" kind="{{ r.kind }}" color="{{ r.color }}" w="72px" h="48px" radius="6px" hint-size="72px,48px"></dc-import>
+            <div style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+              <strong style="font-size: 15px; font-weight: 600">{{ r.client }}</strong>
+              <span style="font-size: 13px; color: #3E4B57">{{ r.car }}</span>
+            </div>
+          </div>
+          <div style="display: flex; justify-content: space-between; gap: 8px; padding-top: 8px; border-top: 1px solid #EEF1F2; font-size: 13px; font-variant-numeric: tabular-nums">
+            <span style="color: #3E4B57">{{ r.dates }}</span><strong>{{ r.amount }}</strong>
+          </div>
+          <sc-if value="{{ r.hasNote }}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; font-weight: 600; color: {{ r.noteInk }}">{{ r.note }}</span></sc-if>
+        </a>
+      </sc-for>
+    </div>
+    <button type="button" aria-label="Nouvelle réservation" style="position: sticky; bottom: 84px; align-self: flex-end; font-family: inherit; display: flex; align-items: center; gap: 8px; height: 56px; padding: 0 20px; border-radius: 999px; border: none; background: #0B7A84; color: #FFFFFF; font-size: 15px; font-weight: 600; box-shadow: 0 6px 16px rgba(11,122,132,0.35)">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Nouvelle
+    </button>
+  </main>
+  <nav aria-label="Navigation principale" style="position: sticky; bottom: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); background: #FFFFFF; border-top: 1px solid #DDE3E6; padding-bottom: 8px">
+    <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="5">
+      <a href="{{ t.href }}" aria-current="{{ t.cur }}" style="display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 0; min-height: 44px; color: {{ t.ink }}; font-weight: {{ t.fw }}; text-decoration: none; position: relative">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ t.d }}"></path></svg>
+        <span style="font-size: 10px">{{ t.label }}</span>
+        <sc-if value="{{ t.hasCount }}" hint-placeholder-val="{{ false }}"><span style="position: absolute; top: 4px; left: 54%; min-width: 16px; height: 16px; border-radius: 999px; background: #C2261F; color: #FFFFFF; font-size: 10px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{ t.count }}</span></sc-if>
+      </a>
+    </sc-for>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1000}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { f: 'today' }; }
+  renderVals() {
+    const tabs = [{"href": "R-Agence-Tablette.dc.html", "label": "Aujourd’hui", "d": "M4 6h16v14H4zM4 10h16M9 3v4M15 3v4M8 14h3v3H8z", "ink": "#56636E", "fw": "400", "bg": "transparent", "rink": "#D5E1EC", "cur": "false", "hasCount": true, "count": "1"}, {"href": "R-Planning-Mobile.dc.html", "label": "Planning", "d": "M3 5h18M3 12h18M3 19h18M7 3v4M7 10v4M14 17v4", "ink": "#56636E", "fw": "400", "bg": "transparent", "rink": "#D5E1EC", "cur": "false", "hasCount": false, "count": ""}, {"href": "R-Resa-Mobile.dc.html", "label": "Réservations", "d": "M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01", "ink": "#075F67", "fw": "700", "bg": "#0B7A84", "rink": "#FFFFFF", "cur": "page", "hasCount": false, "count": ""}, {"href": "BO-CRM-Recherche.dc.html", "label": "Clients", "d": "M9 11a4 4 0 100-8 4 4 0 000 8zM2 21v-1a6 6 0 0112 0v1M17 11a3 3 0 100-6M22 21v-1a5 5 0 00-4-4.9", "ink": "#56636E", "fw": "400", "bg": "transparent", "rink": "#D5E1EC", "cur": "false", "hasCount": false, "count": ""}, {"href": "#", "label": "Plus", "d": "M5 12h.01M12 12h.01M19 12h.01", "ink": "#56636E", "fw": "400", "bg": "transparent", "rink": "#D5E1EC", "cur": "false", "hasCount": false, "count": ""}];
+    const st = this.state;
+    const S = { confirmed: ['◆ Confirmée', '#E6F4F5', '#075F67'], converted: ['✓ Convertie en contrat', '#E8F6EE', '#11663B'], draft: ['◌ Brouillon', '#F0F2F5', '#3A4350'] };
+    const R = [
+      { f: 'today', no: 'RS-00360', client: 'Société Médina Services', car: 'SUV · véhicule à affecter', kind: 'suv', color: '#C9D2D7', dates: '28/11 16:30 → 02/12 16:30', amount: '720,000 DT', s: 'confirmed', note: '▲ Départ dans 2 h 50 · véhicule à affecter', noteInk: '#8A4006' },
+      { f: 'today', no: 'RS-00342', client: 'Amine Ben Salah', car: 'Peugeot 208 · 214 TU 5873', kind: 'citadine', color: '#8C959D', dates: '28/11 14:00 → 05/12 18:00', amount: '755,000 DT', s: 'converted', note: '◷ CT-00218 · remise à approuver', noteInk: '#5A2FA6' },
+      { f: 'next', no: 'RS-00351', client: 'Youssef Mabrouk', car: 'Renault Clio · 233 TU 4105', kind: 'citadine', color: '#3A4A6B', dates: '01/12 09:00 → 05/12 18:00', amount: '475,000 DT', s: 'confirmed', note: '' },
+      { f: 'draft', no: 'RS-00355', client: 'Nadia Chebbi', car: 'Hyundai Creta · 238 TU 4471', kind: 'suv', color: '#7A8B6F', dates: '05/12 09:00 → 08/12 18:00', amount: '540,000 DT', s: 'draft', note: '▲ Expire le 29/11 à 09:00 si non confirmée', noteInk: '#8A4006' }
+    ];
+    const F = [['today', 'Départs du jour · 2'], ['next', 'À venir · 1'], ['draft', 'Brouillons · 1'], ['all', 'Toutes']];
+    return {
+      tabs: tabs,
+      chips: F.map((f) => ({ label: f[1], sel: st.f === f[0] ? 'true' : 'false', bg: st.f === f[0] ? '#12304F' : '#FFFFFF', ink: st.f === f[0] ? '#FFFFFF' : '#1A2733', border: st.f === f[0] ? '1px solid #12304F' : '1px solid #C9D2D7', pick: () => this.setState({ f: f[0] }) })),
+      cards: (st.f === 'all' ? R : R.filter((r) => r.f === st.f)).map((r) => ({ ...r, status: S[r.s][0], sb: S[r.s][1], si: S[r.s][2], hasNote: !!r.note }))
+    };
+  }
+
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Aviator — Ajouter un véhicule</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Manrope:wght@600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#075F67}a:hover{color:#12304F}
+</style>
+</helmet>
+<div style="display: flex; flex-wrap: wrap; align-items: stretch; background: #F3F5F6; font-family: Inter, system-ui, sans-serif; color: #1A2733; min-height: 1900px">
+
+  <nav aria-label="Menu principal" style="flex: 1 1 248px; background: #0C2238; display: flex; flex-direction: column">
+    <div style="background: #0C2238; padding: 8px 16px; border-bottom: 1px solid #1C3754"><img src="/_blob/52e40b95a7f61b34e7a7c6b8720a177b" alt="Aviator Rent Car" style="width: 216px; height: 84px; object-fit: cover; display: block"></div>
+    <div style="padding: 12px; display: flex; flex-direction: column; gap: 14px">
+      <sc-for list="{{ nav }}" as="g" hint-placeholder-count="3">
+        <div style="display: flex; flex-direction: column; gap: 2px">
+          <span style="font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #8FA6BD; padding: 0 10px 4px">{{ g.title }}</span>
+          <sc-for list="{{ g.items }}" as="it" hint-placeholder-count="3">
+            <a href="{{ it.href }}" style="display: flex; align-items: center; font-size: 14px; height: 36px; padding: 0 10px; border-radius: 6px; background: {{ it.bg }}; color: {{ it.ink }}; font-weight: {{ it.fw }}; text-decoration: none">{{ it.label }}</a>
+          </sc-for>
+        </div>
+      </sc-for>
+    </div>
+  </nav>
+
+  <div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+    <header style="min-height: 60px; background: #FFFFFF; border-bottom: 1px solid #DDE3E6; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 10px 24px; box-sizing: border-box">
+      <div style="font-size: 13px; color: #56636E">Parc › <a href="BO-Parc-Liste.dc.html" style="color: #56636E">Véhicules</a> › <strong style="color: #1A2733">Nouveau véhicule</strong></div>
+      <span style="margin-left: auto; width: 34px; height: 34px; border-radius: 50%; background: #12304F; color: #FFFFFF; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center">AS</span>
+    </header>
+
+    <main style="padding: 28px 32px 0; display: flex; flex-wrap: wrap; gap: 24px; max-width: 1600px; box-sizing: border-box; width: 100%; align-items: flex-start">
+      <div style="flex: 1 1 100%; display: flex; flex-direction: column; gap: 4px">
+        <h1 style="margin: 0; font-family: Manrope, Inter, sans-serif; font-size: 28px; line-height: 36px; font-weight: 700; color: #12304F">Ajouter un véhicule</h1>
+        <span style="font-size: 14px; color: #56636E">Les champs marqués * sont obligatoires. Le statut n'est pas saisi : le véhicule entre dans le parc « Disponible », puis son statut suit les opérations.</span>
+      </div>
+
+      <aside aria-label="Sections du formulaire" style="flex: 0 1 220px; display: flex; flex-direction: column; gap: 4px">
+        <sc-for list="{{ sections }}" as="s" hint-placeholder-count="6">
+          <a href="#{{ s.id }}" style="display: flex; align-items: center; gap: 10px; font-size: 14px; padding: 10px 12px; border-radius: 6px; text-decoration: none; background: {{ s.bg }}; color: {{ s.ink }}; font-weight: {{ s.fw }}">
+            <span style="width: 22px; height: 22px; border-radius: 50%; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center; background: {{ s.dotBg }}; color: {{ s.dotInk }}">{{ s.mark }}</span>{{ s.label }}
+          </a>
+        </sc-for>
+      </aside>
+
+      <form style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 16px; padding-bottom: 32px" onSubmit="{{ noop }}">
+
+        <section id="identification" style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 8px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+          <div style="display: flex; justify-content: space-between"><h2 style="margin: 0; font-family: Manrope, Inter, sans-serif; font-size: 18px; font-weight: 700; color: #12304F">1. Identification</h2><span style="font-size: 11px; color: #56636E">B-01</span></div>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px">
+            <div style="display: flex; flex-direction: column; gap: 6px"><label for="v-imm" style="font-size: 13px; font-weight: 500">Immatriculation *</label><input id="v-imm" value="241 TU 3087" style="font-family: inherit; font-size: 14px; height: 40px; padding: 0 12px; border-radius: 6px; border: 1px solid #C9D2D7; color: #1A2733"><span style="font-size: 12px; color: #11663B">● Disponible dans le parc</span></div>
+            <div style="display: flex; flex-direction: column; gap: 6px"><label for="v-ch" style="font-size: 13px; font-weight: 500">Numéro de châssis *</label><input id="v-ch" value="VF3UPHNS0PT014572" aria-invalid="true" aria-describedby="v-ch-err" style="font-family: inherit; font-size: 14px; height: 40px; padding: 0 12px; border-radius: 6px; border: 1.5px solid #C2261F; color: #1A2733"><span id="v-ch-err" style="font-size: 12px; color: #9B1C17; line-height: 1.4">✕ Déjà enregistré pour la Peugeot 208 214 TU 5873. Vérifiez les 17 caractères de la carte grise.</span></div>
+            <div style="display: flex; flex-direction: column; gap: 6px"><label for="v-id" style="font-size: 13px; font-weight: 500">Identifiant interne</label><input id="v-id" value="VH-0046" readonly style="font-family: inherit; font-size: 14px; height: 40px; padding: 0 12px; border-radius: 6px; border: 1px dashed #C9D2D7; background: #F3F5F6; color: #3E4B57"><span style="font-size: 12px; color: #56636E">Attribué automatiquement</span></div>
+            <div style="display: flex; flex-direction: column; gap: 6px"><label for="v-ma" style="font-size: 13px; font-weight: 500">Marque *</label><input id="v-ma" value="Hyundai" style="font-family: inherit; font-size: 14px; height: 40px; padding: 0 12px; border-radius: 6px; border: 1px solid #C9D2D7; color: #1A2733"></div>
+            <div style="display: flex; flex-direction: column; gap: 6px"><label for="v-mo" style="font-size: 13px; font-weight: 500">Modèle *</label><input id="v-mo" value="Tucson" style="font-family: inherit; font-size: 14px; height: 40px; padding: 0 12px; border-radius: 6px; border: 1px solid #C9D2D7; color: #1A2733"></div>
+            <div style="display: flex; flex-direction: column; gap: 6px"><label for="v-cat" style="font-size: 13px; font-weight: 500">Catégorie *</label><select id="v-cat" style="font-family: inherit; font-size: 14px; height: 40px; padding: 0 10px; border-radius: 6px; border: 1px solid #C9D2D7; background: #FFFFFF; color: #1A2733"><option>SUV</option></select></div>
+            <div style="display: flex; flex-direction: column; gap: 6px"><label for="v-an" style="font-size: 13px; font-weight: 500">Année *</label><input id="v-an" value="2026" style="font-family: inherit; font-size: 14px; height: 40px; padding: 0 12px; border-radius: 6px; border: 1px solid #C9D2D7; color: #1A2733"></div>
+            <div style="display: flex; flex-direction: column; gap: 6px"><label for="v-co" style="font-size: 13px; font-weight: 500">Couleur</label><input id="v-co" value="Blanc" style="font-family: inherit; font-size: 14px; height: 40px; padding: 0 12px; border-radius: 6px; border: 1px solid #C9D2D7; color: #1A2733"></div>
+            <div style="display: flex; flex-direction: column; gap: 6px"><label for="v-ca" style="font-size: 13px; font-weight: 500">Carburant *</label><select id="v-ca" style="font-family: inherit; font-size: 14px; height: 40px; padding: 0 10px; border-radius: 6px; border: 1px solid #C9D2D7; background: #FFFFFF; color: #1A2733"><option>Diesel</option></select></div>
+            <div style="display: flex; flex-direction: column; gap: 6px"><label for="v-bo" style="font-size: 13px; font-weight: 500">Boîte *</label><select id="v-bo" style="font-family: inherit; font-size: 14px; height: 40px; padding: 0 10px; border-radius: 6px; border: 1px solid #C9D2D7; background: #FFFFFF; color: #1A2733"><option>Automatique</option></select></div>
+          </div>
+        </section>
+
+        <section id="rattachement" style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 8px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+          <div style="display: flex; justify-content: space-between"><h2 style="margin: 0; font-family: Manrope, Inter, sans-serif; font-size: 18px; font-weight: 700; color: #12304F">2. Rattachement et kilométrage</h2><span style="font-size: 11px; color: #56636E">B-03 · B-04</span></div>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px">
+            <div style="display: flex; flex-direction: column; gap: 6px"><label for="v-ag" style="font-size: 13px; font-weight: 500">Agence de rattachement *</label><select id="v-ag" style="font-family: inherit; font-size: 14px; height: 40px; padding: 0 10px; border-radius: 6px; border: 1px solid #C9D2D7; background: #FFFFFF; color: #1A2733"><option>Djerba · siège</option></select></div>
+            <div style="display: flex; flex-direction: column; gap: 6px"><label for="v-loc" style="font-size: 13px; font-weight: 500">Localisation actuelle *</label><select id="v-loc" style="font-family: inherit; font-size: 14px; height: 40px; padding: 0 10px; border-radius: 6px; border: 1px solid #C9D2D7; background: #FFFFFF; color: #1A2733"><option>Djerba · siège</option></select></div>
+            <div style="display: flex; flex-direction: column; gap: 6px"><label for="v-km" style="font-size: 13px; font-weight: 500">Kilométrage à l'entrée *</label><div style="display: flex; align-items: center; height: 40px; border-radius: 6px; border: 1px solid #C9D2D7"><input id="v-km" value="12" style="font-family: inherit; font-size: 14px; border: none; background: transparent; flex-grow: 1; min-width: 0; padding: 0 12px; text-align: right; color: #1A2733"><span style="padding: 0 12px; font-size: 13px; color: #56636E; border-left: 1px solid #DDE3E6; height: 100%; display: flex; align-items: center">km</span></div><span style="font-size: 12px; color: #56636E">Il ne pourra ensuite que monter, sauf correction tracée</span></div>
+          </div>
+        </section>
+
+        <section id="financement" style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 8px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+          <div style="display: flex; justify-content: space-between"><h2 style="margin: 0; font-family: Manrope, Inter, sans-serif; font-size: 18px; font-weight: 700; color: #12304F">3. Acquisition et financement</h2><span style="font-size: 11px; color: #56636E">B-02 · B-11 · B-15</span></div>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px">
+            <div style="display: flex; flex-direction: column; gap: 6px"><label for="v-da" style="font-size: 13px; font-weight: 500">Date d'acquisition *</label><input id="v-da" value="25/11/2026" style="font-family: inherit; font-size: 14px; height: 40px; padding: 0 12px; border-radius: 6px; border: 1px solid #C9D2D7; color: #1A2733"></div>
+            <div style="display: flex; flex-direction: column; gap: 6px"><label for="v-fo" style="font-size: 13px; font-weight: 500">Fournisseur</label><select id="v-fo" style="font-family: inherit; font-size: 14px; height: 40px; padding: 0 10px; border-radius: 6px; border: 1px solid #C9D2D7; background: #FFFFFF; color: #1A2733"><option>Auto Sahel Distribution</option></select></div>
+            <div style="display: flex; flex-direction: column; gap: 6px"><label for="v-px" style="font-size: 13px; font-weight: 500">Prix d'achat HT *</label><div style="display: flex; align-items: center; height: 40px; border-radius: 6px; border: 1px solid #C9D2D7"><input id="v-px" value="96 400,000" style="font-family: inherit; font-size: 14px; border: none; background: transparent; flex-grow: 1; min-width: 0; padding: 0 12px; text-align: right; color: #1A2733; font-variant-numeric: tabular-nums"><span style="padding: 0 12px; font-size: 13px; color: #56636E; border-left: 1px solid #DDE3E6; height: 100%; display: flex; align-items: center">DT</span></div></div>
+          </div>
+          <fieldset style="border: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px">
+            <legend style="font-size: 13px; font-weight: 500; margin-bottom: 8px">Mode de financement *</legend>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px">
+              <sc-for list="{{ modes }}" as="m" hint-placeholder-count="3">
+                <label style="display: flex; gap: 10px; align-items: center; padding: 12px 14px; border-radius: 8px; border: {{ m.border }}; background: {{ m.bg }}; font-size: 14px; cursor: pointer; min-height: 44px; box-sizing: border-box">
+                  <input type="radio" name="mode" checked="{{ m.sel }}" onChange="{{ m.pick }}" style="width: 18px; height: 18px; accent-color: #0B7A84"> {{ m.label }}
+                </label>
+              </sc-for>
+            </div>
+          </fieldset>
+          <sc-if value="{{ isLeasing }}" hint-placeholder-val="{{ true }}">
+            <div style="border-top: 1px solid #DDE3E6; padding-top: 16px; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px">
+              <sc-for list="{{ leasingFields }}" as="f" hint-placeholder-count="8">
+                <div style="display: flex; flex-direction: column; gap: 6px"><label style="font-size: 13px; font-weight: 500">{{ f.label }}</label><div style="display: flex; align-items: center; height: 40px; border-radius: 6px; border: 1px solid #C9D2D7"><input value="{{ f.value }}" aria-label="{{ f.label }}" style="font-family: inherit; font-size: 14px; border: none; background: transparent; flex-grow: 1; min-width: 0; padding: 0 12px; text-align: {{ f.align }}; color: #1A2733; font-variant-numeric: tabular-nums"><sc-if value="{{ f.hasUnit }}" hint-placeholder-val="{{ false }}"><span style="padding: 0 12px; font-size: 13px; color: #56636E; border-left: 1px solid #DDE3E6; height: 100%; display: flex; align-items: center">{{ f.unit }}</span></sc-if></div></div>
+              </sc-for>
+              <div style="grid-column: 1 / -1; font-size: 13px; color: #075F67; background: #E6F4F5; border-radius: 6px; padding: 10px 12px">◆ L'échéancier de 36 loyers sera généré à l'enregistrement (B-12). Alertes avant la fin du leasing et la levée d'option (B-13).</div>
+            </div>
+          </sc-if>
+          <sc-if value="{{ isCredit }}" hint-placeholder-val="{{ false }}">
+            <div style="border-top: 1px solid #DDE3E6; padding-top: 16px; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px">
+              <sc-for list="{{ creditFields }}" as="f" hint-placeholder-count="4">
+                <div style="display: flex; flex-direction: column; gap: 6px"><label style="font-size: 13px; font-weight: 500">{{ f.label }}</label><input value="{{ f.value }}" aria-label="{{ f.label }}" style="font-family: inherit; font-size: 14px; height: 40px; padding: 0 12px; border-radius: 6px; border: 1px solid #C9D2D7; color: #1A2733"></div>
+              </sc-for>
+            </div>
+          </sc-if>
+        </section>
+
+        <section id="assurance" style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 8px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+          <div style="display: flex; justify-content: space-between"><h2 style="margin: 0; font-family: Manrope, Inter, sans-serif; font-size: 18px; font-weight: 700; color: #12304F">4. Assurance et visite technique</h2><span style="font-size: 11px; color: #56636E">B-05 · B-07</span></div>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px">
+            <div style="display: flex; flex-direction: column; gap: 6px"><label for="v-as" style="font-size: 13px; font-weight: 500">Compagnie d'assurance *</label><input id="v-as" value="Assurances Horizon" style="font-family: inherit; font-size: 14px; height: 40px; padding: 0 12px; border-radius: 6px; border: 1px solid #C9D2D7; color: #1A2733"></div>
+            <div style="display: flex; flex-direction: column; gap: 6px"><label for="v-po" style="font-size: 13px; font-weight: 500">N° de police *</label><input id="v-po" value="POL-80431" style="font-family: inherit; font-size: 14px; height: 40px; padding: 0 12px; border-radius: 6px; border: 1px solid #C9D2D7; color: #1A2733"></div>
+            <div style="display: flex; flex-direction: column; gap: 6px"><label for="v-ea" style="font-size: 13px; font-weight: 500">Échéance de l'assurance *</label><input id="v-ea" value="24/11/2027" style="font-family: inherit; font-size: 14px; height: 40px; padding: 0 12px; border-radius: 6px; border: 1px solid #C9D2D7; color: #1A2733"></div>
+            <div style="display: flex; flex-direction: column; gap: 6px"><label for="v-ev" style="font-size: 13px; font-weight: 500">Échéance de la visite technique *</label><input id="v-ev" value="25/11/2030" style="font-family: inherit; font-size: 14px; height: 40px; padding: 0 12px; border-radius: 6px; border: 1px solid #C9D2D7; color: #1A2733"><span style="font-size: 12px; color: #56636E">Sans échéance valide, le véhicule ne pourra pas partir en location</span></div>
+          </div>
+        </section>
+
+        <section id="documents" style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 8px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+          <div style="display: flex; justify-content: space-between"><h2 style="margin: 0; font-family: Manrope, Inter, sans-serif; font-size: 18px; font-weight: 700; color: #12304F">5. Documents et photos</h2><span style="font-size: 11px; color: #56636E">B-08</span></div>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px">
+            <sc-for list="{{ docs }}" as="d" hint-placeholder-count="3">
+              <div style="border: 1.5px dashed {{ d.border }}; border-radius: 8px; padding: 16px; display: flex; flex-direction: column; gap: 4px; background: {{ d.bg }}">
+                <span style="font-size: 14px; font-weight: 600">{{ d.label }}</span>
+                <span style="font-size: 12px; color: {{ d.ink }}">{{ d.state }}</span>
+              </div>
+            </sc-for>
+          </div>
+        </section>
+      </form>
+    </main>
+
+    <div style="position: sticky; bottom: 0; background: #FFFFFF; border-top: 1px solid #DDE3E6; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; padding: 12px 32px; box-shadow: 0 -4px 12px rgba(18,48,79,0.06)">
+      <span style="font-size: 13px; color: #9B1C17; font-weight: 600">✕ 1 champ à corriger : numéro de châssis</span>
+      <div style="margin-left: auto; display: flex; gap: 8px">
+        <a href="BO-Parc-Liste.dc.html" style="font-size: 14px; font-weight: 600; height: 40px; padding: 0 16px; border-radius: 6px; border: 1px solid #C9D2D7; background: #FFFFFF; color: #1A2733; display: inline-flex; align-items: center; text-decoration: none">Annuler</a>
+        <button type="button" disabled style="font-family: inherit; font-size: 14px; font-weight: 600; height: 40px; padding: 0 16px; border-radius: 6px; border: none; background: #E4E8EB; color: #6B7680">Enregistrer le véhicule</button>
+      </div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1900}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { mode: 'leasing' }; }
+  renderVals() {
+    const it = (label, active, href) => ({ label: label, href: href || '#', bg: active ? '#0B7A84' : 'transparent', ink: active ? '#FFFFFF' : '#D5E1EC', fw: active ? '600' : '400' });
+    const mode = this.state.mode;
+    const M = (key, label) => ({ label: label, sel: mode === key, border: mode === key ? '1.5px solid #0B7A84' : '1px solid #DDE3E6', bg: mode === key ? '#F3FAFA' : '#FFFFFF', pick: () => this.setState({ mode: key }) });
+    const F = (label, value, unit) => ({ label: label, value: value, unit: unit || '', hasUnit: !!unit, align: unit ? 'right' : 'left' });
+    const sec = (id, label, st) => ({ id: id, label: label, mark: st === 'err' ? '!' : (st === 'ok' ? '✓' : '·'), bg: st === 'err' ? '#FDECEC' : 'transparent', ink: st === 'err' ? '#9B1C17' : '#1A2733', fw: st === 'err' ? '600' : '500', dotBg: st === 'err' ? '#C2261F' : (st === 'ok' ? '#0B7A84' : '#E4EAED'), dotInk: st === 'todo' ? '#3E4B57' : '#FFFFFF' });
+    return {
+      noop: (e) => { if (e && e.preventDefault) e.preventDefault(); },
+      nav: [{ title: 'Pilotage', items: [{ href: 'BO-Dashboard-Admin.dc.html', label: 'Tableau de bord', bg: 'transparent', ink: '#D5E1EC', fw: '400', hasCount: false, count: '' }, { href: 'BO-Stats-Renta.dc.html', label: 'Statistiques', bg: 'transparent', ink: '#D5E1EC', fw: '400', hasCount: false, count: '' }] }, { title: 'Opérations', items: [{ href: 'BO-Planning.dc.html', label: 'Planning', bg: 'transparent', ink: '#D5E1EC', fw: '400', hasCount: false, count: '' }, { href: 'BO-Resa-Liste.dc.html', label: 'Réservations', bg: 'transparent', ink: '#D5E1EC', fw: '400', hasCount: false, count: '' }, { href: 'BO-Contrat-Liste.dc.html', label: 'Contrats et états des lieux', bg: 'transparent', ink: '#D5E1EC', fw: '400', hasCount: false, count: '' }, { href: 'BO-Cautions.dc.html', label: 'Cautions', bg: 'transparent', ink: '#D5E1EC', fw: '400', hasCount: false, count: '' }] }, { title: 'Finances', items: [{ href: 'BO-Factures.dc.html', label: 'Factures et avoirs', bg: 'transparent', ink: '#D5E1EC', fw: '400', hasCount: false, count: '' }, { href: 'BO-Caisse.dc.html', label: 'Encaissements et caisse', bg: 'transparent', ink: '#D5E1EC', fw: '400', hasCount: false, count: '' }, { href: 'BO-Factures.dc.html', label: 'Impayés et relances', bg: 'transparent', ink: '#D5E1EC', fw: '400', hasCount: false, count: '' }, { href: 'BO-Exports.dc.html', label: 'Exports comptables', bg: 'transparent', ink: '#D5E1EC', fw: '400', hasCount: false, count: '' }] }, { title: 'Parc', items: [{ href: 'BO-Parc-Liste.dc.html', label: 'Véhicules', bg: '#0B7A84', ink: '#FFFFFF', fw: '600', hasCount: false, count: '' }, { href: 'BO-Leasing.dc.html', label: 'Leasing et financements', bg: 'transparent', ink: '#D5E1EC', fw: '400', hasCount: false, count: '' }, { href: 'BO-Maintenance.dc.html', label: 'Maintenance et sinistres', bg: 'transparent', ink: '#D5E1EC', fw: '400', hasCount: false, count: '' }, { href: 'BO-Depenses.dc.html', label: 'Dépenses et fournisseurs', bg: 'transparent', ink: '#D5E1EC', fw: '400', hasCount: false, count: '' }] }, { title: 'Clients', items: [{ href: 'BO-CRM-Recherche.dc.html', label: 'Recherche de clients', bg: 'transparent', ink: '#D5E1EC', fw: '400', hasCount: false, count: '' }, { href: 'BO-Recos.dc.html', label: 'Recommandations', bg: 'transparent', ink: '#D5E1EC', fw: '400', hasCount: false, count: '' }, { href: 'BO-CRM.dc.html', label: 'Suivi clients', bg: 'transparent', ink: '#D5E1EC', fw: '400', hasCount: false, count: '' }] }, { title: 'Administration', items: [{ href: 'BO-Parametres.dc.html', label: 'Paramétrage', bg: 'transparent', ink: '#D5E1EC', fw: '400', hasCount: false, count: '' }] }],
+      sections: [sec('identification', 'Identification', 'err'), sec('rattachement', 'Rattachement', 'ok'), sec('financement', 'Financement', 'ok'), sec('assurance', 'Assurance et visite', 'ok'), sec('documents', 'Documents', 'todo')],
+      modes: [M('cash', 'Comptant'), M('credit', 'Crédit bancaire'), M('leasing', 'Leasing')],
+      isLeasing: mode === 'leasing', isCredit: mode === 'credit',
+      leasingFields: [
+        F('Société de leasing *', 'Société de leasing Atlas'), F('Référence du contrat *', 'LS-2026-0977'),
+        F('Début *', '01/12/2026'), F('Fin *', '30/11/2029'),
+        F('Apport initial (premier loyer majoré) *', '19 300,000', 'DT'), F('Loyer mensuel HT *', '1 890,000', 'DT'),
+        F('Loyer mensuel TTC *', '2 249,100', 'DT'), F('Valeur résiduelle', '16 200,000', 'DT')
+      ],
+      creditFields: [F('Banque', ''), F('Montant emprunté', ''), F('Durée (mois)', ''), F('Mensualité', '')],
+      docs: [
+        { label: 'Carte grise', state: '● carte-grise-241TU3087.pdf · 1,1 Mo', border: '#0B7A84', bg: '#F3FAFA', ink: '#11663B' },
+        { label: 'Attestation d’assurance', state: 'Déposer un fichier (PDF, JPG, PNG · 10 Mo)', border: '#9FB3BE', bg: '#F8FAFA', ink: '#56636E' },
+        { label: 'Photos du véhicule', state: 'Prendre ou déposer des photos', border: '#9FB3BE', bg: '#F8FAFA', ink: '#56636E' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

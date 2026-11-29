@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Aviator — Carnet d'adresses</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Manrope:wght@600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#075F67}a:hover{color:#12304F}
+</style>
+</helmet>
+<div style="display: flex; flex-wrap: wrap; align-items: stretch; background: #F3F5F6; font-family: Inter, system-ui, sans-serif; color: #1A2733; min-height: 1300px">
+
+  <nav aria-label="Menu principal" style="flex: 1 1 248px; background: #0C2238; display: flex; flex-direction: column">
+    <div style="background: #0C2238; padding: 8px 16px; border-bottom: 1px solid #1C3754"><img src="/_blob/52e40b95a7f61b34e7a7c6b8720a177b" alt="Aviator Rent Car" style="width: 216px; height: 84px; object-fit: cover; display: block"></div>
+    <div style="padding: 12px; display: flex; flex-direction: column; gap: 14px">
+      <sc-for list="{{ nav }}" as="g" hint-placeholder-count="5">
+        <div style="display: flex; flex-direction: column; gap: 2px">
+          <span style="font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #8FA6BD; padding: 0 10px 4px">{{ g.title }}</span>
+          <sc-for list="{{ g.items }}" as="it" hint-placeholder-count="3">
+            <a href="{{ it.href }}" style="display: flex; align-items: center; gap: 10px; font-size: 14px; height: 36px; padding: 0 10px; border-radius: 6px; background: {{ it.bg }}; color: {{ it.ink }}; font-weight: {{ it.fw }}; text-decoration: none"><span style="flex-grow: 1">{{ it.label }}</span><sc-if value="{{ it.hasCount }}" hint-placeholder-val="{{ false }}"><span style="font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 999px; background: #6D3FC0; color: #FFFFFF">{{ it.count }}</span></sc-if></a>
+          </sc-for>
+        </div>
+      </sc-for>
+    </div>
+  </nav>
+
+  <div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+    <header style="min-height: 60px; background: #FFFFFF; border-bottom: 1px solid #DDE3E6; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 10px 24px; box-sizing: border-box">
+      <div style="font-size: 13px; color: #56636E">Clients › <strong style="color: #1A2733">Carnet d'adresses</strong></div>
+      <div style="margin-left: auto; flex: 0 1 300px; height: 36px; display: flex; align-items: center; padding: 0 12px; border-radius: 6px; border: 1px solid #C9D2D7; font-size: 13px; color: #56636E">Client, véhicule, n° de document</div>
+      <button type="button" style="font-family: inherit; height: 36px; padding: 0 12px; border-radius: 6px; border: 1px solid #C9D2D7; background: #FFFFFF; font-size: 13px; font-weight: 600; color: #1A2733">Toutes agences ▾</button>
+      <span style="width: 34px; height: 34px; border-radius: 50%; background: #12304F; color: #FFFFFF; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center">SA</span>
+    </header>
+
+    <main style="padding: 28px 32px 48px; display: flex; flex-direction: column; gap: 20px; max-width: 1600px; box-sizing: border-box; width: 100%">
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px">
+        <div style="display: flex; flex-direction: column; gap: 4px">
+          <h1 style="margin: 0; font-family: Manrope, Inter, sans-serif; font-size: 28px; line-height: 36px; font-weight: 700; color: #12304F">Carnet d'adresses</h1>
+          <span style="font-size: 14px; color: #56636E">1 012 clients · réservé au super admin (K-03)</span>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center">
+          <span style="font-size: 12px; color: #56636E">Démonstration :</span>
+          <button type="button" onClick="{{ asOther }}" style="font-family: inherit; font-size: 13px; font-weight: 600; height: 36px; padding: 0 12px; border-radius: 6px; border: 1px solid #C9D2D7; background: #FFFFFF; color: #1A2733">{{ otherLabel }}</button>
+          <sc-if value="{{ isSA }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ openExport }}" style="font-family: inherit; font-size: 14px; font-weight: 600; height: 40px; padding: 0 16px; border-radius: 6px; border: none; background: #0B7A84; color: #FFFFFF">Exporter en Excel</button></sc-if>
+        </div>
+      </div>
+
+      <sc-if value="{{ isSA }}" hint-placeholder-val="{{ true }}">
+        <div style="display: flex; flex-direction: column; gap: 16px">
+          <div style="display: flex; gap: 10px; align-items: center; padding: 12px 16px; border-radius: 8px; background: #E7EBF0; color: #12304F; font-size: 13px"><span style="font-weight: 700">◉</span><span><strong>Consultation journalisée.</strong> Chaque ouverture du carnet et chaque export sont inscrits au journal d'audit (RG-14).{{ exportedNote }}</span></div>
+          <div style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 8px; overflow: hidden">
+            <div style="display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 16px; border-bottom: 1px solid #DDE3E6; align-items: center">
+              <span style="flex: 1 1 240px; max-width: 320px; font-size: 13px; height: 36px; padding: 0 12px; display: inline-flex; align-items: center; border-radius: 6px; border: 1px solid #C9D2D7; color: #56636E">Nom, téléphone, e-mail…</span>
+              <sc-for list="{{ filters }}" as="f" hint-placeholder-count="5">
+                <button type="button" style="font-family: inherit; font-size: 13px; height: 36px; padding: 0 12px; border-radius: 6px; border: 1px solid #C9D2D7; background: #FFFFFF; color: #1A2733"><span style="color: #56636E">{{ f.k }}</span> <strong>{{ f.v }}</strong> ▾</button>
+              </sc-for>
+            </div>
+            <div style="overflow-x: auto">
+              <div style="min-width: 1140px">
+                <div style="display: grid; grid-template-columns: 1.6fr 0.9fr 1.3fr 1.6fr 0.8fr 0.7fr 1fr 1.1fr 1fr; font-size: 12px; font-weight: 600; color: #3E4B57; background: #F3F5F6">
+                  <span style="padding: 10px 16px">Client</span><span style="padding: 10px 12px">Type</span><span style="padding: 10px 12px">Téléphone</span><span style="padding: 10px 12px">E-mail</span><span style="padding: 10px 12px">Agence</span><span style="padding: 10px 12px; text-align: right">Loc.</span><span style="padding: 10px 12px; text-align: right">CA 12 mois</span><span style="padding: 10px 12px">Recommandation</span><span style="padding: 10px 16px">Consentement</span>
+                </div>
+                <sc-for list="{{ rows }}" as="r" hint-placeholder-count="8">
+                  <a href="BO-Client-Fiche.dc.html" style="display: grid; grid-template-columns: 1.6fr 0.9fr 1.3fr 1.6fr 0.8fr 0.7fr 1fr 1.1fr 1fr; font-size: 13px; border-top: 1px solid #DDE3E6; align-items: center; min-height: 50px; color: #1A2733; text-decoration: none">
+                    <span style="padding: 8px 16px; display: flex; align-items: center; gap: 10px"><span style="width: 32px; height: 32px; border-radius: 50%; background: #E7EBF0; color: #12304F; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0">{{ r.i }}</span><strong style="font-weight: 600">{{ r.name }}</strong></span>
+                    <span style="padding: 8px 12px">{{ r.type }}</span><span style="padding: 8px 12px; font-variant-numeric: tabular-nums">{{ r.tel }}</span><span style="padding: 8px 12px; color: #3E4B57">{{ r.mail }}</span><span style="padding: 8px 12px">{{ r.ag }}</span>
+                    <span style="padding: 8px 12px; text-align: right; font-variant-numeric: tabular-nums">{{ r.n }}</span><span style="padding: 8px 12px; text-align: right; font-variant-numeric: tabular-nums; font-weight: 600">{{ r.ca }}</span>
+                    <span style="padding: 8px 12px"><span style="font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: {{ r.rb }}; color: {{ r.ri }}; white-space: nowrap">{{ r.reco }}</span></span>
+                    <span style="padding: 8px 16px; font-size: 12px; color: {{ r.ci }}">{{ r.cons }}</span>
+                  </a>
+                </sc-for>
+              </div>
+            </div>
+            <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; border-top: 1px solid #DDE3E6; font-size: 13px; color: #3E4B57"><span>1–8 sur 1 012 clients</span><span>‹ 1 2 3 … 127 ›</span></div>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ isOther }}" hint-placeholder-val="{{ false }}">
+        <div style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 8px; padding: 48px 20px; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center">
+          <span style="width: 56px; height: 56px; border-radius: 50%; background: #FDECEC; color: #9B1C17; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 700">■</span>
+          <strong style="font-size: 17px">Le carnet d'adresses est réservé au super admin</strong>
+          <span style="font-size: 14px; color: #56636E; max-width: 520px; line-height: 1.5">Connecté en tant qu'admin siège. La tentative d'accès a été enregistrée dans le journal d'audit (scénario de recette 13). Pour trouver un client, utilisez la recherche exacte.</span>
+          <a href="BO-CRM-Recherche.dc.html" style="font-size: 14px; font-weight: 600; height: 40px; padding: 0 16px; border-radius: 6px; border: 1px solid #C9D2D7; color: #1A2733; display: inline-flex; align-items: center; text-decoration: none">Rechercher un client</a>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ modal }}" hint-placeholder-val="{{ false }}">
+        <div style="position: fixed; inset: 0; background: rgba(12,34,56,0.45); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 10">
+          <div role="dialog" aria-modal="true" aria-labelledby="ex-title" style="width: 100%; max-width: 460px; background: #FFFFFF; border-radius: 12px; box-shadow: 0 12px 32px rgba(18,48,79,0.16); overflow: hidden">
+            <div style="padding: 20px 20px 12px; display: flex; flex-direction: column; gap: 10px">
+              <h2 id="ex-title" style="margin: 0; font-family: Manrope, Inter, sans-serif; font-size: 18px; font-weight: 700; color: #12304F">Exporter 1 012 clients ?</h2>
+              <p style="margin: 0; font-size: 13px; line-height: 1.5; color: #3E4B57">Le fichier contient des données personnelles (coordonnées, pièces). L'export sera inscrit au journal d'audit avec la date, l'heure et les filtres appliqués. Conservez le fichier en lieu sûr.</p>
+            </div>
+            <div style="display: flex; justify-content: flex-end; gap: 8px; padding: 12px 20px 20px">
+              <button type="button" onClick="{{ closeExport }}" style="font-family: inherit; font-size: 14px; font-weight: 600; height: 40px; padding: 0 16px; border-radius: 6px; border: 1px solid #C9D2D7; background: #FFFFFF; color: #1A2733">Annuler</button>
+              <button type="button" onClick="{{ doExport }}" style="font-family: inherit; font-size: 14px; font-weight: 600; height: 40px; padding: 0 16px; border-radius: 6px; border: none; background: #0B7A84; color: #FFFFFF">Exporter</button>
+            </div>
+          </div>
+        </div>
+      </sc-if>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1300}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { other: false, modal: false, exported: false }; }
+  renderVals() {
+    const nav = [{"title": "Pilotage", "items": [{"label": "Tableau de bord", "href": "BO-Dashboard-SA.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Approbations", "href": "BO-Dashboard-SA.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": true, "count": "3"}, {"label": "Statistiques", "href": "BO-Stats-Renta.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}]}, {"title": "Opérations", "items": [{"label": "Planning", "href": "BO-Planning.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Réservations", "href": "BO-Resa-Liste.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Contrats et états des lieux", "href": "BO-Contrat-Liste.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Cautions", "href": "BO-Cautions.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}]}, {"title": "Finances", "items": [{"label": "Factures et avoirs", "href": "BO-Factures.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Encaissements et caisse", "href": "BO-Caisse.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Impayés et relances", "href": "BO-Factures.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Exports comptables", "href": "BO-Exports.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}]}, {"title": "Parc", "items": [{"label": "Véhicules", "href": "BO-Parc-Liste.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Leasing et financements", "href": "BO-Leasing.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Maintenance et sinistres", "href": "BO-Maintenance.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Dépenses et fournisseurs", "href": "BO-Depenses.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}]}, {"title": "Clients", "items": [{"label": "Recherche de clients", "href": "BO-CRM-Recherche.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Carnet d’adresses", "href": "BO-Carnet.dc.html", "bg": "#0B7A84", "ink": "#FFFFFF", "fw": "600", "hasCount": false, "count": ""}, {"label": "Recommandations", "href": "BO-Recos.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Suivi clients", "href": "BO-CRM.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}]}, {"title": "Administration", "items": [{"label": "Paramétrage", "href": "BO-Parametres.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Utilisateurs et droits", "href": "BO-Users.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Journal d’audit", "href": "BO-Audit.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Import et sauvegarde", "href": "BO-Outils.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}]}];
+    const st = this.state;
+    const RE = { rec: ['★ Recommandé', '#E8F6EE', '#11663B'], std: ['○ Standard', '#F0F2F5', '#3A4350'], vig: ['▲ Vigilance', '#FEF3E2', '#8A4006'], bl: ['■ Liste noire', '#1A2733', '#FFFFFF'] };
+    const R = (name, i, type, tel, mail, ag, n, ca, reco, cons) => ({ name, i, type, tel, mail, ag, n, ca, reco: RE[reco][0], rb: RE[reco][1], ri: RE[reco][2], cons: cons ? '● oui · ' + cons : '○ non', ci: cons ? '#11663B' : '#56636E' });
+    return {
+      nav: nav,
+      isSA: !st.other, isOther: st.other,
+      otherLabel: st.other ? 'Revenir en super admin' : 'Voir en admin siège',
+      asOther: () => this.setState({ other: !this.state.other }),
+      exportedNote: st.exported ? ' Dernier export : aujourd’hui, à l’instant.' : '',
+      filters: [{ k: 'Segment', v: 'Tous' }, { k: 'Agence', v: 'Toutes' }, { k: 'Type', v: 'Tous' }, { k: 'Recommandation', v: 'Toutes' }, { k: 'Consentement', v: 'Tous' }],
+      rows: [
+        R('Hannibal Tours SARL', 'HT', 'Entreprise', '+216 75 650 118', 'contact@hannibal.exemple.tn', 'Djerba', '14', '9 820,000', 'rec', '03/2025'),
+        R('Amine Ben Salah', 'AB', 'Particulier', '+216 98 412 305', 'amine.bs@exemple.tn', 'Sousse', '6', '3 410,500', 'rec', '05/2024'),
+        R('Société Médina Services', 'MS', 'Entreprise', '+216 73 221 904', 'flotte@medina.exemple.tn', 'Sousse', '9', '5 760,000', 'std', ''),
+        R('Leïla Gharbi', 'LG', 'Particulier', '+216 55 318 742', 'leila.g@exemple.tn', 'Djerba', '4', '2 140,000', 'std', '11/2025'),
+        R('Nadia Chebbi', 'NC', 'Particulier', '+216 29 774 088', 'n.chebbi@exemple.tn', 'Sfax', '2', '1 020,000', 'vig', ''),
+        R('Société Kerkennah Pêche', 'KP', 'Entreprise', '+216 74 480 512', 'gestion@kerkennah.exemple.tn', 'Sfax', '7', '2 980,000', 'std', '01/2026'),
+        R('Rania Ayari', 'RA', 'Particulière', '+216 22 615 271', 'rania.ayari@exemple.tn', 'Sousse', '3', '1 140,000', 'std', '09/2026'),
+        R('Karim Trabelsi', 'KT', 'Particulier', '+216 50 902 908', '—', 'Tunis', '3', '0,000', 'bl', '')
+      ],
+      modal: st.modal,
+      openExport: () => this.setState({ modal: true }), closeExport: () => this.setState({ modal: false }),
+      doExport: () => this.setState({ modal: false, exported: true })
+    };
+  }
+
+}
+</script>
+</body>
+</html>

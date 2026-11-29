@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Aviator — Paramétrage</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Manrope:wght@600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#075F67}a:hover{color:#12304F}
+</style>
+</helmet>
+<div style="display: flex; flex-wrap: wrap; align-items: stretch; background: #F3F5F6; font-family: Inter, system-ui, sans-serif; color: #1A2733; min-height: 1500px">
+
+  <nav aria-label="Menu principal" style="flex: 1 1 248px; background: #0C2238; display: flex; flex-direction: column">
+    <div style="background: #0C2238; padding: 8px 16px; border-bottom: 1px solid #1C3754"><img src="/_blob/52e40b95a7f61b34e7a7c6b8720a177b" alt="Aviator Rent Car" style="width: 216px; height: 84px; object-fit: cover; display: block"></div>
+    <div style="padding: 12px; display: flex; flex-direction: column; gap: 14px">
+      <sc-for list="{{ nav }}" as="g" hint-placeholder-count="5">
+        <div style="display: flex; flex-direction: column; gap: 2px">
+          <span style="font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #8FA6BD; padding: 0 10px 4px">{{ g.title }}</span>
+          <sc-for list="{{ g.items }}" as="it" hint-placeholder-count="3">
+            <a href="{{ it.href }}" style="display: flex; align-items: center; gap: 10px; font-size: 14px; height: 36px; padding: 0 10px; border-radius: 6px; background: {{ it.bg }}; color: {{ it.ink }}; font-weight: {{ it.fw }}; text-decoration: none"><span style="flex-grow: 1">{{ it.label }}</span><sc-if value="{{ it.hasCount }}" hint-placeholder-val="{{ false }}"><span style="font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 999px; background: #6D3FC0; color: #FFFFFF">{{ it.count }}</span></sc-if></a>
+          </sc-for>
+        </div>
+      </sc-for>
+    </div>
+  </nav>
+
+  <div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+    <header style="min-height: 60px; background: #FFFFFF; border-bottom: 1px solid #DDE3E6; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 10px 24px; box-sizing: border-box">
+      <div style="font-size: 13px; color: #56636E">Administration › <strong style="color: #1A2733">Paramétrage</strong></div>
+      <div style="margin-left: auto; flex: 0 1 300px; height: 36px; display: flex; align-items: center; padding: 0 12px; border-radius: 6px; border: 1px solid #C9D2D7; font-size: 13px; color: #56636E">Client, véhicule, n° de document</div>
+      <button type="button" style="font-family: inherit; height: 36px; padding: 0 12px; border-radius: 6px; border: 1px solid #C9D2D7; background: #FFFFFF; font-size: 13px; font-weight: 600; color: #1A2733">Toutes agences ▾</button>
+      <span style="width: 34px; height: 34px; border-radius: 50%; background: #12304F; color: #FFFFFF; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center">AS</span>
+    </header>
+
+    <main style="padding: 28px 32px 48px; display: flex; flex-direction: column; gap: 20px; max-width: 1600px; box-sizing: border-box; width: 100%">
+      <div style="display: flex; flex-direction: column; gap: 4px">
+        <h1 style="margin: 0; font-family: Manrope, Inter, sans-serif; font-size: 28px; line-height: 36px; font-weight: 700; color: #12304F">Paramétrage</h1>
+        <span style="font-size: 14px; color: #56636E">Toute règle susceptible d'évoluer se règle ici, jamais dans le code (module A) · chaque modification est journalisée</span>
+      </div>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+        <nav aria-label="Sections du paramétrage" style="flex: 0 1 260px; background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 8px; padding: 8px; display: flex; flex-direction: column; gap: 2px">
+          <sc-for list="{{ sections }}" as="s" hint-placeholder-count="9">
+            <button type="button" onClick="{{ s.pick }}" aria-current="{{ s.cur }}" style="font-family: inherit; text-align: left; display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px; border: none; border-radius: 6px; background: {{ s.bg }}; color: {{ s.ink }}; font-size: 14px; font-weight: {{ s.fw }}">
+              <span>{{ s.label }}</span><span style="font-size: 11px; color: {{ s.refInk }}">{{ s.ref }}</span>
+            </button>
+          </sc-for>
+        </nav>
+
+        <section style="flex: 999 1 560px; min-width: 0; background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 8px; overflow: hidden">
+          <div style="padding: 18px 20px; border-bottom: 1px solid #DDE3E6; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px">
+            <div style="display: flex; flex-direction: column; gap: 2px"><h2 style="margin: 0; font-family: Manrope, Inter, sans-serif; font-size: 20px; font-weight: 700; color: #12304F">{{ title }}</h2><span style="font-size: 13px; color: #56636E">{{ help }}</span></div>
+            <button type="button" onClick="{{ save }}" style="font-family: inherit; font-size: 14px; font-weight: 600; height: 40px; padding: 0 16px; border-radius: 6px; border: none; background: #0B7A84; color: #FFFFFF">{{ saveLabel }}</button>
+          </div>
+
+          <sc-if value="{{ is.tarifs }}" hint-placeholder-val="{{ true }}">
+            <div style="overflow-x: auto">
+              <div style="min-width: 760px">
+                <div style="display: grid; grid-template-columns: 1.4fr repeat(6, minmax(0, 1fr)); font-size: 12px; font-weight: 600; color: #3E4B57; background: #F3F5F6">
+                  <span style="padding: 10px 20px">Catégorie</span><span style="padding: 10px 8px; text-align: right">Jour · basse</span><span style="padding: 10px 8px; text-align: right">Jour · haute</span><span style="padding: 10px 8px; text-align: right">Semaine · basse</span><span style="padding: 10px 8px; text-align: right">Semaine · haute</span><span style="padding: 10px 8px; text-align: right">Mois · basse</span><span style="padding: 10px 20px; text-align: right">Mois · haute</span>
+                </div>
+                <sc-for list="{{ grid }}" as="g" hint-placeholder-count="4">
+                  <div style="display: grid; grid-template-columns: 1.4fr repeat(6, minmax(0, 1fr)); font-size: 13px; border-top: 1px solid #DDE3E6; align-items: center; min-height: 56px">
+                    <span style="padding: 6px 20px; display: flex; align-items: center; gap: 10px"><dc-import name="CarIllu" kind="{{ g.kind }}" color="#8C959D" w="48px" h="32px" radius="4px" hint-size="48px,32px"></dc-import><strong style="font-weight: 600">{{ g.name }}</strong></span>
+                    <sc-for list="{{ g.v }}" as="v" hint-placeholder-count="6"><span style="padding: 6px 8px"><span style="display: flex; align-items: center; justify-content: flex-end; height: 36px; padding: 0 8px; border-radius: 6px; border: 1px solid #C9D2D7; font-variant-numeric: tabular-nums">{{ v }}</span></span></sc-for>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+            <div style="padding: 14px 20px; border-top: 1px solid #DDE3E6; display: flex; flex-wrap: wrap; gap: 16px; font-size: 13px; color: #3E4B57"><span>Haute saison : <strong>du 15/06 au 15/09</strong> et <strong>du 20/12 au 05/01</strong></span><span>Montants HT en DT · valeurs de démonstration, à remplacer par vos grilles (Q10)</span></div>
+          </sc-if>
+
+          <sc-if value="{{ is.regles }}" hint-placeholder-val="{{ false }}">
+            <div style="padding: 8px 20px 20px; display: flex; flex-direction: column">
+              <sc-for list="{{ rules }}" as="r" hint-placeholder-count="7">
+                <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center; padding: 12px 0; border-bottom: 1px solid #EEF1F2">
+                  <div style="flex: 1 1 280px; display: flex; flex-direction: column; gap: 2px"><strong style="font-size: 14px">{{ r.k }}</strong><span style="font-size: 12px; color: #56636E">{{ r.h }}</span></div>
+                  <span style="min-width: 160px; height: 40px; padding: 0 12px; display: flex; align-items: center; justify-content: flex-end; border-radius: 6px; border: 1px solid {{ r.border }}; background: {{ r.bg }}; font-size: 14px; font-weight: 600; color: {{ r.ink }}">{{ r.v }}</span>
+                </div>
+              </sc-for>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ is.taxes }}" hint-placeholder-val="{{ false }}">
+            <div style="padding: 16px 20px; display: flex; flex-direction: column; gap: 12px">
+              <div style="display: flex; gap: 10px; padding: 12px 14px; border-radius: 8px; background: #FEF3E2; color: #8A4006; font-size: 13px; line-height: 1.5"><span style="font-weight: 700">▲</span><span>Seules les règles validées par l'expert-comptable sont saisies ici (A-08). Taux et montants ci-dessous : à reprendre du référentiel fiscal v1.0.</span></div>
+              <div style="display: grid; grid-template-columns: 1.6fr 1fr 1fr 1fr 1.2fr; font-size: 12px; font-weight: 600; color: #3E4B57; background: #F3F5F6; border-radius: 6px 6px 0 0">
+                <span style="padding: 10px 12px">Taxe</span><span style="padding: 10px 12px; text-align: right">Taux / montant</span><span style="padding: 10px 12px">Date d'effet</span><span style="padding: 10px 12px">Fin</span><span style="padding: 10px 12px">Statut</span>
+              </div>
+              <sc-for list="{{ taxes }}" as="t" hint-placeholder-count="3">
+                <div style="display: grid; grid-template-columns: 1.6fr 1fr 1fr 1fr 1.2fr; font-size: 13px; border-bottom: 1px solid #EEF1F2; align-items: center; min-height: 46px; font-variant-numeric: tabular-nums">
+                  <strong style="padding: 6px 12px; font-weight: 600">{{ t.k }}</strong><span style="padding: 6px 12px; text-align: right">{{ t.v }}</span><span style="padding: 6px 12px">{{ t.from }}</span><span style="padding: 6px 12px">{{ t.to }}</span><span style="padding: 6px 12px"><span style="font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: {{ t.sb }}; color: {{ t.si }}">{{ t.s }}</span></span>
+                </div>
+              </sc-for>
+              <span style="font-size: 12px; color: #56636E">Une nouvelle valeur s'ajoute avec sa date d'effet ; l'ancienne reste appliquée aux factures antérieures.</span>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ is.notifs }}" hint-placeholder-val="{{ false }}">
+            <div style="padding: 8px 20px 20px; display: flex; flex-direction: column">
+              <sc-for list="{{ notifs }}" as="n" hint-placeholder-count="7">
+                <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center; padding: 12px 0; border-bottom: 1px solid #EEF1F2">
+                  <button type="button" role="switch" aria-checked="{{ n.on }}" aria-label="{{ n.k }}" onClick="{{ n.toggle }}" style="width: 44px; height: 26px; border-radius: 999px; border: none; background: {{ n.track }}; position: relative; flex-shrink: 0"><span style="position: absolute; top: 3px; left: {{ n.knob }}; width: 20px; height: 20px; border-radius: 50%; background: #FFFFFF"></span></button>
+                  <div style="flex: 1 1 240px; display: flex; flex-direction: column; gap: 2px"><strong style="font-size: 14px">{{ n.k }}</strong><span style="font-size: 12px; color: #56636E">{{ n.who }}</span></div>
+                  <span style="font-size: 13px; color: #3E4B57; min-width: 150px; text-align: right">{{ n.when }}</span>
+                </div>
+              </sc-for>
+              <span style="font-size: 12px; color: #56636E; margin-top: 10px">Notifications push uniquement, aucun SMS (A-09, J-12) · texte générique, sans montant ni motif (J-14) · chaque utilisateur choisit ensuite ses alertes (J-13).</span>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ is.agences }}" hint-placeholder-val="{{ false }}">
+            <div style="padding: 16px 20px; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px">
+              <sc-for list="{{ agences }}" as="a" hint-placeholder-count="4">
+                <div style="border: 1px solid #DDE3E6; border-radius: 8px; padding: 14px; display: flex; flex-direction: column; gap: 6px">
+                  <div style="display: flex; justify-content: space-between; align-items: center"><strong style="font-size: 15px; display: flex; align-items: center; gap: 8px"><span style="width: 10px; height: 10px; border-radius: 50%; background: {{ a.c }}"></span>{{ a.n }}</strong><span style="font-size: 12px; color: #56636E">{{ a.v }} véhicules</span></div>
+                  <span style="font-size: 13px; color: #3E4B57">{{ a.addr }}</span>
+                  <span style="font-size: 13px; color: #3E4B57">{{ a.h }}</span>
+                  <span style="font-size: 12px; color: #56636E">Lieux de prise en charge : {{ a.places }}</span>
+                </div>
+              </sc-for>
+              <button type="button" style="font-family: inherit; min-height: 120px; border: 1.5px dashed #9FB3BE; border-radius: 8px; background: #F8FAFA; font-size: 14px; font-weight: 600; color: #075F67">+ Ajouter une agence</button>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ is.other }}" hint-placeholder-val="{{ false }}">
+            <div style="padding: 32px 20px; display: flex; flex-direction: column; gap: 8px; align-items: flex-start">
+              <span style="font-size: 14px; color: #3E4B57; line-height: 1.6; max-width: 620px">{{ otherText }}</span>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ saved }}" hint-placeholder-val="{{ false }}"><div role="status" style="padding: 12px 20px; border-top: 1px solid #DDE3E6; font-size: 13px; color: #11663B; background: #E8F6EE">● Modifications enregistrées et inscrites au journal d'audit.</div></sc-if>
+        </section>
+      </div>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1500}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { sec: 'tarifs', saved: false, off: { promo: true } }; }
+  renderVals() {
+    const nav = [{"title": "Pilotage", "items": [{"label": "Tableau de bord", "href": "BO-Dashboard-SA.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Approbations", "href": "BO-Dashboard-SA.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": true, "count": "3"}, {"label": "Statistiques", "href": "BO-Stats-Renta.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}]}, {"title": "Opérations", "items": [{"label": "Planning", "href": "BO-Planning.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Réservations", "href": "BO-Resa-Liste.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Contrats et états des lieux", "href": "BO-Contrat-Liste.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Cautions", "href": "BO-Cautions.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}]}, {"title": "Finances", "items": [{"label": "Factures et avoirs", "href": "BO-Factures.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Encaissements et caisse", "href": "BO-Caisse.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Impayés et relances", "href": "BO-Factures.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Exports comptables", "href": "BO-Exports.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}]}, {"title": "Parc", "items": [{"label": "Véhicules", "href": "BO-Parc-Liste.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Leasing et financements", "href": "BO-Leasing.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Maintenance et sinistres", "href": "BO-Maintenance.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Dépenses et fournisseurs", "href": "BO-Depenses.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}]}, {"title": "Clients", "items": [{"label": "Recherche de clients", "href": "BO-CRM-Recherche.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Carnet d’adresses", "href": "BO-Carnet.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Recommandations", "href": "BO-Recos.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Suivi clients", "href": "BO-CRM.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}]}, {"title": "Administration", "items": [{"label": "Paramétrage", "href": "BO-Parametres.dc.html", "bg": "#0B7A84", "ink": "#FFFFFF", "fw": "600", "hasCount": false, "count": ""}, {"label": "Utilisateurs et droits", "href": "BO-Users.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Journal d’audit", "href": "BO-Audit.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Import et sauvegarde", "href": "BO-Outils.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}]}];
+    const st = this.state;
+    const S = [
+      ['societe', 'Société et mentions', 'A-01', 'Raison sociale, matricule fiscal, adresse, devise TND, logo et mentions légales des factures.'],
+      ['agences', 'Agences et horaires', 'A-02', ''], ['categories', 'Catégories', 'A-03', 'Citadine, berline, SUV, utilitaire ; image de catégorie pour l’espace client (L-06).'],
+      ['tarifs', 'Grilles tarifaires', 'A-04', ''], ['options', 'Options facturables', 'A-05', 'Conducteur additionnel, siège enfant, GPS, livraison, franchise réduite : prix au jour ou au forfait.'],
+      ['regles', 'Règles de réservation', 'A-06', ''], ['facturation', 'Numérotation des factures', 'A-07', 'Série unique FA- pour les 4 agences, continue, sans remise à zéro annuelle ; série AV- pour les avoirs ; format d’année à confirmer (Q11).'],
+      ['taxes', 'Taxes', 'A-08', ''], ['notifs', 'Notifications', 'A-09', '']
+    ];
+    const T = { tarifs: ['Grilles tarifaires', 'Par catégorie, durée et saison (A-04)'], regles: ['Règles de réservation', 'Délais et tolérances appliqués par le serveur (A-06)'], taxes: ['Taxes', 'Avec date d’effet (A-08)'], notifs: ['Notifications push', 'Événements, destinataires et délais (A-09)'], agences: ['Agences et horaires', 'Ajout d’agences sans développement (A-02)'] };
+    const cur = S.find((s) => s[0] === st.sec);
+    const NT = [
+      ['ech', 'Échéances assurance et visite technique', 'Admin siège, agence du véhicule', '30 jours et 7 jours avant'],
+      ['entretien', 'Entretien à prévoir', 'Admin siège, agence du véhicule', '1 000 km ou 15 jours avant'],
+      ['leasing', 'Fin de leasing et levée d’option', 'Super admin, admin siège', '90 et 30 jours avant'],
+      ['retard', 'Retard de restitution', 'Agence de retour, super admin', '1 h après l’heure prévue'],
+      ['jour', 'Réservations du jour', 'Agence concernée', 'chaque matin à 07:30'],
+      ['approb', 'Demandes d’approbation', 'Super admin', 'immédiatement'],
+      ['reco', 'Alerte de recommandation', 'Agence qui recherche le client', 'immédiatement'],
+      ['promo', 'Messages aux clients d’un segment', 'Clients consentants · lot 2 (K-18)', 'désactivé jusqu’au lot 2']
+    ];
+    const RL = (k, h, v, todo) => ({ k: k, h: h, v: v, border: todo ? '#E9B36A' : '#C9D2D7', bg: todo ? '#FFF8EE' : '#FFFFFF', ink: todo ? '#8A4006' : '#1A2733' });
+    return {
+      nav: nav,
+      sections: S.map((s) => ({ label: s[1], ref: s[2], cur: st.sec === s[0] ? 'page' : 'false', bg: st.sec === s[0] ? '#E6F4F5' : 'transparent', ink: st.sec === s[0] ? '#075F67' : '#1A2733', fw: st.sec === s[0] ? '600' : '400', refInk: st.sec === s[0] ? '#075F67' : '#8A949C', pick: () => this.setState({ sec: s[0], saved: false }) })),
+      title: T[st.sec] ? T[st.sec][0] : cur[1], help: T[st.sec] ? T[st.sec][1] : cur[2],
+      saveLabel: 'Enregistrer', save: () => this.setState({ saved: true }), saved: st.saved,
+      is: { tarifs: st.sec === 'tarifs', regles: st.sec === 'regles', taxes: st.sec === 'taxes', notifs: st.sec === 'notifs', agences: st.sec === 'agences', other: !T[st.sec] },
+      otherText: cur[3] + ' Écran de saisie construit avec les mêmes composants (champs, tableaux éditables, journalisation).',
+      grid: [
+        { name: 'Citadine', kind: 'citadine', v: ['95,000', '120,000', '600,000', '760,000', '2 200,000', '2 800,000'] },
+        { name: 'Citadine confort', kind: 'citadine', v: ['120,000', '150,000', '840,000', '1 050,000', '3 000,000', '3 800,000'] },
+        { name: 'Berline', kind: 'berline', v: ['110,000', '140,000', '700,000', '880,000', '2 600,000', '3 300,000'] },
+        { name: 'SUV', kind: 'suv', v: ['160,000', '190,000', '1 000,000', '1 200,000', '3 700,000', '4 500,000'] },
+        { name: 'Utilitaire', kind: 'utilitaire', v: ['90,000', '110,000', '560,000', '700,000', '2 000,000', '2 500,000'] }
+      ],
+      rules: [
+        RL('Durée minimale de location', 'en dessous, la réservation est refusée', '1 jour'),
+        RL('Préavis minimal de réservation', 'délai entre la réservation et le départ', '2 heures'),
+        RL('Tolérance de retard', 'au-delà, le retard est facturé (RG-09)', '1 heure'),
+        RL('Unité de facturation du retard', 'heure, demi-journée ou jour', 'jour'),
+        RL('Expiration des réservations non confirmées', 'C-09', '24 heures'),
+        RL('Délai de préparation entre deux locations', 'bloqué dans le planning (RG-01)', '2 heures'),
+        RL('Ancienneté minimale du permis', 'contrôle des conducteurs (D-03)', '[À DÉFINIR]', true),
+        RL('Seuil de remise des agences', 'au-delà : approbation du super admin (RG-10)', '[À DÉFINIR · Q10]', true)
+      ],
+      taxes: [
+        { k: 'TVA sur la location', v: '[taux v1.0]', from: '[date]', to: '—', s: '◷ à saisir', sb: '#FEF3E2', si: '#8A4006' },
+        { k: 'Timbre fiscal par facture', v: '[montant v1.0]', from: '[date]', to: '—', s: '◷ à saisir', sb: '#FEF3E2', si: '#8A4006' },
+        { k: 'Autre taxe éventuelle', v: '—', from: '—', to: '—', s: 'selon le cabinet', sb: '#F0F2F5', si: '#3A4350' }
+      ],
+      notifs: NT.map((n) => { const on = !st.off[n[0]]; return { k: n[1], who: n[2], when: n[3], on: on ? 'true' : 'false', track: on ? '#0B7A84' : '#C9D2D7', knob: on ? '21px' : '3px', toggle: () => { const o = Object.assign({}, this.state.off); o[n[0]] = !o[n[0]]; this.setState({ off: o, saved: false }); } }; }),
+      agences: [
+        { n: 'Djerba · siège', c: '#00949E', v: '14', addr: 'Houmt Souk, Djerba', h: 'Tous les jours · 07:30 → 20:00', places: 'agence, aéroport Djerba-Zarzis, hôtels de la zone touristique' },
+        { n: 'Sfax', c: '#C0683A', v: '10', addr: 'Centre-ville, Sfax', h: 'Lun. → sam. · 08:00 → 19:00', places: 'agence, aéroport Sfax-Thyna' },
+        { n: 'Sousse', c: '#2F5FD0', v: '10', addr: 'Sahloul, Sousse', h: 'Tous les jours · 08:00 → 19:00', places: 'agence, aéroport Monastir' },
+        { n: 'Tunis', c: '#B4457A', v: '8', addr: 'Les Berges du Lac, Tunis', h: 'Lun. → sam. · 08:00 → 19:00', places: 'agence, aéroport Tunis-Carthage' }
+      ]
+    };
+  }
+
+}
+</script>
+</body>
+</html>

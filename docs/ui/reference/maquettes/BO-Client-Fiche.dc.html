@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Aviator — Fiche client Nadia Chebbi</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Manrope:wght@600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#075F67}a:hover{color:#12304F}
+</style>
+</helmet>
+<div style="display: flex; flex-wrap: wrap; align-items: stretch; background: #F3F5F6; font-family: Inter, system-ui, sans-serif; color: #1A2733; min-height: 1700px">
+
+  <nav aria-label="Menu principal" style="flex: 1 1 248px; background: #0C2238; display: flex; flex-direction: column">
+    <div style="background: #0C2238; padding: 8px 16px; border-bottom: 1px solid #1C3754"><img src="/_blob/52e40b95a7f61b34e7a7c6b8720a177b" alt="Aviator Rent Car" style="width: 216px; height: 84px; object-fit: cover; display: block"></div>
+    <div style="padding: 12px; display: flex; flex-direction: column; gap: 14px">
+      <sc-for list="{{ nav }}" as="g" hint-placeholder-count="5">
+        <div style="display: flex; flex-direction: column; gap: 2px">
+          <span style="font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #8FA6BD; padding: 0 10px 4px">{{ g.title }}</span>
+          <sc-for list="{{ g.items }}" as="it" hint-placeholder-count="3">
+            <a href="{{ it.href }}" style="display: flex; align-items: center; gap: 10px; font-size: 14px; height: 36px; padding: 0 10px; border-radius: 6px; background: {{ it.bg }}; color: {{ it.ink }}; font-weight: {{ it.fw }}; text-decoration: none"><span style="flex-grow: 1">{{ it.label }}</span><sc-if value="{{ it.hasCount }}" hint-placeholder-val="{{ false }}"><span style="font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 999px; background: #6D3FC0; color: #FFFFFF">{{ it.count }}</span></sc-if></a>
+          </sc-for>
+        </div>
+      </sc-for>
+    </div>
+  </nav>
+
+  <div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+    <header style="min-height: 60px; background: #FFFFFF; border-bottom: 1px solid #DDE3E6; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 10px 24px; box-sizing: border-box">
+      <div style="font-size: 13px; color: #56636E">Clients › <a href="BO-CRM-Recherche.dc.html" style="color: #56636E">Recherche</a> › <strong style="color: #1A2733">Nadia Chebbi</strong></div>
+      <div style="margin-left: auto; flex: 0 1 300px; height: 36px; display: flex; align-items: center; padding: 0 12px; border-radius: 6px; border: 1px solid #C9D2D7; font-size: 13px; color: #56636E">Client, véhicule, n° de document</div>
+      <span style="height: 36px; display: inline-flex; align-items: center; gap: 8px; padding: 0 12px; border-radius: 6px; background: #F3F5F6; font-size: 13px; font-weight: 600; color: #1A2733"><span style="width: 8px; height: 8px; border-radius: 50%; background: #2F5FD0"></span>Agence de Sousse</span>
+      <span style="width: 34px; height: 34px; border-radius: 50%; background: #12304F; color: #FFFFFF; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center">SO</span>
+    </header>
+
+    <main style="padding: 28px 32px 48px; display: flex; flex-direction: column; gap: 20px; max-width: 1600px; box-sizing: border-box; width: 100%">
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px">
+        <div style="display: flex; align-items: center; gap: 16px">
+          <span style="width: 60px; height: 60px; border-radius: 50%; background: #E7EBF0; color: #12304F; font-size: 20px; font-weight: 700; display: flex; align-items: center; justify-content: center">NC</span>
+          <div style="display: flex; flex-direction: column; gap: 6px">
+            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px">
+              <h1 style="margin: 0; font-family: Manrope, Inter, sans-serif; font-size: 28px; line-height: 36px; font-weight: 700; color: #12304F">Nadia Chebbi</h1>
+              <span style="font-size: 13px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: {{ level.bg }}; color: {{ level.ink }}">{{ level.label }}</span>
+            </div>
+            <span style="font-size: 14px; color: #56636E">Particulière · cliente depuis le 05/06/2025 · agence d'origine Sfax · source : bouche-à-oreille</span>
+          </div>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px">
+          <button type="button" style="font-family: inherit; font-size: 14px; font-weight: 600; height: 40px; padding: 0 14px; border-radius: 6px; border: 1px solid #C9D2D7; background: #FFFFFF; color: #1A2733">+ Interaction</button>
+          <button type="button" onClick="{{ openReco }}" style="font-family: inherit; font-size: 14px; font-weight: 600; height: 40px; padding: 0 14px; border-radius: 6px; border: 1px solid #C9D2D7; background: #FFFFFF; color: #1A2733">+ Recommandation</button>
+          <a href="BO-Resa-Creation.dc.html" style="font-size: 14px; font-weight: 600; height: 40px; padding: 0 16px; border-radius: 6px; background: #0B7A84; color: #FFFFFF; display: inline-flex; align-items: center; text-decoration: none">Nouvelle réservation</a>
+        </div>
+      </div>
+
+      <div role="alert" style="display: flex; gap: 10px; padding: 12px 16px; border-radius: 8px; background: {{ alert.bg }}; border: 1px solid {{ alert.border }}; color: {{ alert.ink }}; font-size: 13px; line-height: 1.5"><span style="font-weight: 700">{{ alert.glyph }}</span><span>{{ alert.text }}</span></div>
+
+      <section aria-label="Synthèse" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px">
+        <sc-for list="{{ kpis }}" as="k" hint-placeholder-count="5">
+          <div style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 8px; padding: 14px; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 12px; color: #56636E">{{ k.k }}</span><strong style="font-size: 20px; font-variant-numeric: tabular-nums; color: {{ k.ink }}">{{ k.v }}</strong></div>
+        </sc-for>
+      </section>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 16px; align-items: start">
+        <section style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 8px; padding: 20px; display: flex; flex-direction: column; gap: 4px">
+          <div style="display: flex; justify-content: space-between; margin-bottom: 6px"><h2 style="margin: 0; font-size: 16px; font-weight: 600">Identité et permis</h2><span style="font-size: 11px; color: #56636E">vue agence · K-04</span></div>
+          <sc-for list="{{ ident }}" as="l" hint-placeholder-count="6">
+            <div style="display: flex; justify-content: space-between; gap: 12px; font-size: 13px; border-top: 1px solid #EEF1F2; padding: 8px 0 2px"><span style="color: #56636E">{{ l.k }}</span><span style="font-weight: 600; text-align: right; color: {{ l.ink }}">{{ l.v }}</span></div>
+          </sc-for>
+        </section>
+
+        <section style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 8px; overflow: hidden">
+          <div style="padding: 16px 20px"><h2 style="margin: 0; font-size: 16px; font-weight: 600">Réservations, contrats et factures (K-02)</h2></div>
+          <sc-for list="{{ hist }}" as="h" hint-placeholder-count="4">
+            <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center; padding: 10px 20px; border-top: 1px solid #DDE3E6">
+              <dc-import name="CarIllu" kind="{{ h.kind }}" color="{{ h.color }}" w="56px" h="38px" radius="6px" hint-size="56px,38px"></dc-import>
+              <div style="flex: 1 1 200px; display: flex; flex-direction: column; gap: 2px"><strong style="font-size: 13px">{{ h.no }} · {{ h.car }}</strong><span style="font-size: 12px; color: #56636E">{{ h.meta }}</span></div>
+              <span style="font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: {{ h.soft }}; color: {{ h.ink }}">{{ h.status }}</span>
+            </div>
+          </sc-for>
+        </section>
+
+        <section style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 8px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
+          <div style="display: flex; justify-content: space-between; align-items: baseline"><h2 style="margin: 0; font-size: 16px; font-weight: 600">Recommandations</h2><span style="font-size: 11px; color: #56636E">historique en ajout seul · RG-16</span></div>
+          <sc-for list="{{ recos }}" as="r" hint-placeholder-count="3">
+            <div style="display: grid; grid-template-columns: 12px 1fr; gap: 10px">
+              <span style="width: 10px; height: 10px; border-radius: 50%; margin-top: 6px; background: {{ r.dot }}"></span>
+              <div style="display: flex; flex-direction: column; gap: 4px">
+                <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center"><span style="font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: {{ r.bg }}; color: {{ r.ink }}">{{ r.level }}</span><span style="font-size: 12px; color: #56636E">{{ r.meta }}</span></div>
+                <span style="font-size: 13px; line-height: 1.5">{{ r.text }}</span>
+              </div>
+            </div>
+          </sc-for>
+        </section>
+
+        <section style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 8px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
+          <h2 style="margin: 0; font-size: 16px; font-weight: 600">Interactions (K-14)</h2>
+          <sc-for list="{{ inter }}" as="i" hint-placeholder-count="3">
+            <div style="display: flex; flex-direction: column; gap: 3px; border-top: 1px solid #EEF1F2; padding-top: 10px">
+              <div style="display: flex; justify-content: space-between; gap: 8px"><strong style="font-size: 13px">{{ i.type }}</strong><span style="font-size: 12px; color: #56636E">{{ i.meta }}</span></div>
+              <span style="font-size: 13px; color: #3E4B57; line-height: 1.5">{{ i.text }}</span>
+              <span style="font-size: 12px; font-weight: 600; color: {{ i.ink }}">{{ i.follow }}</span>
+            </div>
+          </sc-for>
+        </section>
+      </div>
+
+      <sc-if value="{{ modal }}" hint-placeholder-val="{{ false }}">
+        <div style="position: fixed; inset: 0; background: rgba(12,34,56,0.45); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 10">
+          <div role="dialog" aria-modal="true" aria-labelledby="rc-title" style="width: 100%; max-width: 540px; background: #FFFFFF; border-radius: 12px; box-shadow: 0 12px 32px rgba(18,48,79,0.16); overflow: hidden">
+            <div style="padding: 20px 20px 12px; display: flex; flex-direction: column; gap: 12px">
+              <h2 id="rc-title" style="margin: 0; font-family: Manrope, Inter, sans-serif; font-size: 18px; font-weight: 700; color: #12304F">Nouvelle recommandation</h2>
+              <span style="font-size: 13px; font-weight: 500">Niveau *</span>
+              <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+                <sc-for list="{{ levels }}" as="l" hint-placeholder-count="4">
+                  <button type="button" onClick="{{ l.pick }}" style="font-family: inherit; min-height: 48px; border-radius: 8px; border: {{ l.border }}; background: {{ l.bg }}; font-size: 14px; font-weight: 600; color: {{ l.ink }}">{{ l.label }}</button>
+                </sc-for>
+              </div>
+              <span style="font-size: 13px; font-weight: 500">Motif factuel * <span style="font-weight: 400; color: #56636E">(liste à valider, Q17)</span></span>
+              <div style="display: flex; flex-wrap: wrap; gap: 6px">
+                <sc-for list="{{ motifs }}" as="m" hint-placeholder-count="4">
+                  <button type="button" onClick="{{ m.pick }}" style="font-family: inherit; font-size: 13px; font-weight: 600; height: 36px; padding: 0 12px; border-radius: 999px; border: {{ m.border }}; background: {{ m.bg }}; color: {{ m.ink }}">{{ m.label }}</button>
+                </sc-for>
+              </div>
+              <div style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; font-weight: 500">Contrat concerné</span><span style="font-size: 14px; height: 40px; padding: 0 12px; display: flex; align-items: center; border-radius: 6px; border: 1px solid #C9D2D7">CT-00176 · Kia Sportage · 03/10 → 08/10/2026</span></div>
+              <sc-if value="{{ isBlack }}" hint-placeholder-val="{{ false }}"><div style="font-size: 13px; line-height: 1.5; padding: 10px 12px; border-radius: 6px; background: #F1ECFB; color: #5A2FA6">◷ La mise sur liste noire sera <strong>proposée au super admin</strong>, qui la valide ou la refuse (K-11). En attendant, le niveau actuel reste affiché.</div></sc-if>
+              <span style="font-size: 12px; color: #56636E; line-height: 1.5">Uniquement des faits vérifiables. La recommandation n'est jamais visible par le client et ne pourra pas être supprimée, seulement remplacée.</span>
+            </div>
+            <div style="display: flex; justify-content: flex-end; gap: 8px; padding: 12px 20px 20px">
+              <button type="button" onClick="{{ closeReco }}" style="font-family: inherit; font-size: 14px; font-weight: 600; height: 40px; padding: 0 16px; border-radius: 6px; border: 1px solid #C9D2D7; background: #FFFFFF; color: #1A2733">Annuler</button>
+              <button type="button" onClick="{{ saveReco }}" disabled="{{ cannot }}" style="font-family: inherit; font-size: 14px; font-weight: 600; height: 40px; padding: 0 16px; border-radius: 6px; border: none; background: {{ okBg }}; color: {{ okInk }}">{{ okLabel }}</button>
+            </div>
+          </div>
+        </div>
+      </sc-if>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1700}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { modal: false, lvl: null, motif: null, saved: null }; }
+  renderVals() {
+    const nav = [{"title": "Pilotage", "items": [{"label": "Aujourd’hui", "href": "BO-Dashboard-Agence.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Statistiques", "href": "BO-Stats-Activite.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}]}, {"title": "Opérations", "items": [{"label": "Planning", "href": "BO-Planning.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Réservations", "href": "BO-Resa-Liste.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Contrats et états des lieux", "href": "BO-Contrat-Liste.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Cautions", "href": "BO-Cautions.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}]}, {"title": "Finances", "items": [{"label": "Factures", "href": "BO-Factures.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Encaissements et caisse", "href": "BO-Caisse.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Impayés", "href": "BO-Factures.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}]}, {"title": "Parc", "items": [{"label": "Véhicules", "href": "BO-Parc-Liste.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Maintenance et sinistres", "href": "BO-Maintenance.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}]}, {"title": "Clients", "items": [{"label": "Recherche de clients", "href": "BO-CRM-Recherche.dc.html", "bg": "#0B7A84", "ink": "#FFFFFF", "fw": "600", "hasCount": false, "count": ""}, {"label": "Recommandations", "href": "BO-Recos.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Suivi clients", "href": "BO-CRM.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}]}];
+    const st = this.state;
+    const LV = { rec: ['★ Recommandé', '#E8F6EE', '#11663B', '#157F4A'], std: ['○ Standard', '#F0F2F5', '#3A4350', '#8A929E'], vig: ['▲ Vigilance', '#FEF3E2', '#8A4006', '#B45309'], bl: ['■ Liste noire', '#1A2733', '#FFFFFF', '#1A2733'] };
+    const M = ['Retard non signalé', 'Dommage non déclaré', 'Impayé', 'Comportement au comptoir', 'Location sans incident'];
+    const saved = st.saved;
+    const recos = [
+      { level: LV.vig[0], bg: LV.vig[1], ink: LV.vig[2], dot: LV.vig[3], meta: '12/10/2026 · agence de Sfax · CT-00176', text: 'Retour avec 2 jours de retard, sans prévenir l’agence ; frais réglés.' },
+      { level: LV.std[0], bg: LV.std[1], ink: LV.std[2], dot: LV.std[3], meta: '05/06/2025 · création de la fiche', text: 'Niveau par défaut.' }
+    ];
+    if (saved) {
+      const black = saved.lvl === 'bl';
+      recos.unshift({ level: black ? '◷ Liste noire proposée' : LV[saved.lvl][0], bg: black ? '#F1ECFB' : LV[saved.lvl][1], ink: black ? '#5A2FA6' : LV[saved.lvl][2], dot: black ? '#6D3FC0' : LV[saved.lvl][3], meta: '28/11/2026 · agence de Sousse · CT-00176', text: saved.motif + (black ? ' · en attente de validation du super admin.' : '.') });
+    }
+    const effective = saved && saved.lvl !== 'bl' ? saved.lvl : 'vig';
+    const L = LV[effective];
+    const can = st.lvl && st.motif;
+    return {
+      nav: nav,
+      level: { label: L[0], bg: L[1], ink: L[2] },
+      alert: effective === 'vig' ? { glyph: '▲', bg: '#FEF3E2', border: '#F3C98B', ink: '#8A4006', text: 'Cliente en vigilance depuis le 12/10/2026 (agence de Sfax) : retour avec 2 jours de retard non signalé. Les réservations restent possibles ; l’alerte s’affiche dans les 4 agences (K-10).' + (saved && saved.lvl === 'bl' ? ' Une proposition de liste noire attend le super admin.' : '') } : { glyph: '●', bg: '#E8F6EE', border: '#B8E0C9', ink: '#11663B', text: 'Niveau mis à jour : ' + L[0] + '. L’historique conserve les recommandations précédentes.' },
+      kpis: [{ k: 'Locations', v: '2', ink: '#1A2733' }, { k: 'CA · 12 mois', v: '1 020,000 DT', ink: '#1A2733' }, { k: 'Impayés', v: '0,000 DT', ink: '#11663B' }, { k: 'Retards', v: '1', ink: '#8A4006' }, { k: 'Sinistres', v: '0', ink: '#1A2733' }],
+      ident: [
+        { k: 'Pièce d’identité', v: 'CIN · se terminant par 088', ink: '#1A2733' }, { k: 'Permis', v: 'B · délivré 11/2018 · valide jusqu’au 11/2028', ink: '#11663B' },
+        { k: 'Date de naissance', v: '▣ masquée', ink: '#56636E' }, { k: 'Téléphone', v: '▣ visible pendant une location (Q4)', ink: '#56636E' },
+        { k: 'Adresse, e-mail', v: '▣ réservés au super admin', ink: '#56636E' }, { k: 'Messages commerciaux', v: '○ non consentis', ink: '#56636E' }
+      ],
+      hist: [
+        { no: 'RS-00355', car: 'Hyundai Creta', kind: 'suv', color: '#7A8B6F', meta: '05/12 → 08/12/2026 · Sousse · 540,000 DT', status: '○ Brouillon', soft: '#F0F2F5', ink: '#3A4350' },
+        { no: 'CT-00176', car: 'Kia Sportage', kind: 'suv', color: '#2E5A88', meta: '03/10 → 08/10/2026 (retour le 10/10) · Sfax · FA-000102 payée', status: '▣ Clôturé', soft: '#F0F2F5', ink: '#3A4350' },
+        { no: 'CT-00098', car: 'Renault Clio', kind: 'citadine', color: '#E9ECEE', meta: '12/06 → 15/06/2025 · Sfax · FA-000041 payée', status: '▣ Clôturé', soft: '#F0F2F5', ink: '#3A4350' }
+      ],
+      recos: recos,
+      inter: [
+        { type: 'Appel sortant', meta: '10/10/2026 · agence de Sfax', text: 'Relance pour le retour du véhicule, prévu le 08/10.', follow: '● Véhicule rendu le jour même', ink: '#11663B' },
+        { type: 'Réclamation', meta: '11/10/2026 · agence de Sfax', text: 'Conteste le montant des frais de retard.', follow: '● Traitée le 14/10 : frais maintenus, explication envoyée', ink: '#11663B' }
+      ],
+      modal: st.modal,
+      openReco: () => this.setState({ modal: true, lvl: null, motif: null }),
+      closeReco: () => this.setState({ modal: false }),
+      levels: ['rec', 'std', 'vig', 'bl'].map((k) => ({ label: LV[k][0], border: st.lvl === k ? '2px solid ' + LV[k][3] : '1px solid #DDE3E6', bg: st.lvl === k ? LV[k][1] : '#FFFFFF', ink: st.lvl === k ? LV[k][2] : '#1A2733', pick: () => this.setState({ lvl: k }) })),
+      motifs: M.map((m) => ({ label: m, border: st.motif === m ? '1px solid #12304F' : '1px solid #C9D2D7', bg: st.motif === m ? '#12304F' : '#FFFFFF', ink: st.motif === m ? '#FFFFFF' : '#1A2733', pick: () => this.setState({ motif: m }) })),
+      isBlack: st.lvl === 'bl',
+      cannot: !can, okBg: can ? '#0B7A84' : '#E4E8EB', okInk: can ? '#FFFFFF' : '#6B7680',
+      okLabel: st.lvl === 'bl' ? 'Proposer au super admin' : 'Enregistrer',
+      saveReco: () => this.setState({ modal: false, saved: { lvl: st.lvl, motif: st.motif } })
+    };
+  }
+
+}
+</script>
+</body>
+</html>

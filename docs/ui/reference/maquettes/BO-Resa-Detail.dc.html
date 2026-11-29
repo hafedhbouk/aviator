@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Aviator — Réservation RS-00351</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Manrope:wght@600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#075F67}a:hover{color:#12304F}
+</style>
+</helmet>
+<div style="display: flex; flex-wrap: wrap; align-items: stretch; background: #F3F5F6; font-family: Inter, system-ui, sans-serif; color: #1A2733; min-height: 1500px">
+
+  <nav aria-label="Menu principal" style="flex: 1 1 248px; background: #0C2238; display: flex; flex-direction: column">
+    <div style="background: #0C2238; padding: 8px 16px; border-bottom: 1px solid #1C3754"><img src="/_blob/52e40b95a7f61b34e7a7c6b8720a177b" alt="Aviator Rent Car" style="width: 216px; height: 84px; object-fit: cover; display: block"></div>
+    <div style="padding: 12px; display: flex; flex-direction: column; gap: 14px">
+      <sc-for list="{{ nav }}" as="g" hint-placeholder-count="5">
+        <div style="display: flex; flex-direction: column; gap: 2px">
+          <span style="font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #8FA6BD; padding: 0 10px 4px">{{ g.title }}</span>
+          <sc-for list="{{ g.items }}" as="it" hint-placeholder-count="3">
+            <a href="{{ it.href }}" style="display: flex; align-items: center; gap: 10px; font-size: 14px; height: 36px; padding: 0 10px; border-radius: 6px; background: {{ it.bg }}; color: {{ it.ink }}; font-weight: {{ it.fw }}; text-decoration: none"><span style="flex-grow: 1">{{ it.label }}</span><sc-if value="{{ it.hasCount }}" hint-placeholder-val="{{ false }}"><span style="font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 999px; background: #6D3FC0; color: #FFFFFF">{{ it.count }}</span></sc-if></a>
+          </sc-for>
+        </div>
+      </sc-for>
+    </div>
+  </nav>
+
+  <div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+    <header style="min-height: 60px; background: #FFFFFF; border-bottom: 1px solid #DDE3E6; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 10px 24px; box-sizing: border-box">
+      <div style="font-size: 13px; color: #56636E">Opérations › <a href="BO-Resa-Liste.dc.html" style="color: #56636E">Réservations</a> › <strong style="color: #1A2733">RS-00351</strong></div>
+      <div style="margin-left: auto; flex: 0 1 300px; height: 36px; display: flex; align-items: center; padding: 0 12px; border-radius: 6px; border: 1px solid #C9D2D7; font-size: 13px; color: #56636E">Client, véhicule, n° de document</div>
+      <span style="height: 36px; display: inline-flex; align-items: center; gap: 8px; padding: 0 12px; border-radius: 6px; background: #F3F5F6; font-size: 13px; font-weight: 600; color: #1A2733"><span style="width: 8px; height: 8px; border-radius: 50%; background: #2F5FD0"></span>Agence de Sousse</span>
+      <span style="width: 34px; height: 34px; border-radius: 50%; background: #12304F; color: #FFFFFF; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center">SO</span>
+    </header>
+
+    <main style="padding: 28px 32px 48px; display: flex; flex-direction: column; gap: 20px; max-width: 1600px; box-sizing: border-box; width: 100%">
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px">
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px">
+            <h1 style="margin: 0; font-family: Manrope, Inter, sans-serif; font-size: 28px; line-height: 36px; font-weight: 700; color: #12304F">Réservation RS-00351</h1>
+            <span style="font-size: 13px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: {{ status.bg }}; color: {{ status.ink }}">{{ status.label }}</span>
+          </div>
+          <span style="font-size: 14px; color: #56636E">Créée le 24/11/2026 à 11:20 par l'agence de Sousse · confirmée le 24/11 à 11:24</span>
+        </div>
+        <sc-if value="{{ active }}" hint-placeholder-val="{{ true }}">
+          <div style="display: flex; flex-wrap: wrap; gap: 8px">
+            <button type="button" onClick="{{ openCancel }}" style="font-family: inherit; font-size: 14px; font-weight: 600; height: 40px; padding: 0 14px; border-radius: 6px; border: 1px solid #F2C4C1; background: #FFFFFF; color: #9B1C17">Annuler la réservation</button>
+            <button type="button" style="font-family: inherit; font-size: 14px; font-weight: 600; height: 40px; padding: 0 14px; border-radius: 6px; border: 1px solid #C9D2D7; background: #FFFFFF; color: #1A2733">Modifier</button>
+            <button type="button" onClick="{{ convert }}" style="font-family: inherit; font-size: 14px; font-weight: 600; height: 40px; padding: 0 16px; border-radius: 6px; border: none; background: #0B7A84; color: #FFFFFF">Convertir en contrat →</button>
+          </div>
+        </sc-if>
+      </div>
+
+      <sc-if value="{{ isCancelled }}" hint-placeholder-val="{{ false }}">
+        <div role="status" style="display: flex; gap: 10px; padding: 14px 16px; border-radius: 8px; background: #FDECEC; border: 1px solid #F2C4C1; color: #9B1C17; font-size: 13px; line-height: 1.5"><span style="font-weight: 700">×</span><span><strong>Réservation annulée.</strong> Motif : {{ motifLabel }}. La Renault Clio 233 TU 4105 redevient disponible du 01/12 au 05/12 (scénario de recette 2). L'annulation est tracée et ne peut pas être défaite.</span></div>
+      </sc-if>
+      <sc-if value="{{ isConverted }}" hint-placeholder-val="{{ false }}">
+        <div role="status" style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 14px 16px; border-radius: 8px; background: #E6F4F5; border: 1px solid #B5DDE0; color: #075F67; font-size: 13px"><span style="font-weight: 700">→</span><span><strong>Contrat CT-00220 créé en brouillon</strong> à partir de cette réservation : client, véhicule, période et options sont repris.</span><a href="#" style="margin-left: auto; font-weight: 600; color: #075F67">Continuer l'assistant de contrat</a></div>
+      </sc-if>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; align-items: start">
+        <section style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 8px; overflow: hidden">
+          <dc-import name="CarIllu" kind="citadine" color="#3A4A6B" w="100%" h="190px" radius="0px" hint-size="100%,190px"></dc-import>
+          <div style="padding: 16px 20px; display: flex; flex-direction: column; gap: 4px">
+            <div style="display: flex; justify-content: space-between; align-items: center"><a href="BO-Vehicule-Fiche.dc.html" style="font-size: 16px; font-weight: 600; color: #1A2733; text-decoration: none">Renault Clio · 233 TU 4105</a><span style="font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: #E6F4F5; color: #075F67">◆ Réservé</span></div>
+            <span style="font-size: 13px; color: #56636E">Citadine · 2024 · Diesel · Manuelle · 22 640 km</span>
+            <span style="font-size: 13px; color: #11663B">● Assurance et visite technique valides à la date de départ</span>
+          </div>
+        </section>
+
+        <section style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 8px; padding: 20px; display: flex; flex-direction: column; gap: 4px">
+          <h2 style="margin: 0 0 8px; font-size: 16px; font-weight: 600">Période et agences</h2>
+          <sc-for list="{{ period }}" as="l" hint-placeholder-count="5">
+            <div style="display: flex; justify-content: space-between; gap: 12px; font-size: 13px; border-top: 1px solid #EEF1F2; padding: 8px 0 2px"><span style="color: #56636E">{{ l.k }}</span><span style="font-weight: 600; text-align: right; font-variant-numeric: tabular-nums">{{ l.v }}</span></div>
+          </sc-for>
+        </section>
+
+        <section style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 8px; padding: 20px; display: flex; flex-direction: column; gap: 10px">
+          <h2 style="margin: 0; font-size: 16px; font-weight: 600">Client</h2>
+          <div style="display: flex; align-items: center; gap: 12px"><span style="width: 44px; height: 44px; border-radius: 50%; background: #E7EBF0; color: #12304F; font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: center">YM</span><div style="display: flex; flex-direction: column; gap: 2px"><strong style="font-size: 14px">Youssef Mabrouk</strong><span style="font-size: 12px; color: #56636E">Particulier · 5 locations depuis 2025</span></div><span style="margin-left: auto; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: #F0F2F5; color: #3A4350">○ Standard</span></div>
+          <div style="font-size: 13px; color: #3E4B57; line-height: 1.6">Permis se terminant par 553 · valide jusqu'au 14/07/2031<br>Conducteur additionnel : aucun</div>
+          <a href="#" style="font-size: 13px; font-weight: 600">Ouvrir la fiche client</a>
+        </section>
+
+        <section style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 8px; padding: 20px; display: flex; flex-direction: column; gap: 4px">
+          <h2 style="margin: 0 0 8px; font-size: 16px; font-weight: 600">Estimation (C-06)</h2>
+          <sc-for list="{{ price }}" as="l" hint-placeholder-count="4">
+            <div style="display: flex; justify-content: space-between; gap: 12px; font-size: 13px; border-top: 1px solid #EEF1F2; padding: 8px 0 2px"><span style="color: #56636E">{{ l.k }}</span><span style="font-variant-numeric: tabular-nums; font-weight: {{ l.fw }}">{{ l.v }}</span></div>
+          </sc-for>
+          <div style="display: flex; justify-content: space-between; background: #F3F5F6; border-radius: 6px; padding: 10px 12px; margin-top: 8px; font-size: 13px"><span>Caution prévue au départ</span><strong style="font-variant-numeric: tabular-nums">800,000 DT</strong></div>
+        </section>
+
+        <section style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 8px; padding: 20px; display: flex; flex-direction: column; gap: 10px">
+          <h2 style="margin: 0; font-size: 16px; font-weight: 600">Historique</h2>
+          <sc-for list="{{ history }}" as="h" hint-placeholder-count="4">
+            <div style="display: grid; grid-template-columns: 12px 1fr; gap: 10px">
+              <span style="width: 10px; height: 10px; border-radius: 50%; margin-top: 5px; background: {{ h.dot }}"></span>
+              <div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 13px; font-weight: 600">{{ h.title }}</span><span style="font-size: 12px; color: #56636E">{{ h.meta }}</span></div>
+            </div>
+          </sc-for>
+        </section>
+      </div>
+
+      <sc-if value="{{ modal }}" hint-placeholder-val="{{ false }}">
+        <div style="position: fixed; inset: 0; background: rgba(12,34,56,0.45); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 10">
+          <div role="dialog" aria-modal="true" aria-labelledby="cancel-title" style="width: 100%; max-width: 480px; background: #FFFFFF; border-radius: 12px; box-shadow: 0 12px 32px rgba(18,48,79,0.16); overflow: hidden">
+            <div style="padding: 20px 20px 12px; display: flex; flex-direction: column; gap: 10px">
+              <h2 id="cancel-title" style="margin: 0; font-family: Manrope, Inter, sans-serif; font-size: 18px; font-weight: 700; color: #12304F">Annuler la réservation RS-00351 ?</h2>
+              <p style="margin: 0; font-size: 13px; line-height: 1.5; color: #3E4B57">La Renault Clio redeviendra disponible du 01/12 au 05/12/2026. L'annulation est tracée et ne peut pas être défaite.</p>
+              <span style="font-size: 13px; font-weight: 500">Motif de l'annulation *</span>
+              <div role="radiogroup" aria-label="Motif" style="display: flex; flex-direction: column; gap: 6px">
+                <sc-for list="{{ motifs }}" as="m" hint-placeholder-count="4">
+                  <button type="button" role="radio" aria-checked="{{ m.sel }}" onClick="{{ m.pick }}" style="font-family: inherit; text-align: left; font-size: 14px; min-height: 40px; padding: 0 12px; border-radius: 6px; border: {{ m.border }}; background: {{ m.bg }}; color: #1A2733">{{ m.mark }} {{ m.label }}</button>
+                </sc-for>
+              </div>
+              <span style="font-size: 12px; color: #56636E">Acompte de 100,000 DT versé le 28/11 · remboursement selon les conditions d’annulation (Q22).</span>
+            </div>
+            <div style="display: flex; justify-content: flex-end; gap: 8px; padding: 12px 20px 20px">
+              <button type="button" onClick="{{ closeCancel }}" style="font-family: inherit; font-size: 14px; font-weight: 600; height: 40px; padding: 0 16px; border-radius: 6px; border: 1px solid #C9D2D7; background: #FFFFFF; color: #1A2733">Garder la réservation</button>
+              <button type="button" onClick="{{ doCancel }}" disabled="{{ noMotif }}" style="font-family: inherit; font-size: 14px; font-weight: 600; height: 40px; padding: 0 16px; border-radius: 6px; border: none; background: {{ cancelBg }}; color: {{ cancelInk }}">{{ cancelLabel }}</button>
+            </div>
+          </div>
+        </div>
+      </sc-if>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1500}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { status: 'confirmed', modal: false, motif: null }; }
+  renderVals() {
+    const nav = [{"title": "Pilotage", "items": [{"label": "Aujourd’hui", "href": "BO-Dashboard-Agence.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Statistiques", "href": "BO-Stats-Activite.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}]}, {"title": "Opérations", "items": [{"label": "Planning", "href": "BO-Planning.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Réservations", "href": "BO-Resa-Liste.dc.html", "bg": "#0B7A84", "ink": "#FFFFFF", "fw": "600", "hasCount": false, "count": ""}, {"label": "Contrats et états des lieux", "href": "BO-Contrat-Liste.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Cautions", "href": "BO-Cautions.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}]}, {"title": "Finances", "items": [{"label": "Factures", "href": "BO-Factures.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Encaissements et caisse", "href": "BO-Caisse.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Impayés", "href": "BO-Factures.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}]}, {"title": "Parc", "items": [{"label": "Véhicules", "href": "BO-Parc-Liste.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Maintenance et sinistres", "href": "BO-Maintenance.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}]}, {"title": "Clients", "items": [{"label": "Recherche de clients", "href": "BO-CRM-Recherche.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Recommandations", "href": "BO-Recos.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Suivi clients", "href": "BO-CRM.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}]}];
+    const st = this.state;
+    const S = { confirmed: ['● Confirmée', '#E8F6EE', '#11663B'], cancelled: ['× Annulée', '#FDECEC', '#9B1C17'], converted: ['→ Convertie en contrat', '#E6F4F5', '#075F67'] }[st.status];
+    const M = [['client', 'Demande du client'], ['vehicle', 'Véhicule indisponible (sinistre, panne)'], ['duplicate', 'Réservation en double'], ['other', 'Autre motif (à préciser)']];
+    const hist = [
+      { title: 'Créée en brouillon', meta: '24/11/2026 11:20 · agent de Sousse', dot: '#8A929E' },
+      { title: 'Confirmée', meta: '24/11/2026 11:24 · agent de Sousse · véhicule bloqué', dot: '#157F4A' },
+      { title: 'Retour décalé de 17:00 à 18:00', meta: '26/11/2026 09:12 · demande du client', dot: '#0B7A84' }
+    ];
+    const motifLabel = st.motif ? M.find((m) => m[0] === st.motif)[1].toLowerCase() : '';
+    if (st.status === 'cancelled') hist.push({ title: 'Annulée · ' + motifLabel, meta: '28/11/2026 · agent de Sousse', dot: '#C2261F' });
+    if (st.status === 'converted') hist.push({ title: 'Convertie en contrat CT-00220', meta: '28/11/2026 · agent de Sousse', dot: '#12304F' });
+    return {
+      nav: nav,
+      status: { label: S[0], bg: S[1], ink: S[2] },
+      active: st.status === 'confirmed', isCancelled: st.status === 'cancelled', isConverted: st.status === 'converted',
+      motifLabel: motifLabel,
+      period: [
+        { k: 'Départ', v: 'mar. 01/12/2026 · 09:00' }, { k: 'Retour', v: 'sam. 05/12/2026 · 18:00' }, { k: 'Durée', v: '5 jours' },
+        { k: 'Agence de départ', v: 'Sousse' }, { k: 'Agence de retour', v: 'Sousse' }
+      ],
+      price: [
+        { k: 'Location · 5 j × 95,000', v: '475,000 DT', fw: '400' }, { k: 'Kilométrage', v: 'illimité', fw: '400' },
+        { k: 'Remise', v: '0,000 DT', fw: '400' }, { k: 'Total HT estimé', v: '475,000 DT', fw: '700' }, { k: 'Acompte versé', v: '100,000 DT', fw: '400' }
+      ],
+      history: hist,
+      modal: st.modal,
+      openCancel: () => this.setState({ modal: true }),
+      closeCancel: () => this.setState({ modal: false, motif: null }),
+      motifs: M.map((m) => ({ label: m[1], sel: st.motif === m[0] ? 'true' : 'false', mark: st.motif === m[0] ? '◉' : '○', border: st.motif === m[0] ? '1.5px solid #C2261F' : '1px solid #DDE3E6', bg: st.motif === m[0] ? '#FFF7F7' : '#FFFFFF', pick: () => this.setState({ motif: m[0] }) })),
+      noMotif: !st.motif,
+      cancelBg: st.motif ? '#C2261F' : '#E4E8EB', cancelInk: st.motif ? '#FFFFFF' : '#6B7680',
+      cancelLabel: st.motif ? 'Annuler la réservation' : 'Choisissez un motif',
+      doCancel: () => this.setState({ status: 'cancelled', modal: false }),
+      convert: () => this.setState({ status: 'converted' })
+    };
+  }
+
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Aviator — Journal de caisse</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Manrope:wght@600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#075F67}a:hover{color:#12304F}
+</style>
+</helmet>
+<div style="display: flex; flex-wrap: wrap; align-items: stretch; background: #F3F5F6; font-family: Inter, system-ui, sans-serif; color: #1A2733; min-height: 1500px">
+
+  <nav aria-label="Menu principal" style="flex: 1 1 248px; background: #0C2238; display: flex; flex-direction: column">
+    <div style="background: #0C2238; padding: 8px 16px; border-bottom: 1px solid #1C3754"><img src="/_blob/52e40b95a7f61b34e7a7c6b8720a177b" alt="Aviator Rent Car" style="width: 216px; height: 84px; object-fit: cover; display: block"></div>
+    <div style="padding: 12px; display: flex; flex-direction: column; gap: 14px">
+      <sc-for list="{{ nav }}" as="g" hint-placeholder-count="5">
+        <div style="display: flex; flex-direction: column; gap: 2px">
+          <span style="font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #8FA6BD; padding: 0 10px 4px">{{ g.title }}</span>
+          <sc-for list="{{ g.items }}" as="it" hint-placeholder-count="3">
+            <a href="{{ it.href }}" style="display: flex; align-items: center; gap: 10px; font-size: 14px; height: 36px; padding: 0 10px; border-radius: 6px; background: {{ it.bg }}; color: {{ it.ink }}; font-weight: {{ it.fw }}; text-decoration: none"><span style="flex-grow: 1">{{ it.label }}</span><sc-if value="{{ it.hasCount }}" hint-placeholder-val="{{ false }}"><span style="font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 999px; background: #6D3FC0; color: #FFFFFF">{{ it.count }}</span></sc-if></a>
+          </sc-for>
+        </div>
+      </sc-for>
+    </div>
+  </nav>
+
+  <div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+    <header style="min-height: 60px; background: #FFFFFF; border-bottom: 1px solid #DDE3E6; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 10px 24px; box-sizing: border-box">
+      <div style="font-size: 13px; color: #56636E">Finances › <strong style="color: #1A2733">Encaissements et caisse</strong></div>
+      <div style="margin-left: auto; flex: 0 1 300px; height: 36px; display: flex; align-items: center; padding: 0 12px; border-radius: 6px; border: 1px solid #C9D2D7; font-size: 13px; color: #56636E">Client, véhicule, n° de document</div>
+      <span style="height: 36px; display: inline-flex; align-items: center; gap: 8px; padding: 0 12px; border-radius: 6px; background: #F3F5F6; font-size: 13px; font-weight: 600; color: #1A2733"><span style="width: 8px; height: 8px; border-radius: 50%; background: #2F5FD0"></span>Agence de Sousse</span>
+      <span style="width: 34px; height: 34px; border-radius: 50%; background: #12304F; color: #FFFFFF; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center">SO</span>
+    </header>
+
+    <main style="padding: 28px 32px 48px; display: flex; flex-direction: column; gap: 20px; max-width: 1600px; box-sizing: border-box; width: 100%">
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px">
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px">
+            <h1 style="margin: 0; font-family: Manrope, Inter, sans-serif; font-size: 28px; line-height: 36px; font-weight: 700; color: #12304F">Caisse du samedi 28/11/2026</h1>
+            <span style="font-size: 13px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: {{ head.bg }}; color: {{ head.ink }}">{{ head.label }}</span>
+          </div>
+          <span style="font-size: 14px; color: #56636E">Agence de Sousse · ouverte à 08:02 · fonds de caisse 200,000 DT (E-09)</span>
+        </div>
+        <div style="display: flex; gap: 8px">
+          <button type="button" style="font-family: inherit; font-size: 14px; font-weight: 600; height: 40px; padding: 0 14px; border-radius: 6px; border: 1px solid #C9D2D7; background: #FFFFFF; color: #1A2733">‹ 27/11</button>
+          <button type="button" disabled="{{ closed }}" style="font-family: inherit; font-size: 14px; font-weight: 600; height: 40px; padding: 0 16px; border-radius: 6px; border: none; background: {{ addBg }}; color: {{ addInk }}">+ Encaissement</button>
+        </div>
+      </div>
+
+      <section aria-label="Totaux par mode" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px">
+        <sc-for list="{{ byMode }}" as="m" hint-placeholder-count="5">
+          <div style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 8px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px">
+            <span style="font-size: 13px; color: #56636E">{{ m.k }}</span>
+            <strong style="font-size: 20px; font-variant-numeric: tabular-nums">{{ m.v }}</strong>
+            <span style="font-size: 12px; color: #56636E">{{ m.n }}</span>
+          </div>
+        </sc-for>
+      </section>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+        <div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+          <section style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 8px; overflow: hidden">
+            <div style="padding: 16px 20px; display: flex; justify-content: space-between"><h2 style="margin: 0; font-size: 16px; font-weight: 600">Encaissements du jour</h2><span style="font-size: 13px; color: #56636E">7 opérations</span></div>
+            <div style="display: grid; grid-template-columns: 70px 1.4fr 1.4fr 1fr 1.1fr; font-size: 12px; font-weight: 600; color: #3E4B57; background: #F3F5F6">
+              <span style="padding: 10px 20px">Heure</span><span style="padding: 10px 12px">Client</span><span style="padding: 10px 12px">Document</span><span style="padding: 10px 12px">Mode</span><span style="padding: 10px 20px; text-align: right">Montant</span>
+            </div>
+            <sc-for list="{{ ops }}" as="o" hint-placeholder-count="7">
+              <div style="display: grid; grid-template-columns: 70px 1.4fr 1.4fr 1fr 1.1fr; font-size: 13px; border-top: 1px solid #DDE3E6; align-items: center; min-height: 46px">
+                <span style="padding: 8px 20px; font-variant-numeric: tabular-nums; color: #3E4B57">{{ o.t }}</span><span style="padding: 8px 12px">{{ o.c }}</span><span style="padding: 8px 12px; color: #075F67; font-variant-numeric: tabular-nums">{{ o.d }}</span><span style="padding: 8px 12px">{{ o.m }}</span><span style="padding: 8px 20px; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums">{{ o.a }}</span>
+              </div>
+            </sc-for>
+          </section>
+          <section style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 8px; overflow: hidden">
+            <div style="padding: 16px 20px; display: flex; justify-content: space-between; align-items: baseline"><h2 style="margin: 0; font-size: 16px; font-weight: 600">Mouvements de cautions</h2><span style="font-size: 12px; color: #56636E">suivis à part, hors chiffre d'affaires (F-07)</span></div>
+            <sc-for list="{{ deps }}" as="o" hint-placeholder-count="3">
+              <div style="display: grid; grid-template-columns: 70px 1.4fr 1.4fr 1fr 1.1fr; font-size: 13px; border-top: 1px solid #DDE3E6; align-items: center; min-height: 46px">
+                <span style="padding: 8px 20px; font-variant-numeric: tabular-nums; color: #3E4B57">{{ o.t }}</span><span style="padding: 8px 12px">{{ o.c }}</span><span style="padding: 8px 12px; color: #075F67">{{ o.d }}</span><span style="padding: 8px 12px">{{ o.m }}</span><span style="padding: 8px 20px; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; color: {{ o.ink }}">{{ o.a }}</span>
+              </div>
+            </sc-for>
+          </section>
+        </div>
+
+        <aside style="flex: 1 1 340px; max-width: 440px; background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 8px; padding: 18px; display: flex; flex-direction: column; gap: 10px">
+          <h2 style="margin: 0; font-size: 16px; font-weight: 600">Clôture de la caisse espèces</h2>
+          <sc-for list="{{ calc }}" as="c" hint-placeholder-count="5">
+            <div style="display: flex; justify-content: space-between; font-size: 13px; border-top: {{ c.bt }}; padding-top: {{ c.pt }}; font-weight: {{ c.fw }}"><span style="color: #3E4B57">{{ c.k }}</span><span style="font-variant-numeric: tabular-nums">{{ c.v }}</span></div>
+          </sc-for>
+          <span style="font-size: 13px; font-weight: 500; margin-top: 6px">Espèces comptées</span>
+          <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+            <sc-for list="{{ counts }}" as="c" hint-placeholder-count="2">
+              <button type="button" onClick="{{ c.pick }}" disabled="{{ closed }}" style="font-family: inherit; min-height: 48px; border-radius: 6px; border: {{ c.border }}; background: {{ c.bg }}; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #1A2733"><strong style="font-size: 14px; font-variant-numeric: tabular-nums">{{ c.v }}</strong><span style="font-size: 11px; color: #56636E">{{ c.k }}</span></button>
+            </sc-for>
+          </div>
+          <sc-if value="{{ hasGap }}" hint-placeholder-val="{{ false }}">
+            <div style="font-size: 13px; line-height: 1.5; padding: 10px 12px; border-radius: 6px; background: #FEF3E2; color: #8A4006">▲ Écart de −5,000 DT : il sera indiqué sur le journal de caisse et visible du siège.</div>
+          </sc-if>
+          <button type="button" onClick="{{ close }}" disabled="{{ cannot }}" style="font-family: inherit; font-size: 14px; font-weight: 600; height: 44px; border-radius: 6px; border: none; background: {{ btnBg }}; color: {{ btnInk }}; margin-top: 4px">{{ btnLabel }}</button>
+          <span style="font-size: 12px; color: #56636E; line-height: 1.5">{{ note }}</span>
+        </aside>
+      </div>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1500}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { count: null, closed: false }; }
+  renderVals() {
+    const nav = [{"title": "Pilotage", "items": [{"label": "Aujourd’hui", "href": "BO-Dashboard-Agence.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Statistiques", "href": "BO-Stats-Activite.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}]}, {"title": "Opérations", "items": [{"label": "Planning", "href": "BO-Planning.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Réservations", "href": "BO-Resa-Liste.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Contrats et états des lieux", "href": "BO-Contrat-Liste.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Cautions", "href": "BO-Cautions.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}]}, {"title": "Finances", "items": [{"label": "Factures", "href": "BO-Factures.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Encaissements et caisse", "href": "BO-Caisse.dc.html", "bg": "#0B7A84", "ink": "#FFFFFF", "fw": "600", "hasCount": false, "count": ""}, {"label": "Impayés", "href": "BO-Factures.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}]}, {"title": "Parc", "items": [{"label": "Véhicules", "href": "BO-Parc-Liste.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Maintenance et sinistres", "href": "BO-Maintenance.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}]}, {"title": "Clients", "items": [{"label": "Recherche de clients", "href": "BO-CRM-Recherche.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Recommandations", "href": "BO-Recos.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Suivi clients", "href": "BO-CRM.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}]}];
+    const st = this.state;
+    const closed = st.closed;
+    return {
+      nav: nav,
+      head: closed ? { label: '▣ Clôturée à 19:05', bg: '#E7EBF0', ink: '#12304F' } : { label: '● Ouverte', bg: '#E8F6EE', ink: '#11663B' },
+      closed: closed, addBg: closed ? '#E4E8EB' : '#0B7A84', addInk: closed ? '#6B7680' : '#FFFFFF',
+      byMode: [
+        { k: 'Espèces', v: '1 113,500 DT', n: '3 encaissements' }, { k: 'Chèque', v: '100,000 DT', n: '1 encaissement' },
+        { k: 'Carte', v: '755,000 DT', n: '2 encaissements' }, { k: 'Virement', v: '380,000 DT', n: '1 encaissement' },
+        { k: 'Total encaissé', v: '2 348,500 DT', n: 'hors cautions' }
+      ],
+      ops: [
+        { t: '09:12', c: 'Youssef Mabrouk', d: 'FA-000123', m: 'Espèces', a: '600,000 DT' },
+        { t: '10:24', c: 'Youssef Mabrouk', d: 'Acompte RS-00351', m: 'Chèque', a: '100,000 DT' },
+        { t: '11:05', c: 'Rania Ayari', d: 'FA-000126', m: 'Carte', a: '535,500 DT' },
+        { t: '12:20', c: 'Nour Hammami', d: 'Facture CT-00216', m: 'Virement', a: '380,000 DT' },
+        { t: '14:40', c: 'Rania Ayari', d: 'FA-000127', m: 'Espèces', a: '285,000 DT' },
+        { t: '15:48', c: 'Sami Jaziri', d: 'Facture compl. CT-00211', m: 'Espèces', a: '228,500 DT' },
+        { t: '16:30', c: 'Société Médina Services', d: 'Acompte RS-00360', m: 'Carte', a: '219,500 DT' }
+      ],
+      deps: [
+        { t: '14:02', c: 'Amine Ben Salah', d: 'Caution CT-00218', m: 'Chèque', a: '+800,000 DT', ink: '#1A2733' },
+        { t: '10:10', c: 'Youssef Mabrouk', d: 'Restitution CT-00212', m: 'Espèces', a: '−800,000 DT', ink: '#9B1C17' },
+        { t: '15:52', c: 'Sami Jaziri', d: 'Retenue CT-00211 · à approuver', m: 'Chèque', a: '◷ en attente', ink: '#5A2FA6' }
+      ],
+      calc: [
+        { k: 'Fonds de caisse à l’ouverture', v: '200,000 DT', bt: 'none', pt: '0', fw: '400' },
+        { k: 'Encaissements en espèces', v: '+1 113,500 DT', bt: 'none', pt: '0', fw: '400' },
+        { k: 'Cautions en espèces reçues', v: '+0,000 DT', bt: 'none', pt: '0', fw: '400' },
+        { k: 'Cautions en espèces restituées', v: '−800,000 DT', bt: 'none', pt: '0', fw: '400' },
+        { k: 'Espèces attendues', v: '513,500 DT', bt: '1px solid #DDE3E6', pt: '8px', fw: '700' }
+      ],
+      counts: [['ok', 'Conforme', '513,500 DT'], ['gap', 'Avec écart', '508,500 DT']].map((c) => ({ k: c[1], v: c[2], border: st.count === c[0] ? '1.5px solid #0B7A84' : '1px solid #DDE3E6', bg: st.count === c[0] ? '#F3FAFA' : '#FFFFFF', pick: () => this.setState({ count: c[0] }) })),
+      hasGap: st.count === 'gap' && !closed,
+      cannot: !st.count || closed, btnBg: !st.count || closed ? '#E4E8EB' : '#0B7A84', btnInk: !st.count || closed ? '#6B7680' : '#FFFFFF',
+      btnLabel: closed ? '✓ Caisse clôturée' : 'Clôturer la caisse du jour',
+      close: () => this.setState({ closed: true }),
+      note: closed ? 'Journée verrouillée : plus aucun encaissement ne peut être ajouté à cette date ; les corrections passent par le siège.' : 'Saisissez le comptage pour clôturer. Les chèques et paiements par carte sont remis en banque séparément.'
+    };
+  }
+
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Aviator — Agence, aujourd’hui sur tablette</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Manrope:wght@600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#075F67}a:hover{color:#12304F}
+button{cursor:pointer}
+</style>
+</helmet>
+<div style="width: 1024px; min-height: 1000px; box-sizing: border-box; background: #F3F5F6; font-family: Inter, system-ui, sans-serif; color: #1A2733; display: flex">
+  <nav aria-label="Navigation principale" style="width: 88px; flex-shrink: 0; background: #0C2238; display: flex; flex-direction: column; align-items: stretch; gap: 4px; padding: 0 8px 12px">
+    <div style="height: 64px; overflow: hidden; margin: 0 -8px 6px; display: flex; align-items: center; justify-content: center"><img src="/_blob/52e40b95a7f61b34e7a7c6b8720a177b" alt="Aviator Rent Car" style="width: 80px; height: 40px; object-fit: cover; display: block"></div>
+    <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="8">
+      <a href="{{ t.href }}" aria-current="{{ t.cur }}" style="display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 8px 2px; min-height: 56px; border-radius: 8px; background: {{ t.bg }}; color: {{ t.rink }}; text-decoration: none; position: relative">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ t.d }}"></path></svg>
+        <span style="font-size: 11px; font-weight: {{ t.fw }}; text-align: center; line-height: 1.2">{{ t.label }}</span>
+        <sc-if value="{{ t.hasCount }}" hint-placeholder-val="{{ false }}"><span style="position: absolute; top: 4px; right: 12px; min-width: 16px; height: 16px; border-radius: 999px; background: #C2261F; color: #FFFFFF; font-size: 10px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{ t.count }}</span></sc-if>
+      </a>
+    </sc-for>
+  </nav>
+  <div style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column">
+    <header style="height: 64px; background: #FFFFFF; border-bottom: 1px solid #DDE3E6; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; gap: 12px">
+      <span style="font-size: 13px; color: #56636E">Agence de Sousse › <strong style="color: #1A2733">Aujourd’hui</strong></span>
+      <div style="display: flex; align-items: center; gap: 10px">
+        <span style="font-size: 13px; font-weight: 600; padding: 6px 10px; border-radius: 6px; background: #F3F5F6; color: #1A2733">Agence de Sousse</span>
+        <button type="button" aria-label="Notifications, 2 non lues" style="position: relative; width: 44px; height: 44px; border: none; background: transparent">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1A2733" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0112 0v5l2 2H4zM10 21h4"></path></svg>
+          <span style="position: absolute; top: 6px; right: 6px; min-width: 16px; height: 16px; border-radius: 999px; background: #C2261F; color: #FFFFFF; font-size: 10px; font-weight: 700; display: flex; align-items: center; justify-content: center">2</span>
+        </button>
+        <span aria-label="Agence de Sousse" style="width: 36px; height: 36px; border-radius: 50%; background: #2F5FD0; color: #FFFFFF; font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center">AG</span>
+      </div>
+    </header>
+    <main style="padding: 20px; display: flex; flex-direction: column; gap: 16px; flex-grow: 1">
+      <div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 12px">
+        <div style="display: flex; flex-direction: column; gap: 2px">
+          <h1 style="margin: 0; font-family: Manrope, Inter, sans-serif; font-size: 26px; line-height: 32px; font-weight: 700; color: #12304F">Aujourd’hui</h1>
+          <span style="font-size: 14px; color: #56636E">Samedi 28 novembre 2026 · 13:40</span>
+        </div>
+        <div style="display: flex; gap: 8px">
+          <button type="button" style="font-family: inherit; font-size: 15px; font-weight: 600; height: 48px; padding: 0 16px; border-radius: 8px; border: 1px solid #C9D2D7; background: #FFFFFF; color: #1A2733">Rechercher un client</button>
+          <button type="button" style="font-family: inherit; font-size: 15px; font-weight: 600; height: 48px; padding: 0 18px; border-radius: 8px; border: none; background: #0B7A84; color: #FFFFFF">+ Nouvelle réservation</button>
+        </div>
+      </div>
+
+      <div role="tablist" aria-label="Filtrer les mouvements" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px">
+        <sc-for list="{{ kpis }}" as="k" hint-placeholder-count="4">
+          <button type="button" role="tab" aria-selected="{{ k.sel }}" onClick="{{ k.pick }}" style="font-family: inherit; text-align: left; min-height: 84px; padding: 12px 14px; border-radius: 8px; border: {{ k.border }}; background: {{ k.bg }}; display: flex; flex-direction: column; gap: 4px">
+            <span style="font-size: 13px; color: #3E4B57">{{ k.label }}</span>
+            <strong style="font-size: 28px; line-height: 32px; color: {{ k.ink }}; font-variant-numeric: tabular-nums">{{ k.n }}</strong>
+          </button>
+        </sc-for>
+      </div>
+
+      <section aria-labelledby="mv" style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 8px; overflow: hidden">
+        <h2 id="mv" style="margin: 0; padding: 14px 16px; font-size: 16px; font-weight: 600; border-bottom: 1px solid #DDE3E6">{{ listTitle }}</h2>
+        <sc-for list="{{ rows }}" as="r" hint-placeholder-count="6">
+          <div style="display: grid; grid-template-columns: 64px 88px 1fr auto; gap: 14px; align-items: center; padding: 12px 16px; border-top: 1px solid #EEF1F2; min-height: 64px; background: {{ r.rowBg }}">
+            <div style="display: flex; flex-direction: column; gap: 2px"><strong style="font-size: 16px; font-variant-numeric: tabular-nums; color: {{ r.timeInk }}">{{ r.time }}</strong><span style="font-size: 11px; font-weight: 600; color: {{ r.dirInk }}">{{ r.dir }}</span></div>
+            <dc-import name="CarIllu" kind="{{ r.kind }}" color="{{ r.color }}" w="88px" h="56px" radius="6px" hint-size="88px,56px"></dc-import>
+            <div style="display: flex; flex-direction: column; gap: 3px; min-width: 0">
+              <strong style="font-size: 15px; font-weight: 600">{{ r.client }}</strong>
+              <span style="font-size: 13px; color: #3E4B57">{{ r.car }}</span>
+              <span style="align-self: flex-start; font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: {{ r.sb }}; color: {{ r.si }}">{{ r.status }}</span>
+            </div>
+            <button type="button" onClick="{{ r.act }}" disabled="{{ r.off }}" style="font-family: inherit; font-size: 15px; font-weight: 600; height: 48px; min-width: 170px; padding: 0 16px; border-radius: 8px; border: {{ r.btnBorder }}; background: {{ r.btnBg }}; color: {{ r.btnInk }}">{{ r.btn }}</button>
+          </div>
+        </sc-for>
+      </section>
+
+      <section aria-labelledby="dispo" style="display: flex; flex-direction: column; gap: 10px">
+        <h2 id="dispo" style="margin: 0; font-size: 16px; font-weight: 600">Véhicules de l’agence</h2>
+        <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">
+          <sc-for list="{{ fleet }}" as="v" hint-placeholder-count="6">
+            <div style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 8px; overflow: hidden; display: flex; flex-direction: column">
+              <dc-import name="CarIllu" kind="{{ v.kind }}" color="{{ v.color }}" w="100%" h="96px" radius="0" hint-size="100%,96px"></dc-import>
+              <div style="padding: 10px 12px; display: flex; flex-direction: column; gap: 4px">
+                <div style="display: flex; justify-content: space-between; gap: 6px"><strong style="font-size: 14px">{{ v.model }}</strong><span style="font-size: 12px; color: #56636E; font-variant-numeric: tabular-nums">{{ v.plate }}</span></div>
+                <span style="align-self: flex-start; font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: {{ v.sb }}; color: {{ v.si }}">{{ v.status }}</span>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+      </section>
+
+      <sc-if value="{{ hasToast }}" hint-placeholder-val="{{ false }}">
+        <div role="status" style="position: sticky; bottom: 16px; align-self: center; display: flex; gap: 10px; align-items: center; padding: 12px 16px; border-radius: 8px; background: #12304F; color: #FFFFFF; font-size: 14px; box-shadow: 0 6px 20px rgba(12,34,56,0.25)">{{ toast }}</div>
+      </sc-if>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1024,"height":1000}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { f: 'all', toast: '' }; }
+  renderVals() {
+    const tabs = [{"href": "R-Agence-Tablette.dc.html", "label": "Aujourd’hui", "d": "M4 6h16v14H4zM4 10h16M9 3v4M15 3v4M8 14h3v3H8z", "ink": "#075F67", "fw": "700", "bg": "#0B7A84", "rink": "#FFFFFF", "cur": "page", "hasCount": true, "count": "1"}, {"href": "BO-Planning.dc.html", "label": "Planning", "d": "M3 5h18M3 12h18M3 19h18M7 3v4M7 10v4M14 17v4", "ink": "#56636E", "fw": "400", "bg": "transparent", "rink": "#D5E1EC", "cur": "false", "hasCount": false, "count": ""}, {"href": "BO-Resa-Liste.dc.html", "label": "Réservations", "d": "M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01", "ink": "#56636E", "fw": "400", "bg": "transparent", "rink": "#D5E1EC", "cur": "false", "hasCount": false, "count": ""}, {"href": "BO-Contrat-Liste.dc.html", "label": "Contrats", "d": "M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6", "ink": "#56636E", "fw": "400", "bg": "transparent", "rink": "#D5E1EC", "cur": "false", "hasCount": false, "count": ""}, {"href": "BO-CRM-Recherche.dc.html", "label": "Clients", "d": "M9 11a4 4 0 100-8 4 4 0 000 8zM2 21v-1a6 6 0 0112 0v1M17 11a3 3 0 100-6M22 21v-1a5 5 0 00-4-4.9", "ink": "#56636E", "fw": "400", "bg": "transparent", "rink": "#D5E1EC", "cur": "false", "hasCount": false, "count": ""}, {"href": "BO-Parc-Liste.dc.html", "label": "Véhicules", "d": "M5 16l1.5-5h11L19 16M3 16h18v3H3zM7 19v2M17 19v2", "ink": "#56636E", "fw": "400", "bg": "transparent", "rink": "#D5E1EC", "cur": "false", "hasCount": false, "count": ""}, {"href": "BO-Caisse.dc.html", "label": "Caisse", "d": "M3 7h18v12H3zM3 11h18M7 15h3", "ink": "#56636E", "fw": "400", "bg": "transparent", "rink": "#D5E1EC", "cur": "false", "hasCount": false, "count": ""}, {"href": "#", "label": "Plus", "d": "M5 12h.01M12 12h.01M19 12h.01", "ink": "#56636E", "fw": "400", "bg": "transparent", "rink": "#D5E1EC", "cur": "false", "hasCount": false, "count": ""}];
+    const st = this.state;
+    const S = { gone: ['● Parti', '#E8F6EE', '#11663B'], done: ['● Restitué', '#E8F6EE', '#11663B'], late: ['! En retard depuis hier 18:00', '#FDECEC', '#9B1C17'], appr: ['◷ Contrat établi · remise à approuver', '#F1ECFB', '#5A2FA6'], todo: ['▲ Véhicule à affecter', '#FEF3E2', '#8A4006'], wait: ['◆ Attendu', '#E6F4F5', '#075F67'] };
+    const M = [
+      { id: 'm0', f: 'late', time: 'hier', dir: 'RETOUR', client: 'Sami Jaziri · CT-00211', car: 'Hyundai Tucson · 231 TU 1407', kind: 'suv', color: '#2B2F36', s: 'late', btn: 'Appeler le client', msg: 'Appel lancé vers le numéro du client.' },
+      { id: 'm6', f: 'dep', time: '09:30', dir: 'DÉPART', client: 'Leïla Gharbi', car: 'Renault Clio · 228 TU 9012', kind: 'citadine', color: '#E9ECEE', s: 'gone', btn: 'Voir le contrat', msg: 'Ouverture du contrat de Leïla Gharbi.' },
+      { id: 'm7', f: 'ret', time: '10:00', dir: 'RETOUR', client: 'Youssef Mabrouk', car: 'VW Golf · 219 TU 7720', kind: 'berline', color: '#A8322D', s: 'done', btn: 'Voir l’état des lieux', msg: 'Ouverture de l’état des lieux de retour.' },
+      { id: 'm1', f: 'ret', time: '12:00', dir: 'RETOUR', client: 'Nour Hammami', car: 'Renault Clio · 233 TU 4105', kind: 'citadine', color: '#3A4A6B', s: 'done', btn: 'Voir l’état des lieux', msg: 'Ouverture de l’état des lieux de retour.' },
+      { id: 'm2', f: 'dep', time: '14:00', dir: 'DÉPART', client: 'Amine Ben Salah · RS-00342', car: 'Peugeot 208 · 214 TU 5873', kind: 'citadine', color: '#8C959D', s: 'appr', btn: 'Voir le contrat', msg: 'Ouverture du contrat CT-00218.' },
+      { id: 'm3', f: 'dep', time: '16:30', dir: 'DÉPART', client: 'Société Médina Services · RS-00360', car: 'SUV · Dacia Duster 242 TU 1190 disponible', kind: 'suv', color: '#C8B79A', s: 'todo', btn: 'Établir le contrat', primary: true, msg: 'Assistant de contrat ouvert pour RS-00360.' },
+      { id: 'm4', f: 'ret', time: '17:00', dir: 'RETOUR', client: 'Hannibal Tours', car: 'Hyundai Creta · 238 TU 4471', kind: 'suv', color: '#7A8B6F', s: 'wait', btn: 'Restituer', primary: true, msg: 'Restitution ouverte pour la Hyundai Creta.' },
+      { id: 'm5', f: 'ret', time: '18:30', dir: 'RETOUR', client: 'Rania Ayari', car: 'Peugeot 208 · 240 TU 6611', kind: 'citadine', color: '#B23A32', s: 'wait', btn: 'Restituer', primary: true, msg: 'Restitution ouverte pour la Peugeot 208.' }
+    ];
+    const F = [['dep', 'Départs du jour', '3', '#12304F'], ['ret', 'Retours du jour', '4', '#12304F'], ['late', 'En retard', '1', '#9B1C17'], ['all', 'Tous les mouvements', '8', '#12304F']];
+    const ord = (m) => (m.time === 'hier' ? '00:00' : m.time);
+    const list = (st.f === 'all' ? M : M.filter((m) => m.f === st.f)).slice().sort((a, b) => (ord(a) < ord(b) ? -1 : 1));
+    return {
+      tabs: tabs,
+      kpis: F.map((f) => ({ label: f[1], n: f[2], ink: f[3], sel: st.f === f[0] ? 'true' : 'false', border: st.f === f[0] ? '2px solid #0B7A84' : '1px solid #DDE3E6', bg: st.f === f[0] ? '#F3FAFA' : '#FFFFFF', pick: () => this.setState({ f: f[0] }) })),
+      listTitle: F.find((f) => f[0] === st.f)[1],
+      rows: list.map((m) => ({ ...m, status: S[m.s][0], sb: S[m.s][1], si: S[m.s][2], timeInk: m.s === 'late' ? '#9B1C17' : '#1A2733', dirInk: m.dir === 'DÉPART' ? '#075F67' : '#56636E', rowBg: m.s === 'late' ? '#FFF7F7' : '#FFFFFF', off: false, btnBg: m.primary ? '#0B7A84' : '#FFFFFF', btnInk: m.primary ? '#FFFFFF' : '#1A2733', btnBorder: m.primary ? 'none' : '1px solid #C9D2D7', act: () => this.setState({ toast: m.msg }) })),
+      fleet: [
+        { model: 'Dacia Duster', plate: '242 TU 1190', kind: 'suv', color: '#C8B79A', status: '● Disponible', sb: '#E8F6EE', si: '#11663B' },
+        { model: 'Renault Clio', plate: '233 TU 4105', kind: 'citadine', color: '#3A4A6B', status: '◐ En préparation', sb: '#F0F2F5', si: '#3A4350' },
+        { model: 'Peugeot 208', plate: '214 TU 5873', kind: 'citadine', color: '#8C959D', status: '◆ Départ 14:00', sb: '#E6F4F5', si: '#075F67' },
+        { model: 'Hyundai Creta', plate: '238 TU 4471', kind: 'suv', color: '#7A8B6F', status: '◆ En location', sb: '#E6F4F5', si: '#075F67' },
+        { model: 'Peugeot 208', plate: '240 TU 6611', kind: 'citadine', color: '#B23A32', status: '◆ En location', sb: '#E6F4F5', si: '#075F67' },
+        { model: 'Hyundai Tucson', plate: '231 TU 1407', kind: 'suv', color: '#2B2F36', status: '! En retard', sb: '#FDECEC', si: '#9B1C17' }
+      ],
+      hasToast: !!st.toast, toast: st.toast
+    };
+  }
+
+}
+</script>
+</body>
+</html>

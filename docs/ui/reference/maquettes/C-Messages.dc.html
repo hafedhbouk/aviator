@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Aviator — Espace client · Messages, réclamations et avis</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Manrope:wght@600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#075F67}a:hover{color:#12304F}
+button{cursor:pointer}
+</style>
+</helmet>
+<div style="width: 390px; min-height: 1400px; box-sizing: border-box; background: #F6F7F8; font-family: Inter, system-ui, sans-serif; color: #1A2733; display: flex; flex-direction: column; position: relative">
+  <header style="background: #0C2238; display: flex; align-items: center; justify-content: space-between; padding: 6px 8px; border-bottom: 3px solid #C68A70">
+    <img src="/_blob/52e40b95a7f61b34e7a7c6b8720a177b" alt="Aviator Rent Car" style="width: 130px; height: 52px; object-fit: cover; display: block">
+    <a href="C-Compte.dc.html" aria-label="Mon compte, Amine Ben Salah" style="width: 40px; height: 40px; margin-right: 4px; border-radius: 50%; background: #C68A70; color: #0C2238; font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: center; text-decoration: none">AB</a>
+  </header>
+  <main style="padding: 16px; display: flex; flex-direction: column; gap: 14px; flex-grow: 1">
+    <h1 style="margin: 0; font-family: Manrope, Inter, sans-serif; font-size: 24px; line-height: 30px; font-weight: 800; color: #12304F">Messages</h1>
+
+    <section aria-labelledby="av" style="background: #FFFFFF; border: 1px solid #E8CDBF; border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+      <h2 id="av" style="margin: 0; font-size: 16px; font-weight: 600">{{ revTitle }}</h2>
+      <span style="font-size: 13px; color: #3E4B57">Peugeot 208 · CT-00209 · du 21 au 26 novembre</span>
+      <div role="radiogroup" aria-label="Note sur 5" style="display: flex; gap: 6px">
+        <sc-for list="{{ stars }}" as="s" hint-placeholder-count="5"><button type="button" role="radio" aria-checked="{{ s.sel }}" aria-label="{{ s.aria }}" onClick="{{ s.pick }}" style="width: 48px; height: 48px; border-radius: 8px; border: 1px solid {{ s.border }}; background: {{ s.bg }}; color: {{ s.ink }}; font-size: 24px; padding: 0">★</button></sc-for>
+      </div>
+      <sc-if value="{{ rated }}" hint-placeholder-val="{{ false }}">
+        <span style="display: flex; align-items: flex-start; min-height: 72px; padding: 10px 12px; border-radius: 8px; border: 1px solid #C9D2D7; font-size: 15px; color: #6B7680">Un commentaire ? (facultatif)</span>
+        <button type="button" onClick="{{ sendRev }}" style="font-family: inherit; height: 48px; border-radius: 8px; border: none; background: {{ revBg }}; color: #FFFFFF; font-size: 15px; font-weight: 600">{{ revBtn }}</button>
+      </sc-if>
+      <span style="font-size: 12px; color: #56636E">Votre avis aide Aviator à s’améliorer (L-19).</span>
+    </section>
+
+    <div style="display: flex; justify-content: space-between; align-items: center">
+      <h2 style="margin: 0; font-size: 16px; font-weight: 600">Mes demandes</h2>
+      <button type="button" onClick="{{ openNew }}" style="font-family: inherit; height: 40px; padding: 0 14px; border-radius: 8px; border: none; background: #0B7A84; color: #FFFFFF; font-size: 14px; font-weight: 600">+ Nouveau message</button>
+    </div>
+
+    <sc-if value="{{ composing }}" hint-placeholder-val="{{ false }}">
+      <div style="background: #FFFFFF; border: 1.5px solid #0B7A84; border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 12px">
+        <div role="radiogroup" aria-label="Type de demande" style="display: flex; flex-wrap: wrap; gap: 6px">
+          <sc-for list="{{ types }}" as="t" hint-placeholder-count="3"><button type="button" role="radio" aria-checked="{{ t.sel }}" onClick="{{ t.pick }}" style="font-family: inherit; height: 40px; padding: 0 12px; border-radius: 999px; border: {{ t.border }}; background: {{ t.bg }}; color: {{ t.ink }}; font-size: 13px; font-weight: 600">{{ t.label }}</button></sc-for>
+        </div>
+        <span style="display: flex; align-items: center; justify-content: space-between; height: 48px; padding: 0 12px; border-radius: 8px; border: 1px solid #C9D2D7; font-size: 15px">Location : CT-00218 · Peugeot 208<span style="color: #56636E">▾</span></span>
+        <span style="display: flex; align-items: flex-start; min-height: 96px; padding: 10px 12px; border-radius: 8px; border: 1px solid #C9D2D7; font-size: 15px; color: #6B7680">Votre message…</span>
+        <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 8px">
+          <button type="button" style="font-family: inherit; height: 48px; border-radius: 8px; border: 1px solid #C9D2D7; background: #FFFFFF; color: #1A2733; font-size: 14px; font-weight: 600">+ Photo</button>
+          <button type="button" onClick="{{ sendMsg }}" style="font-family: inherit; height: 48px; border-radius: 8px; border: none; background: #0B7A84; color: #FFFFFF; font-size: 15px; font-weight: 600">Envoyer</button>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-for list="{{ threads }}" as="t" hint-placeholder-count="2">
+      <article style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 12px; overflow: hidden">
+        <button type="button" onClick="{{ t.toggle }}" aria-expanded="{{ t.open }}" style="font-family: inherit; width: 100%; text-align: left; border: none; background: #FFFFFF; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; color: #1A2733">
+          <span style="display: flex; justify-content: space-between; gap: 8px"><span style="font-size: 12px; font-weight: 600; color: #56636E">{{ t.type }}</span><span style="font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: {{ t.sb }}; color: {{ t.si }}">{{ t.status }}</span></span>
+          <strong style="font-size: 15px; font-weight: 600">{{ t.subject }}</strong>
+          <span style="font-size: 12px; color: #56636E">{{ t.meta }}</span>
+        </button>
+        <sc-if value="{{ t.isOpen }}" hint-placeholder-val="{{ false }}">
+          <div style="padding: 4px 14px 14px; display: flex; flex-direction: column; gap: 8px; border-top: 1px solid #EEF1F2">
+            <sc-for list="{{ t.msgs }}" as="m" hint-placeholder-count="2">
+              <div style="align-self: {{ m.align }}; max-width: 85%; padding: 10px 12px; border-radius: 12px; background: {{ m.bg }}; color: {{ m.ink }}; display: flex; flex-direction: column; gap: 4px; margin-top: 8px"><span style="font-size: 14px; line-height: 1.45">{{ m.text }}</span><span style="font-size: 11px; opacity: 0.8">{{ m.who }}</span></div>
+            </sc-for>
+          </div>
+        </sc-if>
+      </article>
+    </sc-for>
+  </main>
+  <nav aria-label="Mon espace" style="position: sticky; bottom: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); background: #FFFFFF; border-top: 1px solid #DDE3E6; padding-bottom: 8px">
+    <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="5">
+      <a href="{{ t.href }}" aria-current="{{ t.cur }}" style="display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 0; min-height: 44px; color: {{ t.ink }}; font-weight: {{ t.fw }}; text-decoration: none; position: relative">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ t.d }}"></path></svg>
+        <span style="font-size: 10px">{{ t.label }}</span>
+        <sc-if value="{{ t.hasCount }}" hint-placeholder-val="{{ false }}"><span style="position: absolute; top: 4px; left: 54%; min-width: 16px; height: 16px; border-radius: 999px; background: #C2261F; color: #FFFFFF; font-size: 10px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{ t.count }}</span></sc-if>
+      </a>
+    </sc-for>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1400}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { r: 0, revSent: false, open: 't1', new: false, type: 'question', sent: false }; }
+  renderVals() {
+    const tabs = [{"href": "C-Accueil.dc.html", "label": "Réserver", "d": "M11 18a7 7 0 100-14 7 7 0 000 14zM21 21l-5-5", "ink": "#56636E", "fw": "400", "cur": "false", "hasCount": false, "count": ""}, {"href": "C-Locations.dc.html", "label": "Mes locations", "d": "M5 16l1.5-5h11L19 16M3 16h18v3H3zM7 19v2M17 19v2", "ink": "#56636E", "fw": "400", "cur": "false", "hasCount": false, "count": ""}, {"href": "C-Factures.dc.html", "label": "Factures", "d": "M7 3h10v18l-2.5-1.5L12 21l-2.5-1.5L7 21zM10 8h4M10 12h4", "ink": "#56636E", "fw": "400", "cur": "false", "hasCount": false, "count": ""}, {"href": "C-Messages.dc.html", "label": "Messages", "d": "M4 5h16v11H9l-5 4z", "ink": "#075F67", "fw": "700", "cur": "page", "hasCount": true, "count": "1"}, {"href": "C-Compte.dc.html", "label": "Compte", "d": "M12 12a4 4 0 100-8 4 4 0 000 8zM4 21v-1a7 7 0 0114 0v1", "ink": "#56636E", "fw": "400", "cur": "false", "hasCount": false, "count": ""}];
+    const st = this.state;
+    const L = ['Très déçu', 'Déçu', 'Correct', 'Bien', 'Excellent'];
+    const T = [
+      { id: 't0', type: 'Question · CT-00218', subject: 'Puis-je rendre la voiture à Djerba ?', meta: 'Envoyée à l’instant', status: '◌ Envoyée', sb: '#F0F2F5', si: '#3A4350', msgs: [{ me: true, text: 'Bonjour, est-il possible de rendre la voiture à l’agence de Djerba le 5 décembre ?', who: 'Vous · à l’instant' }] },
+      { id: 't1', type: 'Réclamation · CT-00209', subject: 'Siège enfant mal fixé au départ', meta: 'Réponse de l’agence de Sousse · 24/11', status: '● Résolue', sb: '#E8F6EE', si: '#11663B', msgs: [{ me: true, text: 'Le siège enfant n’était pas bien fixé au départ, nous avons dû le réinstaller.', who: 'Vous · 23/11 18:20' }, { me: false, text: 'Merci de nous l’avoir signalé et toutes nos excuses. Le siège a été contrôlé et la vérification ajoutée à notre préparation des véhicules.', who: 'Agence de Sousse · 24/11 09:05' }] }
+    ];
+    const list = st.sent ? T : T.slice(1);
+    return {
+      tabs: tabs,
+      revTitle: st.revSent ? '✓ Merci pour votre avis' : 'Comment s’est passée votre dernière location ?',
+      stars: [1, 2, 3, 4, 5].map((i) => ({ aria: i + ' sur 5 · ' + L[i - 1], sel: st.r === i ? 'true' : 'false', bg: i <= st.r ? '#F4E9E3' : '#FFFFFF', ink: i <= st.r ? '#B0704F' : '#C9D2D7', border: i <= st.r ? '#E2B8A4' : '#DDE3E6', pick: () => this.setState({ r: i, revSent: false }) })),
+      rated: st.r > 0, sendRev: () => this.setState({ revSent: true }), revBg: st.revSent ? '#075F67' : '#0B7A84', revBtn: st.revSent ? '✓ Avis envoyé · ' + L[st.r - 1] : 'Envoyer mon avis',
+      composing: st.new, openNew: () => this.setState({ new: !st.new }),
+      types: [['question', 'Question'], ['reclam', 'Réclamation'], ['modif', 'Modifier une réservation']].map((t) => ({ label: t[1], sel: st.type === t[0] ? 'true' : 'false', bg: st.type === t[0] ? '#12304F' : '#FFFFFF', ink: st.type === t[0] ? '#FFFFFF' : '#1A2733', border: st.type === t[0] ? '1px solid #12304F' : '1px solid #C9D2D7', pick: () => this.setState({ type: t[0] }) })),
+      sendMsg: () => this.setState({ sent: true, new: false, open: 't0' }),
+      threads: list.map((t) => ({ ...t, open: st.open === t.id ? 'true' : 'false', isOpen: st.open === t.id, toggle: () => this.setState({ open: st.open === t.id ? '' : t.id }), msgs: t.msgs.map((m) => ({ text: m.text, who: m.who, align: m.me ? 'flex-end' : 'flex-start', bg: m.me ? '#0B7A84' : '#F3F5F6', ink: m.me ? '#FFFFFF' : '#1A2733' })) }))
+    };
+  }
+
+}
+</script>
+</body>
+</html>

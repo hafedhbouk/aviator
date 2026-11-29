@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Aviator — Planning sur smartphone</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Manrope:wght@600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#075F67}a:hover{color:#12304F}
+button{cursor:pointer}
+</style>
+</helmet>
+<div style="width: 390px; min-height: 1100px; box-sizing: border-box; background: #F3F5F6; font-family: Inter, system-ui, sans-serif; color: #1A2733; display: flex; flex-direction: column; position: relative">
+  <header style="background: #0C2238; display: flex; align-items: center; justify-content: space-between; padding: 6px 8px 6px 8px; gap: 6px">
+    <img src="/_blob/52e40b95a7f61b34e7a7c6b8720a177b" alt="Aviator Rent Car" style="width: 130px; height: 52px; object-fit: cover; display: block">
+    <div style="display: flex; align-items: center; gap: 4px">
+      <span style="font-size: 12px; font-weight: 600; color: #D5E4EE; padding: 0 6px">Sousse</span>
+      <button type="button" aria-label="Notifications, 2 non lues" style="position: relative; width: 44px; height: 44px; border: none; background: transparent">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0112 0v5l2 2H4zM10 21h4"></path></svg>
+        <span style="position: absolute; top: 6px; right: 6px; min-width: 16px; height: 16px; border-radius: 999px; background: #C2261F; color: #FFFFFF; font-size: 10px; font-weight: 700; display: flex; align-items: center; justify-content: center">2</span>
+      </button>
+    </div>
+  </header>
+  <main style="padding: 16px; display: flex; flex-direction: column; gap: 14px; flex-grow: 1">
+    <div style="display: flex; justify-content: space-between; align-items: center">
+      <h1 style="margin: 0; font-family: Manrope, Inter, sans-serif; font-size: 24px; line-height: 30px; font-weight: 700; color: #12304F">Planning</h1>
+      <div role="tablist" aria-label="Affichage" style="display: flex; padding: 3px; border-radius: 8px; background: #E4E8EB">
+        <sc-for list="{{ views }}" as="v" hint-placeholder-count="2"><button type="button" role="tab" aria-selected="{{ v.sel }}" onClick="{{ v.pick }}" style="font-family: inherit; font-size: 13px; font-weight: 600; height: 38px; padding: 0 12px; border-radius: 6px; border: none; background: {{ v.bg }}; color: {{ v.ink }}">{{ v.label }}</button></sc-for>
+      </div>
+    </div>
+
+    <sc-if value="{{ isAgenda }}" hint-placeholder-val="{{ true }}">
+      <div role="tablist" aria-label="Jour" style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px">
+        <sc-for list="{{ days }}" as="d" hint-placeholder-count="7">
+          <button type="button" role="tab" aria-selected="{{ d.sel }}" aria-label="{{ d.aria }}" onClick="{{ d.pick }}" style="font-family: inherit; height: 58px; border-radius: 8px; border: {{ d.border }}; background: {{ d.bg }}; color: {{ d.ink }}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 0">
+            <span style="font-size: 11px">{{ d.dow }}</span><strong style="font-size: 16px; font-variant-numeric: tabular-nums">{{ d.n }}</strong>
+            <span style="width: 5px; height: 5px; border-radius: 50%; background: {{ d.dot }}"></span>
+          </button>
+        </sc-for>
+      </div>
+      <h2 style="margin: 4px 0 0; font-size: 15px; font-weight: 600">{{ dayTitle }}</h2>
+      <sc-if value="{{ empty }}" hint-placeholder-val="{{ false }}">
+        <div style="padding: 28px 16px; text-align: center; border: 1px dashed #C9D2D7; border-radius: 8px; font-size: 14px; color: #56636E">Aucun départ ni retour ce jour-là.</div>
+      </sc-if>
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <sc-for list="{{ events }}" as="e" hint-placeholder-count="5">
+          <div style="display: flex; gap: 10px; align-items: stretch; background: #FFFFFF; border: 1px solid #DDE3E6; border-left: 4px solid {{ e.bar }}; border-radius: 8px; padding: 10px 12px">
+            <div style="width: 48px; flex-shrink: 0; display: flex; flex-direction: column; gap: 2px"><strong style="font-size: 15px; font-variant-numeric: tabular-nums; color: {{ e.timeInk }}">{{ e.time }}</strong><span style="font-size: 10px; font-weight: 700; color: #56636E">{{ e.dir }}</span></div>
+            <div style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px">
+              <strong style="font-size: 14px; font-weight: 600">{{ e.client }}</strong>
+              <span style="font-size: 12px; color: #3E4B57">{{ e.car }}</span>
+              <span style="align-self: flex-start; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: {{ e.sb }}; color: {{ e.si }}">{{ e.status }}</span>
+            </div>
+            <dc-import name="CarIllu" kind="{{ e.kind }}" color="{{ e.color }}" w="56px" h="38px" radius="6px" hint-size="56px,38px"></dc-import>
+          </div>
+        </sc-for>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isFleet }}" hint-placeholder-val="{{ false }}">
+      <div style="display: grid; grid-template-columns: 112px repeat(7, minmax(0, 1fr)); gap: 2px; font-size: 10px; color: #56636E; text-align: center; font-variant-numeric: tabular-nums">
+        <span></span><sc-for list="{{ heads }}" as="h" hint-placeholder-count="7"><span style="font-weight: {{ h.fw }}; color: {{ h.ink }}">{{ h.t }}</span></sc-for>
+      </div>
+      <sc-for list="{{ fleet }}" as="v" hint-placeholder-count="6">
+        <div style="display: grid; grid-template-columns: 112px repeat(7, minmax(0, 1fr)); gap: 2px; align-items: center; background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 8px; padding: 8px 6px 8px 10px">
+          <div style="display: flex; flex-direction: column; gap: 1px; min-width: 0"><strong style="font-size: 12px">{{ v.model }}</strong><span style="font-size: 11px; color: #56636E; font-variant-numeric: tabular-nums">{{ v.plate }}</span></div>
+          <sc-for list="{{ v.cells }}" as="c" hint-placeholder-count="7"><span title="{{ c.t }}" style="height: 28px; border-radius: 4px; background: {{ c.bg }}; color: #FFFFFF; font-size: 10px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{ c.g }}</span></sc-for>
+        </div>
+      </sc-for>
+      <div style="display: flex; flex-wrap: wrap; gap: 10px; font-size: 11px; color: #3E4B57">
+        <sc-for list="{{ legend }}" as="l" hint-placeholder-count="5"><span style="display: flex; align-items: center; gap: 4px"><span style="width: 12px; height: 12px; border-radius: 3px; background: {{ l.c }}; color: #FFFFFF; font-size: 8px; display: flex; align-items: center; justify-content: center">{{ l.g }}</span>{{ l.t }}</span></sc-for>
+      </div>
+      <span style="font-size: 12px; color: #56636E; line-height: 1.5">Sur smartphone, le planning se consulte. Pour déplacer une réservation, ouvrez-la ou passez sur tablette ou ordinateur.</span>
+    </sc-if>
+  </main>
+  <nav aria-label="Navigation principale" style="position: sticky; bottom: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); background: #FFFFFF; border-top: 1px solid #DDE3E6; padding-bottom: 8px">
+    <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="5">
+      <a href="{{ t.href }}" aria-current="{{ t.cur }}" style="display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 0; min-height: 44px; color: {{ t.ink }}; font-weight: {{ t.fw }}; text-decoration: none; position: relative">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ t.d }}"></path></svg>
+        <span style="font-size: 10px">{{ t.label }}</span>
+        <sc-if value="{{ t.hasCount }}" hint-placeholder-val="{{ false }}"><span style="position: absolute; top: 4px; left: 54%; min-width: 16px; height: 16px; border-radius: 999px; background: #C2261F; color: #FFFFFF; font-size: 10px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{ t.count }}</span></sc-if>
+      </a>
+    </sc-for>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1100}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { v: 'agenda', d: 0 }; }
+  renderVals() {
+    const tabs = [{"href": "R-Agence-Tablette.dc.html", "label": "Aujourd’hui", "d": "M4 6h16v14H4zM4 10h16M9 3v4M15 3v4M8 14h3v3H8z", "ink": "#56636E", "fw": "400", "bg": "transparent", "rink": "#D5E1EC", "cur": "false", "hasCount": true, "count": "1"}, {"href": "R-Planning-Mobile.dc.html", "label": "Planning", "d": "M3 5h18M3 12h18M3 19h18M7 3v4M7 10v4M14 17v4", "ink": "#075F67", "fw": "700", "bg": "#0B7A84", "rink": "#FFFFFF", "cur": "page", "hasCount": false, "count": ""}, {"href": "R-Resa-Mobile.dc.html", "label": "Réservations", "d": "M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01", "ink": "#56636E", "fw": "400", "bg": "transparent", "rink": "#D5E1EC", "cur": "false", "hasCount": false, "count": ""}, {"href": "BO-CRM-Recherche.dc.html", "label": "Clients", "d": "M9 11a4 4 0 100-8 4 4 0 000 8zM2 21v-1a6 6 0 0112 0v1M17 11a3 3 0 100-6M22 21v-1a5 5 0 00-4-4.9", "ink": "#56636E", "fw": "400", "bg": "transparent", "rink": "#D5E1EC", "cur": "false", "hasCount": false, "count": ""}, {"href": "#", "label": "Plus", "d": "M5 12h.01M12 12h.01M19 12h.01", "ink": "#56636E", "fw": "400", "bg": "transparent", "rink": "#D5E1EC", "cur": "false", "hasCount": false, "count": ""}];
+    const st = this.state;
+    const ST = { gone: ['● Parti', '#E8F6EE', '#11663B', '#157F4A'], late: ['! En retard', '#FDECEC', '#9B1C17', '#C2261F'], done: ['● Restitué', '#E8F6EE', '#11663B', '#157F4A'], appr: ['◷ Remise à approuver', '#F1ECFB', '#5A2FA6', '#6D3FC0'], todo: ['▲ Véhicule à affecter', '#FEF3E2', '#8A4006', '#C9821B'], wait: ['◆ Prévu', '#E6F4F5', '#075F67', '#0B7A84'], draft: ['◌ Brouillon', '#F0F2F5', '#3A4350', '#8A949C'] };
+    const E = {
+      0: [
+        ['hier', 'RETOUR', 'Sami Jaziri · CT-00211', 'Hyundai Tucson · 231 TU 1407', 'suv', '#2B2F36', 'late'],
+        ['09:30', 'DÉPART', 'Leïla Gharbi', 'Renault Clio · 228 TU 9012', 'citadine', '#E9ECEE', 'gone'],
+        ['10:00', 'RETOUR', 'Youssef Mabrouk', 'VW Golf · 219 TU 7720', 'berline', '#A8322D', 'done'],
+        ['12:00', 'RETOUR', 'Nour Hammami', 'Renault Clio · 233 TU 4105', 'citadine', '#3A4A6B', 'done'],
+        ['14:00', 'DÉPART', 'Amine Ben Salah · RS-00342', 'Peugeot 208 · 214 TU 5873', 'citadine', '#8C959D', 'appr'],
+        ['16:30', 'DÉPART', 'Société Médina Services · RS-00360', 'SUV à affecter', 'suv', '#C9D2D7', 'todo'],
+        ['17:00', 'RETOUR', 'Hannibal Tours', 'Hyundai Creta · 238 TU 4471', 'suv', '#7A8B6F', 'wait'],
+        ['18:30', 'RETOUR', 'Rania Ayari', 'Peugeot 208 · 240 TU 6611', 'citadine', '#B23A32', 'wait']
+      ],
+      3: [['09:00', 'DÉPART', 'Youssef Mabrouk · RS-00351', 'Renault Clio · 233 TU 4105', 'citadine', '#3A4A6B', 'wait']],
+      4: [['16:30', 'RETOUR', 'Société Médina Services · RS-00360', 'SUV à affecter', 'suv', '#C9D2D7', 'wait']]
+    };
+    const D = [['sam.', '28', 'samedi 28 novembre'], ['dim.', '29', 'dimanche 29 novembre'], ['lun.', '30', 'lundi 30 novembre'], ['mar.', '1', 'mardi 1er décembre'], ['mer.', '2', 'mercredi 2 décembre'], ['jeu.', '3', 'jeudi 3 décembre'], ['ven.', '4', 'vendredi 4 décembre']];
+    const ev = E[st.d] || [];
+    const C = { r: '#0B7A84', a: '#6D3FC0', l: '#C2261F', p: '#8A949C', f: 'transparent' };
+    const G = { r: '◆', a: '◷', l: '!', p: '◐', f: '' };
+    const T = { r: 'Loué ou réservé', a: 'Remise à approuver', l: 'Retard', p: 'Préparation', f: 'Libre' };
+    const row = (model, plate, s) => ({ model: model, plate: plate, cells: s.split('').map((k) => ({ bg: k === 'f' ? '#EEF1F2' : C[k], g: G[k], t: T[k] })) });
+    return {
+      tabs: tabs,
+      views: [['agenda', 'Agenda'], ['fleet', 'Véhicules']].map((v) => ({ label: v[1], sel: st.v === v[0] ? 'true' : 'false', bg: st.v === v[0] ? '#FFFFFF' : 'transparent', ink: st.v === v[0] ? '#12304F' : '#3E4B57', pick: () => this.setState({ v: v[0] }) })),
+      isAgenda: st.v === 'agenda', isFleet: st.v === 'fleet',
+      days: D.map((d, i) => ({ dow: d[0], n: d[1], aria: d[2], sel: st.d === i ? 'true' : 'false', bg: st.d === i ? '#12304F' : '#FFFFFF', ink: st.d === i ? '#FFFFFF' : '#1A2733', border: st.d === i ? '1px solid #12304F' : '1px solid #DDE3E6', dot: E[i] ? (st.d === i ? '#FFFFFF' : '#0B7A84') : 'transparent', pick: () => this.setState({ d: i }) })),
+      dayTitle: D[st.d][2].charAt(0).toUpperCase() + D[st.d][2].slice(1) + ' · ' + ev.length + (ev.length > 1 ? ' mouvements' : ' mouvement'),
+      empty: ev.length === 0,
+      events: ev.map((e) => ({ time: e[0], dir: e[1], client: e[2], car: e[3], kind: e[4], color: e[5], status: ST[e[6]][0], sb: ST[e[6]][1], si: ST[e[6]][2], bar: ST[e[6]][3], timeInk: e[6] === 'late' ? '#9B1C17' : '#1A2733' })),
+      heads: D.map((d, i) => ({ t: d[0].slice(0, 2) + ' ' + d[1], fw: i === 0 ? '700' : '400', ink: i === 0 ? '#12304F' : '#56636E' })),
+      fleet: [
+        row('Peugeot 208', '214 TU 5873', 'aaaaaaa'),
+        row('Renault Clio', '233 TU 4105', 'pffrrrr'),
+        row('Hyundai Tucson', '231 TU 1407', 'lffffff'),
+        row('Hyundai Creta', '238 TU 4471', 'rffffff'),
+        row('Dacia Duster', '242 TU 1190', 'fffffff'),
+        row('Peugeot 208', '240 TU 6611', 'rffffff')
+      ],
+      legend: ['r', 'a', 'l', 'p', 'f'].map((k) => ({ c: k === 'f' ? '#EEF1F2' : C[k], g: G[k], t: T[k] }))
+    };
+  }
+
+}
+</script>
+</body>
+</html>

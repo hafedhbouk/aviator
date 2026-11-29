@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Aviator — Suivi clients</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Manrope:wght@600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#075F67}a:hover{color:#12304F}
+</style>
+</helmet>
+<div style="display: flex; flex-wrap: wrap; align-items: stretch; background: #F3F5F6; font-family: Inter, system-ui, sans-serif; color: #1A2733; min-height: 1500px">
+
+  <nav aria-label="Menu principal" style="flex: 1 1 248px; background: #0C2238; display: flex; flex-direction: column">
+    <div style="background: #0C2238; padding: 8px 16px; border-bottom: 1px solid #1C3754"><img src="/_blob/52e40b95a7f61b34e7a7c6b8720a177b" alt="Aviator Rent Car" style="width: 216px; height: 84px; object-fit: cover; display: block"></div>
+    <div style="padding: 12px; display: flex; flex-direction: column; gap: 14px">
+      <sc-for list="{{ nav }}" as="g" hint-placeholder-count="5">
+        <div style="display: flex; flex-direction: column; gap: 2px">
+          <span style="font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #8FA6BD; padding: 0 10px 4px">{{ g.title }}</span>
+          <sc-for list="{{ g.items }}" as="it" hint-placeholder-count="3">
+            <a href="{{ it.href }}" style="display: flex; align-items: center; gap: 10px; font-size: 14px; height: 36px; padding: 0 10px; border-radius: 6px; background: {{ it.bg }}; color: {{ it.ink }}; font-weight: {{ it.fw }}; text-decoration: none"><span style="flex-grow: 1">{{ it.label }}</span><sc-if value="{{ it.hasCount }}" hint-placeholder-val="{{ false }}"><span style="font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 999px; background: #6D3FC0; color: #FFFFFF">{{ it.count }}</span></sc-if></a>
+          </sc-for>
+        </div>
+      </sc-for>
+    </div>
+  </nav>
+
+  <div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+    <header style="min-height: 60px; background: #FFFFFF; border-bottom: 1px solid #DDE3E6; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 10px 24px; box-sizing: border-box">
+      <div style="font-size: 13px; color: #56636E">Clients › <strong style="color: #1A2733">Suivi clients</strong></div>
+      <div style="margin-left: auto; flex: 0 1 300px; height: 36px; display: flex; align-items: center; padding: 0 12px; border-radius: 6px; border: 1px solid #C9D2D7; font-size: 13px; color: #56636E">Client, véhicule, n° de document</div>
+      <button type="button" style="font-family: inherit; height: 36px; padding: 0 12px; border-radius: 6px; border: 1px solid #C9D2D7; background: #FFFFFF; font-size: 13px; font-weight: 600; color: #1A2733">Toutes agences ▾</button>
+      <span style="width: 34px; height: 34px; border-radius: 50%; background: #12304F; color: #FFFFFF; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center">SA</span>
+    </header>
+
+    <main style="padding: 28px 32px 48px; display: flex; flex-direction: column; gap: 20px; max-width: 1600px; box-sizing: border-box; width: 100%">
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px">
+        <div style="display: flex; flex-direction: column; gap: 4px">
+          <h1 style="margin: 0; font-family: Manrope, Inter, sans-serif; font-size: 28px; line-height: 36px; font-weight: 700; color: #12304F">Suivi clients</h1>
+          <span style="font-size: 14px; color: #56636E">1 012 clients · novembre 2026 · 4 agences</span>
+        </div>
+        <a href="BO-Carnet.dc.html" style="font-size: 14px; font-weight: 600; height: 40px; padding: 0 14px; border-radius: 6px; border: 1px solid #C9D2D7; background: #FFFFFF; color: #1A2733; display: inline-flex; align-items: center; text-decoration: none">Ouvrir le carnet d'adresses</a>
+      </div>
+
+      <section aria-label="Indicateurs clients" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px">
+        <sc-for list="{{ kpis }}" as="k" hint-placeholder-count="4">
+          <div style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 8px; padding: 16px; display: flex; flex-direction: column; gap: 6px">
+            <span style="font-size: 13px; color: #56636E">{{ k.label }}</span><strong style="font-size: 22px; font-variant-numeric: tabular-nums">{{ k.value }}</strong><span style="font-size: 12px; font-weight: 600; color: {{ k.ink }}">{{ k.note }}</span>
+          </div>
+        </sc-for>
+      </section>
+
+      <section aria-labelledby="seg" style="display: flex; flex-direction: column; gap: 10px">
+        <div style="display: flex; justify-content: space-between; align-items: baseline"><h2 id="seg" style="margin: 0; font-size: 16px; font-weight: 600">Segments (K-16)</h2><span style="font-size: 12px; color: #56636E">réservés au super admin en attendant la décision D15</span></div>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px">
+          <sc-for list="{{ segs }}" as="s" hint-placeholder-count="4">
+            <div style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 8px; padding: 16px; display: flex; flex-direction: column; gap: 8px">
+              <div style="display: flex; justify-content: space-between; align-items: baseline"><strong style="font-size: 14px">{{ s.name }}</strong><span style="font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums">{{ s.n }}</span></div>
+              <span style="font-size: 12px; color: #56636E; line-height: 1.5">{{ s.rule }}</span>
+              <div style="display: flex; gap: 8px; margin-top: auto"><a href="BO-Carnet.dc.html" style="font-size: 13px; font-weight: 600">Voir la liste</a><span style="font-size: 12px; color: #8A949C" title="Notifications groupées aux clients consentants : lot 2 (K-18)">· Notifier (lot 2)</span></div>
+            </div>
+          </sc-for>
+        </div>
+      </section>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 16px; align-items: start">
+        <section style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 8px; overflow: hidden">
+          <div style="padding: 16px 20px; display: flex; justify-content: space-between"><h2 style="margin: 0; font-size: 16px; font-weight: 600">Réclamations (K-15)</h2><span style="font-size: 13px; color: #56636E">délai moyen de traitement : 2,4 jours</span></div>
+          <sc-for list="{{ claims }}" as="c" hint-placeholder-count="4">
+            <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center; padding: 12px 20px; border-top: 1px solid #DDE3E6">
+              <div style="flex: 1 1 240px; display: flex; flex-direction: column; gap: 2px"><strong style="font-size: 13px">{{ c.client }} · {{ c.subject }}</strong><span style="font-size: 12px; color: #56636E">{{ c.meta }}</span></div>
+              <span style="font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: {{ c.soft }}; color: {{ c.ink }}; white-space: nowrap">{{ c.status }}</span>
+            </div>
+          </sc-for>
+        </section>
+
+        <section style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 8px; overflow: hidden">
+          <div style="padding: 16px 20px; display: flex; justify-content: space-between"><h2 style="margin: 0; font-size: 16px; font-weight: 600">Rappels de suivi (K-17)</h2><span style="font-size: 13px; color: #56636E">{{ remLabel }}</span></div>
+          <sc-for list="{{ rem }}" as="r" hint-placeholder-count="4">
+            <label style="display: flex; gap: 12px; align-items: center; padding: 12px 20px; border-top: 1px solid #DDE3E6; cursor: pointer; min-height: 52px; box-sizing: border-box">
+              <input type="checkbox" checked="{{ r.done }}" onChange="{{ r.toggle }}" style="width: 18px; height: 18px; accent-color: #0B7A84">
+              <span style="flex-grow: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 13px; font-weight: 600; text-decoration: {{ r.deco }}">{{ r.text }}</span><span style="font-size: 12px; color: #56636E">{{ r.meta }}</span></span>
+              <span style="font-size: 12px; font-weight: 600; color: {{ r.ink }}">{{ r.when }}</span>
+            </label>
+          </sc-for>
+        </section>
+
+        <section style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 8px; overflow: hidden">
+          <div style="padding: 16px 20px; display: flex; justify-content: space-between"><h2 style="margin: 0; font-size: 16px; font-weight: 600">Meilleurs clients · 12 mois (I-19)</h2></div>
+          <sc-for list="{{ top }}" as="t" hint-placeholder-count="5">
+            <div style="display: grid; grid-template-columns: 24px 1fr 120px 100px; gap: 10px; align-items: center; padding: 10px 20px; border-top: 1px solid #DDE3E6; font-size: 13px">
+              <span style="font-weight: 700; color: #56636E">{{ t.rank }}</span><strong style="font-weight: 600">{{ t.name }}</strong>
+              <span style="height: 8px; background: #F3F5F6; border-radius: 4px; overflow: hidden"><span style="display: block; height: 8px; width: {{ t.pct }}; background: #0B7A84; border-radius: 0 4px 4px 0"></span></span>
+              <span style="text-align: right; font-weight: 600; font-variant-numeric: tabular-nums">{{ t.ca }}</span>
+            </div>
+          </sc-for>
+        </section>
+
+        <section style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 8px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
+          <h2 style="margin: 0; font-size: 16px; font-weight: 600">Répartition (I-18)</h2>
+          <sc-for list="{{ mix }}" as="m" hint-placeholder-count="2">
+            <div style="display: flex; flex-direction: column; gap: 6px">
+              <div style="display: flex; justify-content: space-between; font-size: 13px"><span>{{ m.k }}</span><strong style="font-variant-numeric: tabular-nums">{{ m.v }}</strong></div>
+              <div style="display: flex; gap: 2px; height: 10px; border-radius: 4px; overflow: hidden"><span style="width: {{ m.a }}; background: #12304F"></span><span style="width: {{ m.b }}; background: #0B7A84"></span></div>
+              <span style="font-size: 12px; color: #56636E">{{ m.legend }}</span>
+            </div>
+          </sc-for>
+        </section>
+      </div>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1500}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { done: { r3: true } }; }
+  renderVals() {
+    const nav = [{"title": "Pilotage", "items": [{"label": "Tableau de bord", "href": "BO-Dashboard-SA.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Approbations", "href": "BO-Dashboard-SA.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": true, "count": "3"}, {"label": "Statistiques", "href": "BO-Stats-Renta.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}]}, {"title": "Opérations", "items": [{"label": "Planning", "href": "BO-Planning.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Réservations", "href": "BO-Resa-Liste.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Contrats et états des lieux", "href": "BO-Contrat-Liste.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Cautions", "href": "BO-Cautions.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}]}, {"title": "Finances", "items": [{"label": "Factures et avoirs", "href": "BO-Factures.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Encaissements et caisse", "href": "BO-Caisse.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Impayés et relances", "href": "BO-Factures.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Exports comptables", "href": "BO-Exports.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}]}, {"title": "Parc", "items": [{"label": "Véhicules", "href": "BO-Parc-Liste.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Leasing et financements", "href": "BO-Leasing.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Maintenance et sinistres", "href": "BO-Maintenance.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Dépenses et fournisseurs", "href": "BO-Depenses.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}]}, {"title": "Clients", "items": [{"label": "Recherche de clients", "href": "BO-CRM-Recherche.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Carnet d’adresses", "href": "BO-Carnet.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Recommandations", "href": "BO-Recos.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Suivi clients", "href": "BO-CRM.dc.html", "bg": "#0B7A84", "ink": "#FFFFFF", "fw": "600", "hasCount": false, "count": ""}]}, {"title": "Administration", "items": [{"label": "Paramétrage", "href": "BO-Parametres.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Utilisateurs et droits", "href": "BO-Users.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Journal d’audit", "href": "BO-Audit.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Import et sauvegarde", "href": "BO-Outils.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}]}];
+    const st = this.state;
+    const S = { open: ['● Ouverte', '#FEF3E2', '#8A4006'], prog: ['◆ En cours', '#E6F4F5', '#075F67'], done: ['● Traitée', '#E8F6EE', '#11663B'] };
+    const C = (client, subject, meta, k) => ({ client, subject, meta, status: S[k][0], soft: S[k][1], ink: S[k][2] });
+    const R = [
+      { id: 'r1', text: 'Proposer le renouvellement annuel à Hannibal Tours SARL', meta: 'Entreprise · 14 locations en 2026', when: 'aujourd’hui', ink: '#8A4006' },
+            { id: 'r2', text: 'Rappeler Sonia Brahmi après l’annulation du 27/11', meta: 'réservation annulée : véhicule indisponible · proposer une autre date', when: '02/12', ink: '#56636E' },
+      { id: 'r3', text: 'Appeler la Société Médina Services pour son retour d’expérience', meta: 'après le contrat du 02/12', when: 'fait', ink: '#11663B' },
+      { id: 'r4', text: 'Relancer 38 clients inactifs depuis 6 mois', meta: 'segment « Inactifs »', when: '05/12', ink: '#56636E' }
+    ];
+    const nOpen = R.filter((r) => !st.done[r.id]).length;
+    return {
+      nav: nav,
+      kpis: [
+        { label: 'Nouveaux clients · novembre', value: '27', note: '▲ +6 vs nov. 2025', ink: '#11663B' },
+        { label: 'Clients actifs · 12 mois', value: '412', note: 'au moins une location', ink: '#56636E' },
+        { label: 'Taux de clients qui reviennent', value: '38 %', note: '▲ +3 pts', ink: '#11663B' },
+        { label: 'Réclamations ouvertes', value: '2', note: '▲ dont 1 de plus de 3 jours', ink: '#8A4006' }
+      ],
+      segs: [
+        { name: 'Fidèles', n: '96', rule: '3 locations ou plus sur 12 mois' }, { name: 'Meilleurs clients', n: '20', rule: 'les 20 premiers par chiffre d’affaires sur 12 mois' },
+        { name: 'Entreprises', n: '64', rule: 'clients de type entreprise, avec matricule fiscal' }, { name: 'Inactifs depuis 6 mois', n: '38', rule: 'aucune location depuis le 28/05/2026 (durée paramétrable)' }
+      ],
+      claims: [
+        C('Hannibal Tours SARL', 'Facture FA-000125 contestée', 'Djerba · ouverte le 24/11 · responsable : admin siège', 'open'),
+        C('Rania Ayari', 'Siège enfant non fourni', 'Sousse · ouverte le 27/11 · responsable : agence de Sousse', 'prog'),
+        C('Youssef Mabrouk', 'Délai de restitution de caution', 'Sousse · traitée en 1 jour le 26/11', 'done'),
+        C('Nadia Chebbi', 'Frais de retard contestés', 'Sfax · traitée en 3 jours le 14/10', 'done')
+      ],
+      remLabel: nOpen + ' à faire',
+      rem: R.map((r) => ({ ...r, done: !!st.done[r.id], deco: st.done[r.id] ? 'line-through' : 'none', ink: st.done[r.id] ? '#11663B' : r.ink, when: st.done[r.id] ? 'fait' : (r.id === 'r3' ? 'aujourd’hui' : r.when), toggle: () => { const d = Object.assign({}, this.state.done); d[r.id] = !d[r.id]; this.setState({ done: d }); } })),
+      top: [
+        { rank: '1', name: 'Hannibal Tours SARL', ca: '9 820,000', pct: '100%' }, { rank: '2', name: 'Société Médina Services', ca: '5 760,000', pct: '59%' },
+        { rank: '3', name: 'Amine Ben Salah', ca: '3 410,500', pct: '35%' }, { rank: '4', name: 'Société Kerkennah Pêche', ca: '2 980,000', pct: '30%' },
+        { rank: '5', name: 'Leïla Gharbi', ca: '2 140,000', pct: '22%' }
+      ],
+      mix: [
+        { k: 'Nombre de clients', v: '948 · 64', a: '93.7%', b: '6.3%', legend: '■ particuliers · ■ entreprises' },
+        { k: 'Chiffre d’affaires · 12 mois', v: '61 % · 39 %', a: '61%', b: '39%', legend: '■ particuliers · ■ entreprises' }
+      ]
+    };
+  }
+
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Aviator — Design system · Actions, statuts et retours</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Manrope:wght@600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#075F67}a:hover{color:#12304F}
+</style>
+</helmet>
+<div style="width: 1440px; min-height: 2200px; box-sizing: border-box; padding: 64px 72px; background: #F3F5F6; font-family: Inter, system-ui, sans-serif; color: #1A2733; display: flex; flex-direction: column; gap: 36px">
+
+  <div style="display: flex; flex-direction: column; gap: 10px">
+    <div style="font-size: 13px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #075F67">Design system · 02</div>
+    <h1 style="margin: 0; font-family: Manrope, Inter, sans-serif; font-size: 44px; line-height: 1.1; font-weight: 700; color: #12304F">Actions, statuts et retours</h1>
+  </div>
+
+  <div style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 8px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+    <div style="display: flex; justify-content: space-between; align-items: baseline">
+      <h2 style="margin: 0; font-family: Manrope, Inter, sans-serif; font-size: 20px; font-weight: 700; color: #12304F">Boutons · <code style="font-size: 15px; color: #56636E">&lt;x-av.button&gt;</code></h2>
+      <span style="font-size: 12px; color: #56636E">Hauteur 40 px desktop · 44 px tactile · une seule variante « primaire » par écran</span>
+    </div>
+    <div style="display: grid; grid-template-columns: 160px repeat(5, minmax(0, 1fr)); gap: 12px; align-items: center">
+      <span></span>
+      <sc-for list="{{ states }}" as="st" hint-placeholder-count="5"><span style="font-size: 12px; font-weight: 600; color: #56636E">{{ st }}</span></sc-for>
+
+      <span style="font-size: 13px; font-weight: 600">primary</span>
+      <button type="button" style="font-family: inherit; font-size: 14px; font-weight: 600; height: 40px; padding: 0 16px; border-radius: 6px; border: none; background: #0B7A84; color: #FFFFFF">Nouveau contrat</button>
+      <button type="button" style="font-family: inherit; font-size: 14px; font-weight: 600; height: 40px; padding: 0 16px; border-radius: 6px; border: none; background: #075F67; color: #FFFFFF">Nouveau contrat</button>
+      <button type="button" style="font-family: inherit; font-size: 14px; font-weight: 600; height: 40px; padding: 0 16px; border-radius: 6px; border: none; background: #0B7A84; color: #FFFFFF; box-shadow: 0 0 0 2px #FFFFFF, 0 0 0 4px #0B7A84">Nouveau contrat</button>
+      <button type="button" disabled style="font-family: inherit; font-size: 14px; font-weight: 600; height: 40px; padding: 0 16px; border-radius: 6px; border: none; background: #E4E8EB; color: #6B7680">Nouveau contrat</button>
+      <button type="button" style="font-family: inherit; font-size: 14px; font-weight: 600; height: 40px; padding: 0 16px; border-radius: 6px; border: none; background: #0B7A84; color: #FFFFFF; display: flex; align-items: center; gap: 8px; justify-content: center"><span style="width: 14px; height: 14px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.4); border-top-color: #FFFFFF"></span>Enregistrement…</button>
+
+      <span style="font-size: 13px; font-weight: 600">secondary</span>
+      <button type="button" style="font-family: inherit; font-size: 14px; font-weight: 600; height: 40px; padding: 0 16px; border-radius: 6px; border: 1px solid #C9D2D7; background: #FFFFFF; color: #1A2733">Exporter</button>
+      <button type="button" style="font-family: inherit; font-size: 14px; font-weight: 600; height: 40px; padding: 0 16px; border-radius: 6px; border: 1px solid #C9D2D7; background: #F3F5F6; color: #1A2733">Exporter</button>
+      <button type="button" style="font-family: inherit; font-size: 14px; font-weight: 600; height: 40px; padding: 0 16px; border-radius: 6px; border: 1px solid #C9D2D7; background: #FFFFFF; color: #1A2733; box-shadow: 0 0 0 2px #FFFFFF, 0 0 0 4px #0B7A84">Exporter</button>
+      <button type="button" disabled style="font-family: inherit; font-size: 14px; font-weight: 600; height: 40px; padding: 0 16px; border-radius: 6px; border: 1px solid #E4E8EB; background: #FFFFFF; color: #8A949C">Exporter</button>
+      <span style="font-size: 12px; color: #56636E">—</span>
+
+      <span style="font-size: 13px; font-weight: 600">ghost (lien)</span>
+      <button type="button" style="font-family: inherit; font-size: 14px; font-weight: 600; height: 40px; padding: 0 12px; border-radius: 6px; border: none; background: transparent; color: #075F67">Voir le planning</button>
+      <button type="button" style="font-family: inherit; font-size: 14px; font-weight: 600; height: 40px; padding: 0 12px; border-radius: 6px; border: none; background: #E6F4F5; color: #075F67">Voir le planning</button>
+      <button type="button" style="font-family: inherit; font-size: 14px; font-weight: 600; height: 40px; padding: 0 12px; border-radius: 6px; border: none; background: transparent; color: #075F67; box-shadow: 0 0 0 2px #0B7A84">Voir le planning</button>
+      <button type="button" disabled style="font-family: inherit; font-size: 14px; font-weight: 600; height: 40px; padding: 0 12px; border-radius: 6px; border: none; background: transparent; color: #8A949C">Voir le planning</button>
+      <span style="font-size: 12px; color: #56636E">—</span>
+
+      <span style="font-size: 13px; font-weight: 600">danger</span>
+      <button type="button" style="font-family: inherit; font-size: 14px; font-weight: 600; height: 40px; padding: 0 16px; border-radius: 6px; border: 1px solid #F2C4C1; background: #FFFFFF; color: #9B1C17">Annuler la réservation</button>
+      <button type="button" style="font-family: inherit; font-size: 14px; font-weight: 600; height: 40px; padding: 0 16px; border-radius: 6px; border: none; background: #C2261F; color: #FFFFFF">Confirmer l'annulation</button>
+      <button type="button" style="font-family: inherit; font-size: 14px; font-weight: 600; height: 40px; padding: 0 16px; border-radius: 6px; border: none; background: #C2261F; color: #FFFFFF; box-shadow: 0 0 0 2px #FFFFFF, 0 0 0 4px #C2261F">Confirmer l'annulation</button>
+      <button type="button" disabled style="font-family: inherit; font-size: 14px; font-weight: 600; height: 40px; padding: 0 16px; border-radius: 6px; border: none; background: #E4E8EB; color: #6B7680">Confirmer (motif requis)</button>
+      <span style="font-size: 12px; color: #56636E; line-height: 1.4">Contour au repos, plein seulement dans la confirmation</span>
+
+      <span style="font-size: 13px; font-weight: 600">icône seule</span>
+      <div style="display: flex; gap: 8px">
+        <button type="button" aria-label="Modifier" style="width: 40px; height: 40px; border-radius: 6px; border: 1px solid #C9D2D7; background: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1A2733" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4"></path></svg></button>
+        <button type="button" aria-label="Plus d'actions" style="width: 40px; height: 40px; border-radius: 6px; border: 1px solid #C9D2D7; background: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1A2733" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"></path></svg></button>
+      </div>
+      <span style="font-size: 12px; color: #56636E; grid-column: span 4">Toujours un <code>aria-label</code> et une info-bulle au survol. Tailles : sm 32 px (tableaux) · md 40 px · lg 48 px (tablette, barre d'action mobile).</span>
+    </div>
+  </div>
+
+  <div style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 8px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+    <div style="display: flex; justify-content: space-between; align-items: baseline">
+      <h2 style="margin: 0; font-family: Manrope, Inter, sans-serif; font-size: 20px; font-weight: 700; color: #12304F">Badges de statut · <code style="font-size: 15px; color: #56636E">&lt;x-av.badge status="…"&gt;</code></h2>
+      <span style="font-size: 12px; color: #56636E">Symbole + libellé, jamais la couleur seule · libellés exacts du cahier des charges</span>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px">
+      <sc-for list="{{ families }}" as="fam" hint-placeholder-count="6">
+        <div style="display: flex; flex-direction: column; gap: 8px; border: 1px solid #DDE3E6; border-radius: 8px; padding: 14px">
+          <div style="font-size: 13px; font-weight: 600; color: #12304F">{{ fam.title }}</div>
+          <div style="font-size: 11px; color: #56636E; font-family: ui-monospace, Menlo, monospace">{{ fam.key }}.*</div>
+          <sc-for list="{{ fam.items }}" as="b" hint-placeholder-count="5">
+            <span style="align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: {{ b.soft }}; color: {{ b.ink }}">{{ b.glyph }} {{ b.label }}</span>
+          </sc-for>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+
+  <div style="display: grid; grid-template-columns: 1.2fr 1fr; gap: 16px">
+    <div style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 8px; padding: 24px; display: flex; flex-direction: column; gap: 12px">
+      <h2 style="margin: 0; font-family: Manrope, Inter, sans-serif; font-size: 20px; font-weight: 700; color: #12304F">Bandeaux d'alerte · <code style="font-size: 15px; color: #56636E">&lt;x-av.alert&gt;</code></h2>
+      <sc-for list="{{ alerts }}" as="al" hint-placeholder-count="6">
+        <div style="display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border-radius: 8px; background: {{ al.bg }}; border: 1px solid {{ al.border }}; color: {{ al.ink }}">
+          <span style="font-weight: 700; font-size: 14px; line-height: 20px">{{ al.glyph }}</span>
+          <div style="display: flex; flex-direction: column; gap: 2px; flex-grow: 1">
+            <div style="font-size: 14px; font-weight: 600; line-height: 20px">{{ al.title }}</div>
+            <div style="font-size: 13px; line-height: 1.5; opacity: 0.95">{{ al.text }}</div>
+          </div>
+          <sc-if value="{{ al.hasAction }}" hint-placeholder-val="{{ false }}">
+            <span style="font-size: 13px; font-weight: 600; text-decoration: underline; white-space: nowrap; line-height: 20px">{{ al.action }}</span>
+          </sc-if>
+        </div>
+      </sc-for>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 16px">
+      <div style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 8px; padding: 24px; display: flex; flex-direction: column; gap: 12px">
+        <h2 style="margin: 0; font-family: Manrope, Inter, sans-serif; font-size: 20px; font-weight: 700; color: #12304F">Notifications toast</h2>
+        <div style="font-size: 12px; color: #56636E">En haut à droite (desktop), en bas (mobile) · 5 s · aucune donnée sensible (J-14)</div>
+        <sc-for list="{{ toasts }}" as="to" hint-placeholder-count="3">
+          <div style="display: flex; gap: 12px; align-items: center; padding: 12px 14px; border-radius: 8px; background: #FFFFFF; border: 1px solid #DDE3E6; box-shadow: 0 4px 12px rgba(18,48,79,0.10); border-left: 4px solid {{ to.color }}">
+            <span style="font-weight: 700; color: {{ to.color }}">{{ to.glyph }}</span>
+            <span style="font-size: 13px; flex-grow: 1">{{ to.text }}</span>
+            <span style="font-size: 13px; font-weight: 600; color: #075F67">{{ to.action }}</span>
+          </div>
+        </sc-for>
+      </div>
+      <div style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 8px; padding: 24px; display: flex; flex-direction: column; gap: 12px">
+        <h2 style="margin: 0; font-family: Manrope, Inter, sans-serif; font-size: 20px; font-weight: 700; color: #12304F">Info-bulle et menu contextuel</h2>
+        <div style="display: flex; gap: 24px; align-items: flex-start">
+          <div style="display: flex; flex-direction: column; align-items: flex-start; gap: 6px">
+            <div style="background: #1A2733; color: #FFFFFF; font-size: 12px; line-height: 1.4; padding: 8px 10px; border-radius: 6px; max-width: 220px">Taux d'utilisation = jours loués ÷ jours disponibles (I-11)</div>
+            <span style="font-size: 13px; color: #075F67; text-decoration: underline dotted">Taux d'utilisation ⓘ</span>
+          </div>
+          <div style="width: 220px; background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 8px; box-shadow: 0 4px 12px rgba(18,48,79,0.10); padding: 6px; display: flex; flex-direction: column">
+            <sc-for list="{{ menu }}" as="mi" hint-placeholder-count="5">
+              <sc-if value="{{ mi.sep }}" hint-placeholder-val="{{ false }}"><div style="height: 1px; background: #DDE3E6; margin: 4px 0"></div></sc-if>
+              <sc-if value="{{ mi.item }}" hint-placeholder-val="{{ true }}"><div style="font-size: 13px; padding: 8px 10px; border-radius: 4px; color: {{ mi.color }}">{{ mi.label }}</div></sc-if>
+            </sc-for>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: start">
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <div style="font-size: 13px; font-weight: 600; color: #56636E">Modale · action destructive (motif obligatoire, C-03)</div>
+      <div style="background: #FFFFFF; border-radius: 12px; box-shadow: 0 12px 32px rgba(18,48,79,0.16); border: 1px solid #DDE3E6; overflow: hidden">
+        <div style="padding: 20px 20px 12px; display: flex; flex-direction: column; gap: 8px">
+          <div style="font-family: Manrope, Inter, sans-serif; font-size: 18px; font-weight: 700; color: #12304F">Annuler la réservation RS-00342 ?</div>
+          <div style="font-size: 13px; line-height: 1.5; color: #3E4B57">Le véhicule redeviendra disponible du 02/12 au 09/12/2026. L'annulation est tracée et ne peut pas être défaite.</div>
+          <label for="m-motif" style="font-size: 13px; font-weight: 500; margin-top: 6px">Motif de l'annulation *</label>
+          <select id="m-motif" style="font-family: inherit; font-size: 14px; height: 40px; padding: 0 10px; border-radius: 6px; border: 1px solid #C9D2D7; background: #FFFFFF; color: #56636E"><option>Choisir un motif…</option></select>
+        </div>
+        <div style="display: flex; justify-content: flex-end; gap: 8px; padding: 12px 20px 20px">
+          <button type="button" style="font-family: inherit; font-size: 14px; font-weight: 600; height: 40px; padding: 0 16px; border-radius: 6px; border: 1px solid #C9D2D7; background: #FFFFFF; color: #1A2733">Garder la réservation</button>
+          <button type="button" disabled style="font-family: inherit; font-size: 14px; font-weight: 600; height: 40px; padding: 0 16px; border-radius: 6px; border: none; background: #E4E8EB; color: #6B7680">Annuler la réservation</button>
+        </div>
+      </div>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <div style="font-size: 13px; font-weight: 600; color: #56636E">Modale · opération sensible (irréversible)</div>
+      <div style="background: #FFFFFF; border-radius: 12px; box-shadow: 0 12px 32px rgba(18,48,79,0.16); border: 1px solid #DDE3E6; overflow: hidden">
+        <div style="padding: 20px 20px 12px; display: flex; flex-direction: column; gap: 10px">
+          <div style="font-family: Manrope, Inter, sans-serif; font-size: 18px; font-weight: 700; color: #12304F">Valider la facture ?</div>
+          <div style="font-size: 13px; line-height: 1.5; color: #3E4B57">Un numéro définitif sera attribué. La facture ne pourra plus être modifiée ni supprimée ; toute correction passera par un avoir (RG-06, RG-07).</div>
+          <div style="display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; font-size: 13px; background: #F3F5F6; border-radius: 6px; padding: 12px">
+            <span style="color: #56636E">Client</span><span style="font-weight: 600">Hannibal Tours SARL</span>
+            <span style="color: #56636E">Total TTC</span><span style="font-weight: 600; font-variant-numeric: tabular-nums">1 487,095 DT</span>
+          </div>
+        </div>
+        <div style="display: flex; justify-content: flex-end; gap: 8px; padding: 12px 20px 20px">
+          <button type="button" style="font-family: inherit; font-size: 14px; font-weight: 600; height: 40px; padding: 0 16px; border-radius: 6px; border: 1px solid #C9D2D7; background: #FFFFFF; color: #1A2733">Revenir au brouillon</button>
+          <button type="button" style="font-family: inherit; font-size: 14px; font-weight: 600; height: 40px; padding: 0 16px; border-radius: 6px; border: none; background: #0B7A84; color: #FFFFFF">Valider et numéroter</button>
+        </div>
+      </div>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <div style="font-size: 13px; font-weight: 600; color: #56636E">Tiroir latéral · consultation rapide (480 px, plein écran sur mobile)</div>
+      <div style="background: #FFFFFF; border-radius: 12px 0 0 12px; box-shadow: 0 12px 32px rgba(18,48,79,0.16); border: 1px solid #DDE3E6; display: flex; flex-direction: column">
+        <div style="display: flex; justify-content: space-between; align-items: center; padding: 16px 20px; border-bottom: 1px solid #DDE3E6">
+          <div style="display: flex; flex-direction: column; gap: 2px">
+            <span style="font-size: 12px; color: #56636E">Réservation</span>
+            <span style="font-family: Manrope, Inter, sans-serif; font-size: 17px; font-weight: 700; color: #12304F">RS-00342</span>
+          </div>
+          <button type="button" aria-label="Fermer" style="width: 36px; height: 36px; border-radius: 6px; border: none; background: transparent; font-size: 18px; color: #3E4B57">×</button>
+        </div>
+        <div style="padding: 16px 20px; display: grid; grid-template-columns: auto 1fr; gap: 8px 14px; font-size: 13px">
+          <span style="color: #56636E">Statut</span><span><span style="font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: #E8F6EE; color: #11663B">● Confirmée</span></span>
+          <span style="color: #56636E">Client</span><span style="font-weight: 600">Amine Ben Salah</span>
+          <span style="color: #56636E">Véhicule</span><span>Peugeot 208 · 214 TU 5873</span>
+          <span style="color: #56636E">Départ</span><span>02/12/2026 09:30 · Sousse</span>
+          <span style="color: #56636E">Retour</span><span>09/12/2026 18:00 · Sousse</span>
+          <span style="color: #56636E">Estimation</span><span style="font-weight: 600; font-variant-numeric: tabular-nums">840,000 DT</span>
+        </div>
+        <div style="display: flex; gap: 8px; padding: 12px 20px 20px; border-top: 1px solid #DDE3E6">
+          <button type="button" style="flex-grow: 1; font-family: inherit; font-size: 14px; font-weight: 600; height: 40px; border-radius: 6px; border: none; background: #0B7A84; color: #FFFFFF">Convertir en contrat</button>
+          <button type="button" style="font-family: inherit; font-size: 14px; font-weight: 600; height: 40px; padding: 0 14px; border-radius: 6px; border: 1px solid #C9D2D7; background: #FFFFFF; color: #1A2733">Ouvrir</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2200}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const sem = {
+      ok: ['#E8F6EE', '#11663B'], warn: ['#FEF3E2', '#8A4006'], bad: ['#FDECEC', '#9B1C17'], wait: ['#F1ECFB', '#5A2FA6'],
+      info: ['#E6F4F5', '#075F67'], neutral: ['#F0F2F5', '#3A4350'], brand: ['#12304F', '#FFFFFF'], dark: ['#1A2733', '#FFFFFF']
+    };
+    const B = (label, glyph, k) => ({ label: label, glyph: glyph, soft: sem[k][0], ink: sem[k][1] });
+    return {
+      states: ['Repos', 'Survol', 'Focus clavier', 'Désactivé', 'Chargement'],
+      families: [
+        { title: 'Véhicule (5.1)', key: 'vehicle', items: [B('Disponible', '●', 'ok'), B('Réservé', '◆', 'info'), B('Loué', '▶', 'brand'), B('En maintenance', '▲', 'warn'), B('Indisponible', '■', 'bad'), B('Sorti du parc', '×', 'neutral')] },
+        { title: 'Réservation (C-08)', key: 'reservation', items: [B('Brouillon', '○', 'neutral'), B('Confirmée', '●', 'ok'), B('Convertie en contrat', '→', 'info'), B('Expirée', '◌', 'warn'), B('Annulée', '×', 'bad')] },
+        { title: 'Contrat', key: 'contract', items: [B('En cours', '▶', 'brand'), B('Retour en retard', '!', 'bad'), B('Clôturé', '▣', 'neutral'), B('Remise à approuver', '◷', 'wait')] },
+        { title: 'Facture (E)', key: 'invoice', items: [B('Brouillon', '○', 'neutral'), B('Validée', '▣', 'brand'), B('Partiellement payée', '◐', 'warn'), B('Payée', '●', 'ok'), B('Impayée > 30 j', '!', 'bad'), B('Avoir', '↺', 'info')] },
+        { title: 'Caution (F-02)', key: 'deposit', items: [B('Reçue', '◆', 'info'), B('À restituer', '▲', 'warn'), B('Restituée', '●', 'ok'), B('Partiellement compensée', '◐', 'neutral'), B('Retenue à approuver', '◷', 'wait')] },
+        { title: 'Recommandation (K-08)', key: 'reco', items: [B('Recommandé', '★', 'ok'), B('Standard', '○', 'neutral'), B('Vigilance', '▲', 'warn'), B('Liste noire', '■', 'dark'), B('Liste noire proposée', '◷', 'wait')] }
+      ],
+      alerts: [
+        { glyph: 'ⓘ', title: 'Information', text: 'Le véhicule sera disponible à 14:00, après le délai de préparation de 2 h.', bg: '#E6F4F5', border: '#B5DDE0', ink: '#075F67', hasAction: false, action: '' },
+        { glyph: '●', title: 'Contrat enregistré', text: 'Le contrat CT-00218 est prêt à être signé.', bg: '#E8F6EE', border: '#B8E0C9', ink: '#11663B', hasAction: true, action: 'Imprimer le PDF' },
+        { glyph: '▲', title: 'Client en vigilance', text: 'Motif factuel saisi par l’agence de Sfax le 12/10/2026. La réservation reste possible.', bg: '#FEF3E2', border: '#F3C98B', ink: '#8A4006', hasAction: true, action: 'Voir l’historique' },
+        { glyph: '■', title: 'Départ impossible : assurance expirée', text: 'L’assurance de ce véhicule a expiré le 25/11/2026. Mettez-la à jour ou choisissez un autre véhicule.', bg: '#FDECEC', border: '#F2C4C1', ink: '#9B1C17', hasAction: true, action: 'Changer de véhicule' },
+        { glyph: '◷', title: 'En attente d’approbation du super admin', text: 'Remise de 120,000 DT au-delà du seuil de l’agence. Le contrat sera débloqué dès la décision.', bg: '#F1ECFB', border: '#D6C8F2', ink: '#5A2FA6', hasAction: false, action: '' },
+        { glyph: '■', title: 'Client sur liste noire', text: 'Réservation et contrat impossibles sans dérogation du super admin (RG-15).', bg: '#1A2733', border: '#1A2733', ink: '#FFFFFF', hasAction: true, action: 'Demander une dérogation' }
+      ],
+      toasts: [
+        { glyph: '●', color: '#157F4A', text: 'Encaissement de 450,000 DT enregistré.', action: 'Reçu' },
+        { glyph: '◷', color: '#6D3FC0', text: 'Demande envoyée au super admin.', action: 'Suivre' },
+        { glyph: '■', color: '#C2261F', text: 'Le véhicule vient d’être réservé par une autre agence.', action: 'Actualiser' }
+      ],
+      menu: [
+        { label: 'Ouvrir le contrat', color: '#1A2733' }, { label: 'Prolonger', color: '#1A2733' }, { label: 'Imprimer le PDF', color: '#1A2733' },
+        { sep: true }, { label: 'Annuler…', color: '#9B1C17' }
+      ].map((m) => ({ ...m, sep: !!m.sep, item: !m.sep, label: m.label || '', color: m.color || '' }))
+    };
+  }
+}
+</script>
+</body>
+</html>

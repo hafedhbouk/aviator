@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Aviator — Facture FA-000125</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Manrope:wght@600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#075F67}a:hover{color:#12304F}
+</style>
+</helmet>
+<div style="display: flex; flex-wrap: wrap; align-items: stretch; background: #F3F5F6; font-family: Inter, system-ui, sans-serif; color: #1A2733; min-height: 1700px">
+
+  <nav aria-label="Menu principal" style="flex: 1 1 248px; background: #0C2238; display: flex; flex-direction: column">
+    <div style="background: #0C2238; padding: 8px 16px; border-bottom: 1px solid #1C3754"><img src="/_blob/52e40b95a7f61b34e7a7c6b8720a177b" alt="Aviator Rent Car" style="width: 216px; height: 84px; object-fit: cover; display: block"></div>
+    <div style="padding: 12px; display: flex; flex-direction: column; gap: 14px">
+      <sc-for list="{{ nav }}" as="g" hint-placeholder-count="5">
+        <div style="display: flex; flex-direction: column; gap: 2px">
+          <span style="font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #8FA6BD; padding: 0 10px 4px">{{ g.title }}</span>
+          <sc-for list="{{ g.items }}" as="it" hint-placeholder-count="3">
+            <a href="{{ it.href }}" style="display: flex; align-items: center; gap: 10px; font-size: 14px; height: 36px; padding: 0 10px; border-radius: 6px; background: {{ it.bg }}; color: {{ it.ink }}; font-weight: {{ it.fw }}; text-decoration: none"><span style="flex-grow: 1">{{ it.label }}</span><sc-if value="{{ it.hasCount }}" hint-placeholder-val="{{ false }}"><span style="font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 999px; background: #6D3FC0; color: #FFFFFF">{{ it.count }}</span></sc-if></a>
+          </sc-for>
+        </div>
+      </sc-for>
+    </div>
+  </nav>
+
+  <div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+    <header style="min-height: 60px; background: #FFFFFF; border-bottom: 1px solid #DDE3E6; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 10px 24px; box-sizing: border-box">
+      <div style="font-size: 13px; color: #56636E">Finances › <a href="BO-Factures.dc.html" style="color: #56636E">Factures et avoirs</a> › <strong style="color: #1A2733">FA-000125</strong></div>
+      <div style="margin-left: auto; flex: 0 1 300px; height: 36px; display: flex; align-items: center; padding: 0 12px; border-radius: 6px; border: 1px solid #C9D2D7; font-size: 13px; color: #56636E">Client, véhicule, n° de document</div>
+      <button type="button" style="font-family: inherit; height: 36px; padding: 0 12px; border-radius: 6px; border: 1px solid #C9D2D7; background: #FFFFFF; font-size: 13px; font-weight: 600; color: #1A2733">Toutes agences ▾</button>
+      <span style="width: 34px; height: 34px; border-radius: 50%; background: #12304F; color: #FFFFFF; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center">SA</span>
+    </header>
+
+    <main style="padding: 28px 32px 48px; display: flex; flex-direction: column; gap: 20px; max-width: 1600px; box-sizing: border-box; width: 100%">
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px">
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px">
+            <h1 style="margin: 0; font-family: Manrope, Inter, sans-serif; font-size: 28px; line-height: 36px; font-weight: 700; color: #12304F">Facture FA-000125</h1>
+            <span style="font-size: 13px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: {{ status.bg }}; color: {{ status.ink }}">{{ status.label }}</span>
+          </div>
+          <span style="font-size: 14px; color: #56636E">Hannibal Tours SARL · contrat CT-00205 · agence de Djerba · validée le 26/11/2026 à 17:42</span>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px">
+          <button type="button" style="font-family: inherit; font-size: 14px; font-weight: 600; height: 40px; padding: 0 14px; border-radius: 6px; border: 1px solid #C9D2D7; background: #FFFFFF; color: #1A2733">PDF</button>
+          <button type="button" style="font-family: inherit; font-size: 14px; font-weight: 600; height: 40px; padding: 0 14px; border-radius: 6px; border: 1px solid #C9D2D7; background: #FFFFFF; color: #1A2733">Envoyer par e-mail</button>
+          <a href="BO-Avoir.dc.html" style="font-size: 14px; font-weight: 600; height: 40px; padding: 0 14px; border-radius: 6px; border: 1px solid #C9D2D7; background: #FFFFFF; color: #1A2733; display: inline-flex; align-items: center; text-decoration: none">Créer un avoir</a>
+          <button type="button" onClick="{{ openPay }}" disabled="{{ isPaid }}" style="font-family: inherit; font-size: 14px; font-weight: 600; height: 40px; padding: 0 16px; border-radius: 6px; border: none; background: {{ payBg }}; color: {{ payInk }}">Enregistrer un encaissement</button>
+        </div>
+      </div>
+
+      <div style="display: flex; gap: 10px; align-items: center; padding: 12px 16px; border-radius: 8px; background: #E7EBF0; color: #12304F; font-size: 13px"><span style="font-weight: 700">▣</span><span><strong>Facture validée, verrouillée.</strong> Elle ne peut être ni modifiée ni supprimée ; toute correction passe par un avoir lié (RG-06).</span></div>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+        <article aria-label="Aperçu de la facture" style="flex: 999 1 560px; min-width: 0; background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 8px; overflow: hidden; box-shadow: 0 1px 2px rgba(18,48,79,0.06)">
+          <div style="background: #0C2238; display: flex; justify-content: space-between; align-items: center; padding: 8px 24px 8px 12px">
+            <img src="/_blob/52e40b95a7f61b34e7a7c6b8720a177b" alt="Aviator Rent Car" style="width: 190px; height: 76px; object-fit: cover; display: block">
+            <div style="text-align: right; color: #FFFFFF"><div style="font-family: Manrope, Inter, sans-serif; font-size: 20px; font-weight: 700">FACTURE</div><div style="font-size: 13px; color: #C68A70; font-weight: 600">FA-000125</div></div>
+          </div>
+          <div style="padding: 24px; display: flex; flex-direction: column; gap: 20px">
+            <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; font-size: 13px; line-height: 1.6">
+              <div><div style="font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: #56636E">Émetteur</div><strong>Aviator Rent Car</strong><br>[RAISON SOCIALE] · MF [MATRICULE FISCAL]<br>Siège : Djerba · aviator-rent-car.com</div>
+              <div><div style="font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: #56636E">Client</div><strong>Hannibal Tours SARL</strong><br>MF 1478523/K/A/M/000<br>Zone touristique, Houmt Souk, Djerba</div>
+            </div>
+            <div style="display: flex; flex-wrap: wrap; gap: 24px; font-size: 13px; color: #3E4B57"><span>Date : <strong style="color: #1A2733">26/11/2026</strong></span><span>Contrat : <strong style="color: #1A2733">CT-00205</strong></span><span>Période : <strong style="color: #1A2733">19/11 → 26/11/2026</strong></span><span>Véhicule : <strong style="color: #1A2733">Hyundai Santa Fe 244 TU 3360</strong></span></div>
+            <div>
+              <div style="display: grid; grid-template-columns: 3fr 0.8fr 1.2fr 1.2fr; font-size: 12px; font-weight: 600; color: #3E4B57; background: #F3F5F6; border-radius: 6px 6px 0 0">
+                <span style="padding: 8px 12px">Désignation</span><span style="padding: 8px 12px; text-align: right">Qté</span><span style="padding: 8px 12px; text-align: right">P.U. HT</span><span style="padding: 8px 12px; text-align: right">Total HT</span>
+              </div>
+              <sc-for list="{{ lines }}" as="l" hint-placeholder-count="4">
+                <div style="display: grid; grid-template-columns: 3fr 0.8fr 1.2fr 1.2fr; font-size: 13px; border-bottom: 1px solid #EEF1F2"><span style="padding: 9px 12px">{{ l.d }}</span><span style="padding: 9px 12px; text-align: right; font-variant-numeric: tabular-nums">{{ l.q }}</span><span style="padding: 9px 12px; text-align: right; font-variant-numeric: tabular-nums">{{ l.pu }}</span><span style="padding: 9px 12px; text-align: right; font-variant-numeric: tabular-nums">{{ l.t }}</span></div>
+              </sc-for>
+            </div>
+            <div style="align-self: flex-end; width: 320px; display: flex; flex-direction: column; gap: 6px; font-size: 13px">
+              <sc-for list="{{ totals }}" as="t" hint-placeholder-count="4">
+                <div style="display: flex; justify-content: space-between; padding: 2px 0; font-weight: {{ t.fw }}; font-size: {{ t.fs }}; border-top: {{ t.bt }}"><span>{{ t.k }}</span><span style="font-variant-numeric: tabular-nums">{{ t.v }}</span></div>
+              </sc-for>
+            </div>
+            <div style="font-size: 11px; color: #56636E; line-height: 1.5; border-top: 1px solid #EEF1F2; padding-top: 12px">Mentions légales et taux selon le référentiel fiscal v1.0 validé par le cabinet (A-01, A-08). Les montants de taxes affichés ici sont des valeurs de démonstration. La caution n'est pas facturée (F-07).</div>
+          </div>
+        </article>
+
+        <aside style="flex: 1 1 340px; max-width: 440px; display: flex; flex-direction: column; gap: 16px">
+          <section style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 8px; padding: 18px; display: flex; flex-direction: column; gap: 8px">
+            <h2 style="margin: 0 0 4px; font-size: 16px; font-weight: 600">Règlement</h2>
+            <div style="display: flex; justify-content: space-between; font-size: 13px"><span style="color: #56636E">Total TTC</span><strong style="font-variant-numeric: tabular-nums">1 487,095 DT</strong></div>
+            <div style="display: flex; justify-content: space-between; font-size: 13px"><span style="color: #56636E">Payé</span><strong style="font-variant-numeric: tabular-nums; color: #11663B">{{ paidLabel }}</strong></div>
+            <div style="height: 8px; border-radius: 999px; background: #E4EAED; overflow: hidden"><div style="height: 8px; width: {{ paidPct }}; background: #157F4A"></div></div>
+            <div style="display: flex; justify-content: space-between; font-size: 16px; font-weight: 700; border-top: 1px solid #DDE3E6; padding-top: 8px"><span>Solde restant</span><span style="font-variant-numeric: tabular-nums; color: {{ dueInk }}">{{ dueLabel }}</span></div>
+          </section>
+          <section style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 8px; padding: 18px; display: flex; flex-direction: column; gap: 10px">
+            <h2 style="margin: 0; font-size: 16px; font-weight: 600">Encaissements (E-06)</h2>
+            <sc-for list="{{ payments }}" as="p" hint-placeholder-count="2">
+              <div style="display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; border-top: 1px solid #EEF1F2; padding-top: 8px; font-size: 13px"><strong>{{ p.mode }}</strong><strong style="font-variant-numeric: tabular-nums">{{ p.amount }}</strong><span style="font-size: 12px; color: #56636E">{{ p.meta }}</span><span></span></div>
+            </sc-for>
+          </section>
+          <section style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 8px; padding: 18px; display: flex; flex-direction: column; gap: 10px">
+            <div style="display: flex; justify-content: space-between; align-items: center"><h2 style="margin: 0; font-size: 16px; font-weight: 600">Relances (E-08)</h2><button type="button" style="font-family: inherit; font-size: 13px; font-weight: 600; height: 32px; padding: 0 10px; border-radius: 6px; border: 1px solid #C9D2D7; background: #FFFFFF; color: #1A2733">Relancer</button></div>
+            <div style="display: grid; grid-template-columns: 1fr auto; font-size: 13px; border-top: 1px solid #EEF1F2; padding-top: 8px"><span>Relance n° 1 · e-mail</span><span style="font-size: 12px; color: #56636E">27/11/2026 · Admin siège</span></div>
+          </section>
+        </aside>
+      </div>
+
+      <sc-if value="{{ modal }}" hint-placeholder-val="{{ false }}">
+        <div style="position: fixed; inset: 0; background: rgba(12,34,56,0.45); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 10">
+          <div role="dialog" aria-modal="true" aria-labelledby="pay-title" style="width: 100%; max-width: 500px; background: #FFFFFF; border-radius: 12px; box-shadow: 0 12px 32px rgba(18,48,79,0.16); overflow: hidden">
+            <div style="padding: 20px 20px 12px; display: flex; flex-direction: column; gap: 12px">
+              <h2 id="pay-title" style="margin: 0; font-family: Manrope, Inter, sans-serif; font-size: 18px; font-weight: 700; color: #12304F">Encaissement sur FA-000125</h2>
+              <span style="font-size: 13px; color: #56636E">Solde restant : {{ dueLabel }}</span>
+              <span style="font-size: 13px; font-weight: 500">Montant</span>
+              <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+                <sc-for list="{{ amounts }}" as="a" hint-placeholder-count="2">
+                  <button type="button" onClick="{{ a.pick }}" style="font-family: inherit; min-height: 48px; border-radius: 6px; border: {{ a.border }}; background: {{ a.bg }}; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #1A2733"><strong style="font-size: 15px; font-variant-numeric: tabular-nums">{{ a.v }}</strong><span style="font-size: 11px; color: #56636E">{{ a.k }}</span></button>
+                </sc-for>
+              </div>
+              <span style="font-size: 13px; font-weight: 500">Mode de paiement</span>
+              <div style="display: flex; flex-wrap: wrap; gap: 6px">
+                <sc-for list="{{ modes }}" as="m" hint-placeholder-count="5">
+                  <button type="button" onClick="{{ m.pick }}" style="font-family: inherit; font-size: 13px; font-weight: 600; height: 38px; padding: 0 12px; border-radius: 999px; border: {{ m.border }}; background: {{ m.bg }}; color: {{ m.ink }}">{{ m.label }}</button>
+                </sc-for>
+              </div>
+              <span style="font-size: 12px; color: #56636E">Un encaissement ne peut pas dépasser le solde ; un paiement en trop est refusé.</span>
+            </div>
+            <div style="display: flex; justify-content: flex-end; gap: 8px; padding: 12px 20px 20px">
+              <button type="button" onClick="{{ closePay }}" style="font-family: inherit; font-size: 14px; font-weight: 600; height: 40px; padding: 0 16px; border-radius: 6px; border: 1px solid #C9D2D7; background: #FFFFFF; color: #1A2733">Annuler</button>
+              <button type="button" onClick="{{ doPay }}" disabled="{{ noChoice }}" style="font-family: inherit; font-size: 14px; font-weight: 600; height: 40px; padding: 0 16px; border-radius: 6px; border: none; background: {{ okBg }}; color: {{ okInk }}">Enregistrer</button>
+            </div>
+          </div>
+        </div>
+      </sc-if>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1700}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { pays: [], modal: false, amt: null, mode: null }; }
+  renderVals() {
+    const nav = [{"title": "Pilotage", "items": [{"label": "Tableau de bord", "href": "BO-Dashboard-SA.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Approbations", "href": "BO-Dashboard-SA.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": true, "count": "3"}, {"label": "Statistiques", "href": "BO-Stats-Renta.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}]}, {"title": "Opérations", "items": [{"label": "Planning", "href": "BO-Planning.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Réservations", "href": "BO-Resa-Liste.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Contrats et états des lieux", "href": "BO-Contrat-Liste.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Cautions", "href": "BO-Cautions.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}]}, {"title": "Finances", "items": [{"label": "Factures et avoirs", "href": "BO-Factures.dc.html", "bg": "#0B7A84", "ink": "#FFFFFF", "fw": "600", "hasCount": false, "count": ""}, {"label": "Encaissements et caisse", "href": "BO-Caisse.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Impayés et relances", "href": "BO-Factures.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Exports comptables", "href": "BO-Exports.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}]}, {"title": "Parc", "items": [{"label": "Véhicules", "href": "BO-Parc-Liste.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Leasing et financements", "href": "BO-Leasing.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Maintenance et sinistres", "href": "BO-Maintenance.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Dépenses et fournisseurs", "href": "BO-Depenses.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}]}, {"title": "Clients", "items": [{"label": "Recherche de clients", "href": "BO-CRM-Recherche.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Carnet d’adresses", "href": "BO-Carnet.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Recommandations", "href": "BO-Recos.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Suivi clients", "href": "BO-CRM.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}]}, {"title": "Administration", "items": [{"label": "Paramétrage", "href": "BO-Parametres.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Utilisateurs et droits", "href": "BO-Users.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Journal d’audit", "href": "BO-Audit.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Import et sauvegarde", "href": "BO-Outils.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}]}];
+    const st = this.state;
+    const fmt = (v) => { const s = v.toFixed(3).split('.'); return s[0].replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ',' + s[1] + ' DT'; };
+    const TTC = 1487.095;
+    const base = [{ mode: 'Acompte · virement', amount: 236.595, meta: '18/11/2026 · imputé à la réservation (C-10)' }];
+    const all = base.concat(st.pays);
+    const paid = all.reduce((s, p) => s + p.amount, 0);
+    const due = Math.round((TTC - paid) * 1000) / 1000;
+    const isPaid = due <= 0.0005;
+    const MODES = ['Espèces', 'Chèque', 'Carte', 'Virement', 'Traite'];
+    const AM = [['all', 'Solde complet', due], ['part', 'Paiement partiel', Math.min(600, due)]];
+    const chosen = AM.find((a) => a[0] === st.amt);
+    return {
+      nav: nav,
+      status: isPaid ? { label: '● Payée', bg: '#E8F6EE', ink: '#11663B' } : { label: '◐ Partiellement payée', bg: '#FEF3E2', ink: '#8A4006' },
+      isPaid: isPaid, payBg: isPaid ? '#E4E8EB' : '#0B7A84', payInk: isPaid ? '#6B7680' : '#FFFFFF',
+      lines: [
+        { d: 'Location Hyundai Santa Fe · 7 jours', q: '7', pu: '160,000', t: '1 120,000' },
+        { d: 'Conducteur additionnel · forfait', q: '1', pu: '20,000', t: '20,000' },
+        { d: 'Livraison à l’hôtel', q: '1', pu: '30,000', t: '30,000' },
+        { d: 'Franchise réduite · forfait 7 jours', q: '1', pu: '78,819', t: '78,819' }
+      ],
+      totals: [
+        { k: 'Total HT', v: '1 248,819 DT', fw: '600', fs: '13px', bt: 'none' },
+        { k: 'TVA 19 % (démonstration)', v: '237,276 DT', fw: '400', fs: '13px', bt: 'none' },
+        { k: 'Timbre fiscal (démonstration)', v: '1,000 DT', fw: '400', fs: '13px', bt: 'none' },
+        { k: 'Total TTC', v: '1 487,095 DT', fw: '700', fs: '15px', bt: '1px solid #DDE3E6' }
+      ],
+      paidLabel: fmt(paid), dueLabel: fmt(Math.max(0, due)), dueInk: isPaid ? '#11663B' : '#9B1C17',
+      paidPct: (paid / TTC * 100).toFixed(1) + '%',
+      payments: all.map((p) => ({ mode: p.mode, amount: fmt(p.amount), meta: p.meta })),
+      modal: st.modal,
+      openPay: () => this.setState({ modal: true, amt: null, mode: null }),
+      closePay: () => this.setState({ modal: false }),
+      amounts: AM.map((a) => ({ k: a[1], v: fmt(a[2]), border: st.amt === a[0] ? '1.5px solid #0B7A84' : '1px solid #DDE3E6', bg: st.amt === a[0] ? '#F3FAFA' : '#FFFFFF', pick: () => this.setState({ amt: a[0] }) })),
+      modes: MODES.map((m) => ({ label: m, border: st.mode === m ? '1px solid #12304F' : '1px solid #C9D2D7', bg: st.mode === m ? '#12304F' : '#FFFFFF', ink: st.mode === m ? '#FFFFFF' : '#1A2733', pick: () => this.setState({ mode: m }) })),
+      noChoice: !(st.amt && st.mode),
+      okBg: st.amt && st.mode ? '#0B7A84' : '#E4E8EB', okInk: st.amt && st.mode ? '#FFFFFF' : '#6B7680',
+      doPay: () => { if (!chosen) return; this.setState({ pays: this.state.pays.concat([{ mode: st.mode, amount: chosen[2], meta: '28/11/2026 · agence de Djerba · ' + (chosen[0] === 'all' ? 'solde' : 'paiement partiel') }]), modal: false }); }
+    };
+  }
+
+}
+</script>
+</body>
+</html>

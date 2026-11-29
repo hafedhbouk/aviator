@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Aviator — Fiche véhicule sur smartphone</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Manrope:wght@600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#075F67}a:hover{color:#12304F}
+</style>
+</helmet>
+<div style="width: 390px; min-height: 1500px; box-sizing: border-box; background: #F3F5F6; font-family: Inter, system-ui, sans-serif; color: #1A2733; display: flex; flex-direction: column">
+
+  <header style="background: #0C2238; display: flex; align-items: center; gap: 4px; padding: 4px 8px; min-height: 56px">
+    <a href="BO-Parc-Liste.dc.html" aria-label="Retour à la liste des véhicules" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></a>
+    <span style="font-size: 16px; font-weight: 600; flex-grow: 1; color: #FFFFFF">214 TU 5873</span>
+    <button type="button" aria-label="Plus d'actions" style="width: 44px; height: 44px; border: none; background: transparent; font-weight: 700; font-size: 18px; color: #FFFFFF">⋯</button>
+  </header>
+
+  <main style="padding: 16px; display: flex; flex-direction: column; gap: 14px; flex-grow: 1">
+    <div style="position: relative">
+      <dc-import name="CarIllu" kind="citadine" color="#8C959D" w="358px" h="210px" tag="{{ true }}" hint-size="358px,210px"></dc-import>
+      <button type="button" style="position: absolute; right: 8px; top: 8px; font-family: inherit; height: 36px; padding: 0 12px; border-radius: 6px; border: none; background: rgba(255,255,255,0.92); font-size: 13px; font-weight: 600; color: #075F67">+ Photos</button>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px">
+        <h1 style="margin: 0; font-family: Manrope, Inter, sans-serif; font-size: 24px; line-height: 30px; font-weight: 700; color: #12304F">Peugeot 208</h1>
+        <span style="font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: #E6F4F5; color: #075F67">◆ Réservé</span>
+      </div>
+      <span style="font-size: 13px; color: #56636E">Citadine · 2023 · Essence · Manuelle</span>
+      <span style="font-size: 13px; color: #3E4B57">Départ aujourd'hui à 14:00 · RS-00342</span>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+      <sc-for list="{{ facts }}" as="f" hint-placeholder-count="4">
+        <div style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 8px; padding: 12px; display: flex; flex-direction: column; gap: 4px">
+          <span style="font-size: 12px; color: #56636E">{{ f.k }}</span>
+          <span style="font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; color: {{ f.ink }}">{{ f.v }}</span>
+        </div>
+      </sc-for>
+    </div>
+
+    <a href="BO-Leasing.dc.html" style="display: flex; gap: 10px; align-items: flex-start; padding: 12px; border-radius: 8px; background: #E6F4F5; border: 1px solid #B5DDE0; color: #075F67; text-decoration: none">
+      <span style="font-weight: 700">◆</span>
+      <span style="display: flex; flex-direction: column; gap: 2px"><strong style="font-size: 14px">Fin du leasing dans 64 jours</strong><span style="font-size: 12px">Levée d'option ou restitution avant le 31/01/2027</span></span>
+    </a>
+
+    <section aria-labelledby="mr" style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 8px; padding: 14px; display: flex; flex-direction: column; gap: 8px">
+      <div style="display: flex; justify-content: space-between; align-items: baseline"><h2 id="mr" style="margin: 0; font-size: 15px; font-weight: 600">Rentabilité · 12 mois</h2><span style="font-size: 18px; font-weight: 700; color: #11663B">+31 %</span></div>
+      <div style="display: flex; justify-content: space-between; font-size: 13px"><span style="color: #56636E">Chiffre d'affaires HT</span><strong style="font-variant-numeric: tabular-nums">25 845,500 DT</strong></div>
+      <div style="display: flex; justify-content: space-between; font-size: 13px"><span style="color: #56636E">Charges</span><strong style="font-variant-numeric: tabular-nums">19 725,000 DT</strong></div>
+      <div style="display: flex; justify-content: space-between; font-size: 13px; border-top: 1px solid #EEF1F2; padding-top: 8px"><span style="color: #56636E">Marge estimée</span><strong style="font-variant-numeric: tabular-nums; color: #11663B">+6 120,500 DT</strong></div>
+      <span style="font-size: 11px; color: #56636E">Estimation de gestion, pas un résultat comptable.</span>
+    </section>
+
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <sc-for list="{{ sections }}" as="s" hint-placeholder-count="5">
+        <div style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 8px; overflow: hidden">
+          <button type="button" aria-expanded="{{ s.expanded }}" onClick="{{ s.toggle }}" style="font-family: inherit; width: 100%; min-height: 52px; display: flex; justify-content: space-between; align-items: center; padding: 0 14px; border: none; background: transparent; color: #1A2733; font-size: 14px; font-weight: 600; text-align: left">
+            <span>{{ s.title }}</span><span style="display: flex; gap: 10px; align-items: center"><span style="font-size: 12px; font-weight: 500; color: #56636E">{{ s.summary }}</span><span aria-hidden="true">{{ s.chev }}</span></span>
+          </button>
+          <sc-if value="{{ s.open }}" hint-placeholder-val="{{ false }}">
+            <div style="padding: 0 14px 12px; display: flex; flex-direction: column">
+              <sc-for list="{{ s.lines }}" as="l" hint-placeholder-count="4">
+                <div style="display: flex; justify-content: space-between; gap: 12px; font-size: 13px; border-top: 1px solid #EEF1F2; padding: 9px 0"><span style="color: #56636E">{{ l.k }}</span><span style="font-weight: 600; text-align: right; font-variant-numeric: tabular-nums">{{ l.v }}</span></div>
+              </sc-for>
+            </div>
+          </sc-if>
+        </div>
+      </sc-for>
+    </div>
+  </main>
+
+  <div style="background: #FFFFFF; border-top: 1px solid #DDE3E6; padding: 12px 16px 20px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+    <button type="button" style="font-family: inherit; font-size: 14px; font-weight: 600; height: 48px; border-radius: 6px; border: 1px solid #C9D2D7; background: #FFFFFF; color: #1A2733">Planifier un entretien</button>
+    <button type="button" style="font-family: inherit; font-size: 14px; font-weight: 600; height: 48px; border-radius: 6px; border: none; background: #0B7A84; color: #FFFFFF">Voir le planning</button>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1500}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { open: 'assurance' }; }
+  renderVals() {
+    const L = (k, v) => ({ k: k, v: v });
+    const defs = [
+      { id: 'assurance', title: 'Assurance et visite', summary: '● à jour', lines: [L('Assurance', 'Assurances Horizon'), L('Échéance', '14/05/2027'), L('Visite technique', '02/03/2027'), L('Départ en location', 'Autorisé')] },
+      { id: 'financement', title: 'Financement', summary: 'Leasing 34/36', lines: [L('Société', 'Société de leasing Atlas'), L('Loyer HT', '1 150,000 DT'), L('Fin', '31/01/2027'), L('Valeur résiduelle', '9 800,000 DT')] },
+      { id: 'locations', title: 'Locations', summary: '47', lines: [L('CT-00218 · Amine Ben Salah', 'brouillon'), L('CT-00209 · Amine Ben Salah', '21/11 → 26/11'), L('CT-00196 · Médina Services', '03/11 → 10/11')] },
+      { id: 'maintenance', title: 'Maintenance', summary: 'prochaine à 60 000 km', lines: [L('Vidange et filtres', '19/11/2026'), L('Plaquettes de frein', '02/09/2026'), L('Vidange et filtres', '14/05/2026')] },
+      { id: 'identification', title: 'Identification', summary: 'VH-0017', lines: [L('Châssis', 'VF3UPHNS0PT014572'), L('Acquisition', '01/02/2024'), L('Prix d’achat HT', '58 500,000 DT')] }
+    ];
+    const open = this.state.open;
+    return {
+      facts: [
+        { k: 'Kilométrage', v: '48 350 km', ink: '#1A2733' }, { k: 'Agence', v: 'Sousse', ink: '#1A2733' },
+        { k: 'Assurance', v: '14/05/2027', ink: '#1A2733' }, { k: 'Visite technique', v: '02/03/2027', ink: '#1A2733' }
+      ],
+      sections: defs.map((d) => ({ ...d, open: open === d.id, expanded: open === d.id ? 'true' : 'false', chev: open === d.id ? '▴' : '▾', toggle: () => this.setState({ open: open === d.id ? null : d.id }) }))
+    };
+  }
+}
+</script>
+</body>
+</html>

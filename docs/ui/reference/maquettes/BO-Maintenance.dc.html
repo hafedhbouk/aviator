@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Aviator — Maintenance et sinistres</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Manrope:wght@600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#075F67}a:hover{color:#12304F}
+</style>
+</helmet>
+<div style="display: flex; flex-wrap: wrap; align-items: stretch; background: #F3F5F6; font-family: Inter, system-ui, sans-serif; color: #1A2733; min-height: 1600px">
+
+  <nav aria-label="Menu principal" style="flex: 1 1 248px; background: #0C2238; display: flex; flex-direction: column">
+    <div style="background: #0C2238; padding: 8px 16px; border-bottom: 1px solid #1C3754"><img src="/_blob/52e40b95a7f61b34e7a7c6b8720a177b" alt="Aviator Rent Car" style="width: 216px; height: 84px; object-fit: cover; display: block"></div>
+    <div style="padding: 12px; display: flex; flex-direction: column; gap: 14px">
+      <sc-for list="{{ nav }}" as="g" hint-placeholder-count="5">
+        <div style="display: flex; flex-direction: column; gap: 2px">
+          <span style="font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #8FA6BD; padding: 0 10px 4px">{{ g.title }}</span>
+          <sc-for list="{{ g.items }}" as="it" hint-placeholder-count="3">
+            <a href="{{ it.href }}" style="display: flex; align-items: center; gap: 10px; font-size: 14px; height: 36px; padding: 0 10px; border-radius: 6px; background: {{ it.bg }}; color: {{ it.ink }}; font-weight: {{ it.fw }}; text-decoration: none"><span style="flex-grow: 1">{{ it.label }}</span><sc-if value="{{ it.hasCount }}" hint-placeholder-val="{{ false }}"><span style="font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 999px; background: #6D3FC0; color: #FFFFFF">{{ it.count }}</span></sc-if></a>
+          </sc-for>
+        </div>
+      </sc-for>
+    </div>
+  </nav>
+
+  <div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+    <header style="min-height: 60px; background: #FFFFFF; border-bottom: 1px solid #DDE3E6; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 10px 24px; box-sizing: border-box">
+      <div style="font-size: 13px; color: #56636E">Parc › <strong style="color: #1A2733">Maintenance et sinistres</strong></div>
+      <div style="margin-left: auto; flex: 0 1 300px; height: 36px; display: flex; align-items: center; padding: 0 12px; border-radius: 6px; border: 1px solid #C9D2D7; font-size: 13px; color: #56636E">Client, véhicule, n° de document</div>
+      <button type="button" style="font-family: inherit; height: 36px; padding: 0 12px; border-radius: 6px; border: 1px solid #C9D2D7; background: #FFFFFF; font-size: 13px; font-weight: 600; color: #1A2733">Toutes agences ▾</button>
+      <span style="width: 34px; height: 34px; border-radius: 50%; background: #12304F; color: #FFFFFF; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center">AS</span>
+    </header>
+
+    <main style="padding: 28px 32px 48px; display: flex; flex-direction: column; gap: 20px; max-width: 1600px; box-sizing: border-box; width: 100%">
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px">
+        <div style="display: flex; flex-direction: column; gap: 4px">
+          <h1 style="margin: 0; font-family: Manrope, Inter, sans-serif; font-size: 28px; line-height: 36px; font-weight: 700; color: #12304F">Maintenance et sinistres</h1>
+          <span style="font-size: 14px; color: #56636E">4 agences · un véhicule en intervention n'est pas réservable (G-03)</span>
+        </div>
+        <div style="display: flex; gap: 8px">
+          <a href="BO-Sinistre.dc.html" style="font-size: 14px; font-weight: 600; height: 40px; padding: 0 14px; border-radius: 6px; border: 1px solid #C9D2D7; background: #FFFFFF; color: #1A2733; display: inline-flex; align-items: center; text-decoration: none">Déclarer un sinistre</a>
+          <a href="BO-Intervention.dc.html" style="font-size: 14px; font-weight: 600; height: 40px; padding: 0 16px; border-radius: 6px; background: #0B7A84; color: #FFFFFF; display: inline-flex; align-items: center; text-decoration: none">+ Nouvelle intervention</a>
+        </div>
+      </div>
+
+      <section aria-label="Indicateurs" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px">
+        <sc-for list="{{ kpis }}" as="k" hint-placeholder-count="4">
+          <div style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 8px; padding: 14px 16px; display: flex; align-items: center; gap: 12px">
+            <span style="width: 44px; height: 44px; border-radius: 8px; background: {{ k.soft }}; color: {{ k.ink }}; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums">{{ k.n }}</span>
+            <div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 600">{{ k.label }}</span><span style="font-size: 12px; color: #56636E">{{ k.note }}</span></div>
+          </div>
+        </sc-for>
+      </section>
+
+      <section aria-labelledby="immo" style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 8px; overflow: hidden">
+        <div style="padding: 16px 20px; display: flex; justify-content: space-between; align-items: baseline"><h2 id="immo" style="margin: 0; font-size: 16px; font-weight: 600">Véhicules immobilisés (G-07)</h2><span style="font-size: 12px; color: #56636E">jours comptés dans le taux d'utilisation et les statistiques (I-15)</span></div>
+        <sc-for list="{{ immo }}" as="v" hint-placeholder-count="3">
+          <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: center; padding: 12px 20px; border-top: 1px solid #DDE3E6">
+            <dc-import name="CarIllu" kind="{{ v.kind }}" color="{{ v.color }}" w="80px" h="52px" radius="6px" hint-size="80px,52px"></dc-import>
+            <div style="flex: 1 1 240px; display: flex; flex-direction: column; gap: 2px"><strong style="font-size: 14px">{{ v.car }}</strong><span style="font-size: 12px; color: #56636E">{{ v.meta }}</span></div>
+            <span style="font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: {{ v.soft }}; color: {{ v.ink }}">{{ v.status }}</span>
+            <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 2px; min-width: 110px"><strong style="font-size: 18px; font-variant-numeric: tabular-nums">{{ v.days }}</strong><span style="font-size: 12px; color: #56636E">{{ v.until }}</span></div>
+          </div>
+        </sc-for>
+      </section>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(440px, 1fr)); gap: 16px; align-items: start">
+        <section aria-labelledby="plan" style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 8px; overflow: hidden">
+          <div style="padding: 16px 20px; display: flex; justify-content: space-between; align-items: baseline"><h2 id="plan" style="margin: 0; font-size: 16px; font-weight: 600">Entretiens planifiés (G-01)</h2><span style="font-size: 12px; color: #56636E">par kilométrage ou par date</span></div>
+          <sc-for list="{{ plan }}" as="p" hint-placeholder-count="5">
+            <div style="display: flex; flex-direction: column; gap: 6px; padding: 12px 20px; border-top: 1px solid #DDE3E6">
+              <div style="display: flex; justify-content: space-between; gap: 12px; font-size: 13px"><strong>{{ p.car }} · {{ p.task }}</strong><span style="font-weight: 600; color: {{ p.ink }}; white-space: nowrap">{{ p.due }}</span></div>
+              <div style="height: 6px; border-radius: 999px; background: #E4EAED; overflow: hidden"><div style="height: 6px; width: {{ p.pct }}; background: {{ p.bar }}; border-radius: 999px"></div></div>
+              <span style="font-size: 12px; color: #56636E">{{ p.meta }}</span>
+            </div>
+          </sc-for>
+        </section>
+
+        <section aria-labelledby="ops" style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 8px; overflow: hidden">
+          <div style="padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; gap: 10px"><h2 id="ops" style="margin: 0; font-size: 16px; font-weight: 600">Interventions et sinistres</h2>
+            <div role="tablist" style="display: inline-flex; gap: 4px">
+              <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="3"><button type="button" role="tab" aria-selected="{{ t.sel }}" onClick="{{ t.pick }}" style="font-family: inherit; font-size: 12px; font-weight: 600; height: 30px; padding: 0 10px; border-radius: 999px; border: {{ t.border }}; background: {{ t.bg }}; color: {{ t.ink }}">{{ t.label }}</button></sc-for>
+            </div>
+          </div>
+          <sc-for list="{{ ops }}" as="o" hint-placeholder-count="5">
+            <a href="{{ o.href }}" style="display: grid; grid-template-columns: 86px 1fr auto; gap: 12px; align-items: center; padding: 12px 20px; border-top: 1px solid #DDE3E6; color: #1A2733; text-decoration: none">
+              <span style="font-size: 12px; color: #3E4B57; font-variant-numeric: tabular-nums">{{ o.date }}</span>
+              <span style="display: flex; flex-direction: column; gap: 2px"><strong style="font-size: 13px">{{ o.no }} · {{ o.title }}</strong><span style="font-size: 12px; color: #56636E">{{ o.meta }}</span></span>
+              <span style="display: flex; flex-direction: column; align-items: flex-end; gap: 4px"><strong style="font-size: 13px; font-variant-numeric: tabular-nums">{{ o.amount }}</strong><span style="font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: {{ o.soft }}; color: {{ o.ink }}; white-space: nowrap">{{ o.status }}</span></span>
+            </a>
+          </sc-for>
+        </section>
+      </div>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1600}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { tab: 'all' }; }
+  renderVals() {
+    const nav = [{"title": "Pilotage", "items": [{"label": "Tableau de bord", "href": "BO-Dashboard-SA.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Approbations", "href": "BO-Dashboard-SA.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": true, "count": "3"}, {"label": "Statistiques", "href": "BO-Stats-Renta.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}]}, {"title": "Opérations", "items": [{"label": "Planning", "href": "BO-Planning.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Réservations", "href": "BO-Resa-Liste.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Contrats et états des lieux", "href": "BO-Contrat-Liste.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Cautions", "href": "BO-Cautions.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}]}, {"title": "Finances", "items": [{"label": "Factures et avoirs", "href": "BO-Factures.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Encaissements et caisse", "href": "BO-Caisse.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Impayés et relances", "href": "BO-Factures.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Exports comptables", "href": "BO-Exports.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}]}, {"title": "Parc", "items": [{"label": "Véhicules", "href": "BO-Parc-Liste.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Leasing et financements", "href": "BO-Leasing.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Maintenance et sinistres", "href": "BO-Maintenance.dc.html", "bg": "#0B7A84", "ink": "#FFFFFF", "fw": "600", "hasCount": false, "count": ""}, {"label": "Dépenses et fournisseurs", "href": "BO-Depenses.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}]}, {"title": "Clients", "items": [{"label": "Recherche de clients", "href": "BO-CRM-Recherche.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Carnet d’adresses", "href": "BO-Carnet.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Recommandations", "href": "BO-Recos.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Suivi clients", "href": "BO-CRM.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}]}, {"title": "Administration", "items": [{"label": "Paramétrage", "href": "BO-Parametres.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Utilisateurs et droits", "href": "BO-Users.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Journal d’audit", "href": "BO-Audit.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Import et sauvegarde", "href": "BO-Outils.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}]}];
+    const st = this.state;
+    const S = { open: ['▲ En cours', '#FEF3E2', '#8A4006'], done: ['● Terminé', '#E8F6EE', '#11663B'], planned: ['◆ Planifié', '#E6F4F5', '#075F67'], claim: ['■ Sinistre ouvert', '#FDECEC', '#9B1C17'], indemn: ['● Indemnisé', '#E8F6EE', '#11663B'] };
+    const O = (date, no, title, meta, amount, k, kind) => ({ date, no, title, meta, amount, status: S[k][0], soft: S[k][1], ink: S[k][2], kind, href: kind === 'claim' ? 'BO-Sinistre.dc.html' : 'BO-Intervention.dc.html' });
+    const all = [
+      O('28/11/2026', 'OR-0152', 'Pare-chocs arrière · Hyundai Tucson', 'Retour avec dommage (CT-00211) · Garage El Amel · Sousse', 'devis attendu', 'open', 'repair'),
+      O('26/11/2026', 'OR-0151', 'Embrayage · Kia Sportage', 'Garage Ennour · Sfax · facture jointe', '1 180,000 DT', 'open', 'repair'),
+      O('25/11/2026', 'SN-0019', 'Choc avant · Dacia Logan', 'Constat amiable · tiers identifié · Assurances Horizon', 'estimé 2 400,000', 'claim', 'claim'),
+      O('19/11/2026', 'OR-0148', 'Vidange et filtres · Peugeot 208', 'Entretien préventif à 45 000 km · Garage El Amel', '260,000 DT', 'done', 'maint'),
+      O('14/10/2026', 'SN-0016', 'Bris de glace · Renault Clio', 'Assurances Horizon · indemnisé le 05/11', '420,000 / 420,000', 'indemn', 'claim'),
+      O('05/12/2026', 'OR-0153', 'Vidange · VW Golf', 'Planifié par kilométrage (60 000 km)', '—', 'planned', 'maint')
+    ];
+    const T = [['all', 'Tout'], ['repair', 'Réparations'], ['maint', 'Entretiens'], ['claim', 'Sinistres']];
+    const ops = st.tab === 'all' ? all : all.filter((o) => o.kind === st.tab);
+    return {
+      nav: nav,
+      kpis: [
+        { n: '3', label: 'Véhicules immobilisés', note: '17 jours cumulés en novembre', soft: '#FEF3E2', ink: '#8A4006' },
+        { n: '1', label: 'Entretien en retard', note: 'Renault Kangoo · 2 300 km', soft: '#FDECEC', ink: '#9B1C17' },
+        { n: '4', label: 'Entretiens sous 30 jours', note: 'par kilométrage ou date', soft: '#E6F4F5', ink: '#075F67' },
+        { n: '1', label: 'Sinistre ouvert', note: 'indemnisation attendue', soft: '#FDECEC', ink: '#9B1C17' }
+      ],
+      immo: [
+        { car: 'Kia Sportage · 226 TU 3318', kind: 'suv', color: '#2E5A88', meta: 'Réparation · embrayage · Garage Ennour · Sfax', status: '▲ En maintenance', soft: '#FEF3E2', ink: '#8A4006', days: '3 j', until: 'retour prévu le 30/11' },
+        { car: 'Dacia Logan · 225 TU 2290', kind: 'berline', color: '#B7BEC4', meta: 'Sinistre SN-0019 + assurance expirée le 25/11 · Tunis', status: '■ Indisponible', soft: '#FDECEC', ink: '#9B1C17', days: '4 j', until: 'date de levée inconnue' },
+        { car: 'Hyundai Tucson · 231 TU 1407', kind: 'suv', color: '#2B2F36', meta: 'Retour avec dommage · pare-chocs arrière · Sousse', status: '▲ En maintenance', soft: '#FEF3E2', ink: '#8A4006', days: '0 j', until: 'devis attendu' }
+      ],
+      plan: [
+        { car: 'Renault Kangoo', task: 'Vidange', due: '! dépassé de 2 300 km', ink: '#9B1C17', pct: '100%', bar: '#C2261F', meta: 'Prévu à 64 600 km · actuel 66 900 km · Sfax' },
+        { car: 'VW Golf', task: 'Vidange', due: 'dans 1 260 km', ink: '#8A4006', pct: '91%', bar: '#B45309', meta: 'Prévu à 60 000 km · actuel 58 740 km · OR-0153 planifié le 05/12' },
+        { car: 'Kia Sportage', task: 'Visite technique', due: 'le 15/12/2026', ink: '#8A4006', pct: '85%', bar: '#B45309', meta: 'Par date · le véhicule ne pourra pas partir après l’échéance (5.1)' },
+        { car: 'Peugeot 208 · 214 TU 5873', task: 'Vidange', due: 'dans 11 650 km', ink: '#11663B', pct: '22%', bar: '#157F4A', meta: 'Prévu à 60 000 km · actuel 48 350 km' },
+        { car: 'Hyundai i10', task: 'Révision annuelle', due: 'le 28/06/2027', ink: '#11663B', pct: '40%', bar: '#157F4A', meta: 'Par date' }
+      ],
+      tabs: T.map((t) => ({ label: t[1], sel: st.tab === t[0] ? 'true' : 'false', bg: st.tab === t[0] ? '#12304F' : '#FFFFFF', ink: st.tab === t[0] ? '#FFFFFF' : '#1A2733', border: st.tab === t[0] ? '1px solid #12304F' : '1px solid #C9D2D7', pick: () => this.setState({ tab: t[0] }) })),
+      ops: ops
+    };
+  }
+
+}
+</script>
+</body>
+</html>

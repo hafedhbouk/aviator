@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Aviator — Contrat de leasing LS-2024-0418</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Manrope:wght@600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#075F67}a:hover{color:#12304F}
+</style>
+</helmet>
+<div style="display: flex; flex-wrap: wrap; align-items: stretch; background: #F3F5F6; font-family: Inter, system-ui, sans-serif; color: #1A2733; min-height: 1700px">
+
+  <nav aria-label="Menu principal" style="flex: 1 1 248px; background: #0C2238; display: flex; flex-direction: column">
+    <div style="background: #0C2238; padding: 8px 16px; border-bottom: 1px solid #1C3754"><img src="/_blob/52e40b95a7f61b34e7a7c6b8720a177b" alt="Aviator Rent Car" style="width: 216px; height: 84px; object-fit: cover; display: block"></div>
+    <div style="padding: 12px; display: flex; flex-direction: column; gap: 14px">
+      <sc-for list="{{ nav }}" as="g" hint-placeholder-count="4">
+        <div style="display: flex; flex-direction: column; gap: 2px">
+          <span style="font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #8FA6BD; padding: 0 10px 4px">{{ g.title }}</span>
+          <sc-for list="{{ g.items }}" as="it" hint-placeholder-count="3">
+            <a href="{{ it.href }}" style="display: flex; align-items: center; font-size: 14px; height: 36px; padding: 0 10px; border-radius: 6px; background: {{ it.bg }}; color: {{ it.ink }}; font-weight: {{ it.fw }}; text-decoration: none">{{ it.label }}</a>
+          </sc-for>
+        </div>
+      </sc-for>
+    </div>
+  </nav>
+
+  <div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+    <header style="min-height: 60px; background: #FFFFFF; border-bottom: 1px solid #DDE3E6; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 10px 24px; box-sizing: border-box">
+      <div style="font-size: 13px; color: #56636E">Parc › Leasing et financements › <strong style="color: #1A2733">LS-2024-0418</strong></div>
+      <div style="margin-left: auto; flex: 0 1 300px; height: 36px; display: flex; align-items: center; padding: 0 12px; border-radius: 6px; border: 1px solid #C9D2D7; font-size: 13px; color: #56636E">Client, véhicule, n° de document</div>
+      <span style="width: 34px; height: 34px; border-radius: 50%; background: #12304F; color: #FFFFFF; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center">AS</span>
+    </header>
+
+    <main style="padding: 28px 32px 48px; display: flex; flex-direction: column; gap: 20px; max-width: 1600px; box-sizing: border-box; width: 100%">
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px">
+        <div style="display: flex; flex-direction: column; gap: 4px">
+          <h1 style="margin: 0; font-family: Manrope, Inter, sans-serif; font-size: 28px; line-height: 36px; font-weight: 700; color: #12304F">Contrat de leasing LS-2024-0418</h1>
+          <span style="font-size: 14px; color: #56636E">Société de leasing Atlas · <a href="BO-Vehicule-Fiche.dc.html">Peugeot 208 · 214 TU 5873</a> · Agence de Sousse</span>
+        </div>
+        <div style="display: flex; gap: 8px">
+          <button type="button" style="font-family: inherit; font-size: 14px; font-weight: 600; height: 40px; padding: 0 14px; border-radius: 6px; border: 1px solid #C9D2D7; background: #FFFFFF; color: #1A2733">Exporter l'échéancier</button>
+          <button type="button" style="font-family: inherit; font-size: 14px; font-weight: 600; height: 40px; padding: 0 14px; border-radius: 6px; border: 1px solid #C9D2D7; background: #FFFFFF; color: #1A2733">Modifier</button>
+        </div>
+      </div>
+
+      <section aria-label="Synthèse du contrat" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px">
+        <sc-for list="{{ kpis }}" as="k" hint-placeholder-count="5">
+          <div style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 8px; padding: 16px; display: flex; flex-direction: column; gap: 4px">
+            <span style="font-size: 12px; color: #56636E">{{ k.label }}</span>
+            <span style="font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums">{{ k.value }}</span>
+            <span style="font-size: 12px; color: #56636E">{{ k.note }}</span>
+          </div>
+        </sc-for>
+      </section>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 16px; align-items: start">
+        <section style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 8px; padding: 20px; display: flex; flex-direction: column; gap: 4px">
+          <div style="display: flex; justify-content: space-between; margin-bottom: 6px"><h2 style="margin: 0; font-size: 16px; font-weight: 600">Conditions du contrat</h2><span style="font-size: 11px; color: #56636E">B-11</span></div>
+          <sc-for list="{{ terms }}" as="l" hint-placeholder-count="9">
+            <div style="display: flex; justify-content: space-between; gap: 12px; font-size: 13px; border-top: 1px solid #EEF1F2; padding: 8px 0 2px"><span style="color: #56636E">{{ l.k }}</span><span style="font-weight: 600; font-variant-numeric: tabular-nums; text-align: right">{{ l.v }}</span></div>
+          </sc-for>
+        </section>
+
+        <section style="background: #FFFFFF; border: 1px solid #B5DDE0; border-radius: 8px; overflow: hidden">
+          <div style="padding: 16px 20px; background: #E6F4F5; display: flex; flex-direction: column; gap: 2px">
+            <h2 style="margin: 0; font-size: 16px; font-weight: 600; color: #075F67">◆ Fin du leasing le 31/01/2027 · dans 64 jours</h2>
+            <span style="font-size: 13px; color: #075F67">Décision à enregistrer avant l'échéance (B-13, B-14)</span>
+          </div>
+          <div style="padding: 16px 20px; display: flex; flex-direction: column; gap: 12px">
+            <sc-for list="{{ options }}" as="o" hint-placeholder-count="2">
+              <label style="display: flex; gap: 12px; align-items: flex-start; padding: 14px; border-radius: 8px; border: {{ o.border }}; background: {{ o.bg }}; cursor: pointer">
+                <input type="radio" name="fin" checked="{{ o.sel }}" onChange="{{ o.pick }}" style="width: 18px; height: 18px; margin-top: 2px; accent-color: #0B7A84">
+                <span style="display: flex; flex-direction: column; gap: 4px"><strong style="font-size: 14px">{{ o.title }}</strong><span style="font-size: 13px; color: #3E4B57; line-height: 1.5">{{ o.text }}</span></span>
+              </label>
+            </sc-for>
+            <sc-if value="{{ hasChoice }}" hint-placeholder-val="{{ false }}">
+              <div style="font-size: 13px; line-height: 1.5; padding: 10px 12px; border-radius: 6px; background: #FEF3E2; color: #8A4006">▲ {{ consequence }}</div>
+            </sc-if>
+            <div style="display: flex; justify-content: flex-end">
+              <button type="button" disabled="{{ noChoice }}" style="font-family: inherit; font-size: 14px; font-weight: 600; height: 40px; padding: 0 16px; border-radius: 6px; border: none; background: {{ btnBg }}; color: {{ btnInk }}">Enregistrer la décision</button>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <section style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 8px; overflow: hidden">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 20px">
+          <h2 style="margin: 0; font-size: 16px; font-weight: 600">Échéancier des loyers (B-12)</h2>
+          <span style="font-size: 13px; color: #56636E">{{ paidLabel }}</span>
+        </div>
+        <div style="padding: 0 20px 16px; display: grid; grid-template-columns: repeat(18, minmax(0, 1fr)); gap: 4px">
+          <sc-for list="{{ cells }}" as="c" hint-placeholder-count="36">
+            <span title="{{ c.tip }}" style="height: 26px; border-radius: 4px; background: {{ c.bg }}; border: {{ c.border }}; color: {{ c.ink }}; font-size: 10px; font-weight: 600; display: flex; align-items: center; justify-content: center; font-variant-numeric: tabular-nums">{{ c.n }}</span>
+          </sc-for>
+        </div>
+        <div style="display: flex; gap: 16px; padding: 0 20px 14px; font-size: 12px; color: #3E4B57">
+          <span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 12px; height: 12px; border-radius: 3px; background: #0B7A84"></span>● Payé</span>
+          <span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 12px; height: 12px; border-radius: 3px; border: 1px solid #C9D2D7"></span>○ À payer</span>
+        </div>
+        <div style="overflow-x: auto">
+          <div style="min-width: 820px">
+            <div style="display: grid; grid-template-columns: 80px 1fr 1fr 1fr 1.2fr 1.4fr; font-size: 12px; font-weight: 600; color: #3E4B57; background: #F3F5F6">
+              <span style="padding: 10px 20px">N°</span><span style="padding: 10px 12px">Échéance</span><span style="padding: 10px 12px; text-align: right">Loyer HT</span><span style="padding: 10px 12px; text-align: right">Loyer TTC</span><span style="padding: 10px 12px">Statut</span><span style="padding: 10px 20px">Pointage</span>
+            </div>
+            <sc-for list="{{ rows }}" as="r" hint-placeholder-count="6">
+              <div style="display: grid; grid-template-columns: 80px 1fr 1fr 1fr 1.2fr 1.4fr; font-size: 13px; border-top: 1px solid #DDE3E6; align-items: center; min-height: 48px">
+                <span style="padding: 8px 20px; font-variant-numeric: tabular-nums; font-weight: 600">{{ r.n }}</span>
+                <span style="padding: 8px 12px; font-variant-numeric: tabular-nums">{{ r.date }}</span>
+                <span style="padding: 8px 12px; text-align: right; font-variant-numeric: tabular-nums">1 150,000 DT</span>
+                <span style="padding: 8px 12px; text-align: right; font-variant-numeric: tabular-nums">1 368,500 DT</span>
+                <span style="padding: 8px 12px"><span style="font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: {{ r.soft }}; color: {{ r.ink }}">{{ r.status }}</span></span>
+                <span style="padding: 8px 20px">
+                  <sc-if value="{{ r.canPoint }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ r.point }}" style="font-family: inherit; font-size: 13px; font-weight: 600; height: 34px; padding: 0 12px; border-radius: 6px; border: 1px solid #C9D2D7; background: #FFFFFF; color: #1A2733">Marquer comme payé</button></sc-if>
+                  <sc-if value="{{ r.isPaid }}" hint-placeholder-val="{{ true }}"><span style="font-size: 12px; color: #56636E">{{ r.pointed }}</span></sc-if>
+                </span>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+        <div style="padding: 12px 20px; border-top: 1px solid #DDE3E6; font-size: 12px; color: #56636E">Loyers 1 à 28 masqués · chaque loyer est imputé à son mois dans les charges du véhicule, une seule fois (RG-17).</div>
+      </section>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1700}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { paid35: false, choice: null }; }
+  renderVals() {
+    const it = (label, active, href) => ({ label: label, href: href || '#', bg: active ? '#0B7A84' : 'transparent', ink: active ? '#FFFFFF' : '#D5E1EC', fw: active ? '600' : '400' });
+    const paid = this.state.paid35 ? 35 : 34;
+    const mois = ['févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.', 'janv.'];
+    const dateOf = (n) => { const m = (n - 1) % 12; const y = 2024 + Math.floor((n - 1 + 1) / 12); return '01/' + String(((m + 1) % 12) + 1).padStart(2, '0') + '/' + y; };
+    const cells = [];
+    for (let n = 1; n <= 36; n++) {
+      const p = n <= paid;
+      cells.push({ n: n, bg: p ? '#0B7A84' : '#FFFFFF', border: p ? 'none' : '1px solid #C9D2D7', ink: p ? '#FFFFFF' : '#56636E', tip: 'Loyer ' + n + ' · ' + dateOf(n) + (p ? ' · payé' : ' · à payer') });
+    }
+    const rows = [];
+    for (let n = 29; n <= 36; n++) {
+      const p = n <= paid;
+      rows.push({ n: n + ' / 36', date: dateOf(n), status: p ? '● Payé' : '○ À payer', soft: p ? '#E8F6EE' : '#F0F2F5', ink: p ? '#11663B' : '#3A4350',
+        isPaid: p, canPoint: !p && n === paid + 1, pointed: p ? (n === 35 ? 'Pointé à l’instant · AS' : 'Pointé le 0' + (2 + (n % 3)) + ' · AS') : '',
+        point: () => this.setState({ paid35: true }) });
+    }
+    const ch = this.state.choice;
+    const O = (key, title, text) => ({ title: title, text: text, sel: ch === key, border: ch === key ? '1.5px solid #0B7A84' : '1px solid #DDE3E6', bg: ch === key ? '#F3FAFA' : '#FFFFFF', pick: () => this.setState({ choice: key }) });
+    return {
+      nav: [{ title: 'Pilotage', items: [{ href: 'BO-Dashboard-Admin.dc.html', label: 'Tableau de bord', bg: 'transparent', ink: '#D5E1EC', fw: '400', hasCount: false, count: '' }, { href: 'BO-Stats-Renta.dc.html', label: 'Statistiques', bg: 'transparent', ink: '#D5E1EC', fw: '400', hasCount: false, count: '' }] }, { title: 'Opérations', items: [{ href: 'BO-Planning.dc.html', label: 'Planning', bg: 'transparent', ink: '#D5E1EC', fw: '400', hasCount: false, count: '' }, { href: 'BO-Resa-Liste.dc.html', label: 'Réservations', bg: 'transparent', ink: '#D5E1EC', fw: '400', hasCount: false, count: '' }, { href: 'BO-Contrat-Liste.dc.html', label: 'Contrats et états des lieux', bg: 'transparent', ink: '#D5E1EC', fw: '400', hasCount: false, count: '' }, { href: 'BO-Cautions.dc.html', label: 'Cautions', bg: 'transparent', ink: '#D5E1EC', fw: '400', hasCount: false, count: '' }] }, { title: 'Finances', items: [{ href: 'BO-Factures.dc.html', label: 'Factures et avoirs', bg: 'transparent', ink: '#D5E1EC', fw: '400', hasCount: false, count: '' }, { href: 'BO-Caisse.dc.html', label: 'Encaissements et caisse', bg: 'transparent', ink: '#D5E1EC', fw: '400', hasCount: false, count: '' }, { href: 'BO-Factures.dc.html', label: 'Impayés et relances', bg: 'transparent', ink: '#D5E1EC', fw: '400', hasCount: false, count: '' }, { href: 'BO-Exports.dc.html', label: 'Exports comptables', bg: 'transparent', ink: '#D5E1EC', fw: '400', hasCount: false, count: '' }] }, { title: 'Parc', items: [{ href: 'BO-Parc-Liste.dc.html', label: 'Véhicules', bg: 'transparent', ink: '#D5E1EC', fw: '400', hasCount: false, count: '' }, { href: 'BO-Leasing.dc.html', label: 'Leasing et financements', bg: '#0B7A84', ink: '#FFFFFF', fw: '600', hasCount: false, count: '' }, { href: 'BO-Maintenance.dc.html', label: 'Maintenance et sinistres', bg: 'transparent', ink: '#D5E1EC', fw: '400', hasCount: false, count: '' }, { href: 'BO-Depenses.dc.html', label: 'Dépenses et fournisseurs', bg: 'transparent', ink: '#D5E1EC', fw: '400', hasCount: false, count: '' }] }, { title: 'Clients', items: [{ href: 'BO-CRM-Recherche.dc.html', label: 'Recherche de clients', bg: 'transparent', ink: '#D5E1EC', fw: '400', hasCount: false, count: '' }, { href: 'BO-Recos.dc.html', label: 'Recommandations', bg: 'transparent', ink: '#D5E1EC', fw: '400', hasCount: false, count: '' }, { href: 'BO-CRM.dc.html', label: 'Suivi clients', bg: 'transparent', ink: '#D5E1EC', fw: '400', hasCount: false, count: '' }] }, { title: 'Administration', items: [{ href: 'BO-Parametres.dc.html', label: 'Paramétrage', bg: 'transparent', ink: '#D5E1EC', fw: '400', hasCount: false, count: '' }] }],
+      kpis: [
+        { label: 'Apport initial', value: '12 000,000 DT', note: 'premier loyer majoré, versé le 01/02/2024' },
+        { label: 'Loyers payés', value: (paid * 1150).toLocaleString('fr-FR').replace(/\s/g, ' ') + ',000 DT', note: paid + ' loyers sur 36' },
+        { label: 'Loyers restants', value: ((36 - paid) * 1150).toLocaleString('fr-FR').replace(/\s/g, ' ') + ',000 DT', note: (36 - paid) + ' loyer(s) HT' },
+        { label: 'Valeur résiduelle', value: '9 800,000 DT', note: 'prix de l’option d’achat' },
+        { label: 'Coût total engagé', value: '53 400,000 DT', note: 'apport + 36 loyers HT' }
+      ],
+      terms: [
+        { k: 'Société de leasing', v: 'Société de leasing Atlas' }, { k: 'Référence', v: 'LS-2024-0418' },
+        { k: 'Début', v: '01/02/2024' }, { k: 'Fin', v: '31/01/2027' }, { k: 'Durée', v: '36 mois' },
+        { k: 'Apport initial', v: '12 000,000 DT' }, { k: 'Loyer mensuel', v: '1 150,000 DT HT · 1 368,500 DT TTC' },
+        { k: 'Valeur résiduelle', v: '9 800,000 DT' }, { k: 'Option d’achat', v: 'Oui, à lever avant le 31/01/2027' }
+      ],
+      options: [
+        O('buy', 'Lever l’option d’achat', 'Le véhicule devient propriété d’Aviator pour 9 800,000 DT. Il reste dans le parc, financement « comptant ».'),
+        O('return', 'Restituer le véhicule', 'Le véhicule sort du parc à la date de restitution. Il ne pourra plus être réservé après cette date.')
+      ],
+      hasChoice: !!ch, noChoice: !ch,
+      consequence: ch === 'return' ? 'Les réservations prévues après le 31/01/2027 sur ce véhicule devront être réaffectées. Action enregistrée au journal d’audit.' : 'Le paiement de la valeur résiduelle sera à enregistrer ; le financement du véhicule passera ensuite à « comptant ». Action enregistrée au journal d\u2019audit.',
+      btnBg: ch ? '#0B7A84' : '#E4E8EB', btnInk: ch ? '#FFFFFF' : '#6B7680',
+      paidLabel: paid + ' loyers payés sur 36 · prochain loyer le ' + dateOf(paid + 1),
+      cells: cells,
+      rows: rows
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Aviator — Caution du contrat CT-00211</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Manrope:wght@600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#075F67}a:hover{color:#12304F}
+</style>
+</helmet>
+<div style="display: flex; flex-wrap: wrap; align-items: stretch; background: #F3F5F6; font-family: Inter, system-ui, sans-serif; color: #1A2733; min-height: 1600px">
+
+  <nav aria-label="Menu principal" style="flex: 1 1 248px; background: #0C2238; display: flex; flex-direction: column">
+    <div style="background: #0C2238; padding: 8px 16px; border-bottom: 1px solid #1C3754"><img src="/_blob/52e40b95a7f61b34e7a7c6b8720a177b" alt="Aviator Rent Car" style="width: 216px; height: 84px; object-fit: cover; display: block"></div>
+    <div style="padding: 12px; display: flex; flex-direction: column; gap: 14px">
+      <sc-for list="{{ nav }}" as="g" hint-placeholder-count="5">
+        <div style="display: flex; flex-direction: column; gap: 2px">
+          <span style="font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #8FA6BD; padding: 0 10px 4px">{{ g.title }}</span>
+          <sc-for list="{{ g.items }}" as="it" hint-placeholder-count="3">
+            <a href="{{ it.href }}" style="display: flex; align-items: center; gap: 10px; font-size: 14px; height: 36px; padding: 0 10px; border-radius: 6px; background: {{ it.bg }}; color: {{ it.ink }}; font-weight: {{ it.fw }}; text-decoration: none"><span style="flex-grow: 1">{{ it.label }}</span><sc-if value="{{ it.hasCount }}" hint-placeholder-val="{{ false }}"><span style="font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 999px; background: #6D3FC0; color: #FFFFFF">{{ it.count }}</span></sc-if></a>
+          </sc-for>
+        </div>
+      </sc-for>
+    </div>
+  </nav>
+
+  <div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+    <header style="min-height: 60px; background: #FFFFFF; border-bottom: 1px solid #DDE3E6; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 10px 24px; box-sizing: border-box">
+      <div style="font-size: 13px; color: #56636E">Opérations › <a href="BO-Cautions.dc.html" style="color: #56636E">Cautions</a> › <strong style="color: #1A2733">CT-00211</strong></div>
+      <div style="margin-left: auto; flex: 0 1 300px; height: 36px; display: flex; align-items: center; padding: 0 12px; border-radius: 6px; border: 1px solid #C9D2D7; font-size: 13px; color: #56636E">Client, véhicule, n° de document</div>
+      <button type="button" style="font-family: inherit; height: 36px; padding: 0 12px; border-radius: 6px; border: 1px solid #C9D2D7; background: #FFFFFF; font-size: 13px; font-weight: 600; color: #1A2733">Toutes agences ▾</button>
+      <span style="width: 34px; height: 34px; border-radius: 50%; background: #12304F; color: #FFFFFF; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center">SA</span>
+    </header>
+
+    <main style="padding: 28px 32px 48px; display: flex; flex-direction: column; gap: 20px; max-width: 1600px; box-sizing: border-box; width: 100%">
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px">
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px">
+            <h1 style="margin: 0; font-family: Manrope, Inter, sans-serif; font-size: 28px; line-height: 36px; font-weight: 700; color: #12304F">Caution · CT-00211</h1>
+            <span style="font-size: 13px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: {{ head.bg }}; color: {{ head.ink }}">{{ head.label }}</span>
+          </div>
+          <span style="font-size: 14px; color: #56636E">Sami Jaziri · Hyundai Tucson 231 TU 1407 · agence de Sousse · chèque n° 0039912, Banque du Sahel</span>
+        </div>
+        <button type="button" disabled="{{ noReceipt }}" style="font-family: inherit; font-size: 14px; font-weight: 600; height: 40px; padding: 0 14px; border-radius: 6px; border: 1px solid #C9D2D7; background: #FFFFFF; color: {{ receiptInk }}">Reçu de restitution (PDF)</button>
+      </div>
+
+      <section aria-label="Répartition" style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 8px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px">
+          <sc-for list="{{ split }}" as="s" hint-placeholder-count="4">
+            <div style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 13px; color: #56636E">{{ s.k }}</span><strong style="font-size: 22px; font-variant-numeric: tabular-nums; color: {{ s.ink }}">{{ s.v }}</strong></div>
+          </sc-for>
+        </div>
+        <div style="height: 12px; border-radius: 999px; background: #E4EAED; overflow: hidden; display: flex; gap: 2px"><span style="width: {{ retPct }}; background: #157F4A"></span><span style="width: {{ keptPct }}; background: {{ keptColor }}"></span></div>
+        <span style="font-size: 12px; color: #56636E">Restitué + retenu ≤ reçu : le serveur recalcule et verrouille la caution à chaque mouvement (RG-08).</span>
+      </section>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+        <section style="flex: 999 1 560px; min-width: 0; background: #FFFFFF; border: 1px solid {{ reqBorder }}; border-radius: 8px; overflow: hidden">
+          <div style="padding: 16px 20px; background: {{ reqBg }}; display: flex; justify-content: space-between; align-items: center; gap: 12px">
+            <h2 style="margin: 0; font-size: 16px; font-weight: 600; color: {{ reqInk }}">{{ reqTitle }}</h2>
+            <span style="font-size: 12px; color: {{ reqInk }}">demandée par l'agence de Sousse le 28/11 à 15:52</span>
+          </div>
+          <div style="padding: 16px 20px; display: flex; flex-direction: column; gap: 12px">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px">
+              <sc-for list="{{ reqInfo }}" as="i" hint-placeholder-count="4">
+                <div style="display: flex; flex-direction: column; gap: 3px"><span style="font-size: 12px; color: #56636E">{{ i.k }}</span><strong style="font-size: 14px; font-variant-numeric: tabular-nums">{{ i.v }}</strong></div>
+              </sc-for>
+            </div>
+            <span style="font-size: 13px; font-weight: 500">Justificatifs (F-04)</span>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px">
+              <div style="display: flex; flex-direction: column; gap: 4px"><dc-import name="CarIllu" kind="suv" color="#2B2F36" w="100%" h="90px" radius="6px" hint-size="100%,90px"></dc-import><span style="font-size: 12px; color: #3E4B57">Photo · pare-chocs arrière</span></div>
+              <div style="height: 90px; border-radius: 6px; border: 1px solid #DDE3E6; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px"><span style="font-size: 11px; font-weight: 700; color: #9B1C17; border: 1px solid #F2C4C1; border-radius: 4px; padding: 2px 5px">PDF</span><span style="font-size: 12px; color: #3E4B57">État des lieux de retour</span></div>
+              <div style="height: 90px; border-radius: 6px; border: 1px solid #DDE3E6; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px"><span style="font-size: 11px; font-weight: 700; color: #9B1C17; border: 1px solid #F2C4C1; border-radius: 4px; padding: 2px 5px">PDF</span><span style="font-size: 12px; color: #3E4B57">Facture FA-000128</span></div>
+            </div>
+            <sc-if value="{{ pending }}" hint-placeholder-val="{{ true }}">
+              <div style="display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; border-top: 1px solid #DDE3E6; padding-top: 14px">
+                <button type="button" onClick="{{ refuse }}" style="font-family: inherit; font-size: 14px; font-weight: 600; height: 40px; padding: 0 16px; border-radius: 6px; border: 1px solid #C9D2D7; background: #FFFFFF; color: #9B1C17">Refuser la retenue</button>
+                <button type="button" onClick="{{ approve }}" style="font-family: inherit; font-size: 14px; font-weight: 600; height: 40px; padding: 0 16px; border-radius: 6px; border: none; background: #0B7A84; color: #FFFFFF">Approuver la retenue de 251,289 DT</button>
+              </div>
+            </sc-if>
+          </div>
+        </section>
+
+        <aside style="flex: 1 1 340px; max-width: 440px; display: flex; flex-direction: column; gap: 16px">
+          <section style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 8px; padding: 18px; display: flex; flex-direction: column; gap: 10px">
+            <h2 style="margin: 0; font-size: 16px; font-weight: 600">Restitution du solde</h2>
+            <span style="font-size: 13px; color: #3E4B57; line-height: 1.5">{{ restText }}</span>
+            <button type="button" onClick="{{ restitute }}" disabled="{{ cannotRest }}" style="font-family: inherit; font-size: 14px; font-weight: 600; height: 44px; border-radius: 6px; border: none; background: {{ restBg }}; color: {{ restInk }}">{{ restLabel }}</button>
+          </section>
+          <section style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 8px; padding: 18px; display: flex; flex-direction: column; gap: 10px">
+            <h2 style="margin: 0; font-size: 16px; font-weight: 600">Mouvements</h2>
+            <sc-for list="{{ moves }}" as="m" hint-placeholder-count="3">
+              <div style="display: grid; grid-template-columns: 12px 1fr auto; gap: 10px; align-items: start"><span style="width: 10px; height: 10px; border-radius: 50%; margin-top: 5px; background: {{ m.dot }}"></span><div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 13px; font-weight: 600">{{ m.title }}</span><span style="font-size: 12px; color: #56636E">{{ m.meta }}</span></div><strong style="font-size: 13px; font-variant-numeric: tabular-nums; color: {{ m.ink }}">{{ m.amount }}</strong></div>
+            </sc-for>
+          </section>
+        </aside>
+      </div>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1600}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { step: 'pending' }; }
+  renderVals() {
+    const nav = [{"title": "Pilotage", "items": [{"label": "Tableau de bord", "href": "BO-Dashboard-SA.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Approbations", "href": "BO-Dashboard-SA.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": true, "count": "3"}, {"label": "Statistiques", "href": "BO-Stats-Renta.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}]}, {"title": "Opérations", "items": [{"label": "Planning", "href": "BO-Planning.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Réservations", "href": "BO-Resa-Liste.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Contrats et états des lieux", "href": "BO-Contrat-Liste.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Cautions", "href": "BO-Cautions.dc.html", "bg": "#0B7A84", "ink": "#FFFFFF", "fw": "600", "hasCount": false, "count": ""}]}, {"title": "Finances", "items": [{"label": "Factures et avoirs", "href": "BO-Factures.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Encaissements et caisse", "href": "BO-Caisse.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Impayés et relances", "href": "BO-Factures.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Exports comptables", "href": "BO-Exports.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}]}, {"title": "Parc", "items": [{"label": "Véhicules", "href": "BO-Parc-Liste.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Leasing et financements", "href": "BO-Leasing.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Maintenance et sinistres", "href": "BO-Maintenance.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Dépenses et fournisseurs", "href": "BO-Depenses.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}]}, {"title": "Clients", "items": [{"label": "Recherche de clients", "href": "BO-CRM-Recherche.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Carnet d’adresses", "href": "BO-Carnet.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Recommandations", "href": "BO-Recos.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Suivi clients", "href": "BO-CRM.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}]}, {"title": "Administration", "items": [{"label": "Paramétrage", "href": "BO-Parametres.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Utilisateurs et droits", "href": "BO-Users.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Journal d’audit", "href": "BO-Audit.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Import et sauvegarde", "href": "BO-Outils.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}]}];
+    const s = this.state.step;
+    const approved = s === 'approved' || s === 'returned';
+    const refused = s === 'refused';
+    const kept = approved ? 251.289 : 0;
+    const returned = s === 'returned' ? (refused ? 1000 : 748.711) : (s === 'refusedReturned' ? 1000 : 0);
+    const fmt = (v) => { const x = v.toFixed(3).split('.'); return x[0].replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ',' + x[1] + ' DT'; };
+    const restAmount = refused || s === 'refusedReturned' ? 1000 : 748.711;
+    const moves = [{ title: 'Réception', meta: '22/11/2026 10:00 · chèque · agent de Sousse', amount: '+1 000,000', ink: '#1A2733', dot: '#0B7A84' },
+      { title: 'Retenue demandée', meta: '28/11/2026 15:52 · reste dû sur FA-000128', amount: '251,289', ink: '#5A2FA6', dot: '#6D3FC0' }];
+    if (approved) moves.push({ title: 'Retenue approuvée · super admin', meta: '28/11/2026 · liée à la facture FA-000128', amount: '−251,289', ink: '#5A2FA6', dot: '#6D3FC0' });
+    if (refused || s === 'refusedReturned') moves.push({ title: 'Retenue refusée · super admin', meta: '28/11/2026 · le reste dû sera réclamé au client', amount: '0,000', ink: '#9B1C17', dot: '#C2261F' });
+    if (s === 'returned' || s === 'refusedReturned') moves.push({ title: 'Restitution du solde', meta: '28/11/2026 · chèque rendu au client · reçu imprimé', amount: '−' + fmt(restAmount).replace(' DT', ''), ink: '#11663B', dot: '#157F4A' });
+    const done = s === 'returned' || s === 'refusedReturned';
+    const H = { pending: ['◷ Retenue à approuver', '#F1ECFB', '#5A2FA6'], approved: ['▲ À restituer · retenue approuvée', '#FEF3E2', '#8A4006'], refused: ['▲ À restituer · retenue refusée', '#FEF3E2', '#8A4006'], returned: ['◐ Partiellement compensée', '#F0F2F5', '#3A4350'], refusedReturned: ['● Restituée', '#E8F6EE', '#11663B'] }[s];
+    return {
+      nav: nav,
+      head: { label: H[0], bg: H[1], ink: H[2] },
+      noReceipt: !done, receiptInk: done ? '#1A2733' : '#8A949C',
+      split: [
+        { k: 'Reçu', v: '1 000,000 DT', ink: '#1A2733' },
+        { k: 'Retenu', v: fmt(kept), ink: '#5A2FA6' },
+        { k: 'Restitué', v: fmt(done ? restAmount : 0), ink: '#11663B' },
+        { k: 'Reste détenu', v: fmt(1000 - kept - (done ? restAmount : 0)), ink: '#1A2733' }
+      ],
+      retPct: ((done ? restAmount : 0) / 10).toFixed(1) + '%', keptPct: (approved ? 25.1 : (s === 'pending' ? 25.1 : 0)) + '%', keptColor: approved ? '#6D3FC0' : '#D6C8F2',
+      pending: s === 'pending',
+      reqTitle: s === 'pending' ? '◷ Retenue en attente de votre approbation (F-05)' : (approved ? '● Retenue approuvée' : '■ Retenue refusée'),
+      reqBg: s === 'pending' ? '#F1ECFB' : (approved ? '#E8F6EE' : '#FDECEC'), reqInk: s === 'pending' ? '#5A2FA6' : (approved ? '#11663B' : '#9B1C17'), reqBorder: s === 'pending' ? '#D6C8F2' : '#DDE3E6',
+      reqInfo: [
+        { k: 'Motif', v: 'Frais de restitution non réglés' }, { k: 'Facture de frais liée', v: 'FA-000128 · 479,789 DT TTC' },
+        { k: 'Déjà réglé au comptoir', v: '228,500 DT en espèces' }, { k: 'Montant de la retenue', v: '251,289 DT' }
+      ],
+      approve: () => this.setState({ step: 'approved' }), refuse: () => this.setState({ step: 'refused' }),
+      restText: s === 'pending' ? 'La restitution sera possible après la décision sur la retenue.' : (done ? 'Le solde a été restitué. Une seconde restitution est impossible (F-06).' : 'Montant à restituer au client : ' + fmt(restAmount) + '.'),
+      cannotRest: s === 'pending' || done,
+      restBg: s === 'pending' || done ? '#E4E8EB' : '#0B7A84', restInk: s === 'pending' || done ? '#6B7680' : '#FFFFFF',
+      restLabel: done ? '✓ Déjà restitué' : 'Restituer ' + fmt(restAmount),
+      restitute: () => this.setState({ step: approved ? 'returned' : 'refusedReturned' }),
+      moves: moves
+    };
+  }
+
+}
+</script>
+</body>
+</html>

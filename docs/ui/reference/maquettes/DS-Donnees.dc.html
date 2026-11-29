@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Aviator — Design system · Données, tableaux et graphiques</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Manrope:wght@600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#075F67}a:hover{color:#12304F}
+</style>
+</helmet>
+<div style="width: 1440px; min-height: 2400px; box-sizing: border-box; padding: 64px 72px; background: #F3F5F6; font-family: Inter, system-ui, sans-serif; color: #1A2733; display: flex; flex-direction: column; gap: 28px">
+
+  <div style="display: flex; flex-direction: column; gap: 10px">
+    <div style="font-size: 13px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #075F67">Design system · 04</div>
+    <h1 style="margin: 0; font-family: Manrope, Inter, sans-serif; font-size: 44px; line-height: 1.1; font-weight: 700; color: #12304F">Données, tableaux et graphiques</h1>
+  </div>
+
+  <div style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 8px; padding: 14px 16px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center">
+    <span style="font-size: 12px; font-weight: 600; color: #56636E; text-transform: uppercase; letter-spacing: 0.06em; margin-right: 4px">Barre de filtres</span>
+    <sc-for list="{{ filters }}" as="f" hint-placeholder-count="5">
+      <span style="font-size: 13px; height: 36px; padding: 0 12px; display: inline-flex; align-items: center; gap: 6px; border-radius: 6px; border: 1px solid #C9D2D7; background: {{ f.bg }}"><span style="color: #56636E">{{ f.k }}</span><strong style="font-weight: 600">{{ f.v }}</strong> ▾</span>
+    </sc-for>
+    <label style="display: inline-flex; gap: 8px; align-items: center; font-size: 13px; margin-left: 4px"><input type="checkbox" checked style="width: 16px; height: 16px; accent-color: #0B7A84"> Comparer à N-1</label>
+    <span style="margin-left: auto; font-size: 13px; font-weight: 600; height: 36px; padding: 0 12px; display: inline-flex; align-items: center; border-radius: 6px; border: 1px solid #C9D2D7">Exporter en Excel</span>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px">
+    <sc-for list="{{ kpis }}" as="k" hint-placeholder-count="4">
+      <div style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 8px; padding: 18px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 1px 2px rgba(18,48,79,0.06)">
+        <div style="display: flex; justify-content: space-between; align-items: center">
+          <span style="font-size: 13px; color: #56636E">{{ k.label }}</span>
+          <span style="font-size: 12px; color: #075F67" aria-label="Formule de l'indicateur">ⓘ</span>
+        </div>
+        <div style="font-size: 28px; line-height: 34px; font-weight: 700; font-variant-numeric: tabular-nums">{{ k.value }}</div>
+        <div style="display: flex; gap: 6px; align-items: center; font-size: 12px">
+          <span style="font-weight: 600; padding: 2px 7px; border-radius: 999px; background: {{ k.soft }}; color: {{ k.ink }}">{{ k.delta }}</span>
+          <span style="color: #56636E">{{ k.note }}</span>
+        </div>
+      </div>
+    </sc-for>
+  </div>
+
+  <div style="display: grid; grid-template-columns: 1.35fr 1fr; gap: 16px">
+    <div style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 8px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
+      <div style="display: flex; justify-content: space-between; align-items: baseline">
+        <div style="font-size: 16px; font-weight: 600">Chiffre d'affaires HT par mois</div>
+        <div style="display: flex; gap: 14px; font-size: 12px; color: #3E4B57">
+          <span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 18px; height: 2px; background: #0B7A84"></span>2026</span>
+          <span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 18px; border-top: 2px dashed #0B7A84"></span>2025</span>
+        </div>
+      </div>
+      <div style="position: relative">
+        <svg width="100%" viewBox="0 0 640 240" role="img" aria-label="Chiffre d'affaires mensuel 2026 comparé à 2025, de janvier à novembre">
+          <sc-for list="{{ yTicks }}" as="t" hint-placeholder-count="4">
+            <line x1="44" x2="632" y1="{{ t.y }}" y2="{{ t.y }}" stroke="#E8ECEE" stroke-width="1"></line>
+            <text x="38" y="{{ t.ty }}" text-anchor="end" font-size="11" fill="#56636E" font-family="Inter">{{ t.label }}</text>
+          </sc-for>
+          <path d="{{ prevPath }}" fill="none" stroke="#0B7A84" stroke-width="2" stroke-dasharray="5 4" opacity="0.7"></path>
+          <path d="{{ curPath }}" fill="none" stroke="#0B7A84" stroke-width="2" stroke-linejoin="round"></path>
+          <line x1="{{ hx }}" x2="{{ hx }}" y1="16" y2="204" stroke="#3E4B57" stroke-width="1" stroke-dasharray="2 3"></line>
+          <circle cx="{{ hx }}" cy="{{ hy }}" r="5" fill="#0B7A84" stroke="#FFFFFF" stroke-width="2"></circle>
+          <sc-for list="{{ months }}" as="m" hint-placeholder-count="11">
+            <text x="{{ m.x }}" y="224" text-anchor="middle" font-size="11" fill="#56636E" font-family="Inter">{{ m.label }}</text>
+            <rect x="{{ m.hitX }}" y="16" width="{{ m.hitW }}" height="200" fill="transparent" onMouseEnter="{{ m.hover }}"></rect>
+          </sc-for>
+        </svg>
+        <div style="position: absolute; top: 8px; left: {{ tipLeft }}; background: #1A2733; color: #FFFFFF; border-radius: 6px; padding: 8px 10px; font-size: 12px; line-height: 1.5; pointer-events: none; white-space: nowrap">
+          <div style="font-weight: 600">{{ tip.month }}</div>
+          <div style="font-variant-numeric: tabular-nums">2026 : {{ tip.cur }}</div>
+          <div style="font-variant-numeric: tabular-nums; color: #C9D4DC">2025 : {{ tip.prev }} · {{ tip.delta }}</div>
+        </div>
+      </div>
+      <div style="font-size: 12px; color: #56636E">Une série = une couleur ; N-1 en pointillé de la même couleur. Survol : repère vertical + info-bulle. Un seul axe.</div>
+    </div>
+
+    <div style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 8px; padding: 20px; display: flex; flex-direction: column; gap: 14px">
+      <div style="font-size: 16px; font-weight: 600">Comparaison des 4 agences · CA HT novembre</div>
+      <sc-for list="{{ agencies }}" as="a" hint-placeholder-count="4">
+        <div style="display: grid; grid-template-columns: 70px 1fr 120px; gap: 12px; align-items: center" onMouseEnter="{{ a.hover }}">
+          <span style="font-size: 13px; font-weight: 500">{{ a.name }}</span>
+          <div style="height: 22px; background: #F3F5F6; border-radius: 4px; overflow: hidden">
+            <div style="height: 22px; width: {{ a.pct }}; background: {{ a.color }}; border-radius: 0 4px 4px 0; opacity: {{ a.op }}"></div>
+          </div>
+          <span style="font-size: 13px; font-weight: 600; text-align: right; font-variant-numeric: tabular-nums">{{ a.value }}</span>
+        </div>
+      </sc-for>
+      <div style="font-size: 12px; color: #3E4B57; background: #F3F5F6; border-radius: 6px; padding: 10px 12px">{{ agencyTip }}</div>
+      <div style="font-size: 12px; color: #56636E; line-height: 1.5">Barres horizontales, valeurs en libellé direct, couleur fixe par agence. Lien « Voir en tableau » sous chaque graphique.</div>
+    </div>
+  </div>
+
+  <div style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 8px; overflow: hidden">
+    <div style="display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; border-bottom: 1px solid #DDE3E6">
+      <div style="display: flex; gap: 12px; align-items: center">
+        <span style="font-size: 16px; font-weight: 600">Tableau de données · <code style="font-size: 13px; color: #56636E">&lt;x-av.table&gt;</code></span>
+        <span style="font-size: 12px; color: #56636E">1 ligne sélectionnée</span>
+      </div>
+      <div style="display: flex; gap: 8px">
+        <span style="font-size: 13px; height: 34px; padding: 0 12px; display: inline-flex; align-items: center; border-radius: 6px; border: 1px solid #C9D2D7; color: #56636E; width: 220px">Rechercher une facture…</span>
+        <span style="font-size: 13px; height: 34px; padding: 0 12px; display: inline-flex; align-items: center; border-radius: 6px; border: 1px solid #C9D2D7">Colonnes</span>
+      </div>
+    </div>
+    <div style="display: grid; grid-template-columns: 44px 1fr 1.4fr 1.6fr 0.9fr 1fr 1fr 1.1fr 56px; font-size: 12px; font-weight: 600; color: #3E4B57; background: #F3F5F6">
+      <span style="padding: 10px 14px"><input type="checkbox" aria-label="Tout sélectionner" style="accent-color: #0B7A84"></span>
+      <span style="padding: 10px 12px">N° ↓</span><span style="padding: 10px 12px">Client</span><span style="padding: 10px 12px">Contrat · véhicule</span><span style="padding: 10px 12px">Date</span>
+      <span style="padding: 10px 12px; text-align: right">TTC</span><span style="padding: 10px 12px; text-align: right">Solde</span><span style="padding: 10px 12px">Statut</span><span></span>
+    </div>
+    <sc-for list="{{ rows }}" as="r" hint-placeholder-count="5">
+      <div style="display: grid; grid-template-columns: 44px 1fr 1.4fr 1.6fr 0.9fr 1fr 1fr 1.1fr 56px; font-size: 13px; border-top: 1px solid #DDE3E6; align-items: center; background: {{ r.rowBg }}; height: 48px">
+        <span style="padding: 0 14px"><input type="checkbox" aria-label="Sélectionner {{ r.no }}" defaultChecked="{{ r.sel }}" style="accent-color: #0B7A84"></span>
+        <span style="padding: 0 12px; font-weight: 600; font-variant-numeric: tabular-nums">{{ r.no }}</span>
+        <span style="padding: 0 12px">{{ r.client }}</span>
+        <span style="padding: 0 12px; color: #3E4B57">{{ r.car }}</span>
+        <span style="padding: 0 12px; font-variant-numeric: tabular-nums">{{ r.date }}</span>
+        <span style="padding: 0 12px; text-align: right; font-variant-numeric: tabular-nums">{{ r.ttc }}</span>
+        <span style="padding: 0 12px; text-align: right; font-variant-numeric: tabular-nums; font-weight: 600">{{ r.due }}</span>
+        <span style="padding: 0 12px"><span style="font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: {{ r.soft }}; color: {{ r.ink }}; white-space: nowrap">{{ r.status }}</span></span>
+        <span style="padding: 0 12px; color: #3E4B57; font-weight: 700" aria-label="Actions">⋯</span>
+      </div>
+    </sc-for>
+    <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; border-top: 1px solid #DDE3E6; font-size: 13px; color: #3E4B57">
+      <span>1–5 sur 128 factures · total TTC affiché 3 732,595 DT</span>
+      <div style="display: flex; gap: 4px; align-items: center">
+        <span style="padding: 6px 10px; border-radius: 6px; border: 1px solid #DDE3E6">‹</span>
+        <span style="padding: 6px 10px; border-radius: 6px; background: #12304F; color: #FFFFFF; font-weight: 600">1</span>
+        <span style="padding: 6px 10px">2</span><span style="padding: 6px 10px">3</span><span style="padding: 6px 4px">…</span><span style="padding: 6px 10px">26</span>
+        <span style="padding: 6px 10px; border-radius: 6px; border: 1px solid #DDE3E6">›</span>
+      </div>
+    </div>
+  </div>
+
+  <div style="display: grid; grid-template-columns: 390px 1fr; gap: 16px; align-items: start">
+    <div style="display: flex; flex-direction: column; gap: 10px">
+      <div style="font-size: 13px; font-weight: 600; color: #56636E">Même tableau sur smartphone : une carte par ligne</div>
+      <sc-for list="{{ mobileRows }}" as="r" hint-placeholder-count="3">
+        <div style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 8px; padding: 14px; display: flex; flex-direction: column; gap: 8px">
+          <div style="display: flex; justify-content: space-between; align-items: center">
+            <span style="font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums">{{ r.no }}</span>
+            <span style="font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: {{ r.soft }}; color: {{ r.ink }}">{{ r.status }}</span>
+          </div>
+          <span style="font-size: 13px">{{ r.client }}</span>
+          <div style="display: flex; justify-content: space-between; font-size: 13px; color: #56636E"><span>{{ r.date }}</span><span>Solde <strong style="color: #1A2733; font-variant-numeric: tabular-nums">{{ r.due }}</strong></span></div>
+        </div>
+      </sc-for>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 16px">
+      <div style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 8px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
+        <div style="display: flex; justify-content: space-between; align-items: baseline">
+          <span style="font-size: 16px; font-weight: 600">Planning · frise par véhicule (C-02)</span>
+          <span style="font-size: 12px; color: #56636E">Semaine du 30/11 au 13/12/2026 · Sousse</span>
+        </div>
+        <div style="display: grid; grid-template-columns: 180px repeat(14, minmax(0, 1fr)); font-size: 11px; color: #56636E">
+          <span></span>
+          <sc-for list="{{ planDays }}" as="d" hint-placeholder-count="14"><span style="text-align: center; padding-bottom: 6px; font-weight: {{ d.fw }}; color: {{ d.ink }}">{{ d.label }}</span></sc-for>
+        </div>
+        <sc-for list="{{ plan }}" as="p" hint-placeholder-count="5">
+          <div style="display: grid; grid-template-columns: 180px repeat(14, minmax(0, 1fr)); align-items: center; border-top: 1px solid #EEF1F2; height: 40px; column-gap: 2px">
+            <div style="display: flex; flex-direction: column"><span style="font-size: 13px; font-weight: 600">{{ p.car }}</span><span style="font-size: 11px; color: #56636E">{{ p.plate }}</span></div>
+            <sc-for list="{{ p.bars }}" as="b" hint-placeholder-count="2">
+              <span style="grid-column: {{ b.col }}; grid-row: 1; height: 26px; border-radius: 4px; background: {{ b.bg }}; color: {{ b.ink }}; border: {{ b.border }}; font-size: 11px; font-weight: 600; display: flex; align-items: center; padding: 0 8px; overflow: hidden; white-space: nowrap">{{ b.label }}</span>
+            </sc-for>
+          </div>
+        </sc-for>
+        <div style="display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; color: #3E4B57; border-top: 1px solid #DDE3E6; padding-top: 10px">
+          <sc-for list="{{ planLegend }}" as="l" hint-placeholder-count="5"><span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 16px; height: 12px; border-radius: 3px; background: {{ l.bg }}; border: {{ l.border }}"></span>{{ l.label }}</span></sc-for>
+        </div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px">
+        <div style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 8px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
+          <span style="font-size: 16px; font-weight: 600">Historique · <code style="font-size: 13px; color: #56636E">&lt;x-av.timeline&gt;</code></span>
+          <sc-for list="{{ timeline }}" as="t" hint-placeholder-count="4">
+            <div style="display: grid; grid-template-columns: 14px 1fr; gap: 10px">
+              <span style="width: 10px; height: 10px; border-radius: 50%; margin-top: 5px; background: {{ t.dot }}"></span>
+              <div style="display: flex; flex-direction: column; gap: 2px">
+                <span style="font-size: 13px; font-weight: 600">{{ t.title }}</span>
+                <span style="font-size: 12px; color: #56636E">{{ t.meta }}</span>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+        <div style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 8px; padding: 20px; display: flex; flex-direction: column; gap: 16px">
+          <span style="font-size: 16px; font-weight: 600">Barres de progression</span>
+          <div style="display: flex; flex-direction: column; gap: 6px">
+            <div style="display: flex; justify-content: space-between; font-size: 13px"><span>Loyers de leasing payés</span><strong style="font-variant-numeric: tabular-nums">18 / 36</strong></div>
+            <div style="height: 8px; border-radius: 999px; background: #E4EAED; overflow: hidden"><div style="width: 50%; height: 8px; background: #0B7A84; border-radius: 999px"></div></div>
+            <span style="font-size: 12px; color: #56636E">Fin du leasing le 31/05/2028 · valeur résiduelle 9 800,000 DT</span>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 6px">
+            <div style="display: flex; justify-content: space-between; font-size: 13px"><span>Caution 1 000,000 DT</span><strong style="font-variant-numeric: tabular-nums">restitué + retenu ≤ reçu</strong></div>
+            <div style="height: 8px; border-radius: 999px; background: #E4EAED; overflow: hidden; display: flex; gap: 2px"><div style="width: 65%; height: 8px; background: #157F4A"></div><div style="width: 20%; height: 8px; background: #B45309"></div></div>
+            <span style="font-size: 12px; color: #56636E">● Restitué 650,000 · ▲ Retenu 200,000 · reste 150,000 DT (RG-08)</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2400}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { m: 10, ag: 0 }; }
+  renderVals() {
+    const fmt = (v) => {
+      const s = v.toFixed(3).split('.');
+      return s[0].replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ',' + s[1] + ' DT';
+    };
+    const labels = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.'];
+    const cur = [30.2, 29.1, 34.0, 38.4, 43.1, 52.3, 68.0, 71.2, 53.4, 44.1, 48.2505];
+    const prev = [28.0, 26.4, 31.2, 35.1, 39.0, 47.2, 62.1, 66.3, 49.0, 40.2, 44.6];
+    const x0 = 64, x1 = 616, y0 = 204, max = 80;
+    const X = (i) => x0 + (x1 - x0) * i / (labels.length - 1);
+    const Y = (v) => y0 - (y0 - 16) * v / max;
+    const path = (arr) => arr.map((v, i) => (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(v).toFixed(1)).join(' ');
+    const step = (x1 - x0) / (labels.length - 1);
+    const m = this.state.m;
+    const d = ((cur[m] - prev[m]) / prev[m] * 100);
+    const agencies = [
+      { name: 'Djerba', v: 18420.5, color: '#00949E' }, { name: 'Sfax', v: 11080, color: '#C0683A' },
+      { name: 'Sousse', v: 10950, color: '#2F5FD0' }, { name: 'Tunis', v: 7800, color: '#B4457A' }
+    ];
+    const ag = agencies[this.state.ag];
+    const S = { ok: ['#E8F6EE', '#11663B'], warn: ['#FEF3E2', '#8A4006'], bad: ['#FDECEC', '#9B1C17'], brand: ['#12304F', '#FFFFFF'], info: ['#E6F4F5', '#075F67'] };
+    const rows = [
+      { no: 'FA-000126', client: 'Rania Ayari', car: 'CT-00207 · Peugeot 208', date: '27/11/2026', ttc: '535,500 DT', due: '0,000 DT', status: '● Payée', k: 'ok' },
+      { no: 'FA-000125', client: 'Hannibal Tours SARL', car: 'CT-00205 · Hyundai Santa Fe', date: '26/11/2026', ttc: '1 487,095 DT', due: '1 250,500 DT', status: '◐ Partiellement payée', k: 'warn', sel: true },
+      { no: 'FA-000124', client: 'Amine Ben Salah', car: 'CT-00209 · Peugeot 208', date: '25/11/2026', ttc: '703,100 DT', due: '0,000 DT', status: '● Payée', k: 'ok' },
+      { no: 'FA-000118', client: 'Sami Jaziri', car: 'CT-00197 · Kia Sportage', date: '21/10/2026', ttc: '961,550 DT', due: '961,550 DT', status: '! Impayée > 30 j', k: 'bad' },
+      { no: 'AV-000018', client: 'Hannibal Tours SARL', car: 'Avoir sur FA-000119', date: '20/11/2026', ttc: '−150,000 DT', due: '—', status: '↺ Avoir', k: 'info' }
+    ].map((r) => ({ ...r, soft: S[r.k][0], ink: S[r.k][1], sel: !!r.sel, rowBg: r.sel ? '#E6F4F5' : '#FFFFFF' }));
+    const days = ['L 30', 'M 1', 'M 2', 'J 3', 'V 4', 'S 5', 'D 6', 'L 7', 'M 8', 'M 9', 'J 10', 'V 11', 'S 12', 'D 13'];
+    const bar = (start, span, label, kind) => {
+      const K = {
+        contract: ['#12304F', '#FFFFFF', 'none'], resa: ['#E6F4F5', '#075F67', '1px solid #0B7A84'],
+        draft: ['#FFFFFF', '#3A4350', '1px dashed #8A929E'], maint: ['#FEF3E2', '#8A4006', '1px solid #E9B36A'],
+        prep: ['repeating-linear-gradient(45deg,#E4EAED 0 4px,#FFFFFF 4px 8px)', '#3E4B57', 'none'], late: ['#C2261F', '#FFFFFF', 'none']
+      }[kind];
+      return { col: (start + 2) + ' / span ' + span, label: label, bg: K[0], ink: K[1], border: K[2] };
+    };
+    return {
+      filters: [{ k: 'Mois', v: 'Novembre', bg: '#FFFFFF' }, { k: 'Année', v: '2026', bg: '#FFFFFF' }, { k: 'Agence', v: 'Toutes', bg: '#FFFFFF' }, { k: 'Catégorie', v: 'Toutes', bg: '#FFFFFF' }, { k: 'Véhicule', v: 'Tous', bg: '#FFFFFF' }],
+      kpis: [
+        { label: 'Chiffre d’affaires HT', value: '48 250,500 DT', delta: '▲ +8,2 %', note: 'vs novembre 2025', soft: '#E8F6EE', ink: '#11663B' },
+        { label: 'Taux d’utilisation', value: '71 %', delta: '▲ +4 pts', note: 'jours loués ÷ disponibles', soft: '#E8F6EE', ink: '#11663B' },
+        { label: 'Impayés', value: '6 420,000 DT', delta: '! 2 > 30 j', note: '3 factures', soft: '#FDECEC', ink: '#9B1C17' },
+        { label: 'Cautions en cours', value: '18 500,000 DT', delta: 'Hors CA', note: '24 cautions', soft: '#F0F2F5', ink: '#3A4350' }
+      ],
+      yTicks: [0, 20, 40, 60, 80].map((v) => ({ y: Y(v).toFixed(1), ty: (Y(v) + 4).toFixed(1), label: v + ' k' })),
+      curPath: path(cur), prevPath: path(prev),
+      months: labels.map((l, i) => ({ label: l, x: X(i).toFixed(1), hitX: (X(i) - step / 2).toFixed(1), hitW: step.toFixed(1), hover: () => this.setState({ m: i }) })),
+      hx: X(m).toFixed(1), hy: Y(cur[m]).toFixed(1),
+      tipLeft: Math.min(Math.max((X(m) / 640 * 100) - 14, 6), 66).toFixed(1) + '%',
+      tip: { month: labels[m] + ' 2026', cur: fmt(cur[m] * 1000), prev: fmt(prev[m] * 1000), delta: (d >= 0 ? '+' : '') + d.toFixed(1).replace('.', ',') + ' %' },
+      agencies: agencies.map((a, i) => ({ name: a.name, color: a.color, value: fmt(a.v), pct: (a.v / 20000 * 100).toFixed(1) + '%', op: i === this.state.ag ? '1' : '0.85', hover: () => this.setState({ ag: i }) })),
+      agencyTip: ag.name + ' : ' + fmt(ag.v) + ', soit ' + (ag.v / 48250.5 * 100).toFixed(1).replace('.', ',') + ' % du CA du mois',
+      rows: rows,
+      mobileRows: rows.slice(0, 3),
+      planDays: days.map((l, i) => ({ label: l, fw: i === 2 ? '700' : '400', ink: i === 2 ? '#075F67' : '#56636E' })),
+      plan: [
+        { car: 'Peugeot 208', plate: '214 TU 5873', bars: [bar(2, 8, 'Amine Ben Salah · CT-00218', 'contract'), bar(10, 1, '', 'prep')] },
+        { car: 'Renault Clio', plate: '228 TU 9012', bars: [bar(0, 4, 'Leïla Gharbi', 'contract'), bar(4, 1, '', 'prep'), bar(6, 5, 'RS-00351 · confirmée', 'resa')] },
+        { car: 'Hyundai Tucson', plate: '231 TU 1407', bars: [bar(0, 3, 'Retour en retard', 'late'), bar(5, 4, 'Réservation à venir', 'resa')] },
+        { car: 'Kia Sportage', plate: '226 TU 3318', bars: [bar(1, 3, 'Vidange 60 000 km', 'maint'), bar(8, 6, 'Hannibal Tours SARL', 'contract')] },
+        { car: 'VW Golf', plate: '219 TU 7720', bars: [bar(3, 6, 'RS-00348 · confirmée', 'resa')] }
+      ],
+      planLegend: [
+        { label: 'Contrat en cours', bg: '#12304F', border: 'none' }, { label: 'Réservation confirmée', bg: '#E6F4F5', border: '1px solid #0B7A84' },
+        { label: 'Brouillon', bg: '#FFFFFF', border: '1px dashed #8A929E' }, { label: 'Maintenance', bg: '#FEF3E2', border: '1px solid #E9B36A' },
+        { label: 'Délai de préparation', bg: 'repeating-linear-gradient(45deg,#E4EAED 0 4px,#FFFFFF 4px 8px)', border: '1px solid #DDE3E6' }, { label: 'Retard', bg: '#C2261F', border: 'none' }
+      ],
+      timeline: [
+        { title: 'Loué · contrat CT-00218', meta: '02/12/2026 09:41 · Agence de Sousse', dot: '#12304F' },
+        { title: 'Réservé · RS-00342 confirmée', meta: '28/11/2026 15:10 · Agence de Sousse', dot: '#0B7A84' },
+        { title: 'Disponible · fin d’intervention', meta: '20/11/2026 11:02 · Garage El Amel', dot: '#157F4A' },
+        { title: 'En maintenance · vidange', meta: '19/11/2026 08:30 · Admin siège', dot: '#B45309' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>
