@@ -12,6 +12,7 @@ use App\Domain\Billing\Exceptions\PaymentException;
 use App\Domain\Billing\InvoiceBalance;
 use App\Domain\Billing\Payments\CancelPayment;
 use App\Domain\Billing\Payments\RecordPayment;
+use App\Domain\Rental\ContractClosingConditions;
 use App\Enums\ApprovalStatus;
 use App\Enums\ContractStatus;
 use App\Enums\DepositStatus;
@@ -36,6 +37,7 @@ use App\Models\Vehicle;
 use App\Models\VehicleCategory;
 use App\Support\Authorization\Role;
 use App\Support\Files\PrivateFiles;
+use App\Support\Money\Money;
 use Carbon\CarbonImmutable;
 use Database\Seeders\FiscalReferenceSeeder;
 use Database\Seeders\PaymentMethodSeeder;
@@ -283,4 +285,22 @@ it('compte les cautions en espèces dans la caisse et liste les cautions en cour
         ->and($rows[0]['remaining']->toDecimalString())->toBe('500.000')
         ->and($rows[0]['days'])->toBe(15)
         ->and($rows[0]['status'])->toBe(DepositStatus::Received);
+});
+
+it('refuse la clôture du contrat tant qu\'une retenue attend le super admin, puis tant que la caution n\'est pas soldée (D49)', function () {
+    $deposit = receiveDeposit();
+    returnContract();
+    $request = requestRetention($deposit, feeInvoice());
+    $conditions = app(ContractClosingConditions::class);
+
+    expect($conditions->failures($this->contract->refresh()))->toContain('une retenue sur la caution attend la décision du super admin');
+
+    app(DecideApproval::class)->approve($request, $this->superAdmin, null);
+    $this->desk->applyRetention($request->refresh(), $this->agent);
+
+    expect($conditions->failures($this->contract->refresh()))->toContain('caution non soldée (reste '.Money::of('380')->format().' à restituer ou retenir)');
+
+    $this->desk->refund($deposit, null, ['payment_method_id' => methodId('cash')], $this->agent);
+
+    expect(array_filter($conditions->failures($this->contract->refresh()), fn (string $failure): bool => str_contains($failure, 'caution') || str_contains($failure, 'retenue')))->toBe([]);
 });
