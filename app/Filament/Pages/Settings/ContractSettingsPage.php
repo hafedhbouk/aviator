@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Filament\Pages\Settings;
 
+use App\Filament\Clusters\SettingsCluster;
 use App\Settings\ContractSettings;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
@@ -15,13 +16,15 @@ use Filament\Schemas\Components\Section;
  */
 class ContractSettingsPage extends SettingsPage
 {
-    protected static ?string $title = 'Contrats';
+    protected static ?string $cluster = SettingsCluster::class;
 
-    protected static ?string $navigationLabel = 'Contrats';
+    protected static ?string $navigationLabel = 'Règles des contrats';
+
+    protected static ?int $navigationSort = 9;
 
     protected static ?string $slug = 'reglages/contrats';
 
-    protected static ?int $navigationSort = 3;
+    protected static ?string $title = 'Contrats';
 
     protected static function settingsClass(): string
     {

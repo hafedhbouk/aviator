@@ -6,6 +6,7 @@ namespace App\Filament\Pages;
 
 use App\Domain\Setup\Actions\SaveCompanyProfile;
 use App\Domain\Setup\Exceptions\SetupException;
+use App\Filament\Clusters\SettingsCluster;
 use App\Models\Company;
 use App\Models\User;
 use App\Support\Files\PublicFiles;
@@ -22,7 +23,6 @@ use Filament\Schemas\Components\Form;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
-use UnitEnum;
 
 /**
  * Fiche société (A-01) : page unique. Les règles sont dans SaveCompanyProfile ;
@@ -32,17 +32,17 @@ use UnitEnum;
  */
 class CompanyProfile extends Page
 {
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBuildingOffice2;
+    protected static ?string $cluster = SettingsCluster::class;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Paramétrage';
-
-    protected static ?string $navigationLabel = 'Société';
-
-    protected static ?string $title = 'Fiche société';
-
-    protected static ?string $slug = 'parametrage/societe';
+    protected static ?string $navigationLabel = 'Société et mentions';
 
     protected static ?int $navigationSort = 1;
+
+    protected static ?string $slug = 'societe';
+
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBuildingOffice2;
+
+    protected static ?string $title = 'Fiche société';
 
     /**
      * @var array<string, mixed>|null

@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Options;
 
+use App\Filament\Clusters\SettingsCluster;
 use App\Filament\Forms\AmountField;
 use App\Filament\Resources\Options\Pages\CreateOption;
 use App\Filament\Resources\Options\Pages\EditOption;
@@ -23,7 +24,6 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
-use UnitEnum;
 
 /**
  * Options facturables (A-05), liées à un code fiscal choisi (SaveOption). Écriture :
@@ -31,21 +31,23 @@ use UnitEnum;
  */
 class OptionResource extends Resource
 {
+    protected static ?string $cluster = SettingsCluster::class;
+
+    protected static ?string $navigationLabel = 'Options facturables';
+
+    protected static ?int $navigationSort = 6;
+
+    protected static ?string $slug = 'options';
+
     protected static ?string $model = Option::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedPuzzlePiece;
-
-    protected static string|UnitEnum|null $navigationGroup = 'Paramétrage';
-
-    protected static ?int $navigationSort = 6;
 
     protected static ?string $modelLabel = 'option';
 
     protected static ?string $pluralModelLabel = 'options';
 
     protected static ?string $recordTitleAttribute = 'name';
-
-    protected static ?string $slug = 'parametrage/options';
 
     protected static bool $isGloballySearchable = false;
 

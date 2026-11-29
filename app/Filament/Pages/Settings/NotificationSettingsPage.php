@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Filament\Pages\Settings;
 
+use App\Filament\Clusters\SettingsCluster;
 use App\Settings\NotificationSettings;
 use App\Support\Authorization\Role;
 use Filament\Forms\Components\CheckboxList;
@@ -18,13 +19,15 @@ use Filament\Schemas\Components\Section;
  */
 class NotificationSettingsPage extends SettingsPage
 {
-    protected static ?string $title = 'Notifications';
+    protected static ?string $cluster = SettingsCluster::class;
 
     protected static ?string $navigationLabel = 'Notifications';
 
+    protected static ?int $navigationSort = 18;
+
     protected static ?string $slug = 'reglages/notifications';
 
-    protected static ?int $navigationSort = 5;
+    protected static ?string $title = 'Notifications';
 
     protected static function settingsClass(): string
     {

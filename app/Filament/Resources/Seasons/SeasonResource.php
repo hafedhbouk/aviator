@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Seasons;
 use App\Domain\Setup\Actions\DeleteSeason;
 use App\Domain\Setup\Actions\SaveSeason;
 use App\Domain\Setup\Exceptions\SetupException;
+use App\Filament\Clusters\SettingsCluster;
 use App\Filament\Resources\Seasons\Pages\ManageSeasons;
 use App\Models\Season;
 use App\Models\User;
@@ -20,7 +21,6 @@ use Filament\Support\Exceptions\Halt;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
-use UnitEnum;
 
 /**
  * Saisons datées (A-04), sur une seule page : création et modification en fenêtre,
@@ -28,21 +28,23 @@ use UnitEnum;
  */
 class SeasonResource extends Resource
 {
+    protected static ?string $cluster = SettingsCluster::class;
+
+    protected static ?string $navigationLabel = 'Saisons';
+
+    protected static ?int $navigationSort = 5;
+
+    protected static ?string $slug = 'saisons';
+
     protected static ?string $model = Season::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedSun;
-
-    protected static string|UnitEnum|null $navigationGroup = 'Paramétrage';
-
-    protected static ?int $navigationSort = 4;
 
     protected static ?string $modelLabel = 'saison';
 
     protected static ?string $pluralModelLabel = 'saisons';
 
     protected static ?string $recordTitleAttribute = 'name';
-
-    protected static ?string $slug = 'parametrage/saisons';
 
     protected static bool $isGloballySearchable = false;
 

@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\TaxCodes;
 
 use App\Enums\TaxNature;
+use App\Filament\Clusters\SettingsCluster;
 use App\Filament\Resources\TaxCodes\Pages\ListTaxCodes;
 use App\Filament\Resources\TaxCodes\Pages\ViewTaxCode;
 use App\Filament\Resources\TaxCodes\RelationManagers\RulesRelationManager;
@@ -19,7 +20,6 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
-use UnitEnum;
 
 /**
  * Codes fiscaux du référentiel validé (liste fermée, lecture seule) et versions de leurs
@@ -27,21 +27,23 @@ use UnitEnum;
  */
 class TaxCodeResource extends Resource
 {
+    protected static ?string $cluster = SettingsCluster::class;
+
+    protected static ?string $navigationLabel = 'Taxes';
+
+    protected static ?int $navigationSort = 12;
+
+    protected static ?string $slug = 'taxes';
+
     protected static ?string $model = TaxCode::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedReceiptPercent;
-
-    protected static string|UnitEnum|null $navigationGroup = 'Paramètres fiscaux';
-
-    protected static ?int $navigationSort = 1;
 
     protected static ?string $modelLabel = 'code fiscal';
 
     protected static ?string $pluralModelLabel = 'codes fiscaux et TVA';
 
     protected static ?string $recordTitleAttribute = 'code';
-
-    protected static ?string $slug = 'fiscal/codes';
 
     protected static bool $isGloballySearchable = false;
 

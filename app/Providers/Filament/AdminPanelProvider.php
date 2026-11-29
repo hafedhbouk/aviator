@@ -5,7 +5,10 @@ namespace App\Providers\Filament;
 use App\Filament\Auth\EditProfile;
 use App\Filament\Auth\Login;
 use App\Filament\Auth\ResetPassword;
+use App\Filament\Navigation\MainNavigation;
+use App\Filament\Pages\DailyMovements;
 use App\Filament\Pages\SwitchAgency;
+use App\Filament\Support\LocalFontProvider;
 use App\Http\Controllers\BillingDocumentController;
 use App\Http\Controllers\ContractDocumentController;
 use App\Http\Controllers\DamageFileDocumentController;
@@ -14,24 +17,30 @@ use App\Http\Controllers\PrintFiscalConfigurationReport;
 use App\Http\Controllers\VehicleDocumentFileController;
 use App\Http\Middleware\EnsurePrivilegedTwoFactor;
 use App\Models\User;
+use App\Support\Authorization\Role;
+use App\Support\Ui\DesignTokens;
 use Filament\Actions\Action;
 use Filament\Auth\MultiFactor\App\AppAuthentication;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
+use Filament\Navigation\NavigationBuilder;
 use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
-use Filament\Support\Colors\Color;
 use Filament\Support\Icons\Heroicon;
+use Filament\View\PanelsRenderHook;
 use Filament\Widgets\AccountWidget;
+use Illuminate\Contracts\Support\Htmlable;
+use Illuminate\Contracts\View\View;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\HtmlString;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 
 class AdminPanelProvider extends PanelProvider
@@ -55,9 +64,20 @@ class AdminPanelProvider extends PanelProvider
                 isRequired: true,
             )
             ->multiFactorAuthenticationRequiredMiddlewareName(EnsurePrivilegedTwoFactor::class)
-            ->colors([
-                'primary' => Color::Sky,
-            ])
+            // Thème Aviator (docs/ui) : tokens, polices auto-hébergées, logo sur marine-900 (D1).
+            ->viteTheme('resources/css/filament/admin/theme.css')
+            ->colors(DesignTokens::filamentColors())
+            ->font('Inter', provider: LocalFontProvider::class)
+            ->brandLogo(fn (): Htmlable => new HtmlString('<img src="'.e(asset('images/aviator/logo-transparent.svg')).'" alt="Aviator Rent Car" class="av-brand-logo">'))
+            ->brandLogoHeight('auto')
+            ->darkMode(false)
+            // Menu par profil (docs/ui/03-navigation.md §2) ; accueil « Aujourd'hui » pour l'agence.
+            ->navigation(fn (NavigationBuilder $builder): NavigationBuilder => MainNavigation::build($builder))
+            ->renderHook(PanelsRenderHook::GLOBAL_SEARCH_BEFORE, fn (): View => view('filament.hooks.topbar-actions'))
+            ->renderHook(PanelsRenderHook::BODY_END, fn (): View => view('filament.hooks.tabbar'))
+            ->homeUrl(fn (): ?string => auth()->user() instanceof User && auth()->user()->profile() === Role::AgencyUser && DailyMovements::canAccess()
+                ? DailyMovements::getUrl()
+                : null)
             // Centre de notifications (alertes B-07, B-13, limite de recherches D24) ;
             // le push s'y ajoute en phase 9. Rafraîchi chaque minute (mutualisé).
             // Agence active (Q69, lot L13) : seulement pour un utilisateur d'agence qui a le choix.
@@ -72,6 +92,7 @@ class AdminPanelProvider extends PanelProvider
             ->databaseNotificationsPollingInterval('60s')
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
+            ->discoverClusters(in: app_path('Filament/Clusters'), for: 'App\Filament\Clusters')
             ->pages([
                 Dashboard::class,
             ])

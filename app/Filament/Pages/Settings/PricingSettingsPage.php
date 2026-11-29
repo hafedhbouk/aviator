@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Filament\Pages\Settings;
 
+use App\Filament\Clusters\SettingsCluster;
 use App\Filament\Forms\AmountField;
 use App\Settings\PricingSettings;
 use Filament\Forms\Components\Select;
@@ -15,13 +16,15 @@ use Filament\Schemas\Components\Section;
  */
 class PricingSettingsPage extends SettingsPage
 {
-    protected static ?string $title = 'Règles de tarification';
+    protected static ?string $cluster = SettingsCluster::class;
 
-    protected static ?string $navigationLabel = 'Tarification';
+    protected static ?string $navigationLabel = 'Règles de tarification';
+
+    protected static ?int $navigationSort = 8;
 
     protected static ?string $slug = 'reglages/tarification';
 
-    protected static ?int $navigationSort = 2;
+    protected static ?string $title = 'Règles de tarification';
 
     protected static function settingsClass(): string
     {

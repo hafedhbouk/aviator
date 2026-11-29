@@ -4,6 +4,7 @@ namespace App\Filament\Resources\PaymentMethods;
 
 use App\Domain\Setup\Actions\SavePaymentMethod;
 use App\Domain\Setup\Exceptions\SetupException;
+use App\Filament\Clusters\SettingsCluster;
 use App\Filament\Resources\PaymentMethods\Pages\ManagePaymentMethods;
 use App\Models\PaymentMethod;
 use App\Models\User;
@@ -19,7 +20,6 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
-use UnitEnum;
 
 /**
  * Modes de paiement (A-07) sur une page : écriture super admin et admin (SavePaymentMethod),
@@ -27,19 +27,21 @@ use UnitEnum;
  */
 class PaymentMethodResource extends Resource
 {
+    protected static ?string $cluster = SettingsCluster::class;
+
+    protected static ?string $navigationLabel = 'Moyens de paiement';
+
+    protected static ?int $navigationSort = 15;
+
+    protected static ?string $slug = 'moyens-de-paiement';
+
     protected static ?string $model = PaymentMethod::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBanknotes;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Paramétrage';
-
-    protected static ?int $navigationSort = 7;
-
     protected static ?string $modelLabel = 'mode de paiement';
 
     protected static ?string $pluralModelLabel = 'modes de paiement';
-
-    protected static ?string $slug = 'parametrage/modes-de-paiement';
 
     protected static bool $isGloballySearchable = false;
 

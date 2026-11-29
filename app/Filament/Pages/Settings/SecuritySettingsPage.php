@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Filament\Pages\Settings;
 
+use App\Filament\Clusters\SettingsCluster;
 use App\Settings\SecuritySettings;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Section;
@@ -14,13 +15,15 @@ use Filament\Schemas\Components\Section;
  */
 class SecuritySettingsPage extends SettingsPage
 {
-    protected static ?string $title = 'Sécurité';
+    protected static ?string $cluster = SettingsCluster::class;
 
     protected static ?string $navigationLabel = 'Sécurité';
 
+    protected static ?int $navigationSort = 19;
+
     protected static ?string $slug = 'reglages/securite';
 
-    protected static ?int $navigationSort = 6;
+    protected static ?string $title = 'Sécurité';
 
     protected static function settingsClass(): string
     {

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Filament\Pages\Settings;
 
+use App\Filament\Clusters\SettingsCluster;
 use App\Settings\BillingSettings;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
@@ -15,13 +16,15 @@ use Filament\Schemas\Components\Section;
  */
 class BillingSettingsPage extends SettingsPage
 {
-    protected static ?string $title = 'Règles de facturation';
+    protected static ?string $cluster = SettingsCluster::class;
 
     protected static ?string $navigationLabel = 'Facturation';
 
+    protected static ?int $navigationSort = 11;
+
     protected static ?string $slug = 'reglages/facturation';
 
-    protected static ?int $navigationSort = 3;
+    protected static ?string $title = 'Règles de facturation';
 
     protected static function settingsClass(): string
     {

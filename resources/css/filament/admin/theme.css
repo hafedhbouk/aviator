@@ -1,0 +1,299 @@
+/*
+ * Thème du back-office Aviator (docs/ui/README.md, « Intégration technique »).
+ * Filament, puis les tokens du design system (copie exacte de docs/ui/tokens/aviator-theme.css,
+ * contrôlée par tests/Feature/Ui/ThemeTest.php), puis les polices auto-hébergées.
+ * Aucune couleur, taille, rayon ou ombre en dur ici : uniquement les tokens.
+ */
+@import '../../../../vendor/filament/filament/resources/css/theme.css';
+@import '../../aviator-theme.css';
+@import '../../fonts.css';
+
+@source '../../../../app/Filament/**/*';
+@source '../../../../app/Support/Ui/**/*';
+@source '../../../../resources/views/filament/**/*';
+@source '../../../../resources/views/components/**/*';
+
+/* ---------- Base (01-fondations) ---------- */
+:root {
+    --font-family: var(--font-sans);
+}
+
+.fi-body {
+    @apply bg-bg font-sans text-body text-ink;
+}
+
+/* Titres en Manrope, H1 de page en marine (01-fondations §2). */
+.fi-header-heading {
+    @apply font-display text-title-1 font-bold text-marine;
+}
+
+h2.fi-section-header-heading {
+    @apply text-title-3 font-semibold text-ink;
+}
+
+/* Logo sur marine-900 (D1) : bandeau du logo, recadré comme la maquette (216 × 84). */
+.av-brand-logo {
+    @apply block h-21 w-54 object-cover;
+}
+
+/* Pages simples (connexion, 2FA, réinitialisation) : le logo est posé sur un bandeau
+   marine-900 en tête de la carte, jamais sur fond blanc (D1). */
+.fi-simple-header > .fi-logo {
+    @apply -mx-6 -mt-12 mb-6 flex justify-center self-stretch rounded-t-xl border-b border-nav-divider bg-marine-900 px-4 py-2 sm:-mx-12;
+}
+
+.fi-simple-main {
+    @apply rounded-xl shadow-lg;
+}
+
+/* Boutons pleins (02-composants §1) : fond du ton, texte blanc, survol -700.
+   Filament choisirait une nuance claire avec un texte foncé : on impose les tokens.
+   Hors @layer : ces règles passent avant les utilitaires de couleur de Filament. */
+.fi-btn.fi-color:not(.fi-outlined) {
+    @apply rounded-md font-semibold text-white;
+
+    &.fi-color-primary {
+        @apply bg-lagon hover:bg-lagon-700;
+    }
+
+    &.fi-color-success {
+        @apply bg-success hover:bg-success-700;
+    }
+
+    &.fi-color-warning {
+        @apply bg-warning hover:bg-warning-700;
+    }
+
+    &.fi-color-danger {
+        @apply bg-danger hover:bg-danger-700;
+    }
+
+    &.fi-color-info {
+        @apply bg-info hover:bg-info-700;
+    }
+
+    &.fi-color-approval {
+        @apply bg-approval hover:bg-approval-700;
+    }
+}
+
+/* Focus clavier : anneau 2 px lagon, décalage 2 px (05-accessibilite §2). */
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+    @apply outline-2 outline-offset-2 outline-lagon;
+}
+
+/* Chiffres tabulaires des montants et numéros affichés par Filament. */
+.fi-ta-text-item.av-tabular,
+.av-tabular {
+    @apply tabular;
+}
+
+/* ==========================================================================
+   Coques du back-office (03-navigation §1, 06-responsive §1)
+   Ordinateur ≥ 1 280 px : menu latéral 248 px · tablette 768 à 1 279 px : rail 88 px ·
+   smartphone < 768 px : en-tête marine-900 et barre d'onglets en bas (x-av.tabbar).
+   Spécificité « html.fi » : passe avant les variables posées par Filament sur :root.
+   ========================================================================== */
+html.fi {
+    --sidebar-width: calc(var(--spacing) * 62);
+    --topbar-height: calc(var(--spacing) * 16);
+}
+
+@media (min-width: 768px) and (max-width: 1279.98px) {
+    html.fi {
+        --sidebar-width: calc(var(--spacing) * 22);
+    }
+}
+
+/* ---------- Menu sombre ---------- */
+.fi-sidebar {
+    @apply bg-marine-900;
+}
+
+.fi-body-has-topbar .fi-sidebar-header {
+    @apply flex h-20 justify-start border-b border-nav-divider bg-marine-900 px-4 shadow-none ring-0;
+}
+
+.fi-sidebar-header .av-brand-logo {
+    @apply h-16 w-auto object-contain;
+}
+
+.fi-sidebar-nav {
+    @apply gap-y-3 px-3 py-3;
+}
+
+.fi-sidebar-nav-groups {
+    @apply mx-0 gap-y-3;
+}
+
+.fi-sidebar-group {
+    @apply gap-y-0.5;
+}
+
+.fi-sidebar-group-btn {
+    @apply px-2.5 pt-0 pb-1;
+}
+
+/* Titres de section en capitales (01-fondations §2 : 12 à 13 px, espacement 0,08 em). */
+.fi-sidebar-group-label {
+    @apply text-caption font-semibold tracking-[0.08em] text-nav-section uppercase;
+}
+
+.fi-sidebar-group-items {
+    @apply gap-y-0.5;
+}
+
+.fi-sidebar-item-btn {
+    @apply h-9 justify-start gap-2.5 rounded-md px-2.5 py-0;
+
+    & > .fi-icon {
+        @apply text-nav-section;
+    }
+}
+
+.fi-sidebar-item-label {
+    @apply text-body font-normal text-nav-ink;
+}
+
+.fi-sidebar-item.fi-sidebar-item-has-url > .fi-sidebar-item-btn {
+    @apply hover:bg-nav-divider focus-visible:bg-nav-divider;
+}
+
+.fi-sidebar-item.fi-active > .fi-sidebar-item-btn {
+    @apply bg-lagon hover:bg-lagon;
+
+    & > .fi-icon,
+    & > .fi-sidebar-item-label {
+        @apply font-semibold text-white;
+    }
+}
+
+/* Compteur : violet pour les approbations, texte blanc. */
+.fi-sidebar-item-badge-ctn .fi-badge {
+    @apply rounded-pill;
+}
+
+/* Ordinateur : menu sans icônes, comme la maquette. */
+@media (min-width: 1280px) {
+    .fi-sidebar-item-btn > .fi-icon {
+        @apply hidden;
+    }
+}
+
+/* Pied de menu (cloche, menu utilisateur) quand Filament les y place : texte clair. */
+.fi-sidebar-footer {
+    @apply border-nav-divider;
+}
+
+/* ---------- En-tête (x-av.topbar) ---------- */
+.fi-topbar {
+    @apply min-h-(--topbar-height) border-b border-line bg-surface px-6 shadow-none ring-0;
+}
+
+.fi-topbar-end {
+    @apply gap-x-3;
+}
+
+/* Le logo vit dans le menu latéral ; la barre du haut ne le répète pas. */
+.fi-topbar-start {
+    @apply hidden;
+}
+
+/* Le rail et le menu latéral restent toujours visibles : pas de bouton d'ouverture. */
+@media (min-width: 768px) {
+    .fi-topbar-open-sidebar-btn,
+    .fi-topbar-close-sidebar-btn {
+        @apply hidden!;
+    }
+}
+
+/* ---------- Tablette : rail de 88 px ---------- */
+@media (min-width: 768px) and (max-width: 1279.98px) {
+    /* Entre 768 et 1 023 px, Filament cache le menu : on le garde en rail, dans le flux. */
+    .fi-body .fi-sidebar {
+        @apply sticky top-0 z-20 h-dvh w-(--sidebar-width) translate-x-0 shadow-none ring-0;
+    }
+
+    .fi-body-has-topbar .fi-sidebar {
+        @apply top-0 h-dvh;
+    }
+
+    .fi-sidebar-close-overlay {
+        @apply hidden;
+    }
+
+    .fi-body-has-topbar .fi-sidebar-header {
+        @apply justify-center px-1;
+    }
+
+    .fi-sidebar-header .av-brand-logo {
+        @apply h-10 w-20 object-cover;
+    }
+
+    .fi-sidebar-nav {
+        @apply px-1.5;
+    }
+
+    .fi-sidebar-group-btn {
+        @apply hidden;
+    }
+
+    .fi-sidebar-item-btn {
+        @apply relative h-14 flex-col justify-center gap-1 rounded-lg px-1;
+    }
+
+    .fi-sidebar-item-label {
+        @apply flex-none text-center text-caption leading-tight whitespace-normal;
+    }
+
+    .fi-sidebar-item-badge-ctn {
+        @apply absolute end-1 top-1;
+    }
+}
+
+/* ---------- Smartphone : en-tête marine-900 et barre d'onglets ---------- */
+@media (max-width: 767.98px) {
+    .fi-topbar {
+        @apply bg-marine-900 px-4 text-white;
+    }
+
+    .fi-topbar-start {
+        @apply flex;
+    }
+
+    .fi-topbar-start .av-brand-logo {
+        @apply h-12 w-28 object-cover;
+    }
+
+    /* Le menu complet s'ouvre par « Plus » dans la barre d'onglets. */
+    .fi-topbar-open-sidebar-btn,
+    .fi-topbar-close-sidebar-btn {
+        @apply hidden!;
+    }
+
+    .av-topbar-quick-action {
+        @apply hidden;
+    }
+
+    .av-agency-selector {
+        @apply bg-transparent px-0 text-on-marine-strong;
+    }
+
+    .fi-topbar .fi-icon-btn,
+    .fi-topbar .fi-icon-btn .fi-icon {
+        @apply text-white;
+    }
+
+    /* Place pour la barre d'onglets collée en bas. */
+    .fi-main-ctn {
+        @apply pb-20;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        @apply transition-none! animate-none!;
+    }
+}

@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\RatePlans;
 
+use App\Filament\Clusters\SettingsCluster;
 use App\Filament\Forms\AmountField;
 use App\Filament\Resources\RatePlans\Pages\CreateRatePlan;
 use App\Filament\Resources\RatePlans\Pages\EditRatePlan;
@@ -27,7 +28,6 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
-use UnitEnum;
 
 /**
  * Grilles tarifaires (A-04) : par catégorie et saison, communes ou propres à une
@@ -35,21 +35,21 @@ use UnitEnum;
  */
 class RatePlanResource extends Resource
 {
+    protected static ?string $cluster = SettingsCluster::class;
+
+    protected static ?string $navigationLabel = 'Grilles tarifaires';
+
+    protected static ?int $navigationSort = 4;
+
+    protected static ?string $slug = 'grilles-tarifaires';
+
     protected static ?string $model = RatePlan::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCurrencyDollar;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Paramétrage';
-
-    protected static ?int $navigationSort = 5;
-
     protected static ?string $modelLabel = 'grille tarifaire';
 
     protected static ?string $pluralModelLabel = 'grilles tarifaires';
-
-    protected static ?string $navigationLabel = 'Grilles tarifaires';
-
-    protected static ?string $slug = 'parametrage/grilles';
 
     protected static bool $isGloballySearchable = false;
 

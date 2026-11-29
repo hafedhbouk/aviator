@@ -37,9 +37,9 @@ class DailyMovements extends Page
 
     protected static ?int $navigationSort = -1;
 
-    protected static ?string $navigationLabel = 'Départs et retours du jour';
+    protected static ?string $navigationLabel = 'Aujourd’hui';
 
-    protected static ?string $title = 'Départs et retours du jour';
+    protected static ?string $title = 'Aujourd’hui';
 
     protected static ?string $slug = 'comptoir/jour';
 

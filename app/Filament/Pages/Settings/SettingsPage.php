@@ -18,7 +18,6 @@ use Filament\Schemas\Components\Form;
 use Filament\Schemas\Schema;
 use Illuminate\Validation\ValidationException;
 use Spatie\LaravelSettings\Settings;
-use UnitEnum;
 
 /**
  * Page de réglages d'un groupe spatie/laravel-settings, réservée au super admin. La
@@ -28,8 +27,6 @@ use UnitEnum;
  */
 abstract class SettingsPage extends Page
 {
-    protected static string|UnitEnum|null $navigationGroup = 'Réglages';
-
     /**
      * @var array<string, mixed>|null
      */
