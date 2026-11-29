@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use App\Domain\Billing\ElectronicInvoicing\DisabledProvider;
+use App\Domain\Billing\ElectronicInvoicing\ElectronicInvoicingProvider;
 use App\Models\User;
 use App\Policies\ActivityPolicy;
 use App\Support\Audit\RecordAuthenticationEvents;
@@ -12,6 +14,7 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
+use InvalidArgumentException;
 use Spatie\Activitylog\Models\Activity;
 
 class AppServiceProvider extends ServiceProvider
@@ -25,6 +28,12 @@ class AppServiceProvider extends ServiceProvider
             BlindIndex::class,
             fn (): BlindIndex => new BlindIndex((string) config('aviator.blind_index_key'))
         );
+
+        // Facturation électronique (E13) : fournisseur désactivé tant qu'aucun connecteur n'est livré.
+        $this->app->bind(ElectronicInvoicingProvider::class, fn (): ElectronicInvoicingProvider => match (config('aviator.electronic_invoicing.provider')) {
+            DisabledProvider::KEY => new DisabledProvider,
+            default => throw new InvalidArgumentException('Fournisseur de facturation électronique inconnu : seul « disabled » existe (E13).'),
+        });
     }
 
     /**

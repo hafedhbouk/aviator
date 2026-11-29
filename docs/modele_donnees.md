@@ -327,6 +327,25 @@ Ils remplacent la table `taxes` prévue en phase 1. Statuts de validation (réf�
 | `export_periods` | `month` DATE **U** (1er du mois), `status` (`open`, `exported`, `closed`), `closed_at` DATETIME N, `closed_by` FK N | RG-12 |
 | `export_files` | `export_period_id` FK, `kind` VARCHAR(32), `format` (`xlsx`, `csv`), `path` (privé), `sha256` CHAR(64), `generated_by` FK, `generated_at` DATETIME | |
 
+### Réalisé en phase 6 (écarts à la conception ci-dessus)
+
+| Table ou colonne | Lot | Contenu |
+| --- | --- | --- |
+| `sequence_series`, `sequence_series_changes` | L1 | Série nommée (`invoice`, `credit_note`, `deposit_receipt`), modèle `{PREFIX}`, `{YEAR}`, `{SEQUENCE}`, longueur, remise à zéro, référence de la confirmation qui ouvre un verrou (D27) ; journal des changements de format. Compteurs dans `sequences` (clé `series:<code>`) |
+| `invoices` | L2, L6, L7, L12 | Type (`invoice`, `supplementary`, `credit_note`), `status` et `payment_status` (D56), série, clé du compteur, `fiscal_year`, `credited_invoice_id` et `credit_reason` (avoir), `customer_snapshot` et `issuer_snapshot` (D59), timbre et exonération manuelle (règle, motif, fichier, SHA-256), PDF émis (chemin, SHA-256), annulation, `paid_amount` et `settled_amount` (cumuls tenus sous verrou), suivi électronique (`electronic_*`, E13). `currency` TND seule (D26) |
+| `invoice_lines` | L2, L3 | `source_type`, `source_id`, `source_key` (élément du contrat ou ligne de la facture d'origine pour un avoir), `tax_code_id` choisi (D54) |
+| `invoice_line_justifications` | L4 | Justificatif d'une ligne : dossier de dommage complet ou pièce jointe privée (SHA-256), nature (D55) |
+| `invoice_taxes` | L4 | Une taxe par code avec la copie figée de sa règle (`rule_snapshot`), TVA de chaque taux répartie entre ses codes |
+| `credit_note_settlements` | L6 | Remboursement (mode, référence, caisse) ou imputation d'un avoir sur une facture du même client (E19) |
+| `payments` | L7, L8 | Colonnes prévues, plus `bank_name` (E17), `currency`, `allocated_amount` (cumul sous verrou) ; mode système « retenue sur caution » (inactif) |
+| `payment_reminders`, `cash_sessions` | L8, L9 | Conformes ; `cash_sessions.opened_by` ajouté |
+| `deposits`, `deposit_movements` | L10 | `customer_id`, montant prévu et motif d'écart (D58), mode, banque, caisse, reçu `CAU-` et clé du compteur, `refunded_amount` et `retained_amount` (cumuls sous verrou) ; mouvement : encaissement de la retenue, mode, caisse, justificatif (SHA-256) |
+| `electronic_invoice_submissions` | L12 | Structure seulement (E13) : fournisseur, statut, référence, fichiers, rejet |
+| `customers.trade_register` | L2 | RNE du client entreprise (D59) |
+| Réglage `billing.long_rental_period_days` | L3 | 30 jours (Q50) |
+
+Les plafonds (reste dû, part non imputée, reste d'un avoir ou d'une caution) se contrôlent sur les cumuls de la ligne verrouillée : sous REPEATABLE READ, la somme des lignes filles lue dans l'instantané de la transaction peut ignorer celles qu'un processus concurrent vient de valider.
+
 ---
 
 ## 7. CRM, approbations, notifications et statistiques (phases 5 à 9)

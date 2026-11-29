@@ -2,9 +2,11 @@
 
 namespace App\Filament\Resources\Contracts\Schemas;
 
+use App\Domain\Billing\InvoiceBalance;
 use App\Domain\Rental\Actions\ManageDamageFile;
 use App\Enums\ApprovalStatus;
 use App\Enums\ContractStatus;
+use App\Enums\InvoiceStatus;
 use App\Filament\Resources\Reservations\ReservationResource;
 use App\Models\Contract;
 use App\Models\ContractAmendment;
@@ -12,7 +14,9 @@ use App\Models\ContractCharge;
 use App\Models\ContractExtension;
 use App\Models\DamageFile;
 use App\Models\DamageFileDocument;
+use App\Models\Deposit;
 use App\Models\Driver;
+use App\Models\Invoice;
 use App\Support\Money\Money;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Components\Section;
@@ -137,6 +141,29 @@ class ContractInfolist
                     TextEntry::make('discount_amount')->label('Remise')->formatStateUsing($money),
                     TextEntry::make('total_amount')->label('Total HT')->formatStateUsing($money),
                 ]),
+                // Phase 6 : étapes 5 à 8 du retour (P4) : facture, encaissement, caution, clôture.
+                Section::make('Facturation et caution')->columnSpanFull()->columns(2)
+                    ->visible(fn (Contract $record): bool => $record->status !== ContractStatus::Cancelled)
+                    ->schema([
+                        TextEntry::make('invoices_list')->label('Factures et avoirs')->listWithLineBreaks()->bulleted()->placeholder('Aucune facture')
+                            ->state(fn (Contract $record): array => Invoice::query()->where('contract_id', $record->id)->orderBy('id')->get()
+                                ->map(fn (Invoice $invoice): string => ($invoice->number ?? 'Brouillon').' — '.$invoice->type->label().' — '.$invoice->status->label()
+                                    .($invoice->status === InvoiceStatus::Draft ? '' : ' — '.$invoice->total_due_amount->format()
+                                        .(InvoiceBalance::canReceive($invoice) ? ', reste dû '.InvoiceBalance::remaining($invoice)->format() : '')))->all()),
+                        TextEntry::make('deposit_summary')->label('Caution')->listWithLineBreaks()
+                            ->state(function (Contract $record): array {
+                                $deposit = Deposit::query()->where('contract_id', $record->id)->first();
+
+                                if ($deposit === null) {
+                                    return [$record->deposit_expected_amount?->isPositive() ? 'Prévue '.$record->deposit_expected_amount->format().', non reçue' : 'Aucune caution prévue'];
+                                }
+
+                                return [
+                                    "{$deposit->receipt_number} : reçue {$deposit->amount_received->format()} — {$deposit->status()->label()}",
+                                    "Restitué {$deposit->refunded_amount->format()}, retenu {$deposit->retained_amount->format()}, reste {$deposit->remaining()->format()}",
+                                ];
+                            }),
+                    ]),
             ]);
     }
 }

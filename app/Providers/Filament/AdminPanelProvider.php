@@ -6,6 +6,7 @@ use App\Filament\Auth\EditProfile;
 use App\Filament\Auth\Login;
 use App\Filament\Auth\ResetPassword;
 use App\Filament\Pages\SwitchAgency;
+use App\Http\Controllers\BillingDocumentController;
 use App\Http\Controllers\ContractDocumentController;
 use App\Http\Controllers\DamageFileDocumentController;
 use App\Http\Controllers\InspectionFileController;
@@ -126,6 +127,23 @@ class AdminPanelProvider extends PanelProvider
                 Route::get('documents/conditions-generales', [ContractDocumentController::class, 'terms'])
                     ->middleware(EnsurePrivilegedTwoFactor::class)
                     ->name('documents.terms');
+                // Documents de facturation en PDF (E-10, F-03), après la policy du document.
+                Route::get('documents/factures/{invoice}', [BillingDocumentController::class, 'invoice'])
+                    ->whereNumber('invoice')
+                    ->middleware(EnsurePrivilegedTwoFactor::class)
+                    ->name('documents.invoice');
+                Route::get('documents/cautions/{deposit}', [BillingDocumentController::class, 'deposit'])
+                    ->whereNumber('deposit')
+                    ->middleware(EnsurePrivilegedTwoFactor::class)
+                    ->name('documents.deposit');
+                Route::get('documents/cautions/restitutions/{movement}', [BillingDocumentController::class, 'depositRefund'])
+                    ->whereNumber('movement')
+                    ->middleware(EnsurePrivilegedTwoFactor::class)
+                    ->name('documents.deposit-refund');
+                Route::get('documents/encaissements/{payment}', [BillingDocumentController::class, 'payment'])
+                    ->whereNumber('payment')
+                    ->middleware(EnsurePrivilegedTwoFactor::class)
+                    ->name('documents.payment');
             });
     }
 }
