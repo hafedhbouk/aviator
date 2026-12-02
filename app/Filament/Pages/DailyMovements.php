@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Filament\Pages;
 
 use App\Filament\Pages\Today\TodayBoard;
-use App\Filament\Resources\Payments\PaymentResource;
 use App\Filament\Resources\Reservations\ReservationResource;
 use App\Models\Contract;
 use App\Models\User;
@@ -63,7 +62,7 @@ class DailyMovements extends Page
     }
 
     /**
-     * « Encaisser » ouvre les encaissements en attendant l'écran de caisse (BO-Caisse, lot UI-4g) ;
+     * « Encaisser » ouvre la caisse du jour (BO-Caisse) ;
      * « Nouveau contrat » passe par une nouvelle réservation, puis le contrat (décision C15).
      *
      * @return list<Action>
@@ -72,8 +71,8 @@ class DailyMovements extends Page
     {
         return [
             Action::make('collect')->label('Encaisser')->color('gray')
-                ->url(fn (): string => PaymentResource::getUrl())
-                ->visible(fn (): bool => PaymentResource::canAccess()),
+                ->url(fn (): string => CashRegisterPage::getUrl())
+                ->visible(fn (): bool => CashRegisterPage::canAccess()),
             Action::make('newContract')->label('Nouveau contrat')->color('gray')
                 ->url(fn (): string => ReservationResource::getUrl('create'))
                 ->visible(fn (): bool => ReservationResource::canCreate()),

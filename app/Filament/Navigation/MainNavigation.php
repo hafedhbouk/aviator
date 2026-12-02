@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Filament\Navigation;
 
 use App\Filament\Clusters\SettingsCluster;
+use App\Filament\Pages\CashRegisterPage;
 use App\Filament\Pages\DailyMovements;
 use App\Filament\Pages\Dashboard;
 use App\Filament\Pages\Planning;
@@ -67,7 +68,9 @@ final class MainNavigation
             self::group('Finances', [
                 self::resource(InvoiceResource::class, $isAgency ? 'Factures' : 'Factures et avoirs', Heroicon::OutlinedDocumentCurrencyDollar, 'Factures')
                     ->activeWhen(fn (): bool => request()->routeIs(InvoiceResource::getNavigationItemActiveRoutePattern()) && ! self::unpaidFilterActive()),
-                self::resource(PaymentResource::class, 'Encaissements et caisse', Heroicon::OutlinedBanknotes, 'Caisse'),
+                // Une entrée pour la caisse du jour (BO-Caisse) ; la liste des encaissements y est liée (C23).
+                self::page(CashRegisterPage::class, 'Encaissements et caisse', Heroicon::OutlinedBanknotes, 'Caisse')
+                    ->activeWhen(fn (): bool => request()->routeIs(CashRegisterPage::getNavigationItemActiveRoutePattern(), PaymentResource::getNavigationItemActiveRoutePattern())),
                 NavigationItem::make(self::label($isAgency ? 'Impayés' : 'Impayés et relances', 'Impayés'))->key('unpaid')
                     ->icon(Heroicon::OutlinedExclamationTriangle)
                     ->url(fn (): string => InvoiceResource::getUrl('index', ['filters' => ['unpaid' => ['isActive' => true]]]))
@@ -116,9 +119,9 @@ final class MainNavigation
     /**
      * @param  class-string<Page>  $page
      */
-    private static function page(string $page, string $label, Heroicon $icon): NavigationItem
+    private static function page(string $page, string $label, Heroicon $icon, ?string $short = null): NavigationItem
     {
-        return NavigationItem::make($label)
+        return NavigationItem::make(self::label($label, $short))
             ->key($page)
             ->icon($icon)
             ->url(fn (): string => $page::getUrl())
