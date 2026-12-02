@@ -585,3 +585,22 @@ html.fi {
         @apply transition-none! animate-none!;
     }
 }
+
+/* Choix en cartes (x-av.radio-card, 02-composants) : Radio Filament marqué .av-radio-cards.
+   Carte cliquable de 44 px min., bordure lagon et fond row-selected quand cochée (1,5 px de la
+   maquette sans token : bordure de 1 px, C31). */
+.fi-fo-radio.av-radio-cards {
+    @apply grid gap-3 sm:grid-cols-3;
+}
+
+.fi-fo-radio.av-radio-cards .fi-fo-radio-label {
+    @apply flex min-h-11 cursor-pointer items-center gap-3 rounded-md border border-line-strong bg-surface px-4 py-2 text-body text-ink;
+}
+
+.fi-fo-radio.av-radio-cards .fi-fo-radio-label:has(input:checked) {
+    @apply border-lagon bg-row-selected;
+}
+
+.fi-fo-radio.av-radio-cards .fi-fo-radio-label:has(input:focus-visible) {
+    @apply outline-2 outline-offset-2 outline-lagon;
+}
