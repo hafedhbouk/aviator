@@ -10,6 +10,7 @@ use App\Domain\Availability\Planning\PlanningQuery;
 use App\Filament\Resources\Reservations\ReservationResource;
 use App\Models\User;
 use App\Models\Vehicle;
+use App\Support\Ui\DesignTokens;
 use Carbon\CarbonImmutable;
 use Guava\Calendar\Enums\CalendarViewType;
 use Guava\Calendar\Filament\CalendarWidget;
@@ -53,12 +54,19 @@ class PlanningCalendar extends CalendarWidget
 
     public ?int $categoryId = null;
 
-    private const array COLORS = [
-        'reservation' => '#0284c7',
-        'contract' => '#059669',
-        'maintenance' => '#d97706',
-        'unavailability' => '#6b7280',
-        'occupied' => '#94a3b8',
+    /**
+     * Légende de BO-Planning (docs/ui/04-tableaux-graphiques §3) : glyphe (affiché par le thème
+     * devant le libellé), classe CSS (tokens) et token du fond, repris par les hachures du délai de
+     * préparation.
+     *
+     * @var array<string, array{0: string, 1: string, 2: string}>
+     */
+    private const array STYLES = [
+        'reservation' => ['◆', 'av-plan-reservation', 'lagon-50'],
+        'contract' => ['▶', 'av-plan-contract', 'marine'],
+        'maintenance' => ['▲', 'av-plan-maintenance', 'warning-50'],
+        'unavailability' => ['■', 'av-plan-unavailability', 'danger-50'],
+        'occupied' => ['○', 'av-plan-occupied', 'neutral-50'],
     ];
 
     /**
@@ -68,9 +76,10 @@ class PlanningCalendar extends CalendarWidget
     {
         return [
             'headerToolbar' => ['start' => 'prev,next today', 'center' => 'title', 'end' => 'resourceTimelineWeek,resourceTimelineMonth'],
-            'buttonText' => ['today' => 'Aujourd\'hui', 'resourceTimelineWeek' => 'Semaine', 'resourceTimelineMonth' => 'Mois'],
+            'buttonText' => ['today' => 'Aujourd\'hui', 'resourceTimelineWeek' => '14 jours', 'resourceTimelineMonth' => 'Mois'],
             'views' => [
-                'resourceTimelineWeek' => ['slotDuration' => '06:00', 'slotWidth' => 36, 'slotLabelFormat' => ['hour' => '2-digit', 'hour12' => false]],
+                // Frise de 14 jours, une colonne par jour (BO-Planning) ; la vue garde son nom (D35).
+                'resourceTimelineWeek' => ['duration' => ['days' => 14], 'slotDuration' => '24:00', 'slotWidth' => 56, 'slotLabelFormat' => ['weekday' => 'short', 'day' => 'numeric']],
                 'resourceTimelineMonth' => ['slotDuration' => ['days' => 1], 'slotWidth' => 40, 'slotLabelFormat' => ['weekday' => 'narrow', 'day' => 'numeric']],
             ],
             // Contournement 3 : EventCalendar 5 convertit sinon les heures au fuseau du
@@ -129,7 +138,8 @@ class PlanningCalendar extends CalendarWidget
      */
     private function toEvent(PlanningEntry $entry): CalendarEvent
     {
-        $color = self::COLORS[$entry->detailed ? $entry->type->value : 'occupied'];
+        [, $class, $token] = self::STYLES[$entry->detailed ? $entry->type->value : 'occupied'];
+        $color = DesignTokens::color($token);
         $end = $entry->bufferEndsAt ?? $entry->endsAt;
 
         $event = CalendarEvent::make()
@@ -138,9 +148,8 @@ class PlanningCalendar extends CalendarWidget
             ->start($entry->startsAt)
             ->end($end)
             ->resourceId('vehicle-'.$entry->vehicleId)
-            ->backgroundColor($color)
             // Contournement 2 : un bloc sans lien n'est jamais cliquable.
-            ->classNames(['planning-occupied' => $entry->url === null, 'planning-late' => $entry->late]);
+            ->classNames([$class => true, 'planning-occupied' => $entry->url === null, 'planning-late' => $entry->late]);
 
         if ($entry->bufferEndsAt !== null) {
             // Part pleine en centièmes de pour cent, calculée en entiers.
@@ -149,9 +158,10 @@ class PlanningCalendar extends CalendarWidget
             $percent = sprintf('%d.%02d', intdiv($solid, 100), $solid % 100);
 
             $event->styles(['background' => sprintf(
-                'linear-gradient(to right, %1$s 0 %2$s%%, transparent %2$s%%), repeating-linear-gradient(135deg, %1$s 0 3px, transparent 3px 7px)',
+                'linear-gradient(to right, %1$s 0 %2$s%%, transparent %2$s%%), repeating-linear-gradient(135deg, %3$s 0 3px, transparent 3px 7px)',
                 $color,
                 $percent,
+                DesignTokens::color('line-strong'),
             )]);
         }
 

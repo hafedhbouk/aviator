@@ -465,6 +465,101 @@ html.fi {
     }
 }
 
+/* Planning (BO-Planning, 04-tableaux-graphiques §3) : blocs selon la légende, glyphe dans le libellé. */
+.av-plan-contract {
+    @apply border border-marine bg-marine text-white;
+}
+
+.av-plan-reservation {
+    @apply border border-lagon bg-lagon-50 text-lagon-700;
+}
+
+.av-plan-maintenance {
+    @apply border border-warning-200 bg-warning-50 text-warning-700;
+}
+
+.av-plan-unavailability {
+    @apply border border-danger-200 bg-danger-50 text-danger-700;
+}
+
+.av-plan-occupied {
+    @apply border border-line bg-neutral-50 text-neutral-700;
+}
+
+.av-plan-hatch {
+    @apply border border-line bg-[repeating-linear-gradient(135deg,var(--color-line-strong)_0_3px,transparent_3px_7px)];
+}
+
+.planning-late {
+    @apply border border-danger bg-danger text-white;
+}
+
+/* Glyphe de la légende devant le libellé du bloc : un statut n'est jamais porté par la couleur seule. */
+.ec-event {
+    &.av-plan-contract .ec-event-title::before {
+        content: '▶ ';
+    }
+
+    &.av-plan-reservation .ec-event-title::before {
+        content: '◆ ';
+    }
+
+    &.av-plan-maintenance .ec-event-title::before {
+        content: '▲ ';
+    }
+
+    &.av-plan-unavailability .ec-event-title::before {
+        content: '■ ';
+    }
+
+    &.av-plan-occupied .ec-event-title::before {
+        content: '○ ';
+    }
+
+    &.planning-late .ec-event-title::before {
+        content: '! ';
+    }
+}
+
+[data-calendar] {
+    & .ec-event {
+        @apply rounded-md text-caption font-semibold shadow-none;
+
+        & .ec-event-body,
+        & .ec-event-title,
+        & .ec-event-time {
+            @apply text-inherit;
+        }
+    }
+
+    & .ec-sidebar {
+        @apply w-60 min-w-60;
+    }
+
+    & .ec-sidebar .ec-row-head {
+        @apply truncate text-label;
+    }
+
+    & .ec-day.ec-today,
+    & .ec-today {
+        @apply bg-lagon-50;
+    }
+
+    & .ec-button {
+        @apply min-h-9 rounded-md border-line-strong bg-surface text-ink;
+
+        &.ec-active {
+            @apply bg-marine text-white;
+        }
+    }
+}
+
+@media (max-width: 767.98px) {
+    [data-calendar] .ec-sidebar {
+        @apply w-30 min-w-30;
+    }
+}
+
 /* Plein écran (état des lieux, signature : 03-navigation §1) : ni menu, ni rail, ni onglets. */
 .fi-body:has(.av-fullscreen) {
     & .fi-main-sidebar,
