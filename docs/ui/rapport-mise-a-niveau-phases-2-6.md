@@ -1,6 +1,6 @@
 # Rapport · Mise à niveau de l'interface des phases 2 à 6
 
-Branche `ui/mise-a-niveau-phases-2-6` (depuis `main`, `363600d`). État au 02/12/2026 : **rapport d'étape**. Les fondations, les coques, les listes et une partie des écrans sont livrés ; plusieurs écrans restent à refaire (§3). Ce document sera complété à la fin du lot.
+Branche `ui/mise-a-niveau-phases-2-6` (depuis `main`, `363600d`). État au 02/12/2026 (mis à jour après l'avoir) : **rapport d'étape**. Les fondations, les coques, les listes et une partie des écrans sont livrés ; plusieurs écrans restent à refaire (§3). Ce document sera complété à la fin du lot.
 
 Référence : `docs/ui/ecarts-phases-2-6.md` (état des lieux, contradictions C1 à C27, découpage). Décision budgétaire (Hafedh, 29/11/2026) : les 42 j restants vont sur un avenant, sur la marge du lot 1 (`docs/projet.md`).
 
@@ -30,9 +30,12 @@ Référence : `docs/ui/ecarts-phases-2-6.md` (état des lieux, contradictions C1
 | Cautions, encaissements, demandes (listes) | BO-Cautions | À ajuster | Statut en pastille ; « Retenue à approuver » dérivé. Reste : tuiles, pastilles |
 | État des lieux | BO-EDL-Tablette | Conforme avec écarts | Plein écran sans menu, sections numérotées, jauge `radiogroup` de 48 px, schéma, photos, signature, bouton final. Écarts : 9 niveaux de carburant (C16), signature du client seule (C17), tuiles photo par angle non faites |
 | Contrat (fiche) | BO-Contrat-Detail | À ajuster | Titre « Contrat … » et sous-titre avec statut ; actions fréquentes au premier niveau, autres dans « Plus d'actions ». Reste : cartes Véhicule, Conditions, État des lieux, Documents (`x-av.doc-link`), Historique |
+| Contrat en brouillon (étapes) | BO-Contrat-Wizard, R-Contrat-Mobile | Conforme avec écarts | Barre des 7 étapes sur la fiche du brouillon (faite ✓, en cours, à venir), lue dans l'état du contrat, avec l'action à faire ; « Étape n sur 7 » et barre segmentée sur smartphone ; absente après le départ. Écart (C15) : pas d'assistant pas à pas en pages successives ; les étapes renvoient aux actions existantes de la fiche, le parcours n'est pas modifié |
 | Fiche véhicule | BO-Vehicule-Fiche | Conforme avec écarts | Bandeau (image 4:3, modèle, statut, immatriculation, caractéristiques), synthèse en cartes « libellé → valeur » avec références B-0x, onglets Synthèse · Documents · Historique des statuts · Kilométrage, actions secondaires regroupées. Écarts : onglets Locations, Maintenance, Charges et rentabilité, Financement (phases 7 à 9 ou à relier) ; « + Photos » (C9) ; cartes Financement et Rentabilité |
+| Nouvelle réservation | BO-Resa-Creation | Conforme avec écarts | Page unique : sections numérotées (période et agences, véhicule, client, options) et « Estimation (C-06) » collante ; mêmes champs, mêmes règles qu'avant (assistant retiré). Écarts : tuiles de véhicules en liste déroulante filtrée par disponibilité ; récapitulatif TTC non affiché (taxes à la facture) |
 | Réservation (fiche) | BO-Resa-Detail | À ajuster | Titre « Réservation … », sous-titre avec statut ; une seule action principale « Convertir en contrat → », « Annuler la réservation » en danger-soft. Reste : cartes Véhicule, Période, Client, Estimation, Historique ; modale d'annulation à motifs (C13) |
-| Facture (fiche) | BO-Facture-Detail | À ajuster | Titre « Facture … », sous-titre avec statut unique ; « Créer un avoir » en secondaire. Reste : aperçu A4, colonne Règlement |
+| Facture (fiche) | BO-Facture-Detail | Conforme avec écarts | Bandeau `locked`, aperçu A4 réduit (émetteur et client figés, lignes, taxes par taux enregistrées, timbre, mentions ; rien n'est recalculé), colonne Règlement avec barre, Encaissements, Relances ; sections secondaires repliées. Écarts : « Envoyer par e-mail » absent (C20) ; actions du brouillon et de l'émission conservées (C21) |
+| Nouvel avoir | BO-Avoir | Conforme avec écarts | Nouvelle page depuis « Créer un avoir » : lignes avec « Totalité · montant », « Partiel » (saisie HT) ou « Non créditée », motif en 4 cartes qui pré-remplissent le texte (modifiable, 10 caractères au moins), aperçu collant, confirmation, toast avec le numéro AV-. Le domaine (`CreateCreditNote`) reçoit les montants par ligne et garde ses plafonds. Écarts : taxes et TTC crédités non affichés avant validation (calculés par le domaine aux taux figés, C22) ; ancienne fenêtre conservée (C32) ; droits (C33) |
 | Planning | BO-Planning | Conforme avec écarts | Blocs aux couleurs et glyphes de la légende, 14 jours, pastilles d'agence, légende, sous-titre ; guava/calendar 3.2.2 et contournements inchangés (D35). Écarts : encart « à affecter », clic sur un bloc en panneau latéral, vues mobiles Agenda et Véhicules, double ligne d'en-tête des jours |
 | Caisse du jour | BO-Caisse | Conforme avec écarts | Nouvelle page : statut, tuiles par mode, encaissements du jour, mouvements de cautions, clôture des espèces (montant attendu de CashRegister), jour précédent, agence au choix pour le siège ; entrée « Encaissements et caisse » (C23). Écarts : « + Encaissement » ouvre les factures à encaisser (l'encaissement se fait depuis la facture) ; choix rapides « Conforme / Avec écart » remplacés par la saisie du compté |
 | Restitution | BO-Restitution | Conforme avec écarts | Nouvelle page guidée : comparaison départ et retour, frais figés et total HT, caution, étapes ; accès par « Restitution → » sur le contrat restitué. Écarts : bouton unique « Générer la facture et clôturer » non reproduit (C19 : codes fiscaux à choisir par l'agent, D54) ; vue smartphone R-Restitution-Mobile non spécifique |
@@ -44,11 +47,10 @@ Référence : `docs/ui/ecarts-phases-2-6.md` (état des lieux, contradictions C1
 | --- | --- | --- |
 | Formulaire du véhicule (sections numérotées, sommaire), leasing | BO-Vehicule-Form, BO-Leasing | 2 j |
 | Planning : encart « à affecter », vues mobiles | BO-Planning, R-Planning-Mobile | 1,5 j |
-| Nouvelle réservation (page unique, estimation collante) et fiche de réservation | BO-Resa-Creation, BO-Resa-Detail | 4 j |
-| Assistant de contrat en 7 étapes (C15) | BO-Contrat-Wizard, R-Contrat-Mobile | 5 j |
-| Fiche de facture (aperçu A4, règlement), avoir (C22) | BO-Facture-Detail, BO-Avoir | 3,5 j |
+| Fiche de réservation : cartes, modale d'annulation à motifs (C13) | BO-Resa-Detail | 1,5 j |
+| Fiche du contrat : cartes Véhicule, Conditions, État des lieux, Documents, Historique | BO-Contrat-Detail | 1 j |
 | Vérification finale (clavier, axe, quatre parcours, captures), rapport final | — | 2,5 j |
-| **Total restant** | | **18 j** |
+| **Total restant** | | **8,5 j** |
 
 ## 4. Tests adaptés (affichage ou libellé seulement)
 
@@ -59,7 +61,7 @@ Référence : `docs/ui/ecarts-phases-2-6.md` (état des lieux, contradictions C1
 | `tests/Feature/Setup/SettingsPagesTest.php` | Notification « Modifications enregistrées et inscrites au journal d'audit. » | Libellé de la maquette ; journalisation déjà vérifiée par ce test |
 | `tests/Feature/Setup/CompanyProfileTest.php` | Même notification | Libellé de la maquette ; journalisation vérifiée par ce test |
 
-Aucun autre test existant n'a été modifié. Nouveaux tests : `tests/Feature/Ui/` (thème, navigation, composants, format et états, « Aujourd'hui », file d'approbations, listes).
+Aucun autre test existant n'a été modifié. Nouveaux tests : `tests/Feature/Ui/` (thème, navigation, composants, format et états, « Aujourd'hui », file d'approbations, listes, caution, caisse, restitution, étapes du contrat, avoir).
 
 ## 5. Contradictions et points à trancher
 
@@ -72,6 +74,8 @@ Les contradictions C1 à C27 de l'état des lieux restent ouvertes avec leur pro
 | C29 | Tranches d'ancienneté des impayés | Maquette : < 15 j, 15-30, 30-60, > 60 ; domaine (E-07) : à échoir, 0-30, 31-60, 61-90, > 90 | Tranches du domaine |
 | C30 | Statuts sans équivalent dans la maquette | Réservation « En attente », « Non présenté » ; contrat « Restitué », « Annulé » ; facture « Émise », « Avoir total », « Annulée » ; règlement « Non payée » ; approbation « Approuvée », « Refusée », « Annulée » | Glyphe et ton proposés, marqués `TODO(UI-C4)` dans les enums |
 | C31 | Tokens manquants | 11 px (titres de section, libellés du rail), 10 px (libellés des onglets) | 12 px (`text-caption`) |
+| C32 | Ancienne fenêtre d'avoir | La page BO-Avoir remplace la fenêtre « creditNote » de la fiche, mais un test de parcours (`BillingScreensTest`, avoir total) appelle cette fenêtre | Fenêtre conservée sous « Avoir rapide » ; « Créer un avoir » ouvre la page. Suppression à décider (le test serait alors réécrit sur la page) |
+| C33 | Avoir et utilisateur d'agence | La fiche UI réserve « Créer un avoir » à SA et AS ; la policy `InvoicePolicy::creditNote` l'ouvre à tout profil de l'agence de la facture | Policy inchangée : l'utilisateur d'agence voit l'action et la page pour son agence ; à trancher |
 
 ## 6. Écrans de la maquette non développés dans ce périmètre
 
@@ -91,8 +95,14 @@ Statistiques des tableaux de bord et « Activité de l'agence » (phase 9) ; car
 | Fiche de caution | 1,5 j |
 | Caisse du jour | 2 j |
 | Restitution | 1,5 j |
-| **Réalisé** | **25,25 j** |
-| Reste (§3) | 18 j |
-| **Projection** | **43,25 j** pour 48,75 j estimés |
+| Fiche de facture (aperçu A4, règlement) | 1,25 j |
+| Nouvelle réservation en page unique | 1,25 j |
+| Étapes du contrat en brouillon | 0,75 j |
+| Nouvel avoir | 1 j |
+| **Réalisé** | **29,5 j** |
+| Reste (§3) | 8,5 j |
+| **Projection** | **38 j** pour 48,75 j estimés |
+
+L'écart à la baisse vient surtout de l'assistant de contrat (5 j prévus) : remplacé par la barre d'étapes sur la fiche, sans refonte du parcours (C15). Un assistant en pages successives reste possible si vous le demandez (environ 4 j de plus).
 
 Hors de ce lot : correctifs de sécurité de Filament 5.12.4 (branche `fix/filament-5.12.1`, 0,25 j), fusionnés dans la branche UI ; 18 avis du 28/11/2026, dont un contournement d'autorisation des actions montées. Deux surcharges françaises devenues sans objet retirées.
