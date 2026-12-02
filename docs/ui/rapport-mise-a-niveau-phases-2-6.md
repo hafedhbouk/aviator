@@ -29,21 +29,26 @@ Référence : `docs/ui/ecarts-phases-2-6.md` (état des lieux, contradictions C1
 | Factures (liste) | BO-Factures | À ajuster | Statut unique (C4), pastilles de la maquette, « Journal de caisse ». Reste : tuiles, barre d'ancienneté (C29), colonnes Contrat, HT, TTC, Payé |
 | Cautions, encaissements, demandes (listes) | BO-Cautions | À ajuster | Statut en pastille ; « Retenue à approuver » dérivé. Reste : tuiles, pastilles |
 | État des lieux | BO-EDL-Tablette | Conforme avec écarts | Plein écran sans menu, sections numérotées, jauge `radiogroup` de 48 px, schéma, photos, signature, bouton final. Écarts : 9 niveaux de carburant (C16), signature du client seule (C17), tuiles photo par angle non faites |
-| Contrat (fiche) | BO-Contrat-Detail | À ajuster | Actions fréquentes au premier niveau, autres dans « Plus d'actions ». Reste : cartes Véhicule, Conditions, État des lieux, Documents (`x-av.doc-link`), Historique |
+| Contrat (fiche) | BO-Contrat-Detail | À ajuster | Titre « Contrat … » et sous-titre avec statut ; actions fréquentes au premier niveau, autres dans « Plus d'actions ». Reste : cartes Véhicule, Conditions, État des lieux, Documents (`x-av.doc-link`), Historique |
+| Fiche véhicule | BO-Vehicule-Fiche | Conforme avec écarts | Bandeau (image 4:3, modèle, statut, immatriculation, caractéristiques), synthèse en cartes « libellé → valeur » avec références B-0x, onglets Synthèse · Documents · Historique des statuts · Kilométrage, actions secondaires regroupées. Écarts : onglets Locations, Maintenance, Charges et rentabilité, Financement (phases 7 à 9 ou à relier) ; « + Photos » (C9) ; cartes Financement et Rentabilité |
+| Réservation (fiche) | BO-Resa-Detail | À ajuster | Titre « Réservation … », sous-titre avec statut ; une seule action principale « Convertir en contrat → », « Annuler la réservation » en danger-soft. Reste : cartes Véhicule, Période, Client, Estimation, Historique ; modale d'annulation à motifs (C13) |
+| Facture (fiche) | BO-Facture-Detail | À ajuster | Titre « Facture … », sous-titre avec statut unique ; « Créer un avoir » en secondaire. Reste : aperçu A4, colonne Règlement |
+| Planning | BO-Planning | Conforme avec écarts | Blocs aux couleurs et glyphes de la légende, 14 jours, pastilles d'agence, légende, sous-titre ; guava/calendar 3.2.2 et contournements inchangés (D35). Écarts : encart « à affecter », clic sur un bloc en panneau latéral, vues mobiles Agenda et Véhicules, double ligne d'en-tête des jours |
+| Caution (fiche) | BO-Caution-Detail | Conforme avec écarts | Nouvelle fiche : montants et barre empilée, retenue en attente avec décision du super admin, état « en attente » pour l'agence, restitution, mouvements. Écarts : vignettes des justificatifs (consultables depuis la demande d'approbation) ; non vérifiée visuellement faute de caution dans la base de développement (4 tests) |
 
 ## 3. Écrans restant à faire dans ce lot
 
 | Écran | Maquette | Charge estimée |
 | --- | --- | --- |
-| Fiche véhicule (onglets, bandeau), formulaire (sections numérotées, sommaire), leasing | BO-Vehicule-Fiche, -Mobile, BO-Vehicule-Form, BO-Leasing | 3,5 j |
-| Planning (frise 14 jours, légende, encart à affecter, vues mobiles) | BO-Planning, R-Planning-Mobile | 3 j |
+| Formulaire du véhicule (sections numérotées, sommaire), leasing | BO-Vehicule-Form, BO-Leasing | 2 j |
+| Planning : encart « à affecter », vues mobiles | BO-Planning, R-Planning-Mobile | 1,5 j |
 | Nouvelle réservation (page unique, estimation collante) et fiche de réservation | BO-Resa-Creation, BO-Resa-Detail | 4 j |
 | Assistant de contrat en 7 étapes (C15) | BO-Contrat-Wizard, R-Contrat-Mobile | 5 j |
 | Restitution (comparaison, frais, caution, bouton unique, C19) | BO-Restitution, R-Restitution-Mobile | 3 j |
 | Fiche de facture (aperçu A4, règlement), avoir (C22) | BO-Facture-Detail, BO-Avoir | 3,5 j |
-| Caisse du jour, fiche de caution | BO-Caisse, BO-Caution-Detail | 4 j |
+| Caisse du jour | BO-Caisse | 2,5 j |
 | Vérification finale (clavier, axe, quatre parcours, captures), rapport final | — | 2,5 j |
-| **Total restant** | | **28,5 j** |
+| **Total restant** | | **23,5 j** |
 
 ## 4. Tests adaptés (affichage ou libellé seulement)
 
@@ -81,6 +86,11 @@ Statistiques des tableaux de bord et « Activité de l'agence » (phase 9) ; car
 | UI-4c Aujourd'hui, tableaux de bord, approbations | 3,5 j |
 | Listes (UI-4d à UI-4g) | 2,5 j |
 | État des lieux, fiche du contrat (en-tête) | 1,5 j |
-| **Réalisé** | **16,75 j** |
-| Reste (§3) | 28,5 j |
+| Fiche véhicule, en-têtes des fiches | 2 j |
+| Planning | 1,5 j |
+| Fiche de caution | 1,5 j |
+| **Réalisé** | **21,75 j** |
+| Reste (§3) | 23,5 j |
 | **Projection** | **45,25 j** pour 48,75 j estimés |
+
+Hors de ce lot : correctifs de sécurité de Filament 5.12.4 (branche `fix/filament-5.12.1`, 0,25 j), fusionnés dans la branche UI ; 18 avis du 28/11/2026, dont un contournement d'autorisation des actions montées. Deux surcharges françaises devenues sans objet retirées.
