@@ -271,6 +271,11 @@ class ViewContract extends ViewRecord
                 }),
         ];
 
+        // Suite du retour (BO-Restitution) : frais figés, caution, facture complémentaire, clôture.
+        array_unshift($actions, Action::make('restitution')->label('Restitution →')->color('primary')
+            ->visible(fn (Contract $record): bool => $record->status === ContractStatus::Returned)
+            ->url(fn (Contract $record): string => ContractResource::getUrl('return', ['record' => $record])));
+
         return self::arrange($actions);
     }
 
@@ -283,7 +288,7 @@ class ViewContract extends ViewRecord
      */
     private static function arrange(array $actions): array
     {
-        $primary = ['departureInspection', 'returnInspection', 'extend', 'receiveDeposit', 'invoice', 'close'];
+        $primary = ['restitution', 'departureInspection', 'returnInspection', 'extend', 'receiveDeposit', 'invoice', 'close'];
         $top = [];
         $more = [];
 

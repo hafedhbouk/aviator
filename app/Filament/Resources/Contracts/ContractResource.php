@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Contracts;
 use App\Filament\Concerns\FrenchTitles;
 use App\Filament\Resources\Contracts\Pages\InspectContract;
 use App\Filament\Resources\Contracts\Pages\ListContracts;
+use App\Filament\Resources\Contracts\Pages\ReturnContract;
 use App\Filament\Resources\Contracts\Pages\ViewContract;
 use App\Filament\Resources\Contracts\Schemas\ContractInfolist;
 use App\Filament\Resources\Contracts\Tables\ContractsTable;
@@ -63,6 +64,7 @@ class ContractResource extends Resource
             'index' => ListContracts::route('/'),
             'view' => ViewContract::route('/{record}'),
             'inspect' => InspectContract::route('/{record}/etat-des-lieux/{type}'),
+            'return' => ReturnContract::route('/{record}/restitution'),
         ];
     }
 }
