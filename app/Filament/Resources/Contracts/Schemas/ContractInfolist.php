@@ -20,6 +20,7 @@ use App\Models\Invoice;
 use App\Support\Money\Money;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\View;
 use Filament\Schemas\Schema;
 
 /**
@@ -38,6 +39,8 @@ class ContractInfolist
 
         return $schema
             ->components([
+                View::make('filament.contracts.progress')->columnSpanFull()
+                    ->visible(fn (Contract $record): bool => $record->status === ContractStatus::Draft),
                 Section::make('Contrat')->columnSpanFull()->columns(4)->schema([
                     TextEntry::make('number')->label('Numéro'),
                     TextEntry::make('status')->label('Statut')->badge()
