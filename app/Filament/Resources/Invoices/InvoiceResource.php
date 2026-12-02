@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Invoices;
 
 use App\Filament\Concerns\FrenchTitles;
+use App\Filament\Resources\Invoices\Pages\CreditInvoice;
 use App\Filament\Resources\Invoices\Pages\ListInvoices;
 use App\Filament\Resources\Invoices\Pages\ViewInvoice;
 use App\Filament\Resources\Invoices\Schemas\InvoiceInfolist;
@@ -65,6 +66,7 @@ class InvoiceResource extends Resource
         return [
             'index' => ListInvoices::route('/'),
             'view' => ViewInvoice::route('/{record}'),
+            'credit' => CreditInvoice::route('/{record}/avoir'),
         ];
     }
 }

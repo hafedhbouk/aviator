@@ -210,7 +210,11 @@ class ViewInvoice extends ViewRecord
                 ->action(function (array $data): void {
                     $this->refreshRecord(BillingScreens::perform(fn (User $actor) => app(CancelInvoice::class)->handle($this->invoice(), (string) $data['reason'], $actor), 'Facture annulée.'));
                 }),
-            Action::make('creditNote')->label('Créer un avoir')->icon(Heroicon::OutlinedReceiptRefund)->color('gray')
+            Action::make('creditNotePage')->label('Créer un avoir')->icon(Heroicon::OutlinedReceiptRefund)->color('gray')
+                ->visible(fn (): bool => $this->invoice()->status === InvoiceStatus::Issued && ! $isNote() && $can('creditNote'))
+                ->url(fn (): string => InvoiceResource::getUrl('credit', ['record' => $this->invoice()])),
+            // Fenêtre précédente, conservée (parcours testé) : suppression à décider (C32).
+            Action::make('creditNote')->label('Avoir rapide')->icon(Heroicon::OutlinedReceiptRefund)->color('gray')
                 ->visible(fn (): bool => $this->invoice()->status === InvoiceStatus::Issued && ! $isNote() && $can('creditNote'))
                 ->schema(fn (): array => [
                     Radio::make('scope')->label('Avoir')->required()->live()->default('total')
