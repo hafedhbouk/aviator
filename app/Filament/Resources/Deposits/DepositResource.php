@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Deposits;
 use App\Filament\Concerns\FrenchTitles;
 use App\Filament\Resources\Contracts\ContractResource;
 use App\Filament\Resources\Deposits\Pages\ListDeposits;
+use App\Filament\Resources\Deposits\Pages\ViewDeposit;
 use App\Filament\Tables\StatusColumn;
 use App\Models\Agency;
 use App\Models\Deposit;
@@ -99,6 +100,7 @@ class DepositResource extends Resource
     {
         return [
             'index' => ListDeposits::route('/'),
+            'view' => ViewDeposit::route('/{record}'),
         ];
     }
 }
