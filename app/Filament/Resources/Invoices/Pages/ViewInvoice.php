@@ -19,6 +19,7 @@ use App\Enums\InvoiceType;
 use App\Enums\JustificationKind;
 use App\Enums\ReminderChannel;
 use App\Filament\Billing\BillingScreens;
+use App\Filament\Concerns\DocumentHeading;
 use App\Filament\Forms\AmountField;
 use App\Filament\Resources\Invoices\InvoiceResource;
 use App\Models\DamageFile;
@@ -31,6 +32,8 @@ use App\Models\TaxCode;
 use App\Models\User;
 use App\Support\Files\PrivateFiles;
 use App\Support\Money\Money;
+use App\Support\Ui\Format;
+use App\Support\Ui\StatusPresenter;
 use Closure;
 use Filament\Actions\Action;
 use Filament\Forms\Components\DateTimePicker;
@@ -43,6 +46,7 @@ use Filament\Forms\Components\Toggle;
 use Filament\Resources\Pages\ViewRecord;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Support\Icons\Heroicon;
+use Illuminate\Contracts\Support\Htmlable;
 
 /**
  * Fiche d'une facture et ses actions selon le statut et les droits (RG-13, D54, D56) :
@@ -53,7 +57,28 @@ use Filament\Support\Icons\Heroicon;
  */
 class ViewInvoice extends ViewRecord
 {
+    use DocumentHeading;
+
     protected static string $resource = InvoiceResource::class;
+
+    public function getTitle(): string|Htmlable
+    {
+        $invoice = $this->invoice();
+
+        return $invoice->type->label().' '.($invoice->number ?? '(brouillon)');
+    }
+
+    public function getSubheading(): string|Htmlable|null
+    {
+        $invoice = $this->invoice();
+
+        return self::headingLine(StatusPresenter::invoice($invoice), [
+            $invoice->customer->displayName(),
+            $invoice->contract === null ? null : 'contrat '.$invoice->contract->number,
+            'agence de '.($invoice->agency->name ?? '—'),
+            $invoice->validated_at === null ? null : 'validée le '.Format::dateTime($invoice->validated_at),
+        ]);
+    }
 
     protected function getHeaderActions(): array
     {
@@ -185,7 +210,7 @@ class ViewInvoice extends ViewRecord
                 ->action(function (array $data): void {
                     $this->refreshRecord(BillingScreens::perform(fn (User $actor) => app(CancelInvoice::class)->handle($this->invoice(), (string) $data['reason'], $actor), 'Facture annulée.'));
                 }),
-            Action::make('creditNote')->label('Avoir')->icon(Heroicon::OutlinedReceiptRefund)->color('warning')
+            Action::make('creditNote')->label('Créer un avoir')->icon(Heroicon::OutlinedReceiptRefund)->color('gray')
                 ->visible(fn (): bool => $this->invoice()->status === InvoiceStatus::Issued && ! $isNote() && $can('creditNote'))
                 ->schema(fn (): array => [
                     Radio::make('scope')->label('Avoir')->required()->live()->default('total')

@@ -149,6 +149,28 @@ input.fi-input,
     @apply min-h-12 hover:bg-bg;
 }
 
+/* Fiches en lecture (infolists) : lignes « libellé → valeur » des cartes des maquettes
+   (libellé muted à gauche, valeur à droite en 600, filet line-soft entre les lignes). */
+.fi-in-entry.fi-in-entry-has-inline-label {
+    @apply grid-cols-2 items-baseline gap-x-4 border-b border-line-soft py-2;
+
+    & .fi-in-entry-content-col {
+        @apply col-span-1;
+    }
+
+    & .fi-in-entry-label {
+        @apply text-body font-normal text-muted;
+    }
+
+    & .fi-in-entry-content {
+        @apply text-end font-semibold text-ink tabular;
+    }
+}
+
+.fi-section-content:has(> .fi-sc > .fi-in-entry-has-inline-label) > .fi-sc {
+    @apply gap-y-0;
+}
+
 /* Pastilles Filament restantes : forme pilule des statuts. */
 .fi-badge {
     @apply rounded-pill;

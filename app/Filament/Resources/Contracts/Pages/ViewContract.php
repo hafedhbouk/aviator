@@ -14,6 +14,7 @@ use App\Domain\Rental\Exceptions\ContractException;
 use App\Enums\ContractStatus;
 use App\Enums\DamageDocumentKind;
 use App\Enums\InspectionType;
+use App\Filament\Concerns\DocumentHeading;
 use App\Filament\Forms\AmountField;
 use App\Filament\Resources\Contracts\ContractBillingActions;
 use App\Filament\Resources\Contracts\ContractResource;
@@ -24,6 +25,8 @@ use App\Models\Driver;
 use App\Models\InspectionDamage;
 use App\Models\User;
 use App\Support\Files\PrivateFiles;
+use App\Support\Ui\Format;
+use App\Support\Ui\StatusPresenter;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
 use Filament\Forms\Components\DatePicker;
@@ -39,6 +42,7 @@ use Filament\Resources\Pages\ViewRecord;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Support\Icons\Heroicon;
+use Illuminate\Contracts\Support\Htmlable;
 use InvalidArgumentException;
 
 /**
@@ -48,7 +52,27 @@ use InvalidArgumentException;
  */
 class ViewContract extends ViewRecord
 {
+    use DocumentHeading;
+
     protected static string $resource = ContractResource::class;
+
+    public function getTitle(): string|Htmlable
+    {
+        return 'Contrat '.$this->getRecord()->getAttribute('number');
+    }
+
+    public function getSubheading(): string|Htmlable|null
+    {
+        /** @var Contract $contract */
+        $contract = $this->getRecord();
+
+        return self::headingLine(StatusPresenter::contract($contract), [
+            $contract->customer->displayName(),
+            $contract->vehicle->label(),
+            'départ le '.Format::dateTime($contract->starts_at),
+            'retour prévu le '.Format::dateTime($contract->ends_at),
+        ]);
+    }
 
     protected function getHeaderActions(): array
     {

@@ -9,6 +9,7 @@ use App\Domain\Billing\Payments\RecordPayment;
 use App\Domain\Rental\Actions\OpenContract;
 use App\Enums\ReservationStatus;
 use App\Filament\Billing\BillingScreens;
+use App\Filament\Concerns\DocumentHeading;
 use App\Filament\Forms\AmountField;
 use App\Filament\Resources\Contracts\ContractResource;
 use App\Filament\Resources\Reservations\ReservationResource;
@@ -18,6 +19,7 @@ use App\Models\Payment;
 use App\Models\PaymentMethod;
 use App\Models\Reservation;
 use App\Models\User;
+use App\Support\Ui\Format;
 use Filament\Actions\Action;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\Select;
@@ -26,6 +28,7 @@ use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ViewRecord;
 use Filament\Support\Icons\Heroicon;
+use Illuminate\Contracts\Support\Htmlable;
 
 /**
  * Fiche d'une réservation et ses actions, selon le statut et les droits (RG-13) :
@@ -34,7 +37,26 @@ use Filament\Support\Icons\Heroicon;
  */
 class ViewReservation extends ViewRecord
 {
+    use DocumentHeading;
+
     protected static string $resource = ReservationResource::class;
+
+    public function getTitle(): string|Htmlable
+    {
+        return 'Réservation '.$this->getRecord()->getAttribute('number');
+    }
+
+    public function getSubheading(): string|Htmlable|null
+    {
+        /** @var Reservation $reservation */
+        $reservation = $this->getRecord();
+
+        return self::headingLine($reservation->status, [
+            $reservation->customer->displayName(),
+            $reservation->vehicle?->label() ?? ($reservation->category->name ?? '—').' · véhicule à affecter',
+            'départ le '.Format::dateTime($reservation->starts_at),
+        ]);
+    }
 
     protected function getHeaderActions(): array
     {
@@ -43,7 +65,7 @@ class ViewReservation extends ViewRecord
         $confirmed = fn (Reservation $record): bool => $record->status === ReservationStatus::Confirmed
             && (auth()->user()?->can('update', $record) ?? false);
 
-        return [
+        $actions = [
             // Acompte à la réservation (C-10, D37, Q40) : encaissement rattaché, sans document fiscal.
             Action::make('deposit')
                 ->label('Acompte')
@@ -164,6 +186,18 @@ class ViewReservation extends ViewRecord
                     'Non-présentation enregistrée.',
                 )),
         ];
+
+        // Présentation de BO-Resa-Detail : une seule action principale (le contrat), l'annulation
+        // en danger-soft, le reste en secondaire. Logique et visibilité inchangées.
+        foreach ($actions as $action) {
+            match ($action->getName()) {
+                'openContract' => $action->label('Convertir en contrat →')->color('primary'),
+                'cancel' => $action->label('Annuler la réservation')->color('danger')->outlined(),
+                default => $action->color('gray'),
+            };
+        }
+
+        return $actions;
     }
 
     /**

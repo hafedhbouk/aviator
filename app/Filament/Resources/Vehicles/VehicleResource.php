@@ -11,6 +11,7 @@ use App\Filament\Resources\Vehicles\RelationManagers\DocumentsRelationManager;
 use App\Filament\Resources\Vehicles\RelationManagers\MileageLogsRelationManager;
 use App\Filament\Resources\Vehicles\RelationManagers\StatusLogsRelationManager;
 use App\Filament\Resources\Vehicles\Schemas\VehicleForm;
+use App\Filament\Resources\Vehicles\Schemas\VehicleInfolist;
 use App\Filament\Resources\Vehicles\Tables\VehiclesTable;
 use App\Models\Vehicle;
 use BackedEnum;
@@ -51,6 +52,11 @@ class VehicleResource extends Resource
     public static function form(Schema $schema): Schema
     {
         return VehicleForm::configure($schema);
+    }
+
+    public static function infolist(Schema $schema): Schema
+    {
+        return VehicleInfolist::configure($schema);
     }
 
     public static function table(Table $table): Table
