@@ -1,6 +1,6 @@
 # Rapport · Mise à niveau de l'interface des phases 2 à 6
 
-Branche `ui/mise-a-niveau-phases-2-6` (depuis `main`, `363600d`). État au 29/11/2026 : **rapport d'étape**. Les fondations, les coques, les listes et une partie des écrans sont livrés ; plusieurs écrans restent à refaire (§3). Ce document sera complété à la fin du lot.
+Branche `ui/mise-a-niveau-phases-2-6` (depuis `main`, `363600d`). État au 02/12/2026 : **rapport d'étape**. Les fondations, les coques, les listes et une partie des écrans sont livrés ; plusieurs écrans restent à refaire (§3). Ce document sera complété à la fin du lot.
 
 Référence : `docs/ui/ecarts-phases-2-6.md` (état des lieux, contradictions C1 à C27, découpage). Décision budgétaire (Hafedh, 29/11/2026) : les 42 j restants vont sur un avenant, sur la marge du lot 1 (`docs/projet.md`).
 
@@ -34,6 +34,8 @@ Référence : `docs/ui/ecarts-phases-2-6.md` (état des lieux, contradictions C1
 | Réservation (fiche) | BO-Resa-Detail | À ajuster | Titre « Réservation … », sous-titre avec statut ; une seule action principale « Convertir en contrat → », « Annuler la réservation » en danger-soft. Reste : cartes Véhicule, Période, Client, Estimation, Historique ; modale d'annulation à motifs (C13) |
 | Facture (fiche) | BO-Facture-Detail | À ajuster | Titre « Facture … », sous-titre avec statut unique ; « Créer un avoir » en secondaire. Reste : aperçu A4, colonne Règlement |
 | Planning | BO-Planning | Conforme avec écarts | Blocs aux couleurs et glyphes de la légende, 14 jours, pastilles d'agence, légende, sous-titre ; guava/calendar 3.2.2 et contournements inchangés (D35). Écarts : encart « à affecter », clic sur un bloc en panneau latéral, vues mobiles Agenda et Véhicules, double ligne d'en-tête des jours |
+| Caisse du jour | BO-Caisse | Conforme avec écarts | Nouvelle page : statut, tuiles par mode, encaissements du jour, mouvements de cautions, clôture des espèces (montant attendu de CashRegister), jour précédent, agence au choix pour le siège ; entrée « Encaissements et caisse » (C23). Écarts : « + Encaissement » ouvre les factures à encaisser (l'encaissement se fait depuis la facture) ; choix rapides « Conforme / Avec écart » remplacés par la saisie du compté |
+| Restitution | BO-Restitution | Conforme avec écarts | Nouvelle page guidée : comparaison départ et retour, frais figés et total HT, caution, étapes ; accès par « Restitution → » sur le contrat restitué. Écarts : bouton unique « Générer la facture et clôturer » non reproduit (C19 : codes fiscaux à choisir par l'agent, D54) ; vue smartphone R-Restitution-Mobile non spécifique |
 | Caution (fiche) | BO-Caution-Detail | Conforme avec écarts | Nouvelle fiche : montants et barre empilée, retenue en attente avec décision du super admin, état « en attente » pour l'agence, restitution, mouvements. Écarts : vignettes des justificatifs (consultables depuis la demande d'approbation) ; non vérifiée visuellement faute de caution dans la base de développement (4 tests) |
 
 ## 3. Écrans restant à faire dans ce lot
@@ -44,11 +46,9 @@ Référence : `docs/ui/ecarts-phases-2-6.md` (état des lieux, contradictions C1
 | Planning : encart « à affecter », vues mobiles | BO-Planning, R-Planning-Mobile | 1,5 j |
 | Nouvelle réservation (page unique, estimation collante) et fiche de réservation | BO-Resa-Creation, BO-Resa-Detail | 4 j |
 | Assistant de contrat en 7 étapes (C15) | BO-Contrat-Wizard, R-Contrat-Mobile | 5 j |
-| Restitution (comparaison, frais, caution, bouton unique, C19) | BO-Restitution, R-Restitution-Mobile | 3 j |
 | Fiche de facture (aperçu A4, règlement), avoir (C22) | BO-Facture-Detail, BO-Avoir | 3,5 j |
-| Caisse du jour | BO-Caisse | 2,5 j |
 | Vérification finale (clavier, axe, quatre parcours, captures), rapport final | — | 2,5 j |
-| **Total restant** | | **23,5 j** |
+| **Total restant** | | **18 j** |
 
 ## 4. Tests adaptés (affichage ou libellé seulement)
 
@@ -89,8 +89,10 @@ Statistiques des tableaux de bord et « Activité de l'agence » (phase 9) ; car
 | Fiche véhicule, en-têtes des fiches | 2 j |
 | Planning | 1,5 j |
 | Fiche de caution | 1,5 j |
-| **Réalisé** | **21,75 j** |
-| Reste (§3) | 23,5 j |
-| **Projection** | **45,25 j** pour 48,75 j estimés |
+| Caisse du jour | 2 j |
+| Restitution | 1,5 j |
+| **Réalisé** | **25,25 j** |
+| Reste (§3) | 18 j |
+| **Projection** | **43,25 j** pour 48,75 j estimés |
 
 Hors de ce lot : correctifs de sécurité de Filament 5.12.4 (branche `fix/filament-5.12.1`, 0,25 j), fusionnés dans la branche UI ; 18 avis du 28/11/2026, dont un contournement d'autorisation des actions montées. Deux surcharges françaises devenues sans objet retirées.
