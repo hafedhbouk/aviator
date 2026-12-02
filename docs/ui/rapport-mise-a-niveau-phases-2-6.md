@@ -24,6 +24,7 @@ Référence : `docs/ui/ecarts-phases-2-6.md` (état des lieux, contradictions C1
 | Tableau de bord SA | BO-Dashboard-SA | Partiel | File d'approbations (refus motivé, approbation par le domaine, toast), « Retards et échéances ». Tuiles et graphiques : phase 9 (C5) |
 | Tableau de bord AS | BO-Dashboard-Admin | Partiel | « Loyers de leasing du mois », « Impayés à relancer », « Retards et échéances » ; carte des exports : phase 8 |
 | Véhicules (liste) | BO-Parc-Liste | Conforme avec écarts | Pastilles à compteurs, vignette, statut, échéances d'assurance et de visite ; colonnes réduites sur tablette et smartphone. Écarts : colonne Financement, filtres Financement et Échéances, « Exporter » (C7) |
+| Formulaire du véhicule | BO-Vehicule-Form | Conforme avec écarts | « Ajouter un véhicule » avec consigne, sommaire collant, sections numérotées avec références B-0x, ordre et libellés de la maquette, kilométrage en « km », mode de financement en cartes, « Enregistrer le véhicule », toast « Véhicule enregistré » ; mêmes champs et mêmes règles (SaveVehicle). Écarts : C34 |
 | Réservations (liste) | BO-Resa-Liste | À ajuster | Pastilles, vignette ou catégorie, période sur deux lignes, statut. Reste : tuiles, précision sous le statut, badge de recommandation, cartes du smartphone |
 | Contrats (liste) | BO-Contrat-Liste | Conforme avec écarts | Pastilles dont « Retour en retard », action de ligne, ligne en retard en `row-late` |
 | Factures (liste) | BO-Factures | À ajuster | Statut unique (C4), pastilles de la maquette, « Journal de caisse ». Reste : tuiles, barre d'ancienneté (C29), colonnes Contrat, HT, TTC, Payé |
@@ -45,12 +46,12 @@ Référence : `docs/ui/ecarts-phases-2-6.md` (état des lieux, contradictions C1
 
 | Écran | Maquette | Charge estimée |
 | --- | --- | --- |
-| Formulaire du véhicule (sections numérotées, sommaire), leasing | BO-Vehicule-Form, BO-Leasing | 2 j |
+| Leasing et financements (liste et fiche) | BO-Leasing | 1 j |
 | Planning : encart « à affecter », vues mobiles | BO-Planning, R-Planning-Mobile | 1,5 j |
 | Fiche de réservation : cartes, modale d'annulation à motifs (C13) | BO-Resa-Detail | 1,5 j |
 | Fiche du contrat : cartes Véhicule, Conditions, État des lieux, Documents, Historique | BO-Contrat-Detail | 1 j |
 | Vérification finale (clavier, axe, quatre parcours, captures), rapport final | — | 2,5 j |
-| **Total restant** | | **8,5 j** |
+| **Total restant** | | **7,5 j** |
 
 ## 4. Tests adaptés (affichage ou libellé seulement)
 
@@ -61,7 +62,7 @@ Référence : `docs/ui/ecarts-phases-2-6.md` (état des lieux, contradictions C1
 | `tests/Feature/Setup/SettingsPagesTest.php` | Notification « Modifications enregistrées et inscrites au journal d'audit. » | Libellé de la maquette ; journalisation déjà vérifiée par ce test |
 | `tests/Feature/Setup/CompanyProfileTest.php` | Même notification | Libellé de la maquette ; journalisation vérifiée par ce test |
 
-Aucun autre test existant n'a été modifié. Nouveaux tests : `tests/Feature/Ui/` (thème, navigation, composants, format et états, « Aujourd'hui », file d'approbations, listes, caution, caisse, restitution, étapes du contrat, avoir).
+Aucun autre test existant n'a été modifié. Nouveaux tests : `tests/Feature/Ui/` (thème, navigation, composants, format et états, « Aujourd'hui », file d'approbations, listes, caution, caisse, restitution, étapes du contrat, avoir, formulaire du véhicule).
 
 ## 5. Contradictions et points à trancher
 
@@ -75,6 +76,7 @@ Les contradictions C1 à C27 de l'état des lieux restent ouvertes avec leur pro
 | C30 | Statuts sans équivalent dans la maquette | Réservation « En attente », « Non présenté » ; contrat « Restitué », « Annulé » ; facture « Émise », « Avoir total », « Annulée » ; règlement « Non payée » ; approbation « Approuvée », « Refusée », « Annulée » | Glyphe et ton proposés, marqués `TODO(UI-C4)` dans les enums |
 | C31 | Tokens manquants | 11 px (titres de section, libellés du rail), 10 px (libellés des onglets) | 12 px (`text-caption`) |
 | C32 | Ancienne fenêtre d'avoir | La page BO-Avoir remplace la fenêtre « creditNote » de la fiche, mais un test de parcours (`BillingScreensTest`, avoir total) appelle cette fenêtre | Fenêtre conservée sous « Avoir rapide » ; « Créer un avoir » ouvre la page. Suppression à décider (le test serait alors réécrit sur la page) |
+| C34 | Formulaire du véhicule complet | La maquette saisit en une fois le leasing ou le crédit (société, loyers, valeur résiduelle), l'assurance, la visite technique et les documents ; l'application les saisit à part (Leasing et financements, onglet Documents de la fiche), avec leurs propres règles (B-05, B-12) | Sections 1 à 3 seulement ; les sections 4 et 5 et les champs du financement demanderaient d'enchaîner plusieurs actions du domaine à l'enregistrement : à décider. Sommaire sans états ✓ et ! (erreurs signalées sur les champs) |
 | C33 | Avoir et utilisateur d'agence | La fiche UI réserve « Créer un avoir » à SA et AS ; la policy `InvoicePolicy::creditNote` l'ouvre à tout profil de l'agence de la facture | Policy inchangée : l'utilisateur d'agence voit l'action et la page pour son agence ; à trancher |
 
 ## 6. Écrans de la maquette non développés dans ce périmètre
@@ -99,9 +101,10 @@ Statistiques des tableaux de bord et « Activité de l'agence » (phase 9) ; car
 | Nouvelle réservation en page unique | 1,25 j |
 | Étapes du contrat en brouillon | 0,75 j |
 | Nouvel avoir | 1 j |
-| **Réalisé** | **29,5 j** |
-| Reste (§3) | 8,5 j |
-| **Projection** | **38 j** pour 48,75 j estimés |
+| Formulaire du véhicule | 0,75 j |
+| **Réalisé** | **30,25 j** |
+| Reste (§3) | 7,5 j |
+| **Projection** | **37,75 j** pour 48,75 j estimés |
 
 L'écart à la baisse vient surtout de l'assistant de contrat (5 j prévus) : remplacé par la barre d'étapes sur la fiche, sans refonte du parcours (C15). Un assistant en pages successives reste possible si vous le demandez (environ 4 j de plus).
 
