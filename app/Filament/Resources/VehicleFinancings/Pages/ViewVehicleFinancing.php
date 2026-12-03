@@ -8,6 +8,7 @@ use App\Domain\Fleet\Financing\Actions\SettleFinancing;
 use App\Enums\FinancingOutcome;
 use App\Enums\FinancingType;
 use App\Filament\Resources\VehicleFinancings\VehicleFinancingResource;
+use App\Filament\Resources\Vehicles\VehicleResource;
 use App\Models\User;
 use App\Models\VehicleFinancing;
 use Carbon\CarbonImmutable;
@@ -19,19 +20,44 @@ use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ViewRecord;
 use Filament\Support\Exceptions\Halt;
 use Filament\Support\Icons\Heroicon;
+use Illuminate\Contracts\Support\Htmlable;
+use Illuminate\Support\HtmlString;
 
 class ViewVehicleFinancing extends ViewRecord
 {
     protected static string $resource = VehicleFinancingResource::class;
 
+    public function getTitle(): string|Htmlable
+    {
+        /** @var VehicleFinancing $financing */
+        $financing = $this->getRecord();
+
+        return ($financing->type === FinancingType::Leasing ? 'Contrat de leasing ' : 'Crédit bancaire ').$financing->reference;
+    }
+
+    public function getSubheading(): string|Htmlable|null
+    {
+        /** @var VehicleFinancing $financing */
+        $financing = $this->getRecord();
+        $financing->loadMissing(['vehicle.agency', 'supplier']);
+        $vehicle = $financing->vehicle;
+
+        return new HtmlString(collect([
+            e($financing->supplier->name ?? ''),
+            '<a class="text-lagon-700 underline" href="'.e(VehicleResource::getUrl('view', ['record' => $vehicle])).'">'.e($vehicle->label()).'</a>',
+            $vehicle->agency === null ? null : e('Agence de '.$vehicle->agency->name),
+        ])->filter()->implode(' · '));
+    }
+
     protected function getHeaderActions(): array
     {
         return [
-            EditAction::make()->visible(fn (VehicleFinancing $record): bool => $record->isOpen()),
+            EditAction::make()->color('gray')->visible(fn (VehicleFinancing $record): bool => $record->isOpen()),
             Action::make('settle')
                 ->label('Clôturer')
-                ->icon(Heroicon::OutlinedFlag)
+                ->icon(Heroicon::OutlinedFlag)->color('gray')
                 ->visible(fn (VehicleFinancing $record): bool => $record->isOpen())
+                ->fillForm(fn (array $arguments): array => ['outcome' => $arguments['outcome'] ?? null, 'on' => now()->toDateString()])
                 ->schema(fn (VehicleFinancing $record): array => [
                     Select::make('outcome')->label('Issue')->required()
                         ->options(collect($record->type === FinancingType::Leasing
