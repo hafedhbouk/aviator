@@ -35,7 +35,7 @@ Référence : `docs/ui/ecarts-phases-2-6.md` (état des lieux, contradictions C1
 | Contrat en brouillon (étapes) | BO-Contrat-Wizard, R-Contrat-Mobile | Conforme avec écarts | Barre des 7 étapes sur la fiche du brouillon (faite ✓, en cours, à venir), lue dans l'état du contrat, avec l'action à faire ; « Étape n sur 7 » et barre segmentée sur smartphone ; absente après le départ. Écart (C15) : pas d'assistant pas à pas en pages successives ; les étapes renvoient aux actions existantes de la fiche, le parcours n'est pas modifié |
 | Fiche véhicule | BO-Vehicule-Fiche | Conforme avec écarts | Bandeau (image 4:3, modèle, statut, immatriculation, caractéristiques), synthèse en cartes « libellé → valeur » avec références B-0x, onglets Synthèse · Documents · Historique des statuts · Kilométrage, actions secondaires regroupées. Écarts : onglets Locations, Maintenance, Charges et rentabilité, Financement (phases 7 à 9 ou à relier) ; « + Photos » (C9) ; cartes Financement et Rentabilité |
 | Nouvelle réservation | BO-Resa-Creation | Conforme avec écarts | Page unique : sections numérotées (période et agences, véhicule, client, options) et « Estimation (C-06) » collante ; mêmes champs, mêmes règles qu'avant (assistant retiré). Écarts : tuiles de véhicules en liste déroulante filtrée par disponibilité ; récapitulatif TTC non affiché (taxes à la facture) |
-| Réservation (fiche) | BO-Resa-Detail | À ajuster | Titre « Réservation … », sous-titre avec statut ; une seule action principale « Convertir en contrat → », « Annuler la réservation » en danger-soft. Reste : cartes Véhicule, Période, Client, Estimation, Historique ; modale d'annulation à motifs (C13) |
+| Réservation (fiche) | BO-Resa-Detail | Conforme avec écarts | Titre et sous-titre avec statut ; au premier niveau « Annuler la réservation », « Modifier les dates », « Confirmer », « Convertir en contrat → », le reste dans « Plus d'actions ». Bandeaux d'état (brouillon et expiration, annulée avec motif, approbations) ; cartes Véhicule (illustration, caractéristiques, documents valides au départ par DepartureGuard), Période et agences, Client (initiales, type, nombre de locations), Estimation (devis figé, C-06), Historique (journal d'audit, J-05). Annulation (C13) : conséquence, « tracée et ne peut pas être défaite », motifs en cartes qui pré-remplissent le texte, « Garder la réservation ». Écarts : badge du véhicule = son statut courant (la maquette montre « Réservé ») ; badge de recommandation, permis, conducteur additionnel, acompte versé et caution prévue non affichés (phase 7 ou données absentes de la réservation) ; « Ouvrir la fiche client » absent (fiche client en phase 7) ; bouton d'annulation actif sans motif choisi (le texte reste obligatoire) |
 | Facture (fiche) | BO-Facture-Detail | Conforme avec écarts | Bandeau `locked`, aperçu A4 réduit (émetteur et client figés, lignes, taxes par taux enregistrées, timbre, mentions ; rien n'est recalculé), colonne Règlement avec barre, Encaissements, Relances ; sections secondaires repliées. Écarts : « Envoyer par e-mail » absent (C20) ; actions du brouillon et de l'émission conservées (C21) |
 | Nouvel avoir | BO-Avoir | Conforme avec écarts | Nouvelle page depuis « Créer un avoir » : lignes avec « Totalité · montant », « Partiel » (saisie HT) ou « Non créditée », motif en 4 cartes qui pré-remplissent le texte (modifiable, 10 caractères au moins), aperçu collant, confirmation, toast avec le numéro AV-. Le domaine (`CreateCreditNote`) reçoit les montants par ligne et garde ses plafonds. Écarts : taxes et TTC crédités non affichés avant validation (calculés par le domaine aux taux figés, C22) ; ancienne fenêtre conservée (C32) ; droits (C33) |
 | Planning | BO-Planning | Conforme avec écarts | Blocs aux couleurs et glyphes de la légende, 14 jours, pastilles d'agence, légende, sous-titre ; guava/calendar 3.2.2 et contournements inchangés (D35). Encart « ◆ n réservations par catégorie à affecter » (client, catégorie, départ, agence, délai en `warning` ou « départ dépassé » en `danger`) avec « Affecter un véhicule » : action existante AssignVehicle, véhicules proposés par le service de disponibilité, le premier présélectionné ; la frise se recharge. Smartphone (R-Planning-Mobile) : vues Agenda (7 jours, mouvements du jour lus comme « Aujourd'hui », barre de couleur selon le statut) et Véhicules (7 cases par véhicule, glyphes, projection Q38), consultation seule. Écarts : clic sur un bloc en panneau latéral ; double ligne d'en-tête des jours ; points d'activité sous les jours de l'agenda non affichés (7 lectures de plus par page) ; bouton « Affecter le <véhicule> » remplacé par une fenêtre avec le véhicule présélectionné |
@@ -47,10 +47,9 @@ Référence : `docs/ui/ecarts-phases-2-6.md` (état des lieux, contradictions C1
 
 | Écran | Maquette | Charge estimée |
 | --- | --- | --- |
-| Fiche de réservation : cartes, modale d'annulation à motifs (C13) | BO-Resa-Detail | 1,5 j |
 | Fiche du contrat : cartes Véhicule, Conditions, État des lieux, Documents, Historique | BO-Contrat-Detail | 1 j |
 | Vérification finale (clavier, axe, quatre parcours, captures), rapport final | — | 2,5 j |
-| **Total restant** | | **5 j** |
+| **Total restant** | | **3,5 j** |
 
 ## 4. Tests adaptés (affichage ou libellé seulement)
 
@@ -61,7 +60,7 @@ Référence : `docs/ui/ecarts-phases-2-6.md` (état des lieux, contradictions C1
 | `tests/Feature/Setup/SettingsPagesTest.php` | Notification « Modifications enregistrées et inscrites au journal d'audit. » | Libellé de la maquette ; journalisation déjà vérifiée par ce test |
 | `tests/Feature/Setup/CompanyProfileTest.php` | Même notification | Libellé de la maquette ; journalisation vérifiée par ce test |
 
-Aucun autre test existant n'a été modifié. Nouveaux tests : `tests/Feature/Ui/` (thème, navigation, composants, format et états, « Aujourd'hui », file d'approbations, listes, caution, caisse, restitution, étapes du contrat, avoir, formulaire du véhicule, leasing, planning).
+Aucun autre test existant n'a été modifié. Nouveaux tests : `tests/Feature/Ui/` (thème, navigation, composants, format et états, « Aujourd'hui », file d'approbations, listes, caution, caisse, restitution, étapes du contrat, avoir, formulaire du véhicule, leasing, planning, réservation).
 
 ## 5. Contradictions et points à trancher
 
@@ -104,9 +103,10 @@ Statistiques des tableaux de bord et « Activité de l'agence » (phase 9) ; car
 | Formulaire du véhicule | 0,75 j |
 | Leasing et financements (fiche) | 1 j |
 | Planning : encart « à affecter », vues smartphone | 1,25 j |
-| **Réalisé** | **32,5 j** |
-| Reste (§3) | 5 j |
-| **Projection** | **37,5 j** pour 48,75 j estimés |
+| Fiche de réservation et annulation | 1,25 j |
+| **Réalisé** | **33,75 j** |
+| Reste (§3) | 3,5 j |
+| **Projection** | **37,25 j** pour 48,75 j estimés |
 
 L'écart à la baisse vient surtout de l'assistant de contrat (5 j prévus) : remplacé par la barre d'étapes sur la fiche, sans refonte du parcours (C15). Un assistant en pages successives reste possible si vous le demandez (environ 4 j de plus).
 
