@@ -61,7 +61,8 @@ class PlanningCalendar extends CalendarWidget
      *
      * @var array<string, array{0: string, 1: string, 2: string}>
      */
-    private const array STYLES = [
+    /** Glyphe, classe et token de fond par type de bloc (repris par les vues mobiles du planning). */
+    public const array STYLES = [
         'reservation' => ['◆', 'av-plan-reservation', 'lagon-50'],
         'contract' => ['▶', 'av-plan-contract', 'marine'],
         'maintenance' => ['▲', 'av-plan-maintenance', 'warning-50'],

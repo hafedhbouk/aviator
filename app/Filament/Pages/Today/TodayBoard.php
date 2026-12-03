@@ -51,11 +51,15 @@ final class TodayBoard
     /** @var array<int, bool> contrats en brouillon avec une remise en attente d'approbation */
     private array $pendingDiscounts = [];
 
-    public function __construct(private readonly User $user)
+    /**
+     * @param  CarbonImmutable|null  $day  jour affiché (agenda du planning) ; aujourd'hui par défaut
+     */
+    public function __construct(private readonly User $user, ?CarbonImmutable $day = null)
     {
         $this->now = CarbonImmutable::now((string) config('app.timezone'));
-        $this->start = $this->now->startOfDay()->utc();
-        $this->end = $this->now->endOfDay()->utc();
+        $shown = $day?->timezone((string) config('app.timezone')) ?? $this->now;
+        $this->start = $shown->startOfDay()->utc();
+        $this->end = $shown->endOfDay()->utc();
         $this->agencyId = app(CurrentAgency::class)->id($user);
     }
 
