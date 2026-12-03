@@ -87,6 +87,23 @@ h2.fi-section-header-heading {
     @apply outline-2 outline-offset-2 outline-lagon;
 }
 
+/* Filament retire le contour des liens du menu, des sous-menus et des onglets (outline-none, qui
+   met aussi --tw-outline-style à none) : l'anneau est rétabli en trait plein (contrôle clavier, lot UI-5). */
+.fi-sidebar-item-btn:focus-visible,
+.fi-tabs-item:focus-visible,
+.fi-dropdown-list-item:focus-visible {
+    @apply outline-2 outline-solid outline-offset-2 outline-lagon;
+}
+
+/* Textes secondaires de Filament (fil d'Ariane, descriptions et valeurs vides) : muted, 4,5:1
+   au moins sur surface, bg et fonds de ligne (05-accessibilite §1 ; subtle est réservé aux exemples). */
+.fi-breadcrumbs-item-label,
+.fi-ta-text-description,
+.fi-ta-placeholder,
+.fi-in-placeholder {
+    @apply text-muted;
+}
+
 /* Chiffres tabulaires des montants et numéros affichés par Filament. */
 .fi-ta-text-item.av-tabular,
 .av-tabular {

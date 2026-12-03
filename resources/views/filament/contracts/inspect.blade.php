@@ -17,7 +17,7 @@
     ];
     $fuelLabels = ['Vide', '1/8', '1/4', '3/8', '1/2', '5/8', '3/4', '7/8', 'Plein'];
     $fuelSpoken = ['vide', '1 huitième', '2 huitièmes', '3 huitièmes', '4 huitièmes', '5 huitièmes', '6 huitièmes', '7 huitièmes', 'plein'];
-    $field = 'min-h-12 w-full rounded-md border border-line-strong bg-surface px-3 text-input text-ink placeholder:text-subtle focus:border-lagon focus:outline-2 focus:outline-lagon disabled:bg-bg';
+    $field = 'min-h-12 w-full rounded-md border border-line-strong bg-surface px-3 text-input text-ink placeholder:text-subtle focus-within:border-lagon focus-within:outline-2 focus-within:outline-solid focus-within:outline-lagon disabled:bg-bg';
     $error = 'text-caption font-semibold text-danger-700';
     $image = \App\Support\Ui\VehicleIllustration::for($contract->vehicle);
 @endphp
@@ -195,7 +195,7 @@
 
         <x-av.card title="3. Photos" x-data="window.aviatorInspection.photoField($wire)">
             @if ($editable)
-                <label class="inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-md border border-dashed border-dropzone-line bg-dropzone-bg px-5 font-semibold text-lagon-700">
+                <label class="inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-md border border-dashed border-dropzone-line bg-dropzone-bg px-5 font-semibold text-lagon-700 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-lagon">
                     <input type="file" accept="image/*" capture="environment" multiple class="sr-only" @change="pick($event)">
                     <span x-text="busy ? 'Envoi en cours…' : 'Prendre une photo'"></span>
                 </label>

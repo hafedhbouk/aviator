@@ -77,7 +77,7 @@ class PlanningCalendar extends CalendarWidget
     {
         return [
             'headerToolbar' => ['start' => 'prev,next today', 'center' => 'title', 'end' => 'resourceTimelineWeek,resourceTimelineMonth'],
-            'buttonText' => ['today' => 'Aujourd\'hui', 'resourceTimelineWeek' => '14 jours', 'resourceTimelineMonth' => 'Mois'],
+            'buttonText' => ['prev' => 'Période précédente', 'next' => 'Période suivante', 'today' => 'Aujourd\'hui', 'resourceTimelineWeek' => '14 jours', 'resourceTimelineMonth' => 'Mois'],
             'views' => [
                 // Frise de 14 jours, une colonne par jour (BO-Planning) ; la vue garde son nom (D35).
                 'resourceTimelineWeek' => ['duration' => ['days' => 14], 'slotDuration' => '24:00', 'slotWidth' => 56, 'slotLabelFormat' => ['weekday' => 'short', 'day' => 'numeric']],

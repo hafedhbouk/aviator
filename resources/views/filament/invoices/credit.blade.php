@@ -89,14 +89,16 @@
         </x-av.card>
 
         <x-av.card title="Aperçu de l'avoir" class="xl:sticky xl:top-20" flush>
-            <dl class="flex flex-col gap-2 px-5 py-4 text-body tabular">
+            <dl class="flex flex-col gap-2 px-5 pt-4 text-body tabular">
                 <div class="flex justify-between gap-3"><dt class="text-ink-700">Numéro</dt><dd class="font-semibold text-ink">attribué à la validation</dd></div>
                 <div class="flex justify-between gap-3"><dt class="text-ink-700">Facture d'origine</dt><dd class="text-end font-semibold text-ink">{{ $invoice->number }} · {{ \App\Support\Ui\Format::money($invoice->total_due_amount) }} TTC</dd></div>
                 <div class="flex justify-between gap-3 border-t border-line pt-2"><dt class="text-title-3 font-bold text-ink">Total HT crédité</dt>
                     <dd class="text-title-3 font-bold text-ink">{{ $total === null ? '—' : \App\Support\Ui\Format::money($total->negated()) }}</dd></div>
+            </dl>
+            <div class="flex flex-col gap-2 px-5 pt-2 pb-4">
                 <p class="text-caption text-muted">Taxes et total TTC : calculés à la validation, aux taux figés de la facture d'origine.</p>
                 <p class="text-caption text-muted">Un avoir ne peut pas dépasser le montant facturé. La facture {{ $invoice->number }} n'est pas modifiée.</p>
-            </dl>
+            </div>
             <div class="flex flex-col gap-2 px-5 pb-5">
                 {{ $this->validateAction }}
                 @if ($blocker !== null)
