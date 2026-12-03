@@ -1,6 +1,6 @@
 # Rapport · Mise à niveau de l'interface des phases 2 à 6
 
-Branche `ui/mise-a-niveau-phases-2-6` (depuis `main`, `363600d`). État au 02/12/2026 (mis à jour après l'avoir) : **rapport d'étape**. Les fondations, les coques, les listes et une partie des écrans sont livrés ; plusieurs écrans restent à refaire (§3). Ce document sera complété à la fin du lot.
+Branche `ui/mise-a-niveau-phases-2-6` (depuis `main`, `363600d`). État au 03/12/2026 : **rapport final** du lot. Tous les écrans prévus sont traités (§2) et la vérification finale est faite (§1 bis) ; les écarts avec la maquette sont notés sans être tranchés (§2, §5).
 
 Référence : `docs/ui/ecarts-phases-2-6.md` (état des lieux, contradictions C1 à C27, découpage). Décision budgétaire (Hafedh, 29/11/2026) : les 42 j restants vont sur un avenant, sur la marge du lot 1 (`docs/projet.md`).
 
@@ -8,7 +8,43 @@ Référence : `docs/ui/ecarts-phases-2-6.md` (état des lieux, contradictions C1
 
 - `composer check` (Pint, Larastan, Pest sur MariaDB, `composer audit`, `npm run build`) exécuté avant chaque commit ; dernier résultat cité dans le compte rendu de chaque lot.
 - Rendu comparé aux captures à 1 440 px, 1 024 ou 768 px et 390 px avec des comptes de recette visuelle **locaux** (`qa.ui.*@aviator.test`, base de développement uniquement, autorisés par Hafedh).
-- **Non encore fait** : contrôle automatique axe, navigation complète au clavier écran par écran, quatre parcours manuels de la vérification finale (lot UI-5).
+- Dernier `composer check` (03/12/2026, après les dernières corrections) : Pint sans erreur, Larastan 0 erreur, Pest 1 317 tests (1 315 passés, 2 ignorés, 5 470 assertions), aucune faille signalée par `composer audit`, `npm run build` réussi.
+
+## 1 bis. Vérification finale (lot UI-5)
+
+### Accessibilité automatique (axe-core 4.10.3)
+
+- 27 écrans à 1 440 px avec le compte d'administration, 10 écrans à 390 px avec le compte du super admin.
+- Défauts relevés puis corrigés (commit `a211dab`) :
+  - anneau de focus invisible sur le menu, les onglets et les listes déroulantes de Filament ;
+  - contrastes insuffisants sur le fil d'Ariane, les descriptions et les valeurs vides ;
+  - boutons sans nom du planning ;
+  - zone de défilement de l'historique des statuts inaccessible au clavier ;
+  - liste de définitions mal formée dans la fenêtre d'avoir.
+- Restent, hors de notre code : les rôles ARIA internes de guava/calendar (`aria-required-children`, `aria-required-parent`) sur le planning. Bibliothèque conservée (D35).
+
+### Clavier
+
+- Anneau de focus vérifié sur le menu, les onglets, les menus d'actions, les champs de l'état des lieux (y compris date et heure) et le choix de photo.
+- Une fenêtre d'action testée au clavier : ouverture par Entrée, focus piégé (aucune sortie sur 20 tabulations), fermeture par Échap, focus rendu au bouton d'origine.
+- La navigation n'a pas été parcourue au clavier écran par écran. Seuls ces éléments ont été vérifiés.
+
+### Quatre parcours manuels (base de développement, comptes `qa.ui.*`)
+
+| Parcours | Déroulé | Résultat |
+| --- | --- | --- |
+| 1. Réservation au comptoir puis départ sur tablette | RES-2026-00112, puis contrat CTR-2026-00003 : conducteur, ouverture de caisse, caution CAU-2026-00001 (700 DT), état des lieux de départ à 1 024 px (kilométrage, carburant, signature), départ. Second passage d'un seul tenant : CTR-2026-00004 (caution CAU-2026-00003) | Réussi. Refus attendus constatés : kilométrage inférieur au dernier relevé (RG-04), caution en espèces sans caisse ouverte |
+| 2. Restitution avec frais et caution | CTR-2026-00004 : retour à 45 700 km, carburant 3/4, dommage placé sur le schéma (150,000 DT HT). « Facturer » : AVI-000003 reprend location et dommage ; dossier de dommage complété (constat, devis), facture validée (369,900 DT) ; « Demander une retenue » de 178,500 DT avec justificatif | Réussi. Code fiscal choisi pour la recette : valeur de développement, sans portée fiscale. Défauts trouvés : C36 et les étapes de la restitution (corrigées) |
+| 3. Facture réglée en deux paiements | CTR-2026-00003 : retour, « Facturer », validation (AVI-000002, 261,610 DT), encaissements de 100,000 DT en espèces puis de 161,610 DT par carte, statut « Payée », émission, caution restituée (CAU-2026-00002), contrat clôturé | Réussi |
+| 4. Approbation d'une retenue par le super admin sur smartphone | 390 px : approbation depuis la carte de l'accueil, agence de Sousse prévenue ; l'agence applique ensuite la retenue | Réussi, avec les écarts d'affichage C37 |
+
+Données créées dans la base de développement : les réservations, contrats, cautions, factures, la demande d'approbation et le dossier de dommage cités ci-dessus, ainsi qu'une caisse ouverte à Sousse. Aucune n'est en recette ni en production.
+
+Défauts trouvés et corrigés pendant les parcours (commits `17f93b4` et `5f2b164`) :
+
+- un dommage saisi sans position était refusé sans aucun message ; le refus s'affiche maintenant (C36) ;
+- les étapes de la restitution envoyaient toujours vers la facture complémentaire, refusée tant que la location n'est pas facturée. Elles indiquent maintenant « Facturer » d'abord ;
+- l'avertissement « Total HT provisoire » du brouillon de facture était aligné à droite dans une colonne étroite. Il prend maintenant toute la largeur. Ce rendu n'a pas été revu à l'écran faute de brouillon dans la base de développement ; les tests passent.
 
 ## 2. Écrans traités et état
 
@@ -30,7 +66,7 @@ Référence : `docs/ui/ecarts-phases-2-6.md` (état des lieux, contradictions C1
 | Contrats (liste) | BO-Contrat-Liste | Conforme avec écarts | Pastilles dont « Retour en retard », action de ligne, ligne en retard en `row-late` |
 | Factures (liste) | BO-Factures | À ajuster | Statut unique (C4), pastilles de la maquette, « Journal de caisse ». Reste : tuiles, barre d'ancienneté (C29), colonnes Contrat, HT, TTC, Payé |
 | Cautions, encaissements, demandes (listes) | BO-Cautions | À ajuster | Statut en pastille ; « Retenue à approuver » dérivé. Reste : tuiles, pastilles |
-| État des lieux | BO-EDL-Tablette | Conforme avec écarts | Plein écran sans menu, sections numérotées, jauge `radiogroup` de 48 px, schéma, photos, signature, bouton final. Écarts : 9 niveaux de carburant (C16), signature du client seule (C17), tuiles photo par angle non faites |
+| État des lieux | BO-EDL-Tablette | Conforme avec écarts | Plein écran sans menu, sections numérotées, jauge `radiogroup` de 48 px, schéma, photos, signature, bouton final. Écarts : 9 niveaux de carburant (C16), signature du client seule (C17), tuiles photo par angle non faites ; dommages « Jantes » et « Intérieur » impossibles à saisir (C36) |
 | Contrat (fiche) | BO-Contrat-Detail | Conforme avec écarts | Titre « Contrat … » et sous-titre avec statut ; actions fréquentes au premier niveau, autres dans « Plus d'actions ». Cartes Véhicule (illustration, départ réel ou prévu, retour prévu et agence de retour, conducteur principal), Conditions et montants (valeurs figées du contrat, rien n'est recalculé), État des lieux de départ (kilométrage, carburant, dommages, photos, signature ou absence du client, caution reçue ou prévue), Documents (D-10, `x-av.doc-link`, mêmes routes que « Imprimer », reçu de caution), Historique (journal d'audit et réception de la caution) ; les sections détaillées restent dessous. Écarts : « Enregistrer le retour » de la maquette = action existante « État des lieux de retour », « Restitution anticipée » absente (un retour avant la date prévue passe par le même parcours), libellés et parcours inchangés ; ligne « Facturé à ce jour » absente (somme non lue sans calcul) ; grille et saison du tarif non affichées (non figées sur le contrat) ; carburant « Même niveau qu'au départ » (politique enregistrée) au lieu de « Plein / plein » |
 | Contrat en brouillon (étapes) | BO-Contrat-Wizard, R-Contrat-Mobile | Conforme avec écarts | Barre des 7 étapes sur la fiche du brouillon (faite ✓, en cours, à venir), lue dans l'état du contrat, avec l'action à faire ; « Étape n sur 7 » et barre segmentée sur smartphone ; absente après le départ. Écart (C15) : pas d'assistant pas à pas en pages successives ; les étapes renvoient aux actions existantes de la fiche, le parcours n'est pas modifié |
 | Fiche véhicule | BO-Vehicule-Fiche | Conforme avec écarts | Bandeau (image 4:3, modèle, statut, immatriculation, caractéristiques), synthèse en cartes « libellé → valeur » avec références B-0x, onglets Synthèse · Documents · Historique des statuts · Kilométrage, actions secondaires regroupées. Écarts : onglets Locations, Maintenance, Charges et rentabilité, Financement (phases 7 à 9 ou à relier) ; « + Photos » (C9) ; cartes Financement et Rentabilité |
@@ -47,8 +83,8 @@ Référence : `docs/ui/ecarts-phases-2-6.md` (état des lieux, contradictions C1
 
 | Écran | Maquette | Charge estimée |
 | --- | --- | --- |
-| Vérification finale (clavier, axe, quatre parcours, captures), rapport final | — | 2,5 j |
-| **Total restant** | | **2,5 j** |
+| Aucun : la vérification finale est faite (§1 bis) | — | 0 j |
+| **Total restant** | | **0 j** |
 
 ## 4. Tests adaptés (affichage ou libellé seulement)
 
@@ -59,7 +95,7 @@ Référence : `docs/ui/ecarts-phases-2-6.md` (état des lieux, contradictions C1
 | `tests/Feature/Setup/SettingsPagesTest.php` | Notification « Modifications enregistrées et inscrites au journal d'audit. » | Libellé de la maquette ; journalisation déjà vérifiée par ce test |
 | `tests/Feature/Setup/CompanyProfileTest.php` | Même notification | Libellé de la maquette ; journalisation vérifiée par ce test |
 
-Aucun autre test existant n'a été modifié. Nouveaux tests : `tests/Feature/Ui/` (thème, navigation, composants, format et états, « Aujourd'hui », file d'approbations, listes, caution, caisse, restitution, étapes du contrat, avoir, formulaire du véhicule, leasing, planning, réservation, contrat).
+Aucun autre test existant n'a été modifié. Un test a été **ajouté**, sans rien changer aux tests existants du fichier, dans `tests/Feature/Rental/InspectionScreensTest.php`. Il vérifie que le refus d'un dommage sans position s'affiche (C36). Nouveaux tests : `tests/Feature/Ui/` (thème, navigation, composants, format et états, « Aujourd'hui », file d'approbations, listes, caution, caisse, restitution, étapes du contrat, avoir, formulaire du véhicule, leasing, planning, réservation, contrat).
 
 ## 5. Contradictions et points à trancher
 
@@ -75,6 +111,10 @@ Les contradictions C1 à C27 de l'état des lieux restent ouvertes avec leur pro
 | C32 | Ancienne fenêtre d'avoir | La page BO-Avoir remplace la fenêtre « creditNote » de la fiche, mais un test de parcours (`BillingScreensTest`, avoir total) appelle cette fenêtre | Fenêtre conservée sous « Avoir rapide » ; « Créer un avoir » ouvre la page. Suppression à décider (le test serait alors réécrit sur la page) |
 | C35 | Points de rupture des tokens | `aviator-theme.css` définit `md` (768px) et `xl` (1280px) en px ; Tailwind garde `sm`, `lg` et `2xl` en rem. Les media queries sont alors émises dans l'ordre md, xl, sm, lg, 2xl : sur un même élément, `sm:` l'emporte sur `md:` et `xl:`, et `lg:` sur `xl:` | Les vues de ce lot n'emploient que `md` et `xl` quand elles combinent des points de rupture (vérifié par recherche) ; les tokens, copie exacte, ne sont pas modifiés. À corriger dans le dossier UI (tokens en rem, ou `sm` et `lg` en px) |
 | C34 | Formulaire du véhicule complet | La maquette saisit en une fois le leasing ou le crédit (société, loyers, valeur résiduelle), l'assurance, la visite technique et les documents ; l'application les saisit à part (Leasing et financements, onglet Documents de la fiche), avec leurs propres règles (B-05, B-12) | Sections 1 à 3 seulement ; les sections 4 et 5 et les champs du financement demanderaient d'enchaîner plusieurs actions du domaine à l'enregistrement : à décider. Sommaire sans états ✓ et ! (erreurs signalées sur les champs) |
+| C36 | Dommage hors schéma (phase 5) | « Dommage hors schéma » n'envoie aucune position, que le domaine (`RecordInspection`) exige. Les zones « Jantes » et « Intérieur », qui n'ont pas de forme sur le schéma, ne peuvent donc pas être saisies | Le refus est désormais affiché (`TODO(C36)`). Domaine inchangé. À trancher : position facultative pour ces zones, ou formes ajoutées au schéma |
+| C37 | Approbation sur smartphone | Constaté au parcours 4 à 390 px : la liste de l'onglet Approbations est un tableau tronqué, et « Tout voir » y mène ; le titre de la fiche reste « Afficher Demande d'approbation » ; la carte Client affiche des tirets pour une retenue ; la confirmation s'ouvre au centre et non en panneau du bas ; la barre d'onglets compte Accueil · Approbations · Plus, car Recherche et Rentabilité relèvent des phases 7 et 9 | Non modifié ; à reprendre avec la fiche R-Approbation-Mobile |
+| C38 | Codes fiscaux des lignes | La liste « Code fiscal et libellé » affiche le code interne en anglais (par exemple `VEHICLE_DAMAGE_COMPENSATION`) | Non modifié : les codes viennent du référentiel fiscal ; un libellé français est à valider avant tout affichage |
+| C39 | Facture en brouillon | Le fil d'Ariane affiche « facture » en minuscule. « Annuler sans avoir » est proposé sur une facture payée et non émise | Seulement constaté : le comportement de l'annulation n'a pas été vérifié dans le domaine, à examiner |
 | C33 | Avoir et utilisateur d'agence | La fiche UI réserve « Créer un avoir » à SA et AS ; la policy `InvoicePolicy::creditNote` l'ouvre à tout profil de l'agence de la facture | Policy inchangée : l'utilisateur d'agence voit l'action et la page pour son agence ; à trancher |
 
 ## 6. Écrans de la maquette non développés dans ce périmètre
@@ -104,9 +144,9 @@ Statistiques des tableaux de bord et « Activité de l'agence » (phase 9) ; car
 | Planning : encart « à affecter », vues smartphone | 1,25 j |
 | Fiche de réservation et annulation | 1,25 j |
 | Fiche du contrat | 0,75 j |
-| **Réalisé** | **34,5 j** |
-| Reste (§3) | 2,5 j |
-| **Projection** | **37 j** pour 48,75 j estimés |
+| Vérification finale (axe, clavier, quatre parcours, corrections, rapport) | 2,5 j |
+| **Réalisé** | **37 j** pour 48,75 j estimés |
+| Reste (§3) | 0 j |
 
 L'écart à la baisse vient surtout de l'assistant de contrat (5 j prévus) : remplacé par la barre d'étapes sur la fiche, sans refonte du parcours (C15). Un assistant en pages successives reste possible si vous le demandez (environ 4 j de plus).
 
