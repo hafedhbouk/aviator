@@ -165,6 +165,11 @@
                                 </select>
                                 @error('severity') <span class="{{ $error }}">✕ {{ $message }}</span> @enderror
                             </label>
+                            {{-- La position est exigée par le domaine (RecordInspection) : le refus n'était pas affiché.
+                                 TODO(C36) : jantes et intérieur n'ont pas de forme sur le schéma. --}}
+                            @if ($errors->has('x') || $errors->has('y'))
+                                <p role="alert" class="{{ $error }}">✕ Position obligatoire : touchez le schéma à l'endroit du dommage.</p>
+                            @endif
                             <div class="flex flex-wrap gap-2">
                                 <x-av.button size="lg" wire:click="addDamage">Ajouter le dommage</x-av.button>
                                 <x-av.button size="lg" variant="secondary" wire:click="cancelDamage">Annuler</x-av.button>

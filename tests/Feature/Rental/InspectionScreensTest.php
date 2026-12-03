@@ -165,6 +165,19 @@ it('affiche le refus du domaine sans quitter la saisie (RG-04, départ incomplet
     expect($this->contract->fresh()?->status)->toBe(ContractStatus::Draft);
 });
 
+it('affiche le refus d\'un dommage sans position (hors schéma) au lieu de l\'ignorer', function () {
+    $this->actingAs($this->agent);
+
+    Livewire::test(InspectContract::class, ['record' => $this->contract->getRouteKey(), 'type' => 'departure'])
+        ->set('placing', true)->set('zone', 'wheels')
+        ->set('description', 'Jante rayée')->set('severity', 'minor')
+        ->call('addDamage')
+        ->assertHasErrors(['x', 'y'])
+        ->assertSee("Position obligatoire : touchez le schéma à l'endroit du dommage.", false);
+
+    expect(Inspection::query()->sole()->damages()->count())->toBe(0);
+});
+
 it('n\'ouvre pas l\'état des lieux d\'un contrat d\'une autre agence (RG-13)', function () {
     $this->actingAs($this->agentSousse);
 
