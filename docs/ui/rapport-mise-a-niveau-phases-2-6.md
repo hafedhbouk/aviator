@@ -38,7 +38,7 @@ Référence : `docs/ui/ecarts-phases-2-6.md` (état des lieux, contradictions C1
 | Réservation (fiche) | BO-Resa-Detail | À ajuster | Titre « Réservation … », sous-titre avec statut ; une seule action principale « Convertir en contrat → », « Annuler la réservation » en danger-soft. Reste : cartes Véhicule, Période, Client, Estimation, Historique ; modale d'annulation à motifs (C13) |
 | Facture (fiche) | BO-Facture-Detail | Conforme avec écarts | Bandeau `locked`, aperçu A4 réduit (émetteur et client figés, lignes, taxes par taux enregistrées, timbre, mentions ; rien n'est recalculé), colonne Règlement avec barre, Encaissements, Relances ; sections secondaires repliées. Écarts : « Envoyer par e-mail » absent (C20) ; actions du brouillon et de l'émission conservées (C21) |
 | Nouvel avoir | BO-Avoir | Conforme avec écarts | Nouvelle page depuis « Créer un avoir » : lignes avec « Totalité · montant », « Partiel » (saisie HT) ou « Non créditée », motif en 4 cartes qui pré-remplissent le texte (modifiable, 10 caractères au moins), aperçu collant, confirmation, toast avec le numéro AV-. Le domaine (`CreateCreditNote`) reçoit les montants par ligne et garde ses plafonds. Écarts : taxes et TTC crédités non affichés avant validation (calculés par le domaine aux taux figés, C22) ; ancienne fenêtre conservée (C32) ; droits (C33) |
-| Planning | BO-Planning | Conforme avec écarts | Blocs aux couleurs et glyphes de la légende, 14 jours, pastilles d'agence, légende, sous-titre ; guava/calendar 3.2.2 et contournements inchangés (D35). Écarts : encart « à affecter », clic sur un bloc en panneau latéral, vues mobiles Agenda et Véhicules, double ligne d'en-tête des jours |
+| Planning | BO-Planning | Conforme avec écarts | Blocs aux couleurs et glyphes de la légende, 14 jours, pastilles d'agence, légende, sous-titre ; guava/calendar 3.2.2 et contournements inchangés (D35). Encart « ◆ n réservations par catégorie à affecter » (client, catégorie, départ, agence, délai en `warning` ou « départ dépassé » en `danger`) avec « Affecter un véhicule » : action existante AssignVehicle, véhicules proposés par le service de disponibilité, le premier présélectionné ; la frise se recharge. Smartphone (R-Planning-Mobile) : vues Agenda (7 jours, mouvements du jour lus comme « Aujourd'hui », barre de couleur selon le statut) et Véhicules (7 cases par véhicule, glyphes, projection Q38), consultation seule. Écarts : clic sur un bloc en panneau latéral ; double ligne d'en-tête des jours ; points d'activité sous les jours de l'agenda non affichés (7 lectures de plus par page) ; bouton « Affecter le <véhicule> » remplacé par une fenêtre avec le véhicule présélectionné |
 | Caisse du jour | BO-Caisse | Conforme avec écarts | Nouvelle page : statut, tuiles par mode, encaissements du jour, mouvements de cautions, clôture des espèces (montant attendu de CashRegister), jour précédent, agence au choix pour le siège ; entrée « Encaissements et caisse » (C23). Écarts : « + Encaissement » ouvre les factures à encaisser (l'encaissement se fait depuis la facture) ; choix rapides « Conforme / Avec écart » remplacés par la saisie du compté |
 | Restitution | BO-Restitution | Conforme avec écarts | Nouvelle page guidée : comparaison départ et retour, frais figés et total HT, caution, étapes ; accès par « Restitution → » sur le contrat restitué. Écarts : bouton unique « Générer la facture et clôturer » non reproduit (C19 : codes fiscaux à choisir par l'agent, D54) ; vue smartphone R-Restitution-Mobile non spécifique |
 | Caution (fiche) | BO-Caution-Detail | Conforme avec écarts | Nouvelle fiche : montants et barre empilée, retenue en attente avec décision du super admin, état « en attente » pour l'agence, restitution, mouvements. Écarts : vignettes des justificatifs (consultables depuis la demande d'approbation) ; non vérifiée visuellement faute de caution dans la base de développement (4 tests) |
@@ -47,11 +47,10 @@ Référence : `docs/ui/ecarts-phases-2-6.md` (état des lieux, contradictions C1
 
 | Écran | Maquette | Charge estimée |
 | --- | --- | --- |
-| Planning : encart « à affecter », vues mobiles | BO-Planning, R-Planning-Mobile | 1,5 j |
 | Fiche de réservation : cartes, modale d'annulation à motifs (C13) | BO-Resa-Detail | 1,5 j |
 | Fiche du contrat : cartes Véhicule, Conditions, État des lieux, Documents, Historique | BO-Contrat-Detail | 1 j |
 | Vérification finale (clavier, axe, quatre parcours, captures), rapport final | — | 2,5 j |
-| **Total restant** | | **6,5 j** |
+| **Total restant** | | **5 j** |
 
 ## 4. Tests adaptés (affichage ou libellé seulement)
 
@@ -62,7 +61,7 @@ Référence : `docs/ui/ecarts-phases-2-6.md` (état des lieux, contradictions C1
 | `tests/Feature/Setup/SettingsPagesTest.php` | Notification « Modifications enregistrées et inscrites au journal d'audit. » | Libellé de la maquette ; journalisation déjà vérifiée par ce test |
 | `tests/Feature/Setup/CompanyProfileTest.php` | Même notification | Libellé de la maquette ; journalisation vérifiée par ce test |
 
-Aucun autre test existant n'a été modifié. Nouveaux tests : `tests/Feature/Ui/` (thème, navigation, composants, format et états, « Aujourd'hui », file d'approbations, listes, caution, caisse, restitution, étapes du contrat, avoir, formulaire du véhicule, leasing).
+Aucun autre test existant n'a été modifié. Nouveaux tests : `tests/Feature/Ui/` (thème, navigation, composants, format et états, « Aujourd'hui », file d'approbations, listes, caution, caisse, restitution, étapes du contrat, avoir, formulaire du véhicule, leasing, planning).
 
 ## 5. Contradictions et points à trancher
 
@@ -104,9 +103,10 @@ Statistiques des tableaux de bord et « Activité de l'agence » (phase 9) ; car
 | Nouvel avoir | 1 j |
 | Formulaire du véhicule | 0,75 j |
 | Leasing et financements (fiche) | 1 j |
-| **Réalisé** | **31,25 j** |
-| Reste (§3) | 6,5 j |
-| **Projection** | **37,75 j** pour 48,75 j estimés |
+| Planning : encart « à affecter », vues smartphone | 1,25 j |
+| **Réalisé** | **32,5 j** |
+| Reste (§3) | 5 j |
+| **Projection** | **37,5 j** pour 48,75 j estimés |
 
 L'écart à la baisse vient surtout de l'assistant de contrat (5 j prévus) : remplacé par la barre d'étapes sur la fiche, sans refonte du parcours (C15). Un assistant en pages successives reste possible si vous le demandez (environ 4 j de plus).
 
