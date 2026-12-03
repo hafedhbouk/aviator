@@ -101,7 +101,7 @@ class InvoiceInfolist
                         TextEntry::make('settlement')->label('Reste à rembourser ou imputer')
                             ->visible(fn (Invoice $record): bool => $record->type === InvoiceType::CreditNote && $record->status !== InvoiceStatus::Draft)
                             ->state(fn (Invoice $record): string => SettleCreditNote::remaining($record)->format()),
-                        TextEntry::make('draft_notice')->label('Avertissement')->hiddenLabel()->columnSpanFull()
+                        TextEntry::make('draft_notice')->label('Avertissement')->hiddenLabel()->inlineLabel(false)->columnSpanFull()
                             ->visible(fn (Invoice $record): bool => $record->status === InvoiceStatus::Draft)
                             ->state('Total HT provisoire : la TVA, le timbre et le numéro sont attribués à la validation.'),
                     ]),

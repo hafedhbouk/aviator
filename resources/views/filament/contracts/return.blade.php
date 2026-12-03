@@ -103,7 +103,7 @@
                                 <span class="tabular">{{ \App\Support\Ui\Format::money($this->chargesTotal()) }}</span>
                             </li>
                         </ul>
-                        <p class="px-5 py-3 text-caption text-ink-700">Ces frais font l'objet d'une <strong>facture complémentaire</strong> liée au contrat (E-05) ; ses taxes et son numéro sont attribués à la validation (A-08, RG-07).</p>
+                        <p class="px-5 py-3 text-caption text-ink-700">Ces frais sont repris par la facture de location (« Facturer ») si la période n'est pas encore facturée, sinon par une <strong>facture complémentaire</strong> liée au contrat (E-05) ; taxes et numéro sont attribués à la validation (A-08, RG-07).</p>
                     @endif
                 </x-av.card>
 
@@ -113,7 +113,7 @@
                     @else
                         <p class="text-caption text-muted">Reçue le {{ \App\Support\Ui\Format::dateTime($deposit->received_at) }} · reçu {{ $deposit->receipt_number }}</p>
                         <ol class="mt-3 flex flex-col gap-2 text-body">
-                            <li class="rounded-md border border-line px-3 py-2"><strong>1. Facture complémentaire</strong> des frais (« Facture complémentaire »), codes fiscaux à choisir, puis validation.</li>
+                            <li class="rounded-md border border-line px-3 py-2"><strong>1. Facturer les frais</strong> : « Facturer » si la location n'est pas encore facturée (les frais y sont repris), sinon « Facture complémentaire » ; codes fiscaux à choisir, puis validation.</li>
                             <li class="rounded-md border border-line px-3 py-2"><strong>2a. Restituer toute la caution</strong> : le client règle la facture au comptoir (« Restituer la caution »).</li>
                             <li class="rounded-md border border-line px-3 py-2"><strong>2b. Retenir les frais sur la caution</strong> : retenue soumise au super admin avec justificatifs (« Demander une retenue », F-04, F-05).</li>
                             <li class="rounded-md border border-line px-3 py-2"><strong>3. Clôturer le contrat</strong> une fois la caution traitée.</li>
