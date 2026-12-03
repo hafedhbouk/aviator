@@ -21,12 +21,15 @@ use App\Models\Reservation;
 use App\Models\User;
 use App\Support\Ui\Format;
 use Filament\Actions\Action;
+use Filament\Actions\ActionGroup;
 use Filament\Forms\Components\DateTimePicker;
+use Filament\Forms\Components\Radio;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ViewRecord;
+use Filament\Schemas\Components\Utilities\Set;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Contracts\Support\Htmlable;
 
@@ -57,6 +60,13 @@ class ViewReservation extends ViewRecord
             'départ le '.Format::dateTime($reservation->starts_at),
         ]);
     }
+
+    /** Motifs d'annulation proposés (BO-Resa-Detail) ; « Autre » laisse le texte libre. */
+    public const CANCEL_MOTIVES = [
+        'customer' => 'Demande du client',
+        'vehicle' => 'Véhicule indisponible (sinistre, panne)',
+        'duplicate' => 'Réservation en double',
+    ];
 
     protected function getHeaderActions(): array
     {
@@ -167,10 +177,21 @@ class ViewReservation extends ViewRecord
                 ->icon(Heroicon::OutlinedXCircle)
                 ->color('danger')
                 ->visible($open)
+                // BO-Resa-Detail (C13) : motifs en cartes qui pré-remplissent le texte, envoyé tel quel
+                // à l'action existante ; le texte reste obligatoire et modifiable.
                 ->schema([
+                    Radio::make('motive')->label('Motif')->live()
+                        ->options(self::CANCEL_MOTIVES + ['other' => 'Autre motif (à préciser)'])
+                        ->extraAttributes(['class' => 'av-radio-cards'])
+                        ->afterStateUpdated(fn (?string $state, Set $set) => $set('reason', self::CANCEL_MOTIVES[$state] ?? '')),
                     Textarea::make('reason')->label('Motif (obligatoire)')->required()->minLength(CloseReservation::MIN_REASON_LENGTH)->maxLength(255),
                 ])
-                ->modalDescription('La réservation est conservée ; le véhicule et la période sont libérés.')
+                ->modalHeading(fn (Reservation $record): string => 'Annuler la réservation '.$record->number.' ?')
+                ->modalDescription(fn (Reservation $record): string => ($record->vehicle !== null
+                    ? 'Le véhicule '.$record->vehicle->label().' redeviendra disponible du '.Format::date($record->starts_at).' au '.Format::date($record->ends_at).'. '
+                    : 'La période est libérée. ').'L\'annulation est tracée et ne peut pas être défaite ; la réservation est conservée.')
+                ->modalSubmitActionLabel('Annuler la réservation')
+                ->modalCancelActionLabel('Garder la réservation')
                 ->action(fn (Reservation $record, array $data) => $this->perform(
                     fn (User $actor) => app(CloseReservation::class)->cancel($record, (string) $data['reason'], $actor),
                     'Réservation annulée.',
@@ -197,7 +218,26 @@ class ViewReservation extends ViewRecord
             };
         }
 
-        return $actions;
+        // Au premier niveau : annuler, modifier, confirmer, convertir (maquette) ; le reste
+        // (acompte, affectation, non-présentation) dans « Plus d'actions ».
+        $order = ['cancel', 'reschedule', 'confirm', 'openContract'];
+        $top = [];
+        $more = [];
+
+        foreach ($actions as $action) {
+            $position = array_search($action->getName(), $order, true);
+
+            if ($position === false) {
+                $more[] = $action;
+            } else {
+                $top[$position] = $action;
+            }
+        }
+
+        ksort($top);
+        $top = array_values($top);
+
+        return [ActionGroup::make($more)->label('Plus d’actions')->icon(Heroicon::OutlinedEllipsisHorizontal)->button()->color('gray'), ...$top];
     }
 
     /**

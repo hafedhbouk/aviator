@@ -590,7 +590,7 @@ html.fi {
    Carte cliquable de 44 px min., bordure lagon et fond row-selected quand cochée (1,5 px de la
    maquette sans token : bordure de 1 px, C31). */
 .fi-fo-radio.av-radio-cards {
-    @apply grid gap-3 sm:grid-cols-3;
+    @apply mt-1 grid gap-3 sm:grid-cols-3;
 }
 
 .fi-fo-radio.av-radio-cards .fi-fo-radio-label {
