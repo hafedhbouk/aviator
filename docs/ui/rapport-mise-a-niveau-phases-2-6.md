@@ -31,7 +31,7 @@ Référence : `docs/ui/ecarts-phases-2-6.md` (état des lieux, contradictions C1
 | Factures (liste) | BO-Factures | À ajuster | Statut unique (C4), pastilles de la maquette, « Journal de caisse ». Reste : tuiles, barre d'ancienneté (C29), colonnes Contrat, HT, TTC, Payé |
 | Cautions, encaissements, demandes (listes) | BO-Cautions | À ajuster | Statut en pastille ; « Retenue à approuver » dérivé. Reste : tuiles, pastilles |
 | État des lieux | BO-EDL-Tablette | Conforme avec écarts | Plein écran sans menu, sections numérotées, jauge `radiogroup` de 48 px, schéma, photos, signature, bouton final. Écarts : 9 niveaux de carburant (C16), signature du client seule (C17), tuiles photo par angle non faites |
-| Contrat (fiche) | BO-Contrat-Detail | À ajuster | Titre « Contrat … » et sous-titre avec statut ; actions fréquentes au premier niveau, autres dans « Plus d'actions ». Reste : cartes Véhicule, Conditions, État des lieux, Documents (`x-av.doc-link`), Historique |
+| Contrat (fiche) | BO-Contrat-Detail | Conforme avec écarts | Titre « Contrat … » et sous-titre avec statut ; actions fréquentes au premier niveau, autres dans « Plus d'actions ». Cartes Véhicule (illustration, départ réel ou prévu, retour prévu et agence de retour, conducteur principal), Conditions et montants (valeurs figées du contrat, rien n'est recalculé), État des lieux de départ (kilométrage, carburant, dommages, photos, signature ou absence du client, caution reçue ou prévue), Documents (D-10, `x-av.doc-link`, mêmes routes que « Imprimer », reçu de caution), Historique (journal d'audit et réception de la caution) ; les sections détaillées restent dessous. Écarts : « Enregistrer le retour » de la maquette = action existante « État des lieux de retour », « Restitution anticipée » absente (un retour avant la date prévue passe par le même parcours), libellés et parcours inchangés ; ligne « Facturé à ce jour » absente (somme non lue sans calcul) ; grille et saison du tarif non affichées (non figées sur le contrat) ; carburant « Même niveau qu'au départ » (politique enregistrée) au lieu de « Plein / plein » |
 | Contrat en brouillon (étapes) | BO-Contrat-Wizard, R-Contrat-Mobile | Conforme avec écarts | Barre des 7 étapes sur la fiche du brouillon (faite ✓, en cours, à venir), lue dans l'état du contrat, avec l'action à faire ; « Étape n sur 7 » et barre segmentée sur smartphone ; absente après le départ. Écart (C15) : pas d'assistant pas à pas en pages successives ; les étapes renvoient aux actions existantes de la fiche, le parcours n'est pas modifié |
 | Fiche véhicule | BO-Vehicule-Fiche | Conforme avec écarts | Bandeau (image 4:3, modèle, statut, immatriculation, caractéristiques), synthèse en cartes « libellé → valeur » avec références B-0x, onglets Synthèse · Documents · Historique des statuts · Kilométrage, actions secondaires regroupées. Écarts : onglets Locations, Maintenance, Charges et rentabilité, Financement (phases 7 à 9 ou à relier) ; « + Photos » (C9) ; cartes Financement et Rentabilité |
 | Nouvelle réservation | BO-Resa-Creation | Conforme avec écarts | Page unique : sections numérotées (période et agences, véhicule, client, options) et « Estimation (C-06) » collante ; mêmes champs, mêmes règles qu'avant (assistant retiré). Écarts : tuiles de véhicules en liste déroulante filtrée par disponibilité ; récapitulatif TTC non affiché (taxes à la facture) |
@@ -47,9 +47,8 @@ Référence : `docs/ui/ecarts-phases-2-6.md` (état des lieux, contradictions C1
 
 | Écran | Maquette | Charge estimée |
 | --- | --- | --- |
-| Fiche du contrat : cartes Véhicule, Conditions, État des lieux, Documents, Historique | BO-Contrat-Detail | 1 j |
 | Vérification finale (clavier, axe, quatre parcours, captures), rapport final | — | 2,5 j |
-| **Total restant** | | **3,5 j** |
+| **Total restant** | | **2,5 j** |
 
 ## 4. Tests adaptés (affichage ou libellé seulement)
 
@@ -60,7 +59,7 @@ Référence : `docs/ui/ecarts-phases-2-6.md` (état des lieux, contradictions C1
 | `tests/Feature/Setup/SettingsPagesTest.php` | Notification « Modifications enregistrées et inscrites au journal d'audit. » | Libellé de la maquette ; journalisation déjà vérifiée par ce test |
 | `tests/Feature/Setup/CompanyProfileTest.php` | Même notification | Libellé de la maquette ; journalisation vérifiée par ce test |
 
-Aucun autre test existant n'a été modifié. Nouveaux tests : `tests/Feature/Ui/` (thème, navigation, composants, format et états, « Aujourd'hui », file d'approbations, listes, caution, caisse, restitution, étapes du contrat, avoir, formulaire du véhicule, leasing, planning, réservation).
+Aucun autre test existant n'a été modifié. Nouveaux tests : `tests/Feature/Ui/` (thème, navigation, composants, format et états, « Aujourd'hui », file d'approbations, listes, caution, caisse, restitution, étapes du contrat, avoir, formulaire du véhicule, leasing, planning, réservation, contrat).
 
 ## 5. Contradictions et points à trancher
 
@@ -104,9 +103,10 @@ Statistiques des tableaux de bord et « Activité de l'agence » (phase 9) ; car
 | Leasing et financements (fiche) | 1 j |
 | Planning : encart « à affecter », vues smartphone | 1,25 j |
 | Fiche de réservation et annulation | 1,25 j |
-| **Réalisé** | **33,75 j** |
-| Reste (§3) | 3,5 j |
-| **Projection** | **37,25 j** pour 48,75 j estimés |
+| Fiche du contrat | 0,75 j |
+| **Réalisé** | **34,5 j** |
+| Reste (§3) | 2,5 j |
+| **Projection** | **37 j** pour 48,75 j estimés |
 
 L'écart à la baisse vient surtout de l'assistant de contrat (5 j prévus) : remplacé par la barre d'étapes sur la fiche, sans refonte du parcours (C15). Un assistant en pages successives reste possible si vous le demandez (environ 4 j de plus).
 
