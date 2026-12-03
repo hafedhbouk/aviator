@@ -24,7 +24,8 @@ use Filament\Schemas\Components\View;
 use Filament\Schemas\Schema;
 
 /**
- * Fiche d'un contrat, en lecture : conditions et montants figés à la création.
+ * Fiche d'un contrat, en lecture (BO-Contrat-Detail) : cartes Véhicule, État des lieux de départ,
+ * Documents (D-10) et Historique (ContractCards), puis conditions et montants figés à la création.
  */
 class ContractInfolist
 {
@@ -41,6 +42,7 @@ class ContractInfolist
             ->components([
                 View::make('filament.contracts.progress')->columnSpanFull()
                     ->visible(fn (Contract $record): bool => $record->status === ContractStatus::Draft),
+                View::make('filament.contracts.cards')->columnSpanFull(),
                 Section::make('Contrat')->columnSpanFull()->columns(4)->schema([
                     TextEntry::make('number')->label('Numéro'),
                     TextEntry::make('status')->label('Statut')->badge()
