@@ -107,16 +107,21 @@ final class RecordInspection
     }
 
     /**
-     * @param  array<string, mixed>  $data  zone, x, y (0 à 100), description, severity
+     * @param  array<string, mixed>  $data  zone, x, y (0 à 100, facultatifs pour les jantes et l'intérieur), description, severity
      */
     public function addDamage(Inspection $inspection, array $data, User $actor): InspectionDamage
     {
         $this->editable($inspection, $actor);
 
+        // C36 : position obligatoire sur les zones dessinées, facultative pour les jantes
+        // et l'intérieur ; si elle est donnée, x et y vont ensemble.
+        $optional = VehicleZone::tryFrom((string) ($data['zone'] ?? ''))?->requiresPosition() === false;
+        $position = [$optional ? 'nullable' : 'required', 'regex:/^(100(\.0{1,2})?|\d{1,2}(\.\d{1,2})?)$/'];
+
         $values = Validator::make($data, [
             'zone' => ['required', Rule::enum(VehicleZone::class)],
-            'x' => ['required', 'regex:/^(100(\.0{1,2})?|\d{1,2}(\.\d{1,2})?)$/'],
-            'y' => ['required', 'regex:/^(100(\.0{1,2})?|\d{1,2}(\.\d{1,2})?)$/'],
+            'x' => [...$position, 'required_with:y'],
+            'y' => [...$position, 'required_with:x'],
             'description' => ['required', 'string', 'max:255'],
             'severity' => ['required', Rule::enum(DamageSeverity::class)],
         ], attributes: ['zone' => 'zone', 'description' => 'description', 'severity' => 'gravité'])->validate();
@@ -124,8 +129,8 @@ final class RecordInspection
         return InspectionDamage::query()->create([
             'inspection_id' => $inspection->id,
             'zone' => $values['zone'],
-            'x' => (string) $values['x'],
-            'y' => (string) $values['y'],
+            'x' => filled($values['x'] ?? null) ? (string) $values['x'] : null,
+            'y' => filled($values['y'] ?? null) ? (string) $values['y'] : null,
             'description' => trim((string) $values['description']),
             'severity' => $values['severity'],
             'is_new' => true,

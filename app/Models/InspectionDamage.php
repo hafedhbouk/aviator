@@ -15,8 +15,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int $id
  * @property int $inspection_id
  * @property VehicleZone $zone
- * @property string $x
- * @property string $y
+ * @property string|null $x
+ * @property string|null $y
  * @property string $description
  * @property DamageSeverity $severity
  * @property bool $is_new

@@ -7,6 +7,7 @@ use App\Domain\Setup\Actions\SaveRatePlan;
 use App\Domain\Setup\Actions\SaveSeason;
 use App\Enums\ContractStatus;
 use App\Enums\VehicleStatus;
+use App\Enums\VehicleZone;
 use App\Filament\Pages\DailyMovements;
 use App\Filament\Resources\Contracts\ContractResource;
 use App\Filament\Resources\Contracts\Pages\InspectContract;
@@ -165,15 +166,32 @@ it('affiche le refus du domaine sans quitter la saisie (RG-04, départ incomplet
     expect($this->contract->fresh()?->status)->toBe(ContractStatus::Draft);
 });
 
-it('affiche le refus d\'un dommage sans position (hors schéma) au lieu de l\'ignorer', function () {
+it('enregistre un dommage hors schéma (jantes) sans position (C36)', function () {
     $this->actingAs($this->agent);
 
     Livewire::test(InspectContract::class, ['record' => $this->contract->getRouteKey(), 'type' => 'departure'])
-        ->set('placing', true)->set('zone', 'wheels')
+        ->call('placeOffSchema')
+        ->assertSet('zone', 'wheels')
         ->set('description', 'Jante rayée')->set('severity', 'minor')
         ->call('addDamage')
+        ->assertHasNoErrors()
+        ->assertSee('Jantes et pneus (hors schéma) : Jante rayée', false);
+
+    $damage = Inspection::query()->sole()->damages()->sole();
+    expect($damage->zone)->toBe(VehicleZone::Wheels)
+        ->and($damage->x)->toBeNull()
+        ->and($damage->y)->toBeNull();
+});
+
+it('affiche le refus d\'un dommage sans position sur une zone du schéma (C36)', function () {
+    $this->actingAs($this->agent);
+
+    Livewire::test(InspectContract::class, ['record' => $this->contract->getRouteKey(), 'type' => 'departure'])
+        ->call('placeOffSchema')->set('zone', 'hood')
+        ->set('description', 'Éclat capot')->set('severity', 'minor')
+        ->call('addDamage')
         ->assertHasErrors(['x', 'y'])
-        ->assertSee("Position obligatoire : touchez le schéma à l'endroit du dommage.", false);
+        ->assertSee("Position obligatoire pour cette zone : touchez le schéma à l'endroit du dommage.", false);
 
     expect(Inspection::query()->sole()->damages()->count())->toBe(0);
 });

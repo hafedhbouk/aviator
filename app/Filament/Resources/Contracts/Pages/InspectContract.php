@@ -209,6 +209,14 @@ class InspectContract extends Page
         }
     }
 
+    /** Dommage sans forme sur le schéma (jantes, intérieur) : position facultative (C36). */
+    public function placeOffSchema(): void
+    {
+        $this->reset(['zone', 'x', 'y', 'description', 'severity']);
+        $this->zone = VehicleZone::Wheels->value;
+        $this->placing = true;
+    }
+
     public function cancelDamage(): void
     {
         $this->reset(['placing', 'zone', 'x', 'y', 'description', 'severity']);
