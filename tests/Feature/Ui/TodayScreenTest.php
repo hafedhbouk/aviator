@@ -23,6 +23,8 @@ uses(RefreshDatabase::class);
  */
 
 beforeEach(function () {
+    customersFoundByAllUsers();
+
     CarbonImmutable::setTestNow('2027-03-10 08:30');
 
     $admin = withTwoFactor(userWithProfile(Role::Admin));

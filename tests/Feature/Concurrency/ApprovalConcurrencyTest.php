@@ -35,6 +35,8 @@ afterEach(function () {
 });
 
 beforeEach(function () {
+    customersFoundByAllUsers();
+
     $this->superAdmin = withTwoFactor(userWithProfile(Role::SuperAdmin));
     $admin = userWithProfile(Role::Admin);
     $agency = Agency::factory()->create(['code' => 'SFX', 'name' => 'Sfax']);

@@ -50,6 +50,8 @@ uses(RefreshDatabase::class);
  */
 
 beforeEach(function () {
+    customersFoundByAllUsers();
+
     CarbonImmutable::setTestNow('2027-03-01 08:00');
 
     $this->superAdmin = withTwoFactor(userWithProfile(Role::SuperAdmin));
@@ -338,8 +340,8 @@ it('crée le contrat depuis la fiche de la réservation', function () {
 it('loue maintenant depuis l\'assistant du comptoir, sans réservation', function () {
     $this->actingAs($this->agent);
 
-    Livewire::test(CreateReservation::class)
-        ->set('customerResults', [['customer_id' => $this->customer->id, 'name' => 'Client', 'blacklisted' => false, 'watched' => false, 'rentals' => 0]])
+    // Client repris par « ?client= » : carte construite par le serveur (la liste est verrouillée).
+    Livewire::withQueryParams(['client' => $this->customer->id])->test(CreateReservation::class)
         ->fillForm([
             'customer_id' => $this->customer->id, 'agency_id' => $this->sfax->id, 'vehicle_category_id' => $this->category->id,
             'starts_at' => '2027-03-01 09:00:00', 'ends_at' => '2027-03-04 09:00:00', 'vehicle_id' => $this->vehicle->id,

@@ -58,7 +58,7 @@ it('montre au super admin le menu normatif, sans les modules pas encore dévelop
             'Planning', 'Réservations', 'Contrats et états des lieux', 'Cautions',
             'Factures et avoirs', 'Encaissements et caisse', 'Impayés et relances',
             'Véhicules', 'Leasing et financements',
-            'Recherche de clients',
+            'Recherche de clients', 'Carnet d’adresses',
             'Paramétrage', 'Utilisateurs et droits', 'Journal d’audit',
         ])
         ->and($navigation['tabs'])->toBe(['Accueil', 'Approbations', 'Recherche', 'Plus']);

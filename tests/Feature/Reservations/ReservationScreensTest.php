@@ -31,6 +31,8 @@ uses(RefreshDatabase::class);
  */
 
 beforeEach(function () {
+    customersFoundByAllUsers();
+
     CarbonImmutable::setTestNow('2027-03-01 08:00');
 
     $this->superAdmin = withTwoFactor(userWithProfile(Role::SuperAdmin));
@@ -72,16 +74,11 @@ function screenFormData(array $overrides = []): array
     ], $overrides);
 }
 
-function screenFoundCustomer(bool $blacklisted = false): array
-{
-    return [['customer_id' => test()->customer->id, 'name' => 'Amel Trabelsi', 'blacklisted' => $blacklisted, 'watched' => false, 'rentals' => 0]];
-}
-
 it('crée une réservation par l\'assistant du comptoir', function () {
     $this->actingAs($this->agent);
 
-    Livewire::test(CreateReservation::class)
-        ->set('customerResults', screenFoundCustomer())
+    // Client repris par « ?client= » : carte construite par le serveur (la liste est verrouillée).
+    Livewire::withQueryParams(['client' => $this->customer->id])->test(CreateReservation::class)
         ->fillForm(screenFormData())
         ->call('create')
         ->assertHasNoFormErrors();
@@ -96,8 +93,8 @@ it('crée une réservation par l\'assistant du comptoir', function () {
 it('affiche le devis calculé par le domaine pendant la saisie', function () {
     $this->actingAs($this->agent);
 
-    Livewire::test(CreateReservation::class)
-        ->set('customerResults', screenFoundCustomer())
+    // Client repris par « ?client= » : carte construite par le serveur (la liste est verrouillée).
+    Livewire::withQueryParams(['client' => $this->customer->id])->test(CreateReservation::class)
         ->fillForm(screenFormData())
         ->assertSee('3 jour(s) : location 300,000 DT')
         ->assertSee('total HT 300,000 DT');
@@ -108,8 +105,8 @@ it('n\'enregistre, pour un client sur liste noire, qu\'un brouillon avec une dem
     $this->actingAs($this->agent);
 
     // Sans motif : rien n'est enregistré.
-    Livewire::test(CreateReservation::class)
-        ->set('customerResults', screenFoundCustomer(blacklisted: true))
+    // Client repris par « ?client= » : carte construite par le serveur (la liste est verrouillée).
+    Livewire::withQueryParams(['client' => $this->customer->id])->test(CreateReservation::class)
         ->fillForm(screenFormData(['status' => 'draft']))
         ->call('create')
         ->assertHasFormErrors(['override_reason' => 'required']);
@@ -117,8 +114,8 @@ it('n\'enregistre, pour un client sur liste noire, qu\'un brouillon avec une dem
     expect(Reservation::query()->count())->toBe(0);
 
     // Avec motif : brouillon (seul choix proposé ; le domaine refuse une confirmation forcée, ApprovalTest).
-    Livewire::test(CreateReservation::class)
-        ->set('customerResults', screenFoundCustomer(blacklisted: true))
+    // Client repris par « ?client= » : carte construite par le serveur (la liste est verrouillée).
+    Livewire::withQueryParams(['client' => $this->customer->id])->test(CreateReservation::class)
         ->fillForm(screenFormData(['status' => 'draft', 'override_reason' => 'Dette réglée, justificatif présenté']))
         ->call('create')
         ->assertHasNoFormErrors();

@@ -218,3 +218,23 @@ it('refuse un consentement identique à celui en vigueur', function () {
     expect(fn () => app(RecordConsent::class)->handle($this->customer, true, $this->superAdmin))
         ->toThrow(CrmException::class, 'déjà consenti');
 });
+
+// --- Parrain (K-13) ------------------------------------------------------------------
+
+it('laisse le super admin choisir le parrain dans le carnet, et le refuse aux autres profils', function () {
+    $referrer = Customer::factory()->create(['first_name' => 'Amine', 'last_name' => 'Ben Salah', 'origin_agency_id' => $this->sfax->id]);
+    $this->actingAs($this->superAdmin);
+
+    Livewire::test(ViewCustomer::class, ['record' => $this->customer->getRouteKey()])
+        ->callAction('edit', ['first_name' => 'Nadia', 'last_name' => 'Chebbi', 'referrer_customer_id' => $referrer->id])
+        ->assertHasNoFormErrors();
+
+    expect($this->customer->refresh()->referrer_customer_id)->toBe($referrer->id);
+    $this->get(recordPage())->assertSee('Amine Ben Salah');
+
+    openRecord($this->agentSfax);
+
+    expect(fn () => app(UpdateCustomer::class)->handle($this->customer, ['referrer_customer_id' => null], $this->agentSfax))
+        ->toThrow(CrmException::class, 'réservées au super admin');
+    expect($this->customer->refresh()->referrer_customer_id)->toBe($referrer->id);
+});

@@ -36,6 +36,8 @@ afterEach(function () {
 });
 
 beforeEach(function () {
+    customersFoundByAllUsers();
+
     $admin = userWithProfile(Role::Admin);
     $this->agency = Agency::factory()->create(['code' => 'SFX', 'name' => 'Sfax']);
     $this->agent = userWithProfile(Role::AgencyUser, ['agency_id' => $this->agency->id]);
