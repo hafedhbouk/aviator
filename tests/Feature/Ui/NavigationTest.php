@@ -52,15 +52,16 @@ function renderedNavigation(User $user, string $url): array
 it('montre au super admin le menu normatif, sans les modules pas encore développés', function (): void {
     $navigation = renderedNavigation($this->users['super admin'], '/admin');
 
-    expect($navigation['groups'])->toBe(['Pilotage', 'Opérations', 'Finances', 'Parc', 'Administration'])
+    expect($navigation['groups'])->toBe(['Pilotage', 'Opérations', 'Finances', 'Parc', 'Clients', 'Administration'])
         ->and($navigation['items'])->toBe([
             'Tableau de bord', 'Approbations',
             'Planning', 'Réservations', 'Contrats et états des lieux', 'Cautions',
             'Factures et avoirs', 'Encaissements et caisse', 'Impayés et relances',
             'Véhicules', 'Leasing et financements',
+            'Recherche de clients',
             'Paramétrage', 'Utilisateurs et droits', 'Journal d’audit',
         ])
-        ->and($navigation['tabs'])->toBe(['Accueil', 'Approbations', 'Plus']);
+        ->and($navigation['tabs'])->toBe(['Accueil', 'Approbations', 'Recherche', 'Plus']);
 });
 
 it('retire à l’admin du siège les approbations, les utilisateurs et le journal d’audit', function (): void {
@@ -71,6 +72,7 @@ it('retire à l’admin du siège les approbations, les utilisateurs et le journ
         'Planning', 'Réservations', 'Contrats et états des lieux', 'Cautions',
         'Factures et avoirs', 'Encaissements et caisse', 'Impayés et relances',
         'Véhicules', 'Leasing et financements',
+        'Recherche de clients',
         'Paramétrage',
     ])
         ->and($navigation['tabs'])->toBe(['Accueil', 'Planning', 'Factures', 'Véhicules', 'Plus']);
@@ -84,14 +86,15 @@ it('donne à l’agence « Aujourd’hui » comme accueil et ses libellés court
 
     $navigation = renderedNavigation($agent, DailyMovements::getUrl());
 
-    expect($navigation['groups'])->toBe(['Pilotage', 'Opérations', 'Finances', 'Parc'])
+    expect($navigation['groups'])->toBe(['Pilotage', 'Opérations', 'Finances', 'Parc', 'Clients'])
         ->and($navigation['items'])->toBe([
             'Aujourd’hui',
             'Planning', 'Réservations', 'Contrats et états des lieux', 'Cautions',
             'Factures', 'Encaissements et caisse', 'Impayés',
             'Véhicules',
+            'Recherche de clients',
         ])
-        ->and($navigation['tabs'])->toBe(['Aujourd’hui', 'Planning', 'Réservations', 'Plus']);
+        ->and($navigation['tabs'])->toBe(['Aujourd’hui', 'Planning', 'Réservations', 'Clients', 'Plus']);
 });
 
 it('affiche l’agence de l’utilisateur et « Toutes agences » pour le siège, sans filtre global', function (): void {
@@ -123,7 +126,7 @@ it('donne au rail de la tablette les libellés courts de la maquette', function 
     preg_match_all('/<span class="av-nav-short">(.*?)<\/span>/', $html, $short);
 
     // « Factures » et « Impayés » sont déjà courts pour l'agence : pas de double libellé.
-    expect($short[1])->toBe(['Contrats', 'Caisse']);
+    expect($short[1])->toBe(['Contrats', 'Caisse', 'Clients']);
 });
 
 it('range les sections du paramétrage dans l’ordre de la maquette, avec leur référence', function (): void {

@@ -188,7 +188,11 @@ it('renvoie 10 résultats au plus, sans aucune coordonnée', function () {
     $found = app(CustomerSearch::class)->search($this->agentSfax, 'name', 'Sami Trabelsi');
 
     expect($found)->toHaveCount(10)
-        ->and(array_keys($found[0]))->toBe(['customer_id', 'name', 'blacklisted', 'watched', 'rentals']);
+        // Carte limitée au contrat (BO-CRM-Recherche) : aucune coordonnée, aucun numéro de pièce.
+        ->and(array_keys($found[0]))->toBe([
+            'customer_id', 'name', 'blacklisted', 'watched', 'rentals', 'initials', 'type', 'origin_agency',
+            'level', 'license_tail', 'license_expires_on', 'alert_agency', 'alert_on', 'needs_completion',
+        ]);
 });
 
 it('journalise chaque recherche sans jamais la valeur recherchée', function () {
