@@ -31,4 +31,11 @@ final class CrmException extends RuntimeException
     {
         return new self('Saisissez une valeur à rechercher.');
     }
+
+    public static function consentUnchanged(bool $granted): self
+    {
+        return new self($granted
+            ? 'Le client a déjà consenti aux messages commerciaux : rien à enregistrer.'
+            : 'Le client n\'a pas consenti aux messages commerciaux : rien à enregistrer.');
+    }
 }
