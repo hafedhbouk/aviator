@@ -10,6 +10,7 @@ use App\Domain\Approvals\Exceptions\ApprovalException;
 use App\Domain\Availability\BlockRegistry;
 use App\Domain\Availability\Period;
 use App\Domain\Availability\ReservationHold;
+use App\Domain\Crm\CustomerRecordAccess;
 use App\Domain\Crm\CustomerRiskGate;
 use App\Domain\Crm\Exceptions\CustomerBlocked;
 use App\Domain\Fleet\ReservedStatusSync;
@@ -76,6 +77,7 @@ final class OpenContract
         private readonly CurrentAgency $currentAgency,
         private readonly ReservedStatusSync $reserved,
         private readonly PricingSettings $pricing,
+        private readonly CustomerRecordAccess $records,
     ) {}
 
     public function fromReservation(Reservation $reservation, ?int $vehicleId, User $actor): Contract
@@ -148,6 +150,12 @@ final class OpenContract
         }
 
         $customer = Customer::query()->findOrFail($values['customer_id']);
+
+        // D60, RG-14 : client accessible à l'utilisateur, comme pour une réservation.
+        if (! $this->records->allows($actor, $customer)) {
+            throw ContractException::notAllowed('ce client : retrouvez-le d\'abord par la recherche exacte');
+        }
+
         $needsOverride = $this->risk->isBlacklisted($customer);
 
         if ($needsOverride && mb_strlen((string) $values['override_reason']) < RequestApproval::MIN_REASON_LENGTH) {

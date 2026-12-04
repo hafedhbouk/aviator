@@ -22,6 +22,7 @@ use App\Filament\Resources\Users\UserResource;
 use App\Filament\Resources\VehicleFinancings\VehicleFinancingResource;
 use App\Filament\Resources\Vehicles\VehicleResource;
 use App\Models\User;
+use App\Support\Authorization\Permission;
 use App\Support\Authorization\Role;
 use Filament\Navigation\NavigationBuilder;
 use Filament\Navigation\NavigationGroup;
@@ -36,7 +37,7 @@ use Illuminate\Support\HtmlString;
  * (canAccess, policies) : le menu ne donne aucun droit, il les reflète.
  *
  * Entrées des modules pas encore développés (Statistiques, Exports comptables,
- * Maintenance et sinistres, Dépenses et fournisseurs, Carnet d'adresses, Recommandations,
+ * Maintenance et sinistres, Dépenses et fournisseurs, Recommandations,
  * Suivi clients, Import et sauvegarde) : absentes jusqu'à leur lot (décision C24,
  * docs/ui/ecarts-phases-2-6.md).
  */
@@ -87,7 +88,13 @@ final class MainNavigation
             self::group('Clients', [
                 // La fiche d'un client reste rattachée à la recherche (BO-Client-Fiche).
                 self::page(CustomerSearchPage::class, 'Recherche de clients', Heroicon::OutlinedMagnifyingGlass, 'Clients')
-                    ->activeWhen(fn (): bool => request()->routeIs(CustomerSearchPage::getNavigationItemActiveRoutePattern(), CustomerResource::getNavigationItemActiveRoutePattern())),
+                    ->activeWhen(fn (): bool => request()->routeIs(CustomerSearchPage::getNavigationItemActiveRoutePattern(), CustomerResource::getRouteBaseName().'.view')),
+                // Carnet d'adresses : super admin seul (RG-14) ; absent du menu des autres profils.
+                NavigationItem::make('Carnet d’adresses')->key('address-book')
+                    ->icon(Heroicon::OutlinedBookOpen)
+                    ->url(fn (): string => CustomerResource::getUrl())
+                    ->activeWhen(fn (): bool => request()->routeIs(CustomerResource::getRouteBaseName().'.index'))
+                    ->visible($user?->checkPermissionTo(Permission::CustomersAddressBook->value) ?? false),
             ]),
             self::group('Administration', [
                 NavigationItem::make('Paramétrage')->key('settings')

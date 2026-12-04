@@ -63,7 +63,7 @@ final class CustomerCard
         ];
     }
 
-    private static function initials(string $name): string
+    public static function initials(string $name): string
     {
         $words = preg_split('/\s+/u', trim($name), -1, PREG_SPLIT_NO_EMPTY) ?: [];
         $first = $words[0] ?? '';

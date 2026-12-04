@@ -48,6 +48,7 @@ use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Gate;
 use InvalidArgumentException;
+use Livewire\Attributes\Locked;
 use Throwable;
 
 /**
@@ -97,9 +98,13 @@ class CreateReservation extends CreateRecord
 
     /**
      * Résultats de la dernière recherche de client (D24 : 10 au plus, sans coordonnée).
+     * Verrouillés : remplis par le serveur seulement (recherche exacte, création au comptoir) ;
+     * le navigateur ne peut pas y ajouter un client. SaveReservation et OpenContract
+     * contrôlent aussi l'accès au client choisi (D60).
      *
      * @var list<Card>
      */
+    #[Locked]
     public array $customerResults = [];
 
     /**

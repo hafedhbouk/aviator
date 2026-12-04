@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Customers\Pages;
 
 use App\Domain\Crm\Actions\RecordConsent;
 use App\Domain\Crm\Actions\UpdateCustomer;
+use App\Domain\Crm\AddressBook;
 use App\Domain\Crm\CustomerCard;
 use App\Domain\Crm\CustomerOverview;
 use App\Domain\Crm\CustomerProfile;
@@ -250,6 +251,7 @@ class ViewCustomer extends ViewRecord
             'address' => $customer->address,
             'city' => $customer->city,
             'country' => $customer->country,
+            'referrer_customer_id' => $customer->referrer_customer_id,
         ] : []);
     }
 
@@ -292,6 +294,14 @@ class ViewCustomer extends ViewRecord
                     TextInput::make('address')->label('Adresse')->maxLength(255),
                     TextInput::make('city')->label('Ville')->maxLength(100),
                     TextInput::make('country')->label('Pays (code)')->maxLength(2),
+                    // Parrain (K-13) : recherche dans le carnet, réservée au super admin (RG-14).
+                    Select::make('referrer_customer_id')->label('Parrain')->searchable()->nullable()
+                        ->getSearchResultsUsing(fn (string $search): array => app(AddressBook::class)
+                            ->query($this->actor(), ['search' => $search])
+                            ->whereKeyNot($this->customer()->id)
+                            ->limit(10)->get()
+                            ->mapWithKeys(fn (Customer $customer): array => [$customer->id => $customer->displayName()])->all())
+                        ->getOptionLabelUsing(fn (mixed $value): ?string => Customer::query()->find($value)?->displayName()),
                 ]),
             ]);
         }

@@ -7,7 +7,6 @@ namespace App\Domain\Crm;
 use App\Domain\Billing\InvoiceBalance;
 use App\Enums\ContractStatus;
 use App\Enums\InvoiceStatus;
-use App\Enums\InvoiceType;
 use App\Enums\PaymentStatus;
 use App\Enums\ReservationStatus;
 use App\Models\Contract;
@@ -51,20 +50,20 @@ final class CustomerOverview
     /** Documents listés au plus, par type ; au-delà, la fiche indique le nombre total. */
     public const LIMIT = 30;
 
-    public function __construct(private readonly PricingSettings $pricing) {}
+    public function __construct(
+        private readonly PricingSettings $pricing,
+        private readonly CustomerRevenue $revenue,
+    ) {}
 
     /**
      * @return Figures
      */
     public function figures(Customer $customer, User $viewer): array
     {
-        $since = CarbonImmutable::now()->subMonths(12);
-
         $contracts = $this->scoped($viewer, Contract::query())->where('customer_id', $customer->id)
             ->where('status', '!=', ContractStatus::Cancelled)
             ->get(['id', 'status', 'ends_at', 'returned_at']);
 
-        $revenue = Money::zero();
         $unpaid = Money::zero();
 
         $invoices = $this->scoped($viewer, Invoice::query())->where('customer_id', $customer->id)
@@ -72,12 +71,6 @@ final class CustomerOverview
             ->get();
 
         foreach ($invoices as $invoice) {
-            if ($invoice->validated_at !== null && $invoice->validated_at->greaterThanOrEqualTo($since)) {
-                $revenue = $invoice->type === InvoiceType::CreditNote
-                    ? $revenue->minus($invoice->total_excl_tax_amount)
-                    : $revenue->plus($invoice->total_excl_tax_amount);
-            }
-
             if (InvoiceBalance::canReceive($invoice)
                 && in_array($invoice->payment_status, [PaymentStatus::Unpaid, PaymentStatus::PartiallyPaid], true)
                 && InvoiceBalance::remaining($invoice)->isPositive()) {
@@ -87,7 +80,7 @@ final class CustomerOverview
 
         return [
             'rentals' => $contracts->count(),
-            'revenue' => $revenue,
+            'revenue' => $this->revenue->lastTwelveMonths([$customer->id], $this->agencyIds($viewer))[$customer->id],
             'unpaid' => $unpaid,
             'late' => $contracts->filter(fn (Contract $contract): bool => $this->isLate($contract))->count(),
             'damages' => DamageFile::query()->whereIn('contract_id', $contracts->pluck('id'))->count(),
@@ -240,9 +233,18 @@ final class CustomerOverview
     private function scoped(User $viewer, Builder $query): Builder
     {
         $query->withoutGlobalScopes();
+        $agencyIds = $this->agencyIds($viewer);
 
-        return $viewer->canActOnAllAgencies()
+        return $agencyIds === null
             ? $query
-            : $query->whereIn($query->getModel()->qualifyColumn('agency_id'), $viewer->authorizedAgencyIds());
+            : $query->whereIn($query->getModel()->qualifyColumn('agency_id'), $agencyIds);
+    }
+
+    /**
+     * @return list<int>|null null = les 4 agences
+     */
+    private function agencyIds(User $viewer): ?array
+    {
+        return $viewer->canActOnAllAgencies() ? null : $viewer->authorizedAgencyIds();
     }
 }
