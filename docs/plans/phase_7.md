@@ -1,0 +1,129 @@
+# Plan de la phase 7 — CRM et recommandations
+
+| Élément | Valeur |
+| --- | --- |
+| Phase | 7. CRM et recommandations (lot 1) |
+| Branche | `phase/07-crm`, créée le 04/12/2026 depuis `main` (`b1f3fd9`, fusion de la pull request n° 12) |
+| Budget | **21 j** de référence ; projeté **20,75 j**, car la table `customer_recommendations` a été créée en phase 4. **Seuil d'alerte : 25,2 j** (référence + 20 %). Le plan prévoit **20 j** (§4) |
+| Statut | **Plan à valider** : lots, décisions D60 à D66, application par défaut des questions ouvertes |
+| Critère d'acceptation | **Scénario 13** vert : l'admin du siège ou un utilisateur d'agence tente d'ouvrir le carnet d'adresses complet ou d'exporter les clients ; refus, tentative journalisée. **Scénario 14** vert : client mis sur liste noire à Tunis ; alerte à Djerba dès la recherche ; réservation bloquée sans dérogation du super admin. **Import des clients avec rapport des doublons et des anomalies** |
+| Sources | Cahier, module K (K-01 à K-18), §3.1, §6.3, RG-14 à RG-16 ; D11, D13, D15, D17, D24, D40, D46 ; Q17, Q18, Q48, Q64 à Q67, Q77 ; fiches UI `docs/ui/ecrans/15-relation-client.md` (BO-CRM-Recherche, BO-Carnet, BO-Client-Fiche, BO-Recos, BO-CRM) ; `docs/modele_donnees.md` (tables de la phase 7) |
+
+## 0. Préalables et réserves héritées
+
+**Préalables propres à cette phase**, signalés et non bloquants pour le développement :
+
+1. **Cadre juridique des recommandations et de la liste noire.** Le cahier (§4.11) demande sa validation par le conseil juridique **avant la phase 7** : motifs factuels, durée de conservation, droit d'accès du client (Q17, Q67). Il n'existe pas à ce jour. Le plan applique les valeurs par défaut de Q17 : liste fermée de motifs, plus un commentaire factuel ; durée de conservation **vide**, donc aucune purge. La phase peut être développée, mais la mise en production de la liste noire reste soumise à la réponse du conseil juridique et au récépissé de déclaration à l'INPDP (Q67, phase 10).
+2. **Échantillon du fichier des ~1 000 clients (Q18).** Il faut un échantillon anonymisé, d'au moins 50 lignes, au format réel (Excel, colonnes, encodage), pour écrire l'import (lot L7). Sans lui, l'import est écrit sur un modèle de colonnes proposé par nous, avec un risque de reprise. **C'est le seul point qui peut retarder la phase.**
+
+**Réserves héritées**, toujours prioritaires de ton côté :
+- installation de la recette (phase 2) ;
+- saisie du paramétrage (phase 3) ;
+- atelier avec les agences et remesure du planning (phase 4) ;
+- essai sur une vraie tablette (phase 5) ;
+- mentions légales des factures (phase 6).
+
+## 1. Périmètre
+
+### Déjà en place (phases 4 et 5)
+
+- **Recherche exacte (D24, `CustomerSearch`) :** par nom complet, pièce, permis ou téléphone ; 10 résultats au plus ; journal `customer_access` sans la valeur recherchée ; 30 recherches par heure au plus.
+- **Création minimale au comptoir (D40, `CreateCounterCustomer`) :** détection des doublons par empreinte et contrôle de la liste noire.
+- **Recommandations (`AddRecommendation`, `CustomerRiskGate`) :** ajout seul (RG-16) ; niveau effectif valable dans toutes les agences ; blocage de la réservation et du contrat ; dérogation par approbation (D46).
+- **Conducteurs (`drivers`) :** permis et pièce chiffrés, retrouvés par empreinte.
+
+Il manque les écrans, la fiche complète, le carnet, l'import, la proposition de liste noire, les interactions et le suivi.
+
+### Dans la phase
+
+| Exigence | Contenu |
+| --- | --- |
+| K-04, K-05, K-10, D24 | Page **Rechercher un client** (BO-CRM-Recherche) : critère en contrôle segmenté, carte du résultat limitée au contrat, alerte de vigilance ou de liste noire, « + Nouveau client » avec doublons. Onglet « Recherche » de la barre du super admin sur smartphone (03-navigation) |
+| D11, Q64 | Accès à une fiche pour l'admin et l'agence : seulement si le client a été trouvé par **leur** recherche depuis moins de 8 h (`crm.search_grant_hours`, table `customer_search_grants`), ou s'il a un document actif dans leur agence ; sinon 404, journalisé dans `customer_access` |
+| K-01, K-07, K-13 | **Fiche client** complète (BO-Client-Fiche) : identité, particulier ou entreprise (matricule fiscal, RNE), coordonnées, pièce et permis (chiffrés, affichés masqués), conducteurs associés, agence d'origine, source d'acquisition, parrain (K-13, colonne existante). **Consentement** aux messages commerciaux, avec sa date, en ajout seul (`customer_consents`). Modification par `App\Domain\Crm`, journalisée |
+| K-02 | **Vue d'ensemble** sur la fiche : réservations, contrats, factures, impayés, cautions, sinistres (dossiers de dommage), interactions, recommandations ; portée par agence pour l'agence (RG-13) |
+| K-03, RG-14, D13, scénario 13 | **Carnet d'adresses** (BO-Carnet) pour le **super admin seul** : liste, filtres, export ; chaque consultation et chaque export journalisés. Refus journalisé pour les autres profils. **Contrôle des fuites indirectes** : recherche globale de Filament, sélecteurs de client (réservation, facture, imputation), exports de tableaux, relations, adresses de page, recherche de tableau, notifications |
+| K-08, K-09, K-11, RG-15, RG-16, Q65, Q66, scénario 14 | Page **Recommandations et liste noire** (BO-Recos). Saisie d'une recommandation par tout utilisateur après une location. **Proposition de liste noire** par une agence ou l'admin, transformée en demande d'approbation de type `blacklist` (D46) ; client affiché en « vigilance » pendant l'attente (Q65). Validation ou refus par le super admin. Sortie de liste noire par le super admin seul, par une nouvelle recommandation (Q66). Historique en ajout seul |
+| K-10, Q48 | **Alertes** de vigilance et de liste noire, partout et dans toutes les agences : recherche, fiche, nouvelle réservation, contrat, conducteurs additionnels (contrôlés sur pièce et permis, Q48) |
+| K-06, Q18 | **Import** des clients existants depuis Excel : modèle de colonnes, **simulation obligatoire** (aucune écriture), rapport des doublons et des anomalies, import par lots, reprise sans double import. Commande Artisan et page réservée au super admin |
+| K-14 | **Journal des interactions** : appel, e-mail, visite, réclamation, litige ; objet, texte, suite donnée ; sur la fiche, dans la portée de l'agence |
+| K-15 | **Réclamations** : responsable, statut (ouverte, en cours, traitée), échéance, délai de traitement |
+| K-16, K-17, D15 | Page **Suivi clients** (BO-CRM) : segments (particuliers, entreprises, fidèles, inactifs depuis X mois, meilleurs clients) **réservés au super admin** (D15) ; rappels de suivi assignés |
+
+### Hors phase
+
+| Exigence | Raison |
+| --- | --- |
+| K-12 (P2) | Avantages des clients recommandés (remise, caution réduite) : les règles ne sont pas définies par la direction. Proposé en phase 9, ou sur décision (D65) |
+| K-18 (P3) | Notifications groupées aux clients consentants : lot 2. Le bouton « Notifier (lot 2) » reste absent |
+| I-18, I-19 | Répartition et meilleurs clients en statistiques : phase 9. Le segment « meilleurs clients » de K-16 est fait ici |
+| Purges (Q17, Q20, Q77) | Tâche de purge en phase 9, une fois les durées fixées |
+| Compte client, pièces envoyées par le client | Lot 2 (phase 11) |
+
+## 2. Décisions proposées (à valider)
+
+| N° | Décision proposée | Raison |
+| --- | --- | --- |
+| **D60** | Accès à une fiche pour l'admin et l'agence (D11, Q64) : autorisation créée par une recherche exacte de l'utilisateur, valable **8 h** (`crm.search_grant_hours`, réglable par le super admin), **ou** document actif dans son agence (réservation ou contrat non clos, facture impayée, caution en cours). Toute autre ouverture renvoie 404 et est journalisée | Empêche de parcourir le carnet en changeant le numéro dans l'adresse de la page (RG-14) |
+| **D61** | Proposition de liste noire = demande d'approbation de type `blacklist`, avec un motif de la liste fermée et un commentaire factuel. Pendant l'attente, le client est affiché et traité en « vigilance » (Q65) : alerte, mais pas de blocage. Validée : recommandation effective « liste noire », blocage immédiat dans les 4 agences (RG-15). Refusée : statut `rejected`, aucun effet. Sortie par le super admin seul, par une nouvelle recommandation (Q66) | Q65, Q66 par défaut ; réutilise les approbations de la phase 5 |
+| **D62** | Niveaux et motifs (Q17) : les 4 niveaux du cahier ; motifs en liste fermée réglable par le super admin (par exemple « impayé », « dommage non réglé », « retard grave », « comportement », « document falsifié », « autre motif factuel ») ; commentaire facultatif sauf pour « autre », avec la mention « motif factuel uniquement ». Durée de conservation vide, aucune purge. **Les recommandations ne sont jamais visibles par le client** | Q17 par défaut ; cadre juridique en attente |
+| **D63** | Import (K-06) : fichier `.xlsx` ou `.csv` ; modèle de colonnes fourni ; **simulation obligatoire** avant l'import réel. Doublons, dans le fichier ou avec la base (même pièce, permis ou téléphone, par empreinte) : **non importés**, listés au rapport. Ligne sans pièce ni permis : importée avec le statut « à compléter », **sans pouvoir louer** tant que la pièce ou le permis n'est pas saisi (respect de D40). Rapport téléchargeable sur le disque privé, journalisé. Import par paquets de 200 lignes, reprenable sans double import (clé de ligne) | K-06, D40 ; hébergement mutualisé : pas de traitement long en une seule requête |
+| **D64** | Segments (K-16) : calculés à la demande, sans tâche permanente ; « inactifs depuis X mois » réglable (`crm.inactive_months`, **6** par défaut) ; « fidèles » = au moins 3 locations sur 12 mois (`crm.loyal_min_rentals`) ; « meilleurs clients » = 20 premiers en chiffre d'affaires HT net des avoirs sur 12 mois. Super admin seul (D15) | D15 ; valeurs par défaut réglables |
+| **D65** | K-12 (avantages des clients recommandés) **non développé** en phase 7, faute de règles. Nouvelle question à la direction (Q98) | Ne pas inventer de règle de remise ni de caution |
+| **D66** | Consentement (K-07) : un seul canal, la **notification push** (lot 2) ; ni SMS ni e-mail commercial (hors périmètre) ; ajout seul, la dernière entrée fait foi, avec sa date et sa source (comptoir, import, espace client) | K-07, RG-20 ; périmètre |
+
+## 3. Modèle de données
+
+Tables prévues par `docs/modele_donnees.md` pour la phase 7 :
+
+| Table | Contenu |
+| --- | --- |
+| `customer_search_grants` | `user_id`, `customer_id`, `expires_at` ; index (`user_id`, `customer_id`, `expires_at`) (D60) |
+| `customer_consents` | `customer_id`, `channel` (`push`), `granted`, `recorded_at`, `source`, `recorded_by` N ; ajout seul (D66) |
+| `customer_interactions` | `customer_id`, `agency_id`, `user_id`, `type`, `subject`, `body`, `follow_up` N, `occurred_at` ; index (`customer_id`, `occurred_at`) |
+| `complaints` | `customer_id`, `agency_id`, `assigned_to` N, `subject`, `body`, `status`, `due_on` N, `resolved_at` N, `interaction_id` N |
+| `customer_follow_ups` | `customer_id` N, `segment` N, `assigned_to`, `due_on`, `done_at` N, `note` |
+| `customer_imports`, `customer_import_rows` **[ajout]** | Fichier (chemin privé, SHA-256), état (simulé, importé), compteurs ; une ligne par ligne du fichier : clé, résultat (importée, doublon, anomalie), message, client créé (D63) |
+| `customers` | Colonnes ajoutées : `needs_completion` BOOLEAN (import sans pièce ni permis, D63) ; `import_row_id` N |
+
+`customer_segments` et `customer_segment_members` ne sont pas créées : les segments sont calculés à la demande (D64). C'est un écart au modèle de données, à reporter dans `docs/modele_donnees.md`.
+
+## 4. Lots
+
+| Lot | Contenu | Tests principaux | Charge |
+| --- | --- | --- | --- |
+| **L1. Données et accès aux fiches** | Migrations du §3 ; autorisations de recherche (D60) ; `CustomerPolicy::view` (super admin, autorisation valide ou document actif) ; refus journalisés | Accès par autorisation, expiration, document actif, numéro deviné dans l'adresse : 404 et journal | 1,5 j |
+| **L2. Recherche et création au comptoir** | Page BO-CRM-Recherche ; carte du résultat ; « + Nouveau client » (D40, doublons) ; onglet « Recherche » du super admin sur smartphone | Recherche par critère ; refus d'une recherche partielle ; création en doublon refusée ; rendu à 390 px | 1,5 j |
+| **L3. Fiche client** | BO-Client-Fiche : identité, type, matricule et RNE, coordonnées, pièce et permis masqués, conducteurs, origine, source, parrain ; modification par `UpdateCustomer` (journalisée, empreintes recalculées, doublons) ; consentement (D66) ; client « à compléter » | Modification et journal ; doublon à la modification ; consentement en ajout seul ; fiche hors portée : 404 | 2,5 j |
+| **L4. Vue d'ensemble** | Onglets ou cartes : réservations, contrats, factures et impayés, cautions, sinistres, interactions, recommandations ; portée par agence | L'agence ne voit que les documents de son agence ; le super admin voit tout | 1,5 j |
+| **L5. Carnet d'adresses et fuites** | BO-Carnet (super admin) : liste, filtres, export journalisé ; audit des fuites indirectes et tests d'architecture correspondants | **Scénario 13** ; recherche globale, sélecteurs, exports et relations sans fuite pour l'admin et l'agence | 2,5 j |
+| **L6. Recommandations et liste noire** | BO-Recos ; saisie après location ; proposition, approbation `blacklist` (D61), vigilance pendant l'attente ; sortie par le super admin ; alertes partout, conducteurs compris (Q48) ; carte dans la file d'approbations du tableau de bord | **Scénario 14** ; ajout seul ; approbation et refus ; alerte dans les 4 agences ; conducteur sur liste noire | 3 j |
+| **L7. Import des clients** | Modèle de colonnes, simulation, rapport, import par paquets, reprise ; commande `aviator:import-customers` et page du super admin (D63) | Fichier de 1 000 lignes avec doublons internes et externes, anomalies, ligne sans pièce ; reprise sans double import | 3 j |
+| **L8. Interactions et réclamations** | Journal des interactions sur la fiche ; réclamations (statut, responsable, échéance, délai) ; liste des réclamations | Portée par agence ; délai calculé ; journal | 1,75 j |
+| **L9. Segments et rappels** | Page BO-CRM : segments du super admin (D64) ; rappels de suivi assignés et cochés | Effectifs des segments sur un jeu connu ; segments refusés à l'admin et à l'agence | 1,5 j |
+| **L10. Droits, revue, rapport** | Matrice des droits de la phase 7 ; parcours manuels au navigateur ; revue de la branche ; rapport | Matrice par profil ; `composer check` | 1,25 j |
+| **Total** | | | **20 j** |
+
+## 5. Risques
+
+| Risque | Effet | Parade |
+| --- | --- | --- |
+| Échantillon du fichier client absent (Q18) | Import à reprendre | Modèle de colonnes publié dès le lot L1 ; import écrit en dernier (L7) |
+| Fuite indirecte du carnet (RG-14) | Non-conformité grave | Lot L5 dédié ; tests d'architecture sur les sélecteurs et la recherche globale ; contrôle par profil dans la matrice |
+| Cadre juridique non validé (Q17, Q67) | Liste noire inutilisable en production | Motifs fermés, aucune purge, mise en production conditionnée (phase 10) |
+| Import long sur l'hébergement mutualisé | Délai dépassé | Paquets de 200 lignes, reprise ; commande Artisan dans le terminal de cPanel en secours |
+| Données sensibles dans les interactions | Données personnelles exposées | Portée par agence ; texte jamais repris dans les notifications (RG-20) ; aucune donnée sensible dans les journaux |
+
+## 6. À valider
+
+1. Les lots et leur charge (20 j pour un budget de 21 j).
+2. Les décisions D60 à D66.
+3. L'application par défaut de Q17, Q48, Q64, Q65 et Q66.
+4. Le préalable Q18 : envoi d'un échantillon anonymisé du fichier des clients, si possible avant le lot L7.
+5. La nouvelle question Q98 (K-12, avantages des clients recommandés), à transmettre à la direction.
+
+## 7. Suivi de la charge
+
+| Lot | Prévu | Réalisé | Cumul | Écart |
+| --- | --- | --- | --- | --- |
+| L1 à L10 | 20 j | | | |
