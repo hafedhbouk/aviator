@@ -5,7 +5,7 @@
 | Phase | 7. CRM et recommandations (lot 1) |
 | Branche | `phase/07-crm`, créée le 04/12/2026 depuis `main` (`b1f3fd9`, fusion de la pull request n° 12) |
 | Budget | **21 j** de référence ; projeté **20,75 j**, car la table `customer_recommendations` a été créée en phase 4. **Seuil d'alerte : 25,2 j** (référence + 20 %). Le plan prévoit **20 j** (§4) |
-| Statut | **Plan validé le 04/12/2026** (lots, décisions D60 à D66, application par défaut de Q17, Q48, Q64, Q65, Q66) ; **en cours** : lots L1 à L8 réalisés |
+| Statut | **Plan validé le 04/12/2026** (lots, décisions D60 à D66, application par défaut de Q17, Q48, Q64, Q65, Q66) ; **en cours** : lots L1 à L9 réalisés |
 | Critère d'acceptation | **Scénario 13** vert : l'admin du siège ou un utilisateur d'agence tente d'ouvrir le carnet d'adresses complet ou d'exporter les clients ; refus, tentative journalisée. **Scénario 14** vert : client mis sur liste noire à Tunis ; alerte à Djerba dès la recherche ; réservation bloquée sans dérogation du super admin. **Import des clients avec rapport des doublons et des anomalies** |
 | Sources | Cahier, module K (K-01 à K-18), §3.1, §6.3, RG-14 à RG-16 ; D11, D13, D15, D17, D24, D40, D46 ; Q17, Q18, Q48, Q64 à Q67, Q77 ; fiches UI `docs/ui/ecrans/15-relation-client.md` (BO-CRM-Recherche, BO-Carnet, BO-Client-Fiche, BO-Recos, BO-CRM) ; `docs/modele_donnees.md` (tables de la phase 7) |
 
@@ -134,7 +134,8 @@ Tables prévues par `docs/modele_donnees.md` pour la phase 7 :
 | L6. Recommandations et liste noire | 3 j | 2,75 j | 11,5 j | −1 j |
 | L7. Import des clients | 3 j | 2,75 j | 14,25 j | −1,25 j |
 | L8. Interactions et réclamations | 1,75 j | 1,5 j | 15,75 j | −1,5 j |
-| L9 et L10 | 2,75 j | | | |
+| L9. Segments et rappels | 1,5 j | 1,25 j | 17 j | −1,75 j |
+| L10 | 1,25 j | | | |
 
 ### Écarts du lot L1
 
@@ -231,3 +232,13 @@ Validés par le responsable technique : Q48, Q64, Q65, Q66 (répondues) ; Q17 (d
 - **Aucune notification au responsable** désigné (non demandé par K-15 ; à ajouter avec les rappels si la direction le souhaite). **Aucun texte dans les journaux** (RG-20) : objet, compte rendu et suite donnée exclus de l'audit (test).
 - **Page « Suivi clients » (BO-CRM)** : menu des 3 profils (03-navigation §2), après « Recommandations » ; lot L8 : bloc « Réclamations (K-15) » seul (à traiter par échéance, puis 10 dernières traitées). Segments et rappels au lot L9 ; tuiles d'indicateurs, meilleurs clients et répartition (I-18, I-19) avec les statistiques. « Ouvrir le carnet d'adresses » pour le super admin seul.
 - Rendu comparé aux captures `BO-Client-Fiche` (carte « Interactions (K-14) » sous l'identité) et `BO-CRM` à 1 440 et 390 px (compte local `qa.ui.agence`) : statut d'une réclamation répété à côté de son badge, corrigé.
+
+### Écarts du lot L9
+
+- **Segments (K-16, D64)** : calculés à la demande sur les 4 agences (`App\Domain\Crm\CustomerSegments`), sans table ni tâche. Cinq segments : particuliers et entreprises (type de la fiche), fidèles (au moins `crm.loyal_min_rentals` contrats non annulés partis sur 12 mois), meilleurs clients (20 premiers en CA HT net des avoirs sur 12 mois, `CustomerRevenue`, CA positif), inactifs. La maquette montre quatre cartes ; la fiche UI et K-16 en citent cinq : « Particuliers » est ajouté.
+- **Inactifs** : aucun contrat non annulé parti depuis `crm.inactive_months` mois, **fiche créée avant cette date**. Un client importé sans location y figure ; un client créé récemment, non. « Entreprises » = type entreprise, sans exiger le matricule fiscal (mention de la maquette non retenue : un matricule manquant n'en fait pas un particulier).
+- **Super admin seul (D15)** : bloc « Segments » et bouton « + Rappel pour un segment » absents pour l'admin et l'agence, rien n'est calculé pour eux ; accès par la permission du carnet complet (`customers.address_book`), comme l'import. « Voir la liste » ouvre le **carnet filtré** par le nouveau filtre « Segment » (premier filtre, comme la maquette), journalisé avec les autres filtres de l'export. « Notifier (lot 2) » (K-18) absent.
+- **Rappels de suivi (K-17)** : texte court (255 caractères), responsable, date à faire ; pour un client (« + Rappel » sur la fiche, accès D60, journalisé en refus) ou pour un segment (super admin, responsable parmi les utilisateurs qui ont accès aux segments). Chacun voit les rappels qui lui sont assignés ou qu'il a créés, le super admin tous (`CustomerFollowUpPolicy`, pas d'agence sur un rappel) ; case à cocher et décocher par le responsable, l'auteur ou le super admin. À faire par date, puis ceux cochés depuis 7 jours (« fait »). **Aucune notification** ni rappel automatique (pas de tâche planifiée) ; texte absent du journal d'audit (RG-20).
+- Le bouton « + Rappel » s'ajoute à l'en-tête de la fiche, après « + Recommandation » (absent de la maquette, qui ne prévoit pas où créer un rappel).
+- Tuiles d'indicateurs, meilleurs clients et répartition de la maquette (I-18, I-19) : phase 9, statistiques.
+- Rendu comparé à la capture `BO-CRM` à 1 440 et 390 px (compte local `qa.ui.sa`) : segments, réclamations et rappels ; carnet filtré par segment.
