@@ -35,6 +35,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string|null $id_document_number
  * @property string|null $id_document_hash
  * @property int $origin_agency_id
+ * @property bool $needs_completion importé sans pièce ni permis : ne peut pas louer (D63)
+ * @property int|null $import_row_id ligne d'import d'origine (K-06)
  */
 #[Fillable([
     'type', 'first_name', 'last_name', 'company_name', 'tax_id', 'trade_register', 'birth_date', 'nationality',
@@ -64,6 +66,7 @@ class Customer extends Model
             'id_document_number' => 'encrypted',
             'id_document_expires_at' => 'date',
             'anonymized_at' => 'datetime',
+            'needs_completion' => 'boolean',
         ];
     }
 
