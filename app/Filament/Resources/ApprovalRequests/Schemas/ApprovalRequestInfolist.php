@@ -6,6 +6,8 @@ use App\Domain\Crm\CustomerRiskGate;
 use App\Enums\ApprovalType;
 use App\Enums\ReservationStatus;
 use App\Filament\Resources\Contracts\ContractResource;
+use App\Filament\Resources\CustomerRecommendations\CustomerRecommendationResource;
+use App\Filament\Resources\Customers\CustomerResource;
 use App\Filament\Resources\Deposits\DepositResource;
 use App\Filament\Resources\Invoices\InvoiceResource;
 use App\Filament\Resources\Reservations\ReservationResource;
@@ -68,7 +70,7 @@ class ApprovalRequestInfolist
                 Section::make('Demande')->columnSpanFull()->columns(['default' => 2, 'lg' => 4])->schema([
                     TextEntry::make('requester.name')->label('Demandeur'),
                     TextEntry::make('created_at')->label('Demandée le')->formatStateUsing($at),
-                    TextEntry::make('payload.document_number')->label('Document')
+                    TextEntry::make('payload.document_number')->label(fn (ApprovalRequest $record): string => $record->type === ApprovalType::Blacklist ? 'Contrat concerné' : 'Document')->placeholder('—')
                         ->url(fn (ApprovalRequest $record): ?string => match (true) {
                             $record->subject instanceof Reservation => ReservationResource::getUrl('view', ['record' => $record->subject_id]),
                             $record->subject instanceof Contract => ContractResource::getUrl('view', ['record' => $record->subject_id]),
@@ -84,7 +86,9 @@ class ApprovalRequestInfolist
                 ]),
                 Section::make('Client')->columnSpanFull()->columns(['default' => 2, 'lg' => 3])->schema([
                     TextEntry::make('customer_name')->label('Client')
-                        ->state(fn (ApprovalRequest $record): string => self::customer($record)?->displayName() ?? '—'),
+                        ->state(fn (ApprovalRequest $record): string => self::customer($record)?->displayName() ?? '—')
+                        ->url(fn (ApprovalRequest $record): ?string => $record->subject instanceof Customer && CustomerRecommendationResource::canOpen($record->subject)
+                            ? CustomerResource::getUrl('view', ['record' => $record->subject_id]) : null),
                     TextEntry::make('customer_level')->label('Recommandation')
                         ->state(fn (ApprovalRequest $record): string => ($customer = self::customer($record)) === null
                             ? '—' : (app(CustomerRiskGate::class)->levelOf($customer)?->label() ?? 'Aucune')),
@@ -110,6 +114,10 @@ class ApprovalRequestInfolist
 
         if ($subject instanceof ContractExtension) {
             $subject = Contract::query()->withoutGlobalScopes()->find($subject->contract_id);
+        }
+
+        if ($subject instanceof Customer) {
+            return $subject;
         }
 
         return $subject instanceof Reservation || $subject instanceof Contract || $subject instanceof Deposit

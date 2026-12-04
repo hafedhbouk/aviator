@@ -264,7 +264,7 @@ final class TodayBoard
             ->where('created_at', '>=', $this->now->subDays(7)->utc())
             ->latest('created_at')->limit(4)->get()
             ->map(fn (ApprovalRequest $request): array => [
-                'title' => $this->approvalTypeLabel($request->type).' · '.($request->payload['document_number'] ?? ''),
+                'title' => $this->approvalTypeLabel($request->type).' · '.($request->payload[$request->type === ApprovalType::Blacklist ? 'customer_name' : 'document_number'] ?? ''),
                 'meta' => $request->isPending()
                     ? 'Envoyée le '.Format::dateTime($request->created_at)
                     : $request->status->label().' le '.Format::dateTime($request->decided_at),
@@ -393,6 +393,7 @@ final class TodayBoard
             ApprovalType::Discount => 'Remise',
             ApprovalType::Retention => 'Retenue',
             ApprovalType::BlacklistOverride => 'Dérogation',
+            ApprovalType::Blacklist => 'Liste noire',
         };
     }
 

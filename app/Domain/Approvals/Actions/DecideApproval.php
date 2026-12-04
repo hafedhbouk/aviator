@@ -21,6 +21,7 @@ use Illuminate\Support\Facades\DB;
  *   délégation) et de l'état, sous verrou de la ligne : une demande déjà tranchée est
  *   refusée, même si deux décisions arrivent au même moment.
  * - Refus toujours motivé ; approbation avec commentaire facultatif.
+ * - Dans la transaction : une proposition de liste noire validée devient effective (D61).
  * - Après la validation : effet sur l'objet (ApprovalEffects : un refus de remise
  *   retire la remise, un refus de dérogation annule le brouillon), puis notification
  *   du demandeur, sans donnée sensible (RG-20).
@@ -69,6 +70,10 @@ final class DecideApproval
                 'decided_at' => CarbonImmutable::now(),
                 'comment' => $comment === '' ? null : $comment,
             ])->save();
+
+            // Proposition de liste noire validée : la liste noire devient effective dans la
+            // même transaction que la décision (D61, RG-15).
+            $this->effects->withinDecision($locked);
 
             return $locked;
         });

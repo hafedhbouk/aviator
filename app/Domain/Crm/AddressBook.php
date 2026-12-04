@@ -7,11 +7,9 @@ namespace App\Domain\Crm;
 use App\Enums\ContractStatus;
 use App\Enums\CustomerType;
 use App\Enums\RecommendationLevel;
-use App\Enums\RecommendationStatus;
 use App\Models\Contract;
 use App\Models\Customer;
 use App\Models\CustomerConsent;
-use App\Models\CustomerRecommendation;
 use App\Models\User;
 use App\Support\Money\Money;
 use App\Support\Privacy\CustomerDataAccess;
@@ -49,6 +47,7 @@ final class AddressBook
     public function __construct(
         private readonly CustomerDataAccess $access,
         private readonly CustomerRevenue $revenue,
+        private readonly CustomerRiskGate $risk,
     ) {}
 
     /**
@@ -112,7 +111,7 @@ final class AddressBook
         $level = RecommendationLevel::tryFrom((string) ($filters['level'] ?? ''));
 
         if ($level !== null) {
-            $levels = $this->levels();
+            $levels = $this->risk->levels();
             $query->where(fn (Builder $where) => $where
                 ->whereIn('id', array_keys(array_filter($levels, fn (RecommendationLevel $l): bool => $l === $level)))
                 ->when($level === RecommendationLevel::Standard, fn (Builder $q) => $q->orWhereNotIn('id', array_keys($levels))));
@@ -151,7 +150,7 @@ final class AddressBook
             ->where('status', '!=', ContractStatus::Cancelled)
             ->get(['customer_id'])->countBy('customer_id');
         $revenue = $this->revenue->lastTwelveMonths($ids);
-        $levels = $this->levels($ids);
+        $levels = $this->risk->levels($ids);
         $consents = $this->consents($ids);
         $stats = [];
 
@@ -235,29 +234,6 @@ final class AddressBook
         }
 
         return $logged;
-    }
-
-    /**
-     * Niveau effectif par client : celui de la dernière recommandation effective (comme
-     * CustomerRiskGate::levelOf).
-     *
-     * @param  list<int>|null  $customerIds  null = tous les clients
-     * @return array<int, RecommendationLevel>
-     */
-    private function levels(?array $customerIds = null): array
-    {
-        $levels = [];
-
-        CustomerRecommendation::query()
-            ->where('status', RecommendationStatus::Effective->value)
-            ->when($customerIds !== null, fn (Builder $query) => $query->whereIn('customer_id', $customerIds))
-            ->orderBy('created_at')->orderBy('id')
-            ->get(['id', 'customer_id', 'level', 'created_at'])
-            ->each(function (CustomerRecommendation $recommendation) use (&$levels): void {
-                $levels[$recommendation->customer_id] = $recommendation->level;
-            });
-
-        return $levels;
     }
 
     /**

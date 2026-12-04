@@ -82,6 +82,15 @@ final class CustomerRecordAccess
     }
 
     /**
+     * Lien vers la fiche dans une liste (BO-Recos, demande d'approbation) : sans journal,
+     * car l'utilisateur ne demande pas l'ouverture ; la fiche, elle, passe par allows().
+     */
+    public function canOpen(User $user, Customer $customer): bool
+    {
+        return $this->via($user, $customer) !== null;
+    }
+
+    /**
      * Décision de la policy : refus journalisé dans `customer_access`.
      */
     public function allows(User $user, Customer $customer): bool

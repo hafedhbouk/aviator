@@ -9,7 +9,6 @@ use App\Enums\RecommendationLevel;
 use App\Enums\RecommendationStatus;
 use App\Models\Contract;
 use App\Models\Customer;
-use App\Models\CustomerRecommendation;
 use App\Models\Driver;
 use Carbon\CarbonImmutable;
 
@@ -21,11 +20,14 @@ use Carbon\CarbonImmutable;
  * Le niveau de recommandation et l'alerte valent dans toutes les agences (K-10) ; le
  * nombre de locations compte les contrats de toutes les agences (un nombre, aucun détail).
  *
- * @phpstan-type Card array{customer_id: int, name: string, blacklisted: bool, watched: bool, rentals: int, initials: string, type: string, origin_agency: string|null, level: RecommendationLevel|null, license_tail: string|null, license_expires_on: CarbonImmutable|null, alert_agency: string|null, alert_on: CarbonImmutable|null, needs_completion: bool}
+ * @phpstan-type Card array{customer_id: int, name: string, blacklisted: bool, watched: bool, rentals: int, initials: string, type: string, origin_agency: string|null, level: RecommendationLevel|null, license_tail: string|null, license_expires_on: CarbonImmutable|null, alert_agency: string|null, alert_on: CarbonImmutable|null, alert_reason: string|null, alert_pending: bool, needs_completion: bool}
  */
 final class CustomerCard
 {
-    public function __construct(private readonly CustomerRiskGate $risk) {}
+    public function __construct(
+        private readonly CustomerRiskGate $risk,
+        private readonly RecommendationReasons $reasons,
+    ) {}
 
     /**
      * @return Card
@@ -34,13 +36,7 @@ final class CustomerCard
     {
         $level = $this->risk->levelOf($customer);
         $driver = Driver::query()->where('customer_id', $customer->id)->latest('id')->first();
-        $alert = in_array($level, [RecommendationLevel::Watch, RecommendationLevel::Blacklist], true)
-            ? CustomerRecommendation::query()->with('agency')
-                ->where('customer_id', $customer->id)
-                ->where('status', RecommendationStatus::Effective->value)
-                ->latest('created_at')->latest('id')
-                ->first()
-            : null;
+        $alert = $this->risk->alertOf($customer);
 
         return [
             'customer_id' => $customer->id,
@@ -59,6 +55,8 @@ final class CustomerCard
             'license_expires_on' => $driver?->license_expires_on,
             'alert_agency' => $alert?->agency?->name,
             'alert_on' => $alert?->created_at,
+            'alert_reason' => $alert !== null ? $this->reasons->label($alert->reason_code) : null,
+            'alert_pending' => $alert?->status === RecommendationStatus::Proposed,
             'needs_completion' => (bool) $customer->needs_completion,
         ];
     }

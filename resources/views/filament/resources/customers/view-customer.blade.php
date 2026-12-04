@@ -1,7 +1,7 @@
 {{-- Fiche client : BO-Client-Fiche (docs/ui/ecrans/15-relation-client.md). Contenu selon le
      profil : App\Domain\Crm\CustomerProfile ; vue d'ensemble (K-02) dans la portée de
      l'utilisateur : App\Domain\Crm\CustomerOverview (aucune décision dans la vue).
-     Recommandations au lot L6, interactions au lot L8. --}}
+     Recommandations : App\Domain\Crm\RecommendationHistory ; interactions au lot L8. --}}
 @php
     /** @var \App\Filament\Resources\Customers\Pages\ViewCustomer $this */
     $profile = $this->profile();
@@ -10,20 +10,18 @@
     $drivers = $profile->drivers();
     $figures = $this->figures();
     $documents = $this->documents();
+    $recommendations = $this->recommendations();
 @endphp
 
 <x-filament-panels::page>
     <div class="flex flex-col gap-6">
         @if ($card['blacklisted'])
             <x-av.alert tone="dark" title="Client sur liste noire">
-                Réservation et contrat impossibles sans dérogation du super admin (RG-15).
-                @if ($card['alert_agency']) Saisie par l'agence de {{ $card['alert_agency'] }} le {{ \App\Support\Ui\Format::date($card['alert_on']) }}. @endif
-                Alerte visible dans les 4 agences (K-10).
+                Réservation et contrat impossibles sans dérogation du super admin (RG-15). {{ $this->alertDetails() }} Alerte visible dans les 4 agences (K-10).
             </x-av.alert>
         @elseif ($card['watched'])
             <x-av.alert tone="warning" title="Client en vigilance">
-                @if ($card['alert_agency']) Depuis le {{ \App\Support\Ui\Format::date($card['alert_on']) }} (agence de {{ $card['alert_agency'] }}). @endif
-                Les réservations restent possibles ; l'alerte s'affiche dans les 4 agences (K-10).
+                {{ $this->alertDetails() }} Les réservations restent possibles ; l'alerte s'affiche dans les 4 agences (K-10).
             </x-av.alert>
         @endif
 
@@ -75,8 +73,7 @@
             </x-av.card>
             </div>
 
-            {{-- TODO(L6) : carte « Recommandations » en troisième colonne ; d'ici là, la liste occupe deux colonnes. --}}
-            <x-av.card :title="'Réservations, contrats et factures (K-02)'" class="av-customer-documents xl:col-span-2" flush>
+            <x-av.card :title="'Réservations, contrats et factures (K-02)'" class="av-customer-documents" flush>
                 @if ($documents['total'] > count($documents['entries']))
                     <x-slot:aside><span class="tabular">{{ count($documents['entries']) }}</span> sur <span class="tabular">{{ $documents['total'] }}</span></x-slot:aside>
                 @endif
@@ -106,6 +103,33 @@
                         <x-av.state kind="empty" title="Aucun document">{{ $figures['scoped'] ? 'Aucune réservation, aucun contrat ni aucune facture de ce client dans vos agences.' : 'Aucune réservation, aucun contrat ni aucune facture pour ce client.' }}</x-av.state>
                     </div>
                 @endforelse
+            </x-av.card>
+
+            <x-av.card :title="'Recommandations'" class="av-customer-recommendations">
+                <x-slot:aside>historique en ajout seul · RG-16</x-slot:aside>
+                <ol class="flex flex-col gap-4">
+                    @foreach ($recommendations as $entry)
+                        <li class="flex gap-3">
+                            <span aria-hidden="true" @class([
+                                'mt-1.5 size-2.5 shrink-0 rounded-pill',
+                                'bg-success' => $entry['level'] === \App\Enums\RecommendationLevel::Recommended,
+                                'bg-line-strong' => $entry['level'] === \App\Enums\RecommendationLevel::Standard,
+                                'bg-warning' => $entry['level'] === \App\Enums\RecommendationLevel::Watch,
+                                'bg-ink' => $entry['level'] === \App\Enums\RecommendationLevel::Blacklist,
+                            ])></span>
+                            <div class="flex min-w-0 flex-col gap-1">
+                                <p class="flex flex-wrap items-center gap-2">
+                                    <x-av.badge :status="$entry['level']" />
+                                    <span class="text-caption text-ink-700 tabular">{{ $entry['meta'] }}</span>
+                                </p>
+                                <p class="text-body text-ink">{{ $entry['text'] }}</p>
+                                @if ($entry['state'])
+                                    <p class="text-caption font-semibold text-approval-700">{{ $entry['state'] }}</p>
+                                @endif
+                            </div>
+                        </li>
+                    @endforeach
+                </ol>
             </x-av.card>
         </div>
     </div>

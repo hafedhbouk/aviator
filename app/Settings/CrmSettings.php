@@ -20,6 +20,14 @@ class CrmSettings extends Settings
     /** D64 : segment « fidèles » = au moins ce nombre de locations sur 12 mois (3). */
     public int $loyal_min_rentals;
 
+    /**
+     * D62, Q17 : motifs des recommandations, liste fermée (code => libellé) ; « other »
+     * exige un commentaire factuel.
+     *
+     * @var array<string, string>
+     */
+    public array $recommendation_reasons;
+
     public static function group(): string
     {
         return 'crm';

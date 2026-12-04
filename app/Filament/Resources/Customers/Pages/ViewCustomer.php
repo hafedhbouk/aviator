@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Customers\Pages;
 
+use App\Domain\Crm\Actions\AddRecommendation;
 use App\Domain\Crm\Actions\RecordConsent;
 use App\Domain\Crm\Actions\UpdateCustomer;
 use App\Domain\Crm\AddressBook;
@@ -10,6 +11,10 @@ use App\Domain\Crm\CustomerOverview;
 use App\Domain\Crm\CustomerProfile;
 use App\Domain\Crm\CustomerRecordAccess;
 use App\Domain\Crm\Exceptions\CrmException;
+use App\Domain\Crm\RecommendationHistory;
+use App\Domain\Crm\RecommendationReasons;
+use App\Enums\RecommendationLevel;
+use App\Enums\RecommendationStatus;
 use App\Filament\Resources\Contracts\ContractResource;
 use App\Filament\Resources\Customers\CustomerResource;
 use App\Filament\Resources\Invoices\InvoiceResource;
@@ -19,13 +24,17 @@ use App\Models\Customer;
 use App\Models\Invoice;
 use App\Models\Reservation;
 use App\Models\User;
+use App\Support\Authorization\Role;
+use App\Support\Ui\Format;
 use Filament\Actions\Action;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Radio;
 use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ViewRecord;
+use Filament\Schemas\Components\Callout;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
@@ -39,11 +48,12 @@ use Illuminate\Validation\ValidationException;
  * CustomerPolicy::view (D60) : refus en 404, journalisé ; chaque ouverture est
  * inscrite au journal `customer_access` (identifiant du client et motif d'accès).
  * Contenu selon le profil : CustomerProfile ; vue d'ensemble des documents (K-02) dans la
- * portée de l'utilisateur : CustomerOverview. Recommandations au lot L6, interactions au lot L8.
+ * portée de l'utilisateur : CustomerOverview. Recommandations : RecommendationHistory, AddRecommendation ; interactions au lot L8.
  *
  * @phpstan-import-type Card from CustomerCard
  * @phpstan-import-type Figures from CustomerOverview
  * @phpstan-import-type Entry from CustomerOverview
+ * @phpstan-import-type Entry from RecommendationHistory as HistoryEntry
  */
 class ViewCustomer extends ViewRecord
 {
@@ -94,6 +104,28 @@ class ViewCustomer extends ViewRecord
     public function card(): array
     {
         return $this->card ??= app(CustomerCard::class)->for($this->customer());
+    }
+
+    /**
+     * Origine de l'alerte de vigilance ou de liste noire (K-10) : agence, date et motif ;
+     * pour une proposition de liste noire en attente, la mention de la décision attendue (Q65).
+     */
+    public function alertDetails(): string
+    {
+        $card = $this->card();
+
+        if ($card['alert_agency'] === null) {
+            return '';
+        }
+
+        $reason = $card['alert_reason'] !== null ? ' : '.$card['alert_reason'] : '';
+        $on = Format::date($card['alert_on']);
+
+        return match (true) {
+            $card['alert_pending'] => "Liste noire proposée par l'agence de {$card['alert_agency']} le {$on}{$reason} ; en attente de la décision du super admin (K-11).",
+            $card['blacklisted'] => "Saisie par l'agence de {$card['alert_agency']} le {$on}{$reason}.",
+            default => "Depuis le {$on} (agence de {$card['alert_agency']}){$reason}.",
+        };
     }
 
     /**
@@ -171,6 +203,7 @@ class ViewCustomer extends ViewRecord
         return [
             $this->editAction(),
             $this->consentAction(),
+            $this->recommendAction(),
             Action::make('newReservation')->label('Nouvelle réservation')
                 ->url(fn (): string => ReservationResource::getUrl('create', ['client' => $this->customer()->id]))
                 ->visible(fn (): bool => ReservationResource::canCreate()),
@@ -204,6 +237,69 @@ class ViewCustomer extends ViewRecord
                 $this->card = null;
                 Notification::make()->success()->title('Fiche modifiée et inscrite au journal.')->send();
             });
+    }
+
+    /**
+     * « + Recommandation » (BO-Client-Fiche, modale, K-08 à K-11) : niveau, motif de la liste
+     * fermée (D62), contrat concerné. Liste noire saisie par l'admin ou une agence :
+     * proposition au super admin (D61). Règles et droits : AddRecommendation.
+     */
+    private function recommendAction(): Action
+    {
+        $superAdmin = $this->actor()->hasProfile(Role::SuperAdmin);
+
+        return Action::make('recommend')->label('+ Recommandation')->color('gray')
+            ->modalHeading('Nouvelle recommandation')
+            ->modalDescription('Historique en ajout seul (RG-16) : la recommandation remplace le niveau actuel sans effacer les précédentes. Visible dans les 4 agences, jamais par le client.')
+            ->modalSubmitActionLabel('Enregistrer')
+            ->schema(fn (): array => [
+                Radio::make('level')->label('Niveau')->required()->live()
+                    ->options(collect(RecommendationLevel::cases())->mapWithKeys(fn (RecommendationLevel $level): array => [$level->value => $level->glyph().' '.$level->label()])->all())
+                    ->extraAttributes(['class' => 'av-radio-cards']),
+                Callout::make('Proposition au super admin')->color('approval')
+                    ->description('La mise sur liste noire sera proposée au super admin, qui la valide ou la refuse (K-11). En attendant, le client est affiché en vigilance dans les 4 agences.')
+                    ->visible(fn (Get $get): bool => ! $superAdmin && $get('level') === RecommendationLevel::Blacklist->value),
+                Select::make('reason_code')->label('Motif factuel')->required()->live()
+                    ->options(app(RecommendationReasons::class)->options())
+                    ->helperText('Liste à valider (Q17).'),
+                Select::make('contract_id')->label('Contrat concerné')->placeholder('Aucun')
+                    ->options(fn (): array => app(AddRecommendation::class)->visibleContracts($this->actor(), $this->customer())
+                        ->limit(20)->pluck('number', 'id')->all()),
+                Textarea::make('comment')->label('Commentaire factuel')->maxLength(2000)->rows(3)
+                    ->required(fn (Get $get): bool => $get('reason_code') === RecommendationReasons::OTHER)
+                    ->minLength(AddRecommendation::MIN_COMMENT_LENGTH)
+                    ->helperText('Uniquement des faits : dates, montants, documents. Aucune opinion.'),
+            ])
+            ->action(function (array $data, Action $action): void {
+                try {
+                    $recommendation = app(AddRecommendation::class)->handle($this->customer(), $data, $this->actor());
+                } catch (CrmException $exception) {
+                    Notification::make()->danger()->title($exception->getMessage())->send();
+                    $action->halt();
+
+                    return;
+                } catch (ValidationException $exception) {
+                    Notification::make()->danger()->title(collect($exception->errors())->flatten()->first() ?? 'Saisie invalide.')->send();
+                    $action->halt();
+
+                    return;
+                }
+
+                $this->card = null;
+                Notification::make()->success()
+                    ->title($recommendation->status === RecommendationStatus::Proposed
+                        ? 'Liste noire proposée au super admin.'
+                        : 'Recommandation enregistrée.')
+                    ->send();
+            });
+    }
+
+    /**
+     * @return list<HistoryEntry>
+     */
+    public function recommendations(): array
+    {
+        return app(RecommendationHistory::class)->of($this->customer());
     }
 
     private function consentAction(): Action

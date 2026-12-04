@@ -6,12 +6,13 @@ namespace App\Filament\Pages\Settings;
 
 use App\Filament\Clusters\SettingsCluster;
 use App\Settings\CrmSettings;
+use Filament\Forms\Components\KeyValue;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Section;
 
 /**
- * Relation client : durée d'accès à une fiche après une recherche (D60) et seuils des
- * segments (D64).
+ * Relation client : durée d'accès à une fiche après une recherche (D60), seuils des
+ * segments (D64) et motifs des recommandations (D62).
  */
 class CrmSettingsPage extends SettingsPage
 {
@@ -42,6 +43,11 @@ class CrmSettingsPage extends SettingsPage
                     ->helperText('D64 : 6 mois sans location par défaut.'),
                 TextInput::make('loyal_min_rentals')->label('Client fidèle à partir de')->required()->integer()->suffix('locations sur 12 mois')
                     ->helperText('D64 : 3 locations par défaut.'),
+            ]),
+            Section::make('Motifs des recommandations')->schema([
+                KeyValue::make('recommendation_reasons')->label('Motifs (liste fermée)')->required()
+                    ->keyLabel('Code')->valueLabel('Libellé affiché')->addActionLabel('Ajouter un motif')
+                    ->helperText('D62, Q17 : motifs uniquement factuels, à valider par le conseil juridique. Le code « other » exige un commentaire. Un motif retiré reste affiché sur les recommandations déjà saisies.'),
             ]),
         ];
     }

@@ -13,6 +13,7 @@ use App\Filament\Pages\Planning;
 use App\Filament\Resources\ActivityLogs\ActivityLogResource;
 use App\Filament\Resources\ApprovalRequests\ApprovalRequestResource;
 use App\Filament\Resources\Contracts\ContractResource;
+use App\Filament\Resources\CustomerRecommendations\CustomerRecommendationResource;
 use App\Filament\Resources\Customers\CustomerResource;
 use App\Filament\Resources\Deposits\DepositResource;
 use App\Filament\Resources\Invoices\InvoiceResource;
@@ -37,8 +38,8 @@ use Illuminate\Support\HtmlString;
  * (canAccess, policies) : le menu ne donne aucun droit, il les reflète.
  *
  * Entrées des modules pas encore développés (Statistiques, Exports comptables,
- * Maintenance et sinistres, Dépenses et fournisseurs, Recommandations,
- * Suivi clients, Import et sauvegarde) : absentes jusqu'à leur lot (décision C24,
+ * Maintenance et sinistres, Dépenses et fournisseurs, Suivi clients, Import et
+ * sauvegarde) : absentes jusqu'à leur lot (décision C24,
  * docs/ui/ecarts-phases-2-6.md).
  */
 final class MainNavigation
@@ -95,6 +96,7 @@ final class MainNavigation
                     ->url(fn (): string => CustomerResource::getUrl())
                     ->activeWhen(fn (): bool => request()->routeIs(CustomerResource::getRouteBaseName().'.index'))
                     ->visible($user?->checkPermissionTo(Permission::CustomersAddressBook->value) ?? false),
+                self::resource(CustomerRecommendationResource::class, 'Recommandations', Heroicon::OutlinedStar, 'Recos'),
             ]),
             self::group('Administration', [
                 NavigationItem::make('Paramétrage')->key('settings')

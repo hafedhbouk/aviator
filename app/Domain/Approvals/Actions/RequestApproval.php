@@ -44,6 +44,7 @@ final class RequestApproval
                 ApprovalType::Discount => 'une remise au-delà du seuil',
                 ApprovalType::BlacklistOverride => 'une demande de dérogation',
                 ApprovalType::Retention => 'une retenue sur caution',
+                ApprovalType::Blacklist => 'une proposition de liste noire',
             }, self::MIN_REASON_LENGTH);
         }
 
