@@ -621,3 +621,43 @@ html.fi {
 .fi-fo-radio.av-radio-cards .fi-fo-radio-label:has(input:focus-visible) {
     @apply outline-2 outline-offset-2 outline-lagon;
 }
+
+/* Smartphone : fenêtres de confirmation en panneau du bas (BO-Dashboard-SA-Mobile, 06-responsive ;
+   C37). Pleine largeur, ancrées en bas, coins hauts arrondis, boutons de 48 px pleine largeur. */
+@media (max-width: 767.98px) {
+    .fi-modal:not(.fi-modal-slide-over):not(.fi-width-screen) > .fi-modal-window-ctn {
+        @apply grid-rows-[1fr_auto] p-0;
+
+        & > .fi-modal-window {
+            /* Hauteur maximale : le haut de l'écran reste visible pour situer la page. */
+            @apply max-h-[90dvh] max-w-none! overflow-y-auto rounded-t-xl rounded-b-none pb-[env(safe-area-inset-bottom)];
+
+            &.fi-transition-enter-start,
+            &.fi-transition-leave-end {
+                @apply translate-y-full scale-100 opacity-100;
+            }
+
+            &.fi-transition-enter-end,
+            &.fi-transition-leave-start {
+                @apply translate-y-0;
+            }
+
+            & .fi-modal-footer-actions {
+                @apply grid grid-flow-col auto-cols-fr gap-3;
+
+                & > .fi-btn {
+                    @apply min-h-12 justify-center;
+                }
+            }
+        }
+    }
+
+    /* Fiche d'une demande d'approbation : « Refuser » et « Approuver » côte à côte, 48 px. */
+    .fi-resource-approbations.fi-resource-view-record-page .fi-header-actions-ctn .fi-ac {
+        @apply grid w-full grid-flow-col auto-cols-fr gap-3;
+
+        & > .fi-btn {
+            @apply min-h-12 justify-center;
+        }
+    }
+}

@@ -6,7 +6,8 @@ namespace App\Enums;
 
 /**
  * Zones du schéma du véhicule (D-06), vu de dessus : un dommage est placé dans une
- * zone, avec sa position en pourcentage du schéma (x, y de 0 à 100).
+ * zone, avec sa position en pourcentage du schéma (x, y de 0 à 100), facultative pour les
+ * zones sans forme (C36).
  */
 enum VehicleZone: string
 {
@@ -23,6 +24,15 @@ enum VehicleZone: string
     case RearRight = 'rear_right';
     case Wheels = 'wheels';
     case Interior = 'interior';
+
+    /**
+     * Zones dessinées sur le schéma : la position y est obligatoire. Jantes et intérieur
+     * n'ont pas de forme ; leur position est facultative (C36, décision du 04/12/2026).
+     */
+    public function requiresPosition(): bool
+    {
+        return ! in_array($this, [self::Wheels, self::Interior], true);
+    }
 
     public function label(): string
     {

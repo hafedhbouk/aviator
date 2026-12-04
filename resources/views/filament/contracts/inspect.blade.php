@@ -133,7 +133,7 @@
                             <title>{{ \App\Enums\VehicleZone::from($zone)->label() }}</title>
                         </rect>
                     @endforeach
-                    @foreach ($inspection->damages as $damage)
+                    @foreach ($inspection->damages->whereNotNull('x') as $damage)
                         <circle cx="{{ (float) $damage->x * 2 }}" cy="{{ (float) $damage->y * 4 }}" r="7"
                             @class(['stroke-surface', 'fill-danger' => $damage->is_new, 'fill-neutral' => ! $damage->is_new]) stroke-width="2" />
                     @endforeach
@@ -165,17 +165,16 @@
                                 </select>
                                 @error('severity') <span class="{{ $error }}">✕ {{ $message }}</span> @enderror
                             </label>
-                            {{-- La position est exigée par le domaine (RecordInspection) : le refus n'était pas affiché.
-                                 TODO(C36) : jantes et intérieur n'ont pas de forme sur le schéma. --}}
+                            {{-- C36 : position exigée par le domaine (RecordInspection) sauf pour les jantes et l'intérieur. --}}
                             @if ($errors->has('x') || $errors->has('y'))
-                                <p role="alert" class="{{ $error }}">✕ Position obligatoire : touchez le schéma à l'endroit du dommage.</p>
+                                <p role="alert" class="{{ $error }}">✕ Position obligatoire pour cette zone : touchez le schéma à l'endroit du dommage.</p>
                             @endif
                             <div class="flex flex-wrap gap-2">
                                 <x-av.button size="lg" wire:click="addDamage">Ajouter le dommage</x-av.button>
                                 <x-av.button size="lg" variant="secondary" wire:click="cancelDamage">Annuler</x-av.button>
                             </div>
                         @else
-                            <x-av.button size="lg" variant="secondary" wire:click="$set('placing', true)">Dommage hors schéma (jantes, intérieur)</x-av.button>
+                            <x-av.button size="lg" variant="secondary" wire:click="placeOffSchema">Dommage hors schéma (jantes, intérieur)</x-av.button>
                         @endif
                     @endif
 
@@ -184,7 +183,7 @@
                             <li class="flex items-center justify-between gap-2 border-b border-line-soft py-2 last:border-0">
                                 <span class="flex flex-wrap items-center gap-2 text-body">
                                     <x-av.badge :tone="$damage->is_new ? 'danger' : 'neutral'" :glyph="$damage->is_new ? '■' : '○'" :label="$damage->is_new ? 'Nouveau' : 'Déjà présent'" />
-                                    {{ $damage->zone->label() }} : {{ $damage->description }} ({{ mb_strtolower($damage->severity->label()) }})
+                                    {{ $damage->zone->label() }}{{ $damage->x === null ? ' (hors schéma)' : '' }} : {{ $damage->description }} ({{ mb_strtolower($damage->severity->label()) }})
                                 </span>
                                 @if ($editable && $damage->is_new)
                                     <x-av.button size="lg" variant="danger-soft" wire:click="removeDamage({{ $damage->id }})">Retirer</x-av.button>

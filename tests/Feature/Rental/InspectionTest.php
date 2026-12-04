@@ -188,6 +188,32 @@ it('enregistre un dommage placé sur le schéma, avec sa zone et sa gravité', f
         ->and(fn () => $this->record->addDamage($inspection, ['zone' => 'hood', 'x' => '120', 'y' => '10', 'description' => 'x', 'severity' => 'minor'], $this->agent))->toThrow(ValidationException::class);
 });
 
+it('rend la position facultative pour les jantes et l\'intérieur seulement (C36)', function () {
+    $inspection = $this->record->open($this->contract, InspectionType::Departure, $this->agent);
+
+    $wheel = $this->record->addDamage($inspection, ['zone' => 'wheels', 'x' => null, 'y' => null, 'description' => 'Jante rayée', 'severity' => 'minor'], $this->agent);
+    $seat = $this->record->addDamage($inspection, ['zone' => 'interior', 'description' => 'Siège taché', 'severity' => 'minor'], $this->agent);
+
+    expect($wheel->fresh()?->x)->toBeNull()
+        ->and($seat->fresh()?->y)->toBeNull()
+        ->and(fn () => $this->record->addDamage($inspection, ['zone' => 'hood', 'x' => null, 'y' => null, 'description' => 'Éclat', 'severity' => 'minor'], $this->agent))->toThrow(ValidationException::class)
+        ->and(fn () => $this->record->addDamage($inspection, ['zone' => 'wheels', 'x' => '10', 'y' => null, 'description' => 'Pneu', 'severity' => 'minor'], $this->agent))->toThrow(ValidationException::class)
+        ->and($inspection->damages()->count())->toBe(2);
+});
+
+it('reprend au retour un dommage hors schéma sans position (C36)', function () {
+    primaryDriver($this->contract);
+    $departure = completeDeparture($this->contract);
+    $this->record->addDamage($departure, ['zone' => 'interior', 'description' => 'Siège taché', 'severity' => 'minor'], $this->agent);
+    app(StartRental::class)->handle($this->contract, $this->agent);
+
+    $carried = $this->record->open($this->contract->fresh(), InspectionType::Return, $this->agent)->damages()->sole();
+
+    expect($carried->is_new)->toBeFalse()
+        ->and($carried->zone->value)->toBe('interior')
+        ->and($carried->x)->toBeNull();
+});
+
 // --- Photos et signature (D44, D45) --------------------------------------------------------
 
 it('ré-encode une photo : métadonnées GPS retirées, plus grand côté ramené à 1 600 px', function () {

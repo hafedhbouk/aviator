@@ -204,7 +204,9 @@ class ViewInvoice extends ViewRecord
                     $this->refreshRecord(BillingScreens::perform(fn (User $actor) => app(IssueInvoice::class)->handle($this->invoice(), $actor), 'Document émis.'));
                 }),
             Action::make('cancelInvoice')->label('Annuler sans avoir')->icon(Heroicon::OutlinedXCircle)->color('danger')
-                ->visible(fn (): bool => $this->invoice()->status === InvoiceStatus::Validated && ! $isNote() && $can('cancel'))
+                // C39 : le domaine refuse l'annulation d'une facture déjà encaissée (CancelInvoice) : action masquée.
+                ->visible(fn (): bool => $this->invoice()->status === InvoiceStatus::Validated && ! $isNote() && $can('cancel')
+                    && ! InvoiceBalance::paid($this->invoice())->isPositive())
                 ->schema([Textarea::make('reason')->label('Motif (obligatoire)')->required()->minLength(CancelInvoice::MIN_REASON_LENGTH)->maxLength(500)])
                 ->modalDescription('Seulement une facture jamais émise (Q79) : le numéro est conservé, la période redevient facturable.')
                 ->action(function (array $data): void {
@@ -339,7 +341,7 @@ class ViewInvoice extends ViewRecord
     private function lineOptions(): array
     {
         return $this->invoice()->lines()->with('taxCode')->get()
-            ->mapWithKeys(fn (InvoiceLine $line): array => [$line->id => $line->label.' ('.($line->tax_code_id === null ? 'code à choisir' : $line->taxCode->code).')'])->all();
+            ->mapWithKeys(fn (InvoiceLine $line): array => [$line->id => $line->label.' ('.($line->tax_code_id === null ? 'code à choisir' : $line->taxCode->label).')'])->all();
     }
 
     /**
@@ -347,7 +349,8 @@ class ViewInvoice extends ViewRecord
      */
     private static function taxCodes(): array
     {
-        return TaxCode::query()->orderBy('code')->get()->mapWithKeys(fn (TaxCode $code): array => [$code->id => "{$code->code} — {$code->label}"])->all();
+        // C38 : libellé français du référentiel ; le code interne reste en base et dans les journaux.
+        return TaxCode::query()->orderBy('label')->get()->mapWithKeys(fn (TaxCode $code): array => [$code->id => $code->label])->all();
     }
 
     /**
