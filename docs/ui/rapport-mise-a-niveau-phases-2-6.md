@@ -151,3 +151,28 @@ Statistiques des tableaux de bord et « Activité de l'agence » (phase 9) ; car
 L'écart à la baisse vient surtout de l'assistant de contrat (5 j prévus) : remplacé par la barre d'étapes sur la fiche, sans refonte du parcours (C15). Un assistant en pages successives reste possible si vous le demandez (environ 4 j de plus).
 
 Hors de ce lot : correctifs de sécurité de Filament 5.12.4 (branche `fix/filament-5.12.1`, 0,25 j), fusionnés dans la branche UI ; 18 avis du 28/11/2026, dont un contournement d'autorisation des actions montées. Deux surcharges françaises devenues sans objet retirées.
+
+## 8. Suites décidées le 04/12/2026 (branche `fix/ui-decisions-c36-c39`)
+
+Décisions de Hafedh après la validation du lot (`docs/projet.md`, décision du 04/12/2026). Elles s'ajoutent au rapport validé, sans le modifier.
+
+| N° | Décision | Réalisation | Tests |
+| --- | --- | --- | --- |
+| C36 | Position sur le schéma facultative pour « Jantes et pneus » et « Intérieur » | Colonnes `x` et `y` des dommages rendues facultatives (migration `2026_12_04_000001`). Le domaine (`RecordInspection::addDamage`) exige toujours la position pour les zones dessinées, et `x` va toujours avec `y`. `VehicleZone::requiresPosition()` porte la règle. « Dommage hors schéma » préchoisit « Jantes et pneus ». Le dommage apparaît dans la liste avec la mention « (hors schéma) », sans point sur le schéma, et il est repris au retour | `InspectionTest` (2 tests ajoutés), `InspectionScreensTest` (le test ajouté au lot UI-5 est remplacé par deux tests conformes à la décision) |
+| C37 | Approbation sur smartphone, à revoir librement | Voir le détail sous ce tableau | `DepositTest` (2 tests ajoutés) ; rendu vérifié à 390 px |
+| C38 | Codes fiscaux en français | Les libellés du référentiel validé remplacent le code interne, sans aucun ajout de règle fiscale, dans quatre endroits : la liste « Code fiscal et libellé », le choix de la ligne, l'aperçu des lignes de la facture et le formulaire et la liste des options. Le code interne reste en base, dans les journaux et dans le message de refus du domaine (« le code … exige un justificatif »), qui n'a pas été modifié | `BillingScreensTest` (1 test ajouté) |
+| C39 | « Annuler sans avoir » sur une facture payée non émise | Le domaine refusait déjà cette annulation (`CancelInvoice` : « annulez d'abord l'encaissement », Q79, test existant dans `PaymentTest`). Seul l'écran proposait le bouton, qui est désormais masqué dès qu'un encaissement est imputé. Le fil d'Ariane d'un brouillon affiche aussi « Brouillon de facture » (ou « Brouillon d'avoir ») au lieu de « facture » | `BillingScreensTest` (1 test ajouté, 1 assertion ajoutée) |
+
+Détail de C37 :
+
+- **Fiche de la demande :**
+  - le titre devient « Retenue sur caution · CTR-… », et le sous-titre affiche la pastille d'état et l'agence ;
+  - le montant demandé passe en premier ;
+  - une nouvelle carte « Retenue demandée » regroupe la retenue, la caution reçue, le reste disponible, le reçu de caution, la facture des frais et le **justificatif**. Ce justificatif n'était consultable nulle part : il passe par une nouvelle route privée protégée par les policies, ouverte au super admin et à l'agence de la caution ;
+  - la carte Client est renseignée pour une retenue ;
+  - les sections passent en deux colonnes sur smartphone ;
+  - les boutons « Refuser » et « Approuver » sont côte à côte, en 48 px.
+- **Liste :** cartes empilées sur smartphone, avec le montant, ligne entière cliquable et état vide en français.
+- **Fenêtres :** sur tout smartphone, les confirmations s'ouvrent en panneau du bas (pleine largeur, coins hauts arrondis, boutons de 48 px).
+
+Charge : **1,5 j**. Le lot UI passe à 38,5 j réalisés pour 48,75 j estimés.
