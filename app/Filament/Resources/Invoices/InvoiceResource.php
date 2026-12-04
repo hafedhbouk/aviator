@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Invoices;
 
+use App\Enums\InvoiceType;
 use App\Filament\Concerns\FrenchTitles;
 use App\Filament\Resources\Invoices\Pages\CreditInvoice;
 use App\Filament\Resources\Invoices\Pages\ListInvoices;
@@ -14,6 +15,8 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use Illuminate\Contracts\Support\Htmlable;
+use Illuminate\Database\Eloquent\Model;
 use UnitEnum;
 
 /**
@@ -45,6 +48,19 @@ class InvoiceResource extends Resource
     protected static ?string $slug = 'facturation/factures';
 
     protected static bool $isGloballySearchable = false;
+
+    /**
+     * Fil d'Ariane : numéro du document, ou « Brouillon de facture » (« d'avoir ») tant qu'il
+     * n'est pas validé, au lieu du libellé « facture » en minuscule (C39).
+     */
+    public static function getRecordTitle(?Model $record): string|Htmlable|null
+    {
+        if (! $record instanceof Invoice || filled($record->number)) {
+            return parent::getRecordTitle($record);
+        }
+
+        return $record->type === InvoiceType::CreditNote ? "Brouillon d'avoir" : 'Brouillon de facture';
+    }
 
     public static function infolist(Schema $schema): Schema
     {

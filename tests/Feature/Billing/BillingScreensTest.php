@@ -145,6 +145,38 @@ it('affiche le refus du domaine sans rien enregistrer : validation sans code fis
         ->and($invoice->number)->toBeNull();
 });
 
+it('ne propose plus « Annuler sans avoir » sur une facture validée déjà encaissée (C39, Q79)', function () {
+    $invoice = app(DraftContractInvoice::class)->handle($this->contract, $this->agent);
+    $charge = $invoice->lines()->whereNull('tax_code_id')->sole();
+
+    Livewire::test(ViewInvoice::class, ['record' => $invoice->getRouteKey()])
+        ->callAction('editLine', ['line_id' => $charge->id, 'tax_code_id' => TaxCode::query()->where('code', 'EXTRA_RENTAL_PERIOD')->value('id')])
+        ->callAction('validate', ['exempt' => false])
+        ->assertHasNoActionErrors()
+        ->assertActionVisible('cancelInvoice')
+        ->callAction('pay', ['payment_method_id' => cashId(), 'amount' => '100,000'])
+        ->assertHasNoActionErrors()
+        ->assertActionHidden('cancelInvoice');
+
+    expect($invoice->refresh()->status)->toBe(InvoiceStatus::Validated);
+});
+
+it('affiche les codes fiscaux par leur libellé français, jamais par le code interne (C38)', function () {
+    $invoice = app(DraftContractInvoice::class)->handle($this->contract, $this->agent);
+    $rental = TaxCode::query()->where('code', 'RENTAL')->sole();
+
+    Livewire::test(ViewInvoice::class, ['record' => $invoice->getRouteKey()])
+        ->assertSee('— '.e($rental->label).' —', false)
+        ->assertDontSee('— RENTAL —', false)
+        ->assertSee('Brouillon de facture'); // fil d'Ariane d'un brouillon sans numéro (C39)
+
+    // Options de la liste avec recherche de la fenêtre « Code fiscal et libellé » (chargées côté navigateur).
+    $options = (new ReflectionMethod(ViewInvoice::class, 'taxCodes'))->invoke(null);
+
+    expect($options)->toContain(TaxCode::query()->where('code', 'EXTRA_RENTAL_PERIOD')->value('label'))
+        ->and(implode(' ', $options))->not->toContain('EXTRA_RENTAL_PERIOD');
+});
+
 it('crée un avoir total depuis la facture émise et l\'imprime (E-04)', function () {
     $invoice = app(DraftContractInvoice::class)->handle($this->contract, $this->agent);
     $invoice->lines()->whereNull('tax_code_id')->update(['tax_code_id' => TaxCode::query()->where('code', 'EXTRA_RENTAL_PERIOD')->value('id')]);
