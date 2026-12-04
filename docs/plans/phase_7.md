@@ -5,7 +5,7 @@
 | Phase | 7. CRM et recommandations (lot 1) |
 | Branche | `phase/07-crm`, créée le 04/12/2026 depuis `main` (`b1f3fd9`, fusion de la pull request n° 12) |
 | Budget | **21 j** de référence ; projeté **20,75 j**, car la table `customer_recommendations` a été créée en phase 4. **Seuil d'alerte : 25,2 j** (référence + 20 %). Le plan prévoit **20 j** (§4) |
-| Statut | **Plan validé le 04/12/2026** (lots, décisions D60 à D66, application par défaut de Q17, Q48, Q64, Q65, Q66) ; **en cours** : lots L1 et L2 réalisés |
+| Statut | **Plan validé le 04/12/2026** (lots, décisions D60 à D66, application par défaut de Q17, Q48, Q64, Q65, Q66) ; **en cours** : lots L1 à L4 réalisés |
 | Critère d'acceptation | **Scénario 13** vert : l'admin du siège ou un utilisateur d'agence tente d'ouvrir le carnet d'adresses complet ou d'exporter les clients ; refus, tentative journalisée. **Scénario 14** vert : client mis sur liste noire à Tunis ; alerte à Djerba dès la recherche ; réservation bloquée sans dérogation du super admin. **Import des clients avec rapport des doublons et des anomalies** |
 | Sources | Cahier, module K (K-01 à K-18), §3.1, §6.3, RG-14 à RG-16 ; D11, D13, D15, D17, D24, D40, D46 ; Q17, Q18, Q48, Q64 à Q67, Q77 ; fiches UI `docs/ui/ecrans/15-relation-client.md` (BO-CRM-Recherche, BO-Carnet, BO-Client-Fiche, BO-Recos, BO-CRM) ; `docs/modele_donnees.md` (tables de la phase 7) |
 
@@ -128,7 +128,9 @@ Tables prévues par `docs/modele_donnees.md` pour la phase 7 :
 | --- | --- | --- | --- | --- |
 | L1. Données et accès aux fiches | 1,5 j | 1,25 j | 1,25 j | −0,25 j |
 | L2. Recherche et création au comptoir | 1,5 j | 1,5 j | 2,75 j | −0,25 j |
-| L3 à L10 | 17 j | | | |
+| L3. Fiche client | 2,5 j | 2,25 j | 5 j | −0,5 j |
+| L4. Vue d'ensemble | 1,5 j | 1,25 j | 6,25 j | −0,75 j |
+| L5 à L10 | 13 j | | | |
 
 ### Écarts du lot L1
 
@@ -148,3 +150,22 @@ Tables prévues par `docs/modele_donnees.md` pour la phase 7 :
 - Champs de la création au comptoir mis en commun (`App\Filament\Forms\CounterCustomerFields`) entre la réservation et la page.
 - Menu : section « Clients » avec « Recherche de clients » (libellé court « Clients » sur le rail) ; onglets smartphone « Recherche » (super admin) et « Clients » (agence). Carnet, Recommandations et Suivi clients restent absents jusqu'à leurs lots (C24).
 - Rendu comparé à la capture `BO-CRM-Recherche` à 1 440 et 390 px (compte local `qa.ui.agence`) : un débordement horizontal à 390 px (bouton radio masqué hors de la rangée de pastilles) a été corrigé.
+
+### Écarts du lot L3
+
+- **Fuite corrigée** : par défaut, la page de consultation de Filament recopie tous les attributs du client dans l'état Livewire envoyé au navigateur (téléphone, e-mail, adresse), même pour l'agence. `ViewCustomer::fillForm()` ne remplit plus rien ; la fiche n'affiche que ce que renvoie `App\Domain\Crm\CustomerProfile`. Test : la page de la fiche ouverte par l'agence, état Livewire (`wire:snapshot`) compris, ne contient aucune coordonnée. Les autres pages de consultation seront vérifiées au lot L5.
+- **Droits de modification (valeur par défaut, à confirmer)** : l'admin et l'agence modifient l'identité, la pièce et le permis d'un client dont ils peuvent ouvrir la fiche ; les coordonnées (téléphone, e-mail, adresse) et le parrain restent réservés au super admin (RG-14). Contrôle dans `UpdateCustomer`, pas seulement dans le formulaire.
+- Choix du parrain (K-13) reporté au lot L5 : un sélecteur de client est une fuite possible du carnet ; il sera traité avec les autres sélecteurs.
+- Numéros de pièce et de permis jamais affichés en clair, même au super admin : fin du numéro seulement (3 caractères sur la fiche, comme la capture ; 4 sur la carte de la recherche). Champ vide à la modification = numéro conservé ; empreintes recalculées ; doublon de pièce ou de permis sur une autre fiche refusé (K-05).
+- Chaque ouverture de fiche est inscrite au journal `customer_access` (`customer_record_viewed`), avec l'identifiant du client et le motif d'accès (carnet, recherche, document actif), sans autre donnée.
+- Consentement : un consentement identique à celui en vigueur est refusé (pas de doublon d'historique) ; l'entrée est en ajout seul (modification et suppression refusées par le modèle).
+- Pas de fil d'Ariane sur la fiche tant que le carnet (liste des clients) n'existe pas (lot L5) ; le menu « Recherche de clients » reste actif sur la fiche.
+
+### Écarts du lot L4
+
+- **Portée** : la capture `BO-Client-Fiche` (vue de l'agence de Sousse) montre des contrats de Sfax. Le plan validé et RG-13 s'appliquent : l'utilisateur d'agence ne voit que les documents et les chiffres de ses agences, avec la mention « Chiffres et documents de vos agences seulement (RG-13) » ; le super admin et l'admin voient les 4 agences. Calcul dans `App\Domain\Crm\CustomerOverview`, agence filtrée pour l'utilisateur passé en paramètre (et non par `AgencyScope`, qui dépend de l'utilisateur connecté).
+- Tuiles : **Locations** (contrats non annulés) ; **CA · 12 mois** (HT des factures validées, émises ou créditées sur 12 mois glissants, net des avoirs de la période, comme D64) ; **Impayés** (reste dû, `InvoiceBalance`) ; **Retards** (retour au-delà de la tolérance `pricing.late_tolerance_minutes`, ou contrat en cours dont le retour prévu est dépassé) ; **Sinistres** (dossiers de dommage). Aucune nouvelle règle.
+- Liste : réservations (sauf celles transformées en contrat, montrées par leur contrat), contrats avec leurs factures, cautions et sinistres, factures sans contrat ; du plus récent au plus ancien ; 30 documents au plus par type, avec « N sur M » au-delà. Lien vers un document seulement si sa policy l'autorise.
+- La carte « Recommandations » (troisième colonne de la capture) arrive au lot L6 ; d'ici là, la liste occupe deux colonnes. « Interactions (K-14) » au lot L8.
+- Smartphone (390 px) : les trois compteurs sur une rangée, chaque montant sur toute la largeur (montants coupés sur deux lignes sinon).
+- Rendu comparé à la capture à 1 440 et 390 px (compte local `qa.ui.agence`, client de développement de Sousse).
