@@ -7,6 +7,7 @@ namespace App\Domain\Setup;
 use App\Settings\ApprovalSettings;
 use App\Settings\BillingSettings;
 use App\Settings\ContractSettings;
+use App\Settings\CrmSettings;
 use App\Settings\InspectionSettings;
 use App\Settings\NotificationSettings;
 use App\Settings\PricingSettings;
@@ -68,6 +69,11 @@ final class SettingsCatalog
             ],
             InspectionSettings::class => [
                 'max_photos' => ['rules' => ['required', 'integer', 'between:1,40'], 'cast' => 'int'],
+            ],
+            CrmSettings::class => [
+                'search_grant_hours' => ['rules' => ['required', 'integer', 'between:1,72'], 'cast' => 'int'],
+                'inactive_months' => ['rules' => ['required', 'integer', 'between:1,60'], 'cast' => 'int'],
+                'loyal_min_rentals' => ['rules' => ['required', 'integer', 'between:1,100'], 'cast' => 'int'],
             ],
             SecuritySettings::class => [
                 'require_2fa_for_agency_users' => ['rules' => ['boolean'], 'cast' => 'bool'],
