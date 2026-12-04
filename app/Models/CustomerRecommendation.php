@@ -66,4 +66,14 @@ class CustomerRecommendation extends Model
     {
         return $this->belongsTo(User::class, 'author_id');
     }
+
+    /**
+     * Agence qui a saisi la recommandation (alerte visible dans toutes les agences, K-10).
+     *
+     * @return BelongsTo<Agency, $this>
+     */
+    public function agency(): BelongsTo
+    {
+        return $this->belongsTo(Agency::class);
+    }
 }

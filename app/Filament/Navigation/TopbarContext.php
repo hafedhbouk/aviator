@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Filament\Navigation;
 
+use App\Filament\Pages\CustomerSearchPage;
 use App\Filament\Pages\DailyMovements;
 use App\Filament\Pages\Dashboard;
 use App\Filament\Pages\Planning;
@@ -58,7 +59,7 @@ final class TopbarContext
 
     /**
      * Onglets du smartphone (03-navigation §1) ; les entrées des modules pas encore développés
-     * (Recherche, Rentabilité, Clients) sont absentes (C24). « Plus » ouvre le menu complet.
+     * (Rentabilité) sont absentes (C24). « Plus » ouvre le menu complet.
      *
      * @return list<array{label: string, url: string, icon: Heroicon, active: bool}>
      */
@@ -69,10 +70,12 @@ final class TopbarContext
                 ['Aujourd’hui', DailyMovements::class, Heroicon::OutlinedSun],
                 ['Planning', Planning::class, Heroicon::OutlinedCalendarDays],
                 ['Réservations', ReservationResource::class, Heroicon::OutlinedClipboardDocumentList],
+                ['Clients', CustomerSearchPage::class, Heroicon::OutlinedMagnifyingGlass],
             ],
             Role::SuperAdmin => [
                 ['Accueil', Dashboard::class, Heroicon::OutlinedHome],
                 ['Approbations', ApprovalRequestResource::class, Heroicon::OutlinedCheckBadge],
+                ['Recherche', CustomerSearchPage::class, Heroicon::OutlinedMagnifyingGlass],
             ],
             // Proposition P6 (non maquettée) : Accueil · Planning · Factures · Véhicules · Plus.
             Role::Admin => [

@@ -6,12 +6,14 @@ namespace App\Filament\Navigation;
 
 use App\Filament\Clusters\SettingsCluster;
 use App\Filament\Pages\CashRegisterPage;
+use App\Filament\Pages\CustomerSearchPage;
 use App\Filament\Pages\DailyMovements;
 use App\Filament\Pages\Dashboard;
 use App\Filament\Pages\Planning;
 use App\Filament\Resources\ActivityLogs\ActivityLogResource;
 use App\Filament\Resources\ApprovalRequests\ApprovalRequestResource;
 use App\Filament\Resources\Contracts\ContractResource;
+use App\Filament\Resources\Customers\CustomerResource;
 use App\Filament\Resources\Deposits\DepositResource;
 use App\Filament\Resources\Invoices\InvoiceResource;
 use App\Filament\Resources\Payments\PaymentResource;
@@ -34,8 +36,9 @@ use Illuminate\Support\HtmlString;
  * (canAccess, policies) : le menu ne donne aucun droit, il les reflète.
  *
  * Entrées des modules pas encore développés (Statistiques, Exports comptables,
- * Maintenance et sinistres, Dépenses et fournisseurs, section Clients, Import et
- * sauvegarde) : absentes jusqu'à leur phase (décision C24, docs/ui/ecarts-phases-2-6.md).
+ * Maintenance et sinistres, Dépenses et fournisseurs, Carnet d'adresses, Recommandations,
+ * Suivi clients, Import et sauvegarde) : absentes jusqu'à leur lot (décision C24,
+ * docs/ui/ecarts-phases-2-6.md).
  */
 final class MainNavigation
 {
@@ -80,6 +83,11 @@ final class MainNavigation
             self::group('Parc', [
                 self::resource(VehicleResource::class, 'Véhicules', Heroicon::OutlinedTruck),
                 self::resource(VehicleFinancingResource::class, 'Leasing et financements', Heroicon::OutlinedBuildingLibrary, 'Leasing'),
+            ]),
+            self::group('Clients', [
+                // La fiche d'un client reste rattachée à la recherche (BO-Client-Fiche).
+                self::page(CustomerSearchPage::class, 'Recherche de clients', Heroicon::OutlinedMagnifyingGlass, 'Clients')
+                    ->activeWhen(fn (): bool => request()->routeIs(CustomerSearchPage::getNavigationItemActiveRoutePattern(), CustomerResource::getNavigationItemActiveRoutePattern())),
             ]),
             self::group('Administration', [
                 NavigationItem::make('Paramétrage')->key('settings')
