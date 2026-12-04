@@ -66,6 +66,8 @@ it('montre à l\'agence les informations du contrat, sans coordonnées ni numér
 
     $this->actingAs($this->agentSousse)->get(recordPage())
         ->assertOk()
+        // L'état Livewire (wire:snapshot) fait partie de la page contrôlée : aucune coordonnée n'y figure.
+        ->assertSee('wire:snapshot', false)
         ->assertSee('Nadia Chebbi')
         ->assertSee('NC')
         ->assertSee('client depuis le 10/03/2027')
