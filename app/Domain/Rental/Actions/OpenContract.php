@@ -87,6 +87,7 @@ final class OpenContract
         }
 
         $customer = Customer::query()->withoutGlobalScopes()->findOrFail($reservation->customer_id);
+        $this->risk->assertComplete($customer);
 
         if ($this->risk->isBlacklisted($customer) && ! $this->approvals->overrideApproved($reservation, $reservation->override_approval_id)) {
             throw CustomerBlocked::blacklisted();
@@ -156,6 +157,7 @@ final class OpenContract
             throw ContractException::notAllowed('ce client : retrouvez-le d\'abord par la recherche exacte');
         }
 
+        $this->risk->assertComplete($customer);
         $needsOverride = $this->risk->isBlacklisted($customer);
 
         if ($needsOverride && mb_strlen((string) $values['override_reason']) < RequestApproval::MIN_REASON_LENGTH) {

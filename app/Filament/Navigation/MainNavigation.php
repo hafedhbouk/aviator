@@ -10,6 +10,7 @@ use App\Filament\Pages\CustomerSearchPage;
 use App\Filament\Pages\DailyMovements;
 use App\Filament\Pages\Dashboard;
 use App\Filament\Pages\Planning;
+use App\Filament\Pages\ToolsPage;
 use App\Filament\Resources\ActivityLogs\ActivityLogResource;
 use App\Filament\Resources\ApprovalRequests\ApprovalRequestResource;
 use App\Filament\Resources\Contracts\ContractResource;
@@ -106,6 +107,7 @@ final class MainNavigation
                     ->visible(SettingsCluster::isVisibleTo($user)),
                 self::resource(UserResource::class, 'Utilisateurs et droits', Heroicon::OutlinedUsers, 'Utilisateurs'),
                 self::resource(ActivityLogResource::class, 'Journal d’audit', Heroicon::OutlinedShieldExclamation, 'Audit'),
+                self::page(ToolsPage::class, 'Import et sauvegarde', Heroicon::OutlinedArrowUpTray, 'Outils'),
             ]),
         ])));
     }

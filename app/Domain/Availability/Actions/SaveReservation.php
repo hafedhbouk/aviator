@@ -108,6 +108,8 @@ final class SaveReservation
             throw ReservationException::notAllowed('ce client : retrouvez-le d\'abord par la recherche exacte');
         }
 
+        $this->risk->assertComplete($customer);
+
         $needsOverride = $this->risk->isBlacklisted($customer) && $this->assertOverride($reservation, $values);
 
         $period = new Period($values['starts_at'], $values['ends_at']);

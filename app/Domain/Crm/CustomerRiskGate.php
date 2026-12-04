@@ -171,6 +171,19 @@ final class CustomerRiskGate
     }
 
     /**
+     * Fiche importée sans pièce ni permis (D63) : aucune location tant qu'elle n'est pas
+     * complétée (condition de D40), quelle que soit la dérogation.
+     *
+     * @throws CustomerBlocked
+     */
+    public function assertComplete(Customer $customer): void
+    {
+        if ($customer->needs_completion) {
+            throw CustomerBlocked::incomplete();
+        }
+    }
+
+    /**
      * Demandes de mise sur liste noire en attente, toutes agences.
      *
      * @return Builder<ApprovalRequest>
