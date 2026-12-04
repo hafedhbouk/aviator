@@ -5,7 +5,7 @@
 | Phase | 7. CRM et recommandations (lot 1) |
 | Branche | `phase/07-crm`, créée le 04/12/2026 depuis `main` (`b1f3fd9`, fusion de la pull request n° 12) |
 | Budget | **21 j** de référence ; projeté **20,75 j**, car la table `customer_recommendations` a été créée en phase 4. **Seuil d'alerte : 25,2 j** (référence + 20 %). Le plan prévoit **20 j** (§4) |
-| Statut | **Plan à valider** : lots, décisions D60 à D66, application par défaut des questions ouvertes |
+| Statut | **Plan validé le 04/12/2026** (lots, décisions D60 à D66, application par défaut de Q17, Q48, Q64, Q65, Q66) ; **en cours** : lot L1 réalisé |
 | Critère d'acceptation | **Scénario 13** vert : l'admin du siège ou un utilisateur d'agence tente d'ouvrir le carnet d'adresses complet ou d'exporter les clients ; refus, tentative journalisée. **Scénario 14** vert : client mis sur liste noire à Tunis ; alerte à Djerba dès la recherche ; réservation bloquée sans dérogation du super admin. **Import des clients avec rapport des doublons et des anomalies** |
 | Sources | Cahier, module K (K-01 à K-18), §3.1, §6.3, RG-14 à RG-16 ; D11, D13, D15, D17, D24, D40, D46 ; Q17, Q18, Q48, Q64 à Q67, Q77 ; fiches UI `docs/ui/ecrans/15-relation-client.md` (BO-CRM-Recherche, BO-Carnet, BO-Client-Fiche, BO-Recos, BO-CRM) ; `docs/modele_donnees.md` (tables de la phase 7) |
 
@@ -126,4 +126,14 @@ Tables prévues par `docs/modele_donnees.md` pour la phase 7 :
 
 | Lot | Prévu | Réalisé | Cumul | Écart |
 | --- | --- | --- | --- | --- |
-| L1 à L10 | 20 j | | | |
+| L1. Données et accès aux fiches | 1,5 j | 1,25 j | 1,25 j | −0,25 j |
+| L2 à L10 | 18,5 j | | | |
+
+### Écarts du lot L1
+
+- `customer_search_grants` : **unique** (`user_id`, `customer_id`), une ligne prolongée à chaque recherche, au lieu de l'index à trois colonnes (historique des recherches déjà dans `customer_access`).
+- « Caution en cours » : la caution n'a pas de colonne de statut ; elle est active tant que reçu − restitué − retenu est positif (même calcul que `Deposit::status()`).
+- Fiche client provisoire (`CustomerResource`, page de consultation seule, hors menu et hors recherche globale) pour porter la route et son contrôle d'accès ; contenu complet au lot L3, liste (carnet) au lot L5.
+- Création ou retrouvaille d'un client au comptoir (D40) : ouvre aussi la fiche à son auteur pour 8 h, comme une recherche exacte.
+- Modèle de colonnes de l'import publié dès L1 : `docs/import_clients_modele.md` (parade au risque Q18).
+- Réglages `crm.*` (D60, D64) sur la page « Relation client » du paramétrage.
