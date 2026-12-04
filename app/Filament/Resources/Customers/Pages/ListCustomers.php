@@ -100,7 +100,7 @@ class ListCustomers extends ListRecords
                 ->visible(fn (): bool => $this->allowed())
                 ->requiresConfirmation()
                 ->modalHeading(fn (): string => 'Exporter '.number_format($this->getFilteredTableQuery()?->count() ?? 0, 0, ',', "\u{202F}").' clients ?')
-                ->modalDescription('Le fichier contient des données personnelles (coordonnées). L\'export sera inscrit au journal d\'audit avec la date, l\'heure et les filtres appliqués. Conservez le fichier en lieu sûr.')
+                ->modalDescription('Le fichier contient des données personnelles (coordonnées, numéros de pièce et de permis). L\'export sera inscrit au journal d\'audit avec la date, l\'heure et les filtres appliqués. Conservez le fichier en lieu sûr.')
                 ->modalSubmitActionLabel('Exporter')
                 ->action(function (): BinaryFileResponse {
                     $file = app(AddressBook::class)->export($this->actor(), $this->exportFilters());

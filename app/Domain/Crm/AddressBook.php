@@ -10,6 +10,7 @@ use App\Enums\RecommendationLevel;
 use App\Models\Contract;
 use App\Models\Customer;
 use App\Models\CustomerConsent;
+use App\Models\Driver;
 use App\Models\User;
 use App\Support\Money\Money;
 use App\Support\Privacy\CustomerDataAccess;
@@ -186,6 +187,7 @@ final class AddressBook
         $writer->openToFile($path);
         $writer->addRow(Row::fromValues([
             'Client', 'Type', 'Téléphone', 'E-mail', 'Adresse', 'Ville', 'Pays', 'Agence d\'origine',
+            'Pièce d\'identité', 'N° de pièce', 'Pièce valide jusqu\'au', 'N° de permis', 'Permis valide jusqu\'au',
             'Locations', 'CA 12 mois HT (DT)', 'Recommandation', 'Messages commerciaux', 'Client depuis le',
         ]));
         $count = 0;
@@ -193,12 +195,17 @@ final class AddressBook
         // Paquets par identifiant croissant : chunkById exige un tri sur la seule clé.
         $query->reorder()->chunkById(self::CHUNK, function ($customers) use ($writer, &$count): void {
             $stats = $this->stats($customers);
+            $licenses = $this->licenses($customers->modelKeys());
 
             foreach ($customers as $customer) {
                 $row = $stats[$customer->id];
+                $license = $customer->type === CustomerType::Individual ? ($licenses[$customer->id] ?? null) : null;
                 $writer->addRow(Row::fromValues([
                     $customer->displayName(), $customer->type->label(), $customer->phone ?? '', $customer->email ?? '',
                     $customer->address ?? '', $customer->city ?? '', $customer->country ?? '', $customer->originAgency->name ?? '',
+                    CustomerProfile::ID_DOCUMENT_TYPES[$customer->id_document_type ?? ''] ?? '', $customer->id_document_number ?? '',
+                    $customer->id_document_expires_at !== null ? Format::date($customer->id_document_expires_at) : '',
+                    $license->license_number ?? '', $license?->license_expires_on !== null ? Format::date($license->license_expires_on) : '',
                     $row['rentals'], $row['revenue']->toDecimalString(), $row['level']->label(),
                     $row['consent_on'] !== null ? 'oui, le '.Format::date($row['consent_on']) : 'non',
                     Format::date($customer->created_at),
@@ -234,6 +241,26 @@ final class AddressBook
         }
 
         return $logged;
+    }
+
+    /**
+     * Permis du client particulier pour l'export : celui de son dernier conducteur enregistré
+     * (le particulier qui donne son permis devient conducteur, Q47), comme la carte du client.
+     * Une entreprise n'a pas de permis propre : ses conducteurs sont ses salariés.
+     *
+     * @param  list<int>  $customerIds
+     * @return array<int, Driver>
+     */
+    private function licenses(array $customerIds): array
+    {
+        $licenses = [];
+
+        Driver::query()->whereIn('customer_id', $customerIds)->orderBy('id')->get()
+            ->each(function (Driver $driver) use (&$licenses): void {
+                $licenses[$driver->customer_id] = $driver;
+            });
+
+        return $licenses;
     }
 
     /**
