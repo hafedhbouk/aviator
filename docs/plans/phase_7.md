@@ -5,7 +5,7 @@
 | Phase | 7. CRM et recommandations (lot 1) |
 | Branche | `phase/07-crm`, créée le 04/12/2026 depuis `main` (`b1f3fd9`, fusion de la pull request n° 12) |
 | Budget | **21 j** de référence ; projeté **20,75 j**, car la table `customer_recommendations` a été créée en phase 4. **Seuil d'alerte : 25,2 j** (référence + 20 %). Le plan prévoit **20 j** (§4) |
-| Statut | **Plan validé le 04/12/2026** (lots, décisions D60 à D66, application par défaut de Q17, Q48, Q64, Q65, Q66) ; **en cours** : lot L1 réalisé |
+| Statut | **Plan validé le 04/12/2026** (lots, décisions D60 à D66, application par défaut de Q17, Q48, Q64, Q65, Q66) ; **en cours** : lots L1 et L2 réalisés |
 | Critère d'acceptation | **Scénario 13** vert : l'admin du siège ou un utilisateur d'agence tente d'ouvrir le carnet d'adresses complet ou d'exporter les clients ; refus, tentative journalisée. **Scénario 14** vert : client mis sur liste noire à Tunis ; alerte à Djerba dès la recherche ; réservation bloquée sans dérogation du super admin. **Import des clients avec rapport des doublons et des anomalies** |
 | Sources | Cahier, module K (K-01 à K-18), §3.1, §6.3, RG-14 à RG-16 ; D11, D13, D15, D17, D24, D40, D46 ; Q17, Q18, Q48, Q64 à Q67, Q77 ; fiches UI `docs/ui/ecrans/15-relation-client.md` (BO-CRM-Recherche, BO-Carnet, BO-Client-Fiche, BO-Recos, BO-CRM) ; `docs/modele_donnees.md` (tables de la phase 7) |
 
@@ -127,7 +127,8 @@ Tables prévues par `docs/modele_donnees.md` pour la phase 7 :
 | Lot | Prévu | Réalisé | Cumul | Écart |
 | --- | --- | --- | --- | --- |
 | L1. Données et accès aux fiches | 1,5 j | 1,25 j | 1,25 j | −0,25 j |
-| L2 à L10 | 18,5 j | | | |
+| L2. Recherche et création au comptoir | 1,5 j | 1,5 j | 2,75 j | −0,25 j |
+| L3 à L10 | 17 j | | | |
 
 ### Écarts du lot L1
 
@@ -137,3 +138,13 @@ Tables prévues par `docs/modele_donnees.md` pour la phase 7 :
 - Création ou retrouvaille d'un client au comptoir (D40) : ouvre aussi la fiche à son auteur pour 8 h, comme une recherche exacte.
 - Modèle de colonnes de l'import publié dès L1 : `docs/import_clients_modele.md` (parade au risque Q18).
 - Réglages `crm.*` (D60, D64) sur la page « Relation client » du paramétrage.
+
+### Écarts du lot L2
+
+- Page `CustomerSearchPage` à l'adresse `/admin/recherche-clients` (et non `/admin/clients/recherche`, déjà prise par la fiche `/admin/clients/{numéro}`).
+- Carte du résultat construite par `App\Domain\Crm\CustomerCard` (domaine, réutilisée par la réservation) : initiales, nom, type, agence d'origine, niveau de recommandation, nombre de contrats non annulés (toutes agences), 4 derniers caractères du permis et validité, « à compléter ». Aucune coordonnée. Le test de la forme du résultat (`CounterCustomerTest`) liste désormais ces clés.
+- Alerte de vigilance ou de liste noire : agence et date de la dernière recommandation effective ; le motif n'est pas affiché sur la carte (fiche et écran des recommandations, lots L3 et L6).
+- « Nouvelle réservation » ouvre la réservation avec `?client=` : le client n'est repris que si l'utilisateur peut ouvrir sa fiche (D60), sinon le paramètre est ignoré.
+- Champs de la création au comptoir mis en commun (`App\Filament\Forms\CounterCustomerFields`) entre la réservation et la page.
+- Menu : section « Clients » avec « Recherche de clients » (libellé court « Clients » sur le rail) ; onglets smartphone « Recherche » (super admin) et « Clients » (agence). Carnet, Recommandations et Suivi clients restent absents jusqu'à leurs lots (C24).
+- Rendu comparé à la capture `BO-CRM-Recherche` à 1 440 et 390 px (compte local `qa.ui.agence`) : un débordement horizontal à 390 px (bouton radio masqué hors de la rangée de pastilles) a été corrigé.
