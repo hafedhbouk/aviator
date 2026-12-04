@@ -5,7 +5,7 @@
 | Phase | 7. CRM et recommandations (lot 1) |
 | Branche | `phase/07-crm`, créée le 04/12/2026 depuis `main` (`b1f3fd9`, fusion de la pull request n° 12) |
 | Budget | **21 j** de référence ; projeté **20,75 j**, car la table `customer_recommendations` a été créée en phase 4. **Seuil d'alerte : 25,2 j** (référence + 20 %). Le plan prévoit **20 j** (§4) |
-| Statut | **Plan validé le 04/12/2026** (lots, décisions D60 à D66, application par défaut de Q17, Q48, Q64, Q65, Q66) ; **en cours** : lots L1 à L4 réalisés |
+| Statut | **Plan validé le 04/12/2026** (lots, décisions D60 à D66, application par défaut de Q17, Q48, Q64, Q65, Q66) ; **en cours** : lots L1 à L6 réalisés |
 | Critère d'acceptation | **Scénario 13** vert : l'admin du siège ou un utilisateur d'agence tente d'ouvrir le carnet d'adresses complet ou d'exporter les clients ; refus, tentative journalisée. **Scénario 14** vert : client mis sur liste noire à Tunis ; alerte à Djerba dès la recherche ; réservation bloquée sans dérogation du super admin. **Import des clients avec rapport des doublons et des anomalies** |
 | Sources | Cahier, module K (K-01 à K-18), §3.1, §6.3, RG-14 à RG-16 ; D11, D13, D15, D17, D24, D40, D46 ; Q17, Q18, Q48, Q64 à Q67, Q77 ; fiches UI `docs/ui/ecrans/15-relation-client.md` (BO-CRM-Recherche, BO-Carnet, BO-Client-Fiche, BO-Recos, BO-CRM) ; `docs/modele_donnees.md` (tables de la phase 7) |
 
@@ -131,7 +131,8 @@ Tables prévues par `docs/modele_donnees.md` pour la phase 7 :
 | L3. Fiche client | 2,5 j | 2,25 j | 5 j | −0,5 j |
 | L4. Vue d'ensemble | 1,5 j | 1,25 j | 6,25 j | −0,75 j |
 | L5. Carnet d'adresses et fuites | 2,5 j | 2,5 j | 8,75 j | −0,75 j |
-| L6 à L10 | 10,5 j | | | |
+| L6. Recommandations et liste noire | 3 j | 2,75 j | 11,5 j | −1 j |
+| L7 à L10 | 7,5 j | | | |
 
 ### Écarts du lot L1
 
@@ -184,3 +185,18 @@ Tables prévues par `docs/modele_donnees.md` pour la phase 7 :
 - **Audit des fuites indirectes** (`CustomerLeakAuditTest`) : aucune ressource cherchable par la recherche globale de Filament ; aucun sélecteur de client alimenté par la base (relation ou liste de tous les clients) ; aucun export générique de Filament, et deux téléchargements seulement dans `app/` (rapport de configuration fiscale, carnet) ; cartes et résultats de recherche sans coordonnée ; `?client=` deviné ignoré. Les listes métier (réservations, contrats, factures, encaissements) n'affichent que le nom (D13) et n'ont pas de recherche sur le client. Les approbations n'affichent que le nom, le niveau et le nombre de réservations.
 - **Exposition connue, non modifiée** : la facture validée garde un instantané du client (nom, matricule, RNE, adresse), mention de la facture imprimée par l'agence (phase 6). L'agence voit donc l'adresse d'un client sur ses propres factures, comme sur le document papier.
 - **Rendu comparé à la capture BO-Carnet** (1440 px) : colonne « Type » affichée à partir de 1536 px et e-mail tronqué à 26 caractères (titre au survol), pour que le tableau tienne sans défilement horizontal à 1440 px avec le menu latéral ; filtres appliqués dès le choix (pas de bouton « Appliquer », absent de la maquette). Sur mobile, le tableau défile horizontalement (écran de bureau réservé au super admin).
+
+### Écarts du lot L6
+
+- **Proposition de liste noire (D61)** : une ligne `proposed` dans `customer_recommendations`, liée à sa demande d'approbation `blacklist` (objet : le client). Ajout seul (RG-16) : la proposition n'est jamais modifiée ; la décision est portée par la demande. Validée : une recommandation effective « liste noire » est ajoutée **dans la transaction de la décision** (`ApprovalEffects::withinDecision`), reprise de la proposition (auteur, agence, motif). Refusée : aucun effet. Le statut `rejected` de l'énumération, inutilisé, est retiré.
+- **Vigilance pendant l'attente (Q65)** : `CustomerRiskGate::levelOf` renvoie « vigilance » tant qu'une proposition attend (sauf client déjà sur liste noire), partout : carte de recherche, fiche, carnet, répartition de BO-Recos. Seule une liste noire **effective** bloque, conducteurs additionnels compris (Q48).
+- **Saisie** : tout utilisateur qui peut ouvrir la fiche (D60), refus journalisé sinon. Le super admin inscrit directement sur liste noire. Il ne peut rien saisir pour un client dont une proposition attend : il doit d'abord la trancher (évite deux listes noires effectives). Une seule proposition en attente par client.
+- **Sortie de liste noire (Q66)** : un client sur liste noire ne change de niveau que par le super admin, **quel que soit le niveau saisi** (sinon une simple « vigilance » d'une agence lèverait le blocage).
+- **Agence de la proposition** : l'agence courante de l'utilisateur ; pour l'admin en « Toutes agences », l'agence d'origine du client (`approval_requests.agency_id` obligatoire).
+- **« Après une location » (K-09)** : non imposé. Le « contrat concerné » est facultatif, choisi parmi les contrats du client visibles de l'utilisateur (RG-13). À confirmer si la direction veut l'exiger.
+- **Motifs (D62, Q17)** : liste fermée réglable par le super admin (Paramétrage › Relation client, `crm.recommendation_reasons`). Valeur par défaut : motifs de D62, plus trois motifs positifs pour « Recommandé » (location sans incident, règlements à l'échéance, client fidèle) et « réservation non honorée » (maquette). **À valider par le conseil juridique (Q17)**. Commentaire obligatoire pour « autre motif factuel » (5 caractères au moins). Un motif retiré de la liste reste affiché par son code.
+- Les tests des phases 4 à 6 utilisaient des motifs libres (« fraude ») : remplacés par des codes de la liste. Le test « recommandations réservées au super admin en phase 4 » est remplacé par le refus à l'agence qui n'a pas retrouvé le client, la règle ayant changé (D61). Les données de démonstration (`DevSampleDataSeeder`) utilisent la liste ; les données déjà en base de développement gardent leurs anciens codes, affichés tels quels.
+- **Fiche (BO-Client-Fiche)** : action « + Recommandation » (niveaux en cartes, alerte « proposée au super admin » pour une liste noire hors super admin), carte « Recommandations » en troisième colonne (historique, proposition en attente ou refusée, niveau par défaut à la création de la fiche). L'alerte cite l'agence, la date et le libellé du motif ; le commentaire n'apparaît que dans l'historique.
+- **BO-Recos** : menu « Recommandations » pour les 3 profils, libellé court « Recos » sur le rail de la tablette (absent de la maquette). Demandes en attente : propositions de liste noire et dérogations, super admin seul (le composant refuse de s'ouvrir aux autres, 403), « Refuser » en bouton à contour, décisions de la session. Dernières recommandations : filtres Niveau et Agence ajoutés (absents de la maquette), **aucune recherche par nom** (RG-14), date complète (jj/mm/aaaa) au lieu de « 27/11 », motif et date masqués sur smartphone.
+- **Lien vers la fiche dans les listes** : affiché seulement si l'utilisateur peut ouvrir la fiche, par `CustomerRecordAccess::canOpen`, **sans journaliser de refus** : `CustomerResource::canView` aurait inscrit un refus `access_denied` pour chaque ligne affichée.
+- File d'approbations du tableau de bord et demande d'approbation : type « Liste noire », nom du client, lien vers la fiche ; notification de la décision avec « Ouvrir la fiche ».
