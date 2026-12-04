@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Aviator — Règles d’adaptation responsive</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Manrope:wght@600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#075F67}a:hover{color:#12304F}
+button{cursor:pointer}
+</style>
+</helmet>
+<div style="width: 1440px; min-height: 1500px; box-sizing: border-box; background: #FFFFFF; font-family: Inter, system-ui, sans-serif; color: #1A2733; padding: 56px 64px; display: flex; flex-direction: column; gap: 36px">
+  <div style="display: flex; flex-direction: column; gap: 8px; max-width: 900px">
+    <span style="font-size: 13px; font-weight: 700; letter-spacing: 0.08em; color: #0B7A84">ÉTAPE 5 · RESPONSIVE</span>
+    <h1 style="margin: 0; font-family: Manrope, Inter, sans-serif; font-size: 36px; line-height: 44px; font-weight: 800; color: #12304F">Un seul back-office, trois tailles d’écran</h1>
+    <p style="margin: 0; font-size: 16px; line-height: 1.6; color: #3E4B57">Mêmes écrans, mêmes données, mêmes droits : seule la disposition change. L’agence travaille surtout sur tablette au comptoir et au parking ; le super admin pilote depuis son smartphone.</p>
+  </div>
+
+  <section aria-labelledby="bp" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px">
+    <h2 id="bp" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Tailles d’écran</h2>
+    <sc-for list="{{ bps }}" as="b" hint-placeholder-count="3">
+      <button type="button" onClick="{{ b.pick }}" aria-pressed="{{ b.sel }}" style="font-family: inherit; text-align: left; border-radius: 10px; border: {{ b.border }}; background: {{ b.bg }}; padding: 20px; display: flex; gap: 18px; align-items: center; color: #1A2733">
+        <span aria-hidden="true" style="flex-shrink: 0; width: {{ b.iw }}; height: {{ b.ih }}; border: 3px solid #12304F; border-radius: 8px; display: flex; overflow: hidden"><span style="width: {{ b.nav }}; background: #0C2238"></span></span>
+        <span style="display: flex; flex-direction: column; gap: 4px"><strong style="font-size: 18px; font-family: Manrope, Inter, sans-serif">{{ b.name }}</strong><span style="font-size: 14px; color: #3E4B57; font-variant-numeric: tabular-nums">{{ b.range }}</span><span style="font-size: 13px; color: #56636E">{{ b.nav2 }}</span></span>
+      </button>
+    </sc-for>
+  </section>
+
+  <section aria-labelledby="tr" style="display: flex; flex-direction: column; gap: 12px">
+    <h2 id="tr" style="margin: 0; font-family: Manrope, Inter, sans-serif; font-size: 22px; font-weight: 700; color: #12304F">Ce qui change d’une taille à l’autre</h2>
+    <div style="border: 1px solid #DDE3E6; border-radius: 8px; overflow: hidden">
+      <div style="display: grid; grid-template-columns: 220px repeat(3, minmax(0, 1fr)); font-size: 13px; font-weight: 600; color: #3E4B57; background: #F3F5F6">
+        <span style="padding: 12px 16px">Élément</span>
+        <sc-for list="{{ cols }}" as="c" hint-placeholder-count="3"><span style="padding: 12px 16px; background: {{ c.bg }}; color: {{ c.ink }}">{{ c.t }}</span></sc-for>
+      </div>
+      <sc-for list="{{ rows }}" as="r" hint-placeholder-count="10">
+        <div style="display: grid; grid-template-columns: 220px repeat(3, minmax(0, 1fr)); font-size: 14px; border-top: 1px solid #DDE3E6">
+          <strong style="padding: 12px 16px; font-weight: 600">{{ r.k }}</strong>
+          <sc-for list="{{ r.v }}" as="v" hint-placeholder-count="3"><span style="padding: 12px 16px; line-height: 1.45; color: #3E4B57; background: {{ v.bg }}">{{ v.t }}</span></sc-for>
+        </div>
+      </sc-for>
+    </div>
+  </section>
+
+  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start">
+    <section aria-labelledby="tc" style="display: flex; flex-direction: column; gap: 12px">
+      <h2 id="tc" style="margin: 0; font-family: Manrope, Inter, sans-serif; font-size: 22px; font-weight: 700; color: #12304F">Tactile et terrain</h2>
+      <sc-for list="{{ touch }}" as="t" hint-placeholder-count="6">
+        <div style="display: flex; gap: 12px; padding: 12px 0; border-bottom: 1px solid #EEF1F2"><strong style="width: 180px; flex-shrink: 0; font-size: 14px">{{ t.k }}</strong><span style="font-size: 14px; color: #3E4B57; line-height: 1.5">{{ t.v }}</span></div>
+      </sc-for>
+    </section>
+    <section aria-labelledby="av" style="display: flex; flex-direction: column; gap: 12px">
+      <h2 id="av" style="margin: 0; font-family: Manrope, Inter, sans-serif; font-size: 22px; font-weight: 700; color: #12304F">Écrans par appareil · proposition</h2>
+      <div style="border: 1px solid #DDE3E6; border-radius: 8px; overflow: hidden">
+        <div style="display: grid; grid-template-columns: 1.6fr repeat(3, minmax(0, 1fr)); font-size: 12px; font-weight: 600; color: #3E4B57; background: #F3F5F6"><span style="padding: 10px 14px">Écran</span><span style="padding: 10px 8px; text-align: center">Ordinateur</span><span style="padding: 10px 8px; text-align: center">Tablette</span><span style="padding: 10px 8px; text-align: center">Smartphone</span></div>
+        <sc-for list="{{ avail }}" as="a" hint-placeholder-count="10">
+          <div style="display: grid; grid-template-columns: 1.6fr repeat(3, minmax(0, 1fr)); font-size: 13px; border-top: 1px solid #EEF1F2; align-items: center; min-height: 38px">
+            <span style="padding: 6px 14px">{{ a.k }}</span>
+            <sc-for list="{{ a.v }}" as="v" hint-placeholder-count="3"><span style="padding: 6px 8px; text-align: center; font-weight: 600; color: {{ v.ink }}">{{ v.t }}</span></sc-for>
+          </div>
+        </sc-for>
+      </div>
+      <span style="font-size: 12px; color: #56636E">✓ complet · ◐ consultation et actions courtes · — renvoie vers l’ordinateur. Les droits restent ceux du profil, quel que soit l’appareil.</span>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1500}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { d: 1 }; }
+  renderVals() {
+    const st = this.state;
+    const B = [
+      ['Smartphone', 'moins de 768 px · référence 390 px', 'Barre d’onglets en bas, 5 entrées', '24px', '44px', '0px'],
+      ['Tablette', '768 à 1 279 px · 768 portrait, 1 024 paysage', 'Rail sombre de 88 px, icônes et libellés', '52px', '38px', '9px'],
+      ['Ordinateur', '1 280 px et plus · référence 1 440 px', 'Menu latéral sombre de 248 px, sections dépliées', '68px', '44px', '16px']
+    ];
+    const hl = (i) => (st.d === i ? '#F3FAFA' : 'transparent');
+    const R = [
+      ['Navigation', 'Barre d’onglets ; « Plus » ouvre le reste du menu', 'Rail sombre ; sélecteur d’agence dans l’en-tête', 'Menu latéral sombre complet'],
+      ['Tableaux', 'Cartes empilées : 3 à 4 informations, statut en pastille', 'Tableau réduit aux colonnes clés ; le reste dans le détail', 'Tableau complet, colonnes triables'],
+      ['Filtres', 'Pastilles défilantes ; filtres avancés en panneau du bas', 'Une ligne au-dessus de la liste', 'Une ligne au-dessus de la liste'],
+      ['Formulaires', 'Une colonne ; barre d’actions collée en bas', 'Deux colonnes', 'Deux ou trois colonnes'],
+      ['Assistants (contrat)', 'Barre de progression et « Étape 2 sur 5 »', 'Étapes nommées en haut', 'Étapes nommées en haut'],
+      ['Planning', 'Agenda du jour ou bandeau 7 jours, en consultation', 'Grille 7 jours, glisser-déposer au doigt', 'Grille 14 jours, glisser-déposer'],
+      ['Action principale', 'Bouton flottant ou barre basse', 'En haut à droite, 48 px de haut', 'En haut à droite'],
+      ['Détail d’un élément', 'Plein écran avec retour', 'Plein écran ou panneau latéral', 'Panneau latéral ou page'],
+      ['Fenêtres de dialogue', 'Panneau qui monte du bas', 'Fenêtre centrée', 'Fenêtre centrée'],
+      ['Graphiques', 'Barres simples et chiffres clés ; tableau en lien', 'Comme l’ordinateur, sur une colonne', 'Complet, survol avec détail']
+    ];
+    const A = [
+      ['Tableau de bord', '✓✓✓'], ['Aujourd’hui (agence)', '✓✓✓'], ['Approbations', '✓✓✓'], ['Planning', '✓✓◐'], ['Réservations', '✓✓✓'],
+      ['Contrat et état des lieux', '✓✓✓'], ['Restitution', '✓✓✓'], ['Factures et caisse', '✓✓◐'], ['Clients et recherche', '✓✓✓'],
+      ['Parc et maintenance', '✓✓◐'], ['Statistiques', '✓✓◐'], ['Exports comptables', '✓◐—'], ['Paramétrage et droits', '✓◐—'], ['Import et sauvegarde', '✓——']
+    ];
+    const ink = { '✓': '#11663B', '◐': '#075F67', '—': '#8A949C' };
+    return {
+      bps: B.map((b, i) => ({ name: b[0], range: b[1], nav2: b[2], iw: b[3], ih: b[4], nav: b[5], sel: st.d === i ? 'true' : 'false', border: st.d === i ? '2px solid #0B7A84' : '1px solid #DDE3E6', bg: st.d === i ? '#F3FAFA' : '#FFFFFF', pick: () => this.setState({ d: i }) })),
+      cols: B.map((b, i) => ({ t: b[0], bg: st.d === i ? '#E6F4F5' : 'transparent', ink: st.d === i ? '#075F67' : '#3E4B57' })),
+      rows: R.map((r) => ({ k: r[0], v: [1, 2, 3].map((j, i) => ({ t: r[j], bg: hl(i) })) })),
+      touch: [
+        { k: 'Zones tactiles', v: '44 × 44 px au minimum ; 48 px pour les boutons du comptoir et du parking.' },
+        { k: 'Champs de saisie', v: 'Texte à 16 px pour éviter le zoom automatique de l’iPhone ; pavé numérique pour kilométrage et montants.' },
+        { k: 'Photos', v: 'Le bouton ouvre directement l’appareil photo ; miniature et coche une fois la photo prise.' },
+        { k: 'Signatures', v: 'Zone de signature en plein écran, téléphone tourné en paysage ; tablette recommandée.' },
+        { k: 'Connexion faible', v: 'Brouillon gardé sur l’appareil jusqu’à l’envoi ; message clair si l’envoi échoue (comportement hors ligne à valider).' },
+        { k: 'Application installée', v: 'Ajout à l’écran d’accueil pour les notifications sur iPhone (iOS 16.4 ou plus).' }
+      ],
+      avail: A.map((a) => ({ k: a[0], v: a[1].split('').map((c) => ({ t: c, ink: ink[c] })) }))
+    };
+  }
+
+}
+</script>
+</body>
+</html>

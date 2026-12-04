@@ -18,7 +18,6 @@ use Filament\Schemas\Components\Form;
 use Filament\Schemas\Schema;
 use Illuminate\Validation\ValidationException;
 use Spatie\LaravelSettings\Settings;
-use UnitEnum;
 
 /**
  * Page de réglages d'un groupe spatie/laravel-settings, réservée au super admin. La
@@ -28,8 +27,6 @@ use UnitEnum;
  */
 abstract class SettingsPage extends Page
 {
-    protected static string|UnitEnum|null $navigationGroup = 'Réglages';
-
     /**
      * @var array<string, mixed>|null
      */
@@ -90,6 +87,6 @@ abstract class SettingsPage extends Page
                 ->mapWithKeys(fn (array $messages, string $key): array => ["data.{$key}" => $messages])->all());
         }
 
-        Notification::make()->success()->title('Réglages enregistrés')->send();
+        Notification::make()->success()->title('Modifications enregistrées et inscrites au journal d’audit.')->send();
     }
 }

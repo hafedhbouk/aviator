@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Aviator — Factures et avoirs</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Manrope:wght@600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#075F67}a:hover{color:#12304F}
+</style>
+</helmet>
+<div style="display: flex; flex-wrap: wrap; align-items: stretch; background: #F3F5F6; font-family: Inter, system-ui, sans-serif; color: #1A2733; min-height: 1400px">
+
+  <nav aria-label="Menu principal" style="flex: 1 1 248px; background: #0C2238; display: flex; flex-direction: column">
+    <div style="background: #0C2238; padding: 8px 16px; border-bottom: 1px solid #1C3754"><img src="/_blob/52e40b95a7f61b34e7a7c6b8720a177b" alt="Aviator Rent Car" style="width: 216px; height: 84px; object-fit: cover; display: block"></div>
+    <div style="padding: 12px; display: flex; flex-direction: column; gap: 14px">
+      <sc-for list="{{ nav }}" as="g" hint-placeholder-count="5">
+        <div style="display: flex; flex-direction: column; gap: 2px">
+          <span style="font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #8FA6BD; padding: 0 10px 4px">{{ g.title }}</span>
+          <sc-for list="{{ g.items }}" as="it" hint-placeholder-count="3">
+            <a href="{{ it.href }}" style="display: flex; align-items: center; gap: 10px; font-size: 14px; height: 36px; padding: 0 10px; border-radius: 6px; background: {{ it.bg }}; color: {{ it.ink }}; font-weight: {{ it.fw }}; text-decoration: none"><span style="flex-grow: 1">{{ it.label }}</span><sc-if value="{{ it.hasCount }}" hint-placeholder-val="{{ false }}"><span style="font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 999px; background: #6D3FC0; color: #FFFFFF">{{ it.count }}</span></sc-if></a>
+          </sc-for>
+        </div>
+      </sc-for>
+    </div>
+  </nav>
+
+  <div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+    <header style="min-height: 60px; background: #FFFFFF; border-bottom: 1px solid #DDE3E6; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 10px 24px; box-sizing: border-box">
+      <div style="font-size: 13px; color: #56636E">Finances › <strong style="color: #1A2733">Factures et avoirs</strong></div>
+      <div style="margin-left: auto; flex: 0 1 300px; height: 36px; display: flex; align-items: center; padding: 0 12px; border-radius: 6px; border: 1px solid #C9D2D7; font-size: 13px; color: #56636E">Client, véhicule, n° de document</div>
+      <button type="button" style="font-family: inherit; height: 36px; padding: 0 12px; border-radius: 6px; border: 1px solid #C9D2D7; background: #FFFFFF; font-size: 13px; font-weight: 600; color: #1A2733">Toutes agences ▾</button>
+      <span style="width: 34px; height: 34px; border-radius: 50%; background: #12304F; color: #FFFFFF; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center">SA</span>
+    </header>
+
+    <main style="padding: 28px 32px 48px; display: flex; flex-direction: column; gap: 20px; max-width: 1600px; box-sizing: border-box; width: 100%">
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px">
+        <div style="display: flex; flex-direction: column; gap: 4px">
+          <h1 style="margin: 0; font-family: Manrope, Inter, sans-serif; font-size: 28px; line-height: 36px; font-weight: 700; color: #12304F">Factures et avoirs</h1>
+          <span style="font-size: 14px; color: #56636E">Numérotation unique pour les 4 agences, continue et sans trou · série distincte pour les avoirs (A-07)</span>
+        </div>
+        <div style="display: flex; gap: 8px">
+          <a href="BO-Caisse.dc.html" style="font-size: 14px; font-weight: 600; height: 40px; padding: 0 14px; border-radius: 6px; border: 1px solid #C9D2D7; background: #FFFFFF; color: #1A2733; display: inline-flex; align-items: center; text-decoration: none">Journal de caisse</a>
+          <button type="button" style="font-family: inherit; font-size: 14px; font-weight: 600; height: 40px; padding: 0 14px; border-radius: 6px; border: 1px solid #C9D2D7; background: #FFFFFF; color: #1A2733">Exporter</button>
+        </div>
+      </div>
+
+      <section aria-label="Indicateurs de novembre" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px">
+        <sc-for list="{{ kpis }}" as="k" hint-placeholder-count="4">
+          <div style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 8px; padding: 16px; display: flex; flex-direction: column; gap: 6px">
+            <span style="font-size: 13px; color: #56636E">{{ k.label }}</span>
+            <span style="font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums">{{ k.value }}</span>
+            <span style="font-size: 12px; color: {{ k.ink }}; font-weight: 600">{{ k.note }}</span>
+          </div>
+        </sc-for>
+      </section>
+
+      <section aria-labelledby="aging" style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 8px; padding: 16px 20px; display: flex; flex-direction: column; gap: 10px">
+        <div style="display: flex; justify-content: space-between; align-items: baseline"><h2 id="aging" style="margin: 0; font-size: 15px; font-weight: 600">Impayés par ancienneté (E-07)</h2><span style="font-size: 13px; color: #56636E">6 420,000 DT échus · hors factures non encore échues</span></div>
+        <div style="display: flex; gap: 2px; height: 14px; border-radius: 4px; overflow: hidden">
+          <sc-for list="{{ aging }}" as="a" hint-placeholder-count="4"><span style="width: {{ a.pct }}; background: {{ a.bar }}"></span></sc-for>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 18px; font-size: 13px">
+          <sc-for list="{{ aging }}" as="a" hint-placeholder-count="4"><span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; border-radius: 2px; background: {{ a.bar }}"></span>{{ a.label }} <strong style="font-variant-numeric: tabular-nums">{{ a.v }}</strong></span></sc-for>
+        </div>
+      </section>
+
+      <div role="tablist" aria-label="Filtrer" style="display: flex; flex-wrap: wrap; gap: 8px">
+        <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="6">
+          <button type="button" role="tab" aria-selected="{{ t.sel }}" onClick="{{ t.pick }}" style="font-family: inherit; font-size: 13px; font-weight: 600; height: 36px; padding: 0 12px; border-radius: 999px; border: {{ t.border }}; background: {{ t.bg }}; color: {{ t.ink }}">{{ t.label }} <span style="opacity: 0.8">{{ t.n }}</span></button>
+        </sc-for>
+      </div>
+
+      <div style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 8px; overflow: hidden">
+        <div style="overflow-x: auto">
+          <div style="min-width: 1120px">
+            <div style="display: grid; grid-template-columns: 1fr 0.9fr 1.5fr 1fr 0.8fr 1fr 1.1fr 1fr 1fr 1.3fr; font-size: 12px; font-weight: 600; color: #3E4B57; background: #F3F5F6">
+              <span style="padding: 10px 16px">N°</span><span style="padding: 10px 12px">Date</span><span style="padding: 10px 12px">Client</span><span style="padding: 10px 12px">Contrat</span><span style="padding: 10px 12px">Agence</span><span style="padding: 10px 12px; text-align: right">HT</span><span style="padding: 10px 12px; text-align: right">TTC</span><span style="padding: 10px 12px; text-align: right">Payé</span><span style="padding: 10px 12px; text-align: right">Solde</span><span style="padding: 10px 16px">Statut</span>
+            </div>
+            <sc-for list="{{ rows }}" as="r" hint-placeholder-count="8">
+              <a href="{{ r.href }}" style="display: grid; grid-template-columns: 1fr 0.9fr 1.5fr 1fr 0.8fr 1fr 1.1fr 1fr 1fr 1.3fr; font-size: 13px; border-top: 1px solid #DDE3E6; align-items: center; min-height: 50px; color: #1A2733; text-decoration: none; background: {{ r.rowBg }}">
+                <span style="padding: 8px 16px; font-weight: 600; font-variant-numeric: tabular-nums">{{ r.lock }} {{ r.no }}</span>
+                <span style="padding: 8px 12px; font-variant-numeric: tabular-nums">{{ r.date }}</span>
+                <span style="padding: 8px 12px">{{ r.client }}</span>
+                <span style="padding: 8px 12px; font-variant-numeric: tabular-nums; color: #3E4B57">{{ r.ct }}</span>
+                <span style="padding: 8px 12px">{{ r.ag }}</span>
+                <span style="padding: 8px 12px; text-align: right; font-variant-numeric: tabular-nums">{{ r.ht }}</span>
+                <span style="padding: 8px 12px; text-align: right; font-variant-numeric: tabular-nums">{{ r.ttc }}</span>
+                <span style="padding: 8px 12px; text-align: right; font-variant-numeric: tabular-nums; color: #3E4B57">{{ r.paid }}</span>
+                <span style="padding: 8px 12px; text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; color: {{ r.dueInk }}">{{ r.due }}</span>
+                <span style="padding: 8px 16px"><span style="font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: {{ r.soft }}; color: {{ r.ink }}; white-space: nowrap">{{ r.status }}</span></span>
+              </a>
+            </sc-for>
+          </div>
+        </div>
+        <div style="padding: 12px 16px; border-top: 1px solid #DDE3E6; font-size: 12px; color: #56636E">▣ document validé : jamais modifié ni supprimé (RG-06) · correction par avoir · montants en DT, 3 décimales</div>
+      </div>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1400}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { tab: 'all' }; }
+  renderVals() {
+    const nav = [{"title": "Pilotage", "items": [{"label": "Tableau de bord", "href": "BO-Dashboard-SA.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Approbations", "href": "BO-Dashboard-SA.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": true, "count": "3"}, {"label": "Statistiques", "href": "BO-Stats-Renta.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}]}, {"title": "Opérations", "items": [{"label": "Planning", "href": "BO-Planning.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Réservations", "href": "BO-Resa-Liste.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Contrats et états des lieux", "href": "BO-Contrat-Liste.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Cautions", "href": "BO-Cautions.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}]}, {"title": "Finances", "items": [{"label": "Factures et avoirs", "href": "BO-Factures.dc.html", "bg": "#0B7A84", "ink": "#FFFFFF", "fw": "600", "hasCount": false, "count": ""}, {"label": "Encaissements et caisse", "href": "BO-Caisse.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Impayés et relances", "href": "BO-Factures.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Exports comptables", "href": "BO-Exports.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}]}, {"title": "Parc", "items": [{"label": "Véhicules", "href": "BO-Parc-Liste.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Leasing et financements", "href": "BO-Leasing.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Maintenance et sinistres", "href": "BO-Maintenance.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Dépenses et fournisseurs", "href": "BO-Depenses.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}]}, {"title": "Clients", "items": [{"label": "Recherche de clients", "href": "BO-CRM-Recherche.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Carnet d’adresses", "href": "BO-Carnet.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Recommandations", "href": "BO-Recos.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Suivi clients", "href": "BO-CRM.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}]}, {"title": "Administration", "items": [{"label": "Paramétrage", "href": "BO-Parametres.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Utilisateurs et droits", "href": "BO-Users.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Journal d’audit", "href": "BO-Audit.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Import et sauvegarde", "href": "BO-Outils.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}]}];
+    const ST = { draft: ['○ Brouillon', '#F0F2F5', '#3A4350'], partial: ['◐ Partiellement payée', '#FEF3E2', '#8A4006'], open: ['▣ Validée · à payer', '#12304F', '#FFFFFF'], paid: ['● Payée', '#E8F6EE', '#11663B'], late: ['! Impayée > 30 j', '#FDECEC', '#9B1C17'], credit: ['↺ Avoir', '#E6F4F5', '#075F67'] };
+    const R = (no, date, client, ct, ag, ht, ttc, paid, due, st, href) => ({ no, date, client, ct, ag, ht, ttc, paid, due, key: st, lock: st === 'draft' ? '' : '▣', status: ST[st][0], soft: ST[st][1], ink: ST[st][2], dueInk: st === 'late' ? '#9B1C17' : '#1A2733', href: href || 'BO-Facture-Detail.dc.html', rowBg: '#FFFFFF' });
+    const all = [
+      R('— brouillon', '28/11/2026', 'Sami Jaziri', 'CT-00211', 'Sousse', '402,344 DT', 'à valider', '—', '—', 'draft'),
+      R('FA-000126', '27/11/2026', 'Rania Ayari', 'CT-00207', 'Sousse', '450,000 DT', '535,500 DT', '535,500 DT', '0,000 DT', 'paid'),
+      R('FA-000125', '26/11/2026', 'Hannibal Tours SARL', 'CT-00205', 'Djerba', '1 248,819 DT', '1 487,095 DT', '236,595 DT', '1 250,500 DT', 'partial'),
+      R('FA-000124', '25/11/2026', 'Amine Ben Salah', 'CT-00209', 'Sousse', '590,000 DT', '703,100 DT', '703,100 DT', '0,000 DT', 'paid', 'BO-Avoir.dc.html'),
+      R('AV-000018', '20/11/2026', 'Hannibal Tours SARL', 'sur FA-000119', 'Djerba', '−126,050 DT', '−150,000 DT', '—', '—', 'credit'),
+      R('FA-000123', '24/11/2026', 'Youssef Mabrouk', 'CT-00212', 'Sousse', '504,202 DT', '600,000 DT', '600,000 DT', '0,000 DT', 'paid'),
+      R('FA-000118', '21/10/2026', 'Sami Jaziri', 'CT-00197', 'Sfax', '807,186 DT', '961,550 DT', '0,000 DT', '961,550 DT', 'late'),
+      R('FA-000109', '14/10/2026', 'Société Carthage Events', 'CT-00183', 'Tunis', '3 535,252 DT', '4 207,950 DT', '0,000 DT', '4 207,950 DT', 'late')
+    ];
+    const tab = this.state.tab;
+    const rows = tab === 'all' ? all : all.filter((r) => r.key === tab || (tab === 'unpaid' && (r.key === 'open' || r.key === 'partial' || r.key === 'late')));
+    const T = (k, l) => { const sel = tab === k; return { label: l, n: k === 'all' ? all.length : (k === 'unpaid' ? all.filter((r) => ['open', 'partial', 'late'].indexOf(r.key) >= 0).length : all.filter((r) => r.key === k).length), sel: sel ? 'true' : 'false', bg: sel ? '#12304F' : '#FFFFFF', ink: sel ? '#FFFFFF' : '#1A2733', border: sel ? '1px solid #12304F' : '1px solid #C9D2D7', pick: () => this.setState({ tab: k }) }; };
+    return {
+      nav: nav,
+      kpis: [
+        { label: 'Facturé HT · novembre', value: '48 250,500 DT', note: 'net des avoirs', ink: '#56636E' },
+        { label: 'Encaissé · novembre', value: '44 106,220 DT', note: '118 encaissements', ink: '#56636E' },
+        { label: 'Reste à encaisser', value: '6 420,000 DT', note: '! dont 5 169,500 DT échus depuis plus de 30 jours', ink: '#9B1C17' },
+        { label: 'Avoirs · novembre', value: '−150,000 DT', note: '1 avoir partiel', ink: '#56636E' }
+      ],
+      aging: [
+        { label: '< 15 j', v: '1 250,500', pct: '19%', bar: '#E9B36A' }, { label: '15 à 30 j', v: '0,000', pct: '0%', bar: '#D98A3A' },
+        { label: '30 à 60 j', v: '5 169,500', pct: '81%', bar: '#C2261F' }, { label: '> 60 j', v: '0,000', pct: '0%', bar: '#7A1410' }
+      ],
+      tabs: [T('all', 'Toutes'), T('draft', 'Brouillons'), T('unpaid', 'À encaisser'), T('late', 'Impayées > 30 j'), T('paid', 'Payées'), T('credit', 'Avoirs')],
+      rows: rows
+    };
+  }
+
+}
+</script>
+</body>
+</html>

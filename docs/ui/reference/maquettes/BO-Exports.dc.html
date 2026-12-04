@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Aviator — Exports pour l'expert-comptable</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Manrope:wght@600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#075F67}a:hover{color:#12304F}
+</style>
+</helmet>
+<div style="display: flex; flex-wrap: wrap; align-items: stretch; background: #F3F5F6; font-family: Inter, system-ui, sans-serif; color: #1A2733; min-height: 1700px">
+
+  <nav aria-label="Menu principal" style="flex: 1 1 248px; background: #0C2238; display: flex; flex-direction: column">
+    <div style="background: #0C2238; padding: 8px 16px; border-bottom: 1px solid #1C3754"><img src="/_blob/52e40b95a7f61b34e7a7c6b8720a177b" alt="Aviator Rent Car" style="width: 216px; height: 84px; object-fit: cover; display: block"></div>
+    <div style="padding: 12px; display: flex; flex-direction: column; gap: 14px">
+      <sc-for list="{{ nav }}" as="g" hint-placeholder-count="5">
+        <div style="display: flex; flex-direction: column; gap: 2px">
+          <span style="font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #8FA6BD; padding: 0 10px 4px">{{ g.title }}</span>
+          <sc-for list="{{ g.items }}" as="it" hint-placeholder-count="3">
+            <a href="{{ it.href }}" style="display: flex; align-items: center; gap: 10px; font-size: 14px; height: 36px; padding: 0 10px; border-radius: 6px; background: {{ it.bg }}; color: {{ it.ink }}; font-weight: {{ it.fw }}; text-decoration: none"><span style="flex-grow: 1">{{ it.label }}</span><sc-if value="{{ it.hasCount }}" hint-placeholder-val="{{ false }}"><span style="font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 999px; background: #6D3FC0; color: #FFFFFF">{{ it.count }}</span></sc-if></a>
+          </sc-for>
+        </div>
+      </sc-for>
+    </div>
+  </nav>
+
+  <div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+    <header style="min-height: 60px; background: #FFFFFF; border-bottom: 1px solid #DDE3E6; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 10px 24px; box-sizing: border-box">
+      <div style="font-size: 13px; color: #56636E">Finances › <strong style="color: #1A2733">Exports comptables</strong></div>
+      <div style="margin-left: auto; flex: 0 1 300px; height: 36px; display: flex; align-items: center; padding: 0 12px; border-radius: 6px; border: 1px solid #C9D2D7; font-size: 13px; color: #56636E">Client, véhicule, n° de document</div>
+      <button type="button" style="font-family: inherit; height: 36px; padding: 0 12px; border-radius: 6px; border: 1px solid #C9D2D7; background: #FFFFFF; font-size: 13px; font-weight: 600; color: #1A2733">Toutes agences ▾</button>
+      <span style="width: 34px; height: 34px; border-radius: 50%; background: #12304F; color: #FFFFFF; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center">AS</span>
+    </header>
+
+    <main style="padding: 28px 32px 48px; display: flex; flex-direction: column; gap: 20px; max-width: 1600px; box-sizing: border-box; width: 100%">
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px">
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px">
+            <h1 style="margin: 0; font-family: Manrope, Inter, sans-serif; font-size: 28px; line-height: 36px; font-weight: 700; color: #12304F">Exports · novembre 2026</h1>
+            <span style="font-size: 13px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: {{ head.bg }}; color: {{ head.ink }}">{{ head.label }}</span>
+          </div>
+          <span style="font-size: 14px; color: #56636E">Pas de comptabilité dans l'application : ces journaux alimentent le logiciel de l'expert-comptable (module H)</span>
+        </div>
+        <div style="display: inline-flex; gap: 6px">
+          <sc-for list="{{ months }}" as="m" hint-placeholder-count="3"><span style="font-size: 13px; font-weight: 600; height: 36px; padding: 0 12px; border-radius: 6px; border: {{ m.border }}; background: {{ m.bg }}; color: {{ m.ink }}; display: inline-flex; align-items: center">{{ m.label }}</span></sc-for>
+        </div>
+      </div>
+
+      <div style="display: flex; gap: 10px; align-items: center; padding: 12px 16px; border-radius: 8px; background: #FEF3E2; border: 1px solid #F3C98B; color: #8A4006; font-size: 13px; line-height: 1.5"><span style="font-weight: 700">▲</span><span><strong>Format provisoire.</strong> Colonnes et codes à valider avec l'expert-comptable avant la phase 8 (Q1, H-05). La correspondance avec son plan comptable (H-07) sera ajoutée si elle est demandée.</span></div>
+
+      <section aria-labelledby="checks" style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 8px; padding: 18px 20px; display: flex; flex-direction: column; gap: 10px">
+        <h2 id="checks" style="margin: 0; font-size: 16px; font-weight: 600">1. Contrôles avant export</h2>
+        <sc-for list="{{ checks }}" as="c" hint-placeholder-count="4">
+          <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center; border-top: 1px solid #EEF1F2; padding-top: 10px">
+            <span style="font-weight: 700; color: {{ c.ink }}; width: 16px">{{ c.glyph }}</span>
+            <span style="flex: 1 1 300px; font-size: 13px">{{ c.text }}</span>
+            <sc-if value="{{ c.hasFix }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ c.fix }}" style="font-family: inherit; font-size: 12px; font-weight: 600; height: 32px; padding: 0 10px; border-radius: 6px; border: 1px solid #C9D2D7; background: #FFFFFF; color: #1A2733">{{ c.fixLabel }}</button></sc-if>
+          </div>
+        </sc-for>
+      </section>
+
+      <section aria-labelledby="journals" style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 8px; overflow: hidden">
+        <div style="padding: 16px 20px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px">
+          <h2 id="journals" style="margin: 0; font-size: 16px; font-weight: 600">2. Journaux de la période</h2>
+          <div role="tablist" style="display: inline-flex; flex-wrap: wrap; gap: 6px">
+            <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="4"><button type="button" role="tab" aria-selected="{{ t.sel }}" onClick="{{ t.pick }}" style="font-family: inherit; font-size: 13px; font-weight: 600; height: 34px; padding: 0 12px; border-radius: 999px; border: {{ t.border }}; background: {{ t.bg }}; color: {{ t.ink }}">{{ t.label }}</button></sc-for>
+          </div>
+        </div>
+        <div style="overflow-x: auto">
+          <div style="min-width: 960px">
+            <div style="display: grid; grid-template-columns: {{ j.cols }}; font-size: 12px; font-weight: 600; color: #3E4B57; background: #F3F5F6">
+              <sc-for list="{{ j.head }}" as="h" hint-placeholder-count="6"><span style="padding: 10px 14px; text-align: {{ h.a }}">{{ h.t }}</span></sc-for>
+            </div>
+            <sc-for list="{{ j.rows }}" as="r" hint-placeholder-count="5">
+              <div style="display: grid; grid-template-columns: {{ j.cols }}; font-size: 13px; border-top: 1px solid #DDE3E6; font-variant-numeric: tabular-nums">
+                <sc-for list="{{ r.cells }}" as="c" hint-placeholder-count="6"><span style="padding: 9px 14px; text-align: {{ c.a }}; font-weight: {{ c.fw }}">{{ c.t }}</span></sc-for>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 12px 20px; border-top: 1px solid #DDE3E6; background: #FAFBFC">
+          <span style="font-size: 13px; flex: 1 1 300px; color: #3E4B57">{{ j.foot }}</span>
+          <button type="button" onClick="{{ exXlsx }}" style="font-family: inherit; font-size: 13px; font-weight: 600; height: 36px; padding: 0 12px; border-radius: 6px; border: 1px solid #C9D2D7; background: #FFFFFF; color: #1A2733">Excel (.xlsx)</button>
+          <button type="button" onClick="{{ exCsv }}" style="font-family: inherit; font-size: 13px; font-weight: 600; height: 36px; padding: 0 12px; border-radius: 6px; border: 1px solid #C9D2D7; background: #FFFFFF; color: #1A2733">CSV</button>
+        </div>
+      </section>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 16px; align-items: start">
+        <section aria-labelledby="close" style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 8px; padding: 18px 20px; display: flex; flex-direction: column; gap: 12px">
+          <h2 id="close" style="margin: 0; font-size: 16px; font-weight: 600">3. Clôture de la période (H-06)</h2>
+          <span style="font-size: 13px; color: #3E4B57; line-height: 1.5">Après la clôture, plus aucune facture, aucun avoir ni encaissement ne peut être ajouté ou modifié en novembre 2026 (RG-12). Une erreur se corrige dans une période ouverte.</span>
+          <label style="display: flex; gap: 10px; align-items: flex-start; font-size: 13px; line-height: 1.5"><input type="checkbox" checked="{{ ack }}" onChange="{{ toggleAck }}" disabled="{{ closed }}" style="width: 18px; height: 18px; margin-top: 2px; accent-color: #0B7A84"> J'ai transmis les journaux à l'expert-comptable et je confirme que novembre 2026 est complet.</label>
+          <button type="button" onClick="{{ doClose }}" disabled="{{ cannotClose }}" style="font-family: inherit; font-size: 14px; font-weight: 600; height: 44px; border-radius: 6px; border: none; background: {{ closeBg }}; color: {{ closeInk }}">{{ closeLabel }}</button>
+          <span style="font-size: 12px; color: {{ closeNoteInk }}">{{ closeNote }}</span>
+        </section>
+        <section style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 8px; padding: 18px 20px; display: flex; flex-direction: column; gap: 10px">
+          <h2 style="margin: 0; font-size: 16px; font-weight: 600">Historique des exports</h2>
+          <sc-for list="{{ history }}" as="h" hint-placeholder-count="4">
+            <div style="display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; border-top: 1px solid #EEF1F2; padding-top: 8px; font-size: 13px"><strong>{{ h.t }}</strong><span style="font-size: 12px; color: #56636E">{{ h.when }}</span><span style="font-size: 12px; color: #56636E">{{ h.m }}</span><span></span></div>
+          </sc-for>
+        </section>
+      </div>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1700}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { tab: 'sales', fixed: {}, log: [], ack: false, closed: false };}
+  renderVals() {
+    const nav = [{"title": "Pilotage", "items": [{"label": "Tableau de bord", "href": "BO-Dashboard-SA.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Approbations", "href": "BO-Dashboard-SA.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": true, "count": "3"}, {"label": "Statistiques", "href": "BO-Stats-Renta.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}]}, {"title": "Opérations", "items": [{"label": "Planning", "href": "BO-Planning.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Réservations", "href": "BO-Resa-Liste.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Contrats et états des lieux", "href": "BO-Contrat-Liste.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Cautions", "href": "BO-Cautions.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}]}, {"title": "Finances", "items": [{"label": "Factures et avoirs", "href": "BO-Factures.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Encaissements et caisse", "href": "BO-Caisse.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Impayés et relances", "href": "BO-Factures.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Exports comptables", "href": "BO-Exports.dc.html", "bg": "#0B7A84", "ink": "#FFFFFF", "fw": "600", "hasCount": false, "count": ""}]}, {"title": "Parc", "items": [{"label": "Véhicules", "href": "BO-Parc-Liste.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Leasing et financements", "href": "BO-Leasing.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Maintenance et sinistres", "href": "BO-Maintenance.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Dépenses et fournisseurs", "href": "BO-Depenses.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}]}, {"title": "Clients", "items": [{"label": "Recherche de clients", "href": "BO-CRM-Recherche.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Carnet d’adresses", "href": "BO-Carnet.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Recommandations", "href": "BO-Recos.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Suivi clients", "href": "BO-CRM.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}]}, {"title": "Administration", "items": [{"label": "Paramétrage", "href": "BO-Parametres.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Utilisateurs et droits", "href": "BO-Users.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Journal d’audit", "href": "BO-Audit.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Import et sauvegarde", "href": "BO-Outils.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}]}];
+    const st = this.state;
+    const H = (t, a) => ({ t: t, a: a || 'left' });
+    const C = (arr, fw) => ({ cells: arr.map((t, i) => ({ t: t, a: i >= arr.length - 3 && /\d/.test(t) ? 'right' : 'left', fw: fw || '400' })) });
+    const J = {
+      sales: { label: 'Ventes (H-01)', cols: '1fr 0.9fr 1.6fr 1.4fr 1fr 1fr 1fr', head: [H('N°'), H('Date'), H('Client'), H('Matricule fiscal'), H('HT', 'right'), H('Taxes', 'right'), H('TTC', 'right')],
+        rows: [C(['FA-000123', '24/11/2026', 'Youssef Mabrouk', '—', '504,202', '95,798', '600,000']), C(['FA-000124', '25/11/2026', 'Amine Ben Salah', '—', '590,000', '113,100', '703,100']), C(['FA-000125', '26/11/2026', 'Hannibal Tours SARL', '1478523/K/A/M/000', '1 248,819', '238,276', '1 487,095']), C(['AV-000018', '20/11/2026', 'Hannibal Tours SARL', '1478523/K/A/M/000', '−126,050', '−23,950', '−150,000']), C(['…', '', '131 lignes', '', '', '', ''])],
+        foot: 'Total novembre : 48 250,500 DT HT net des avoirs · identique à la liste des factures (scénario de recette 9)' },
+      pay: { label: 'Encaissements (H-02)', cols: '0.9fr 1.6fr 1.2fr 1fr 1.1fr 1fr', head: [H('Date'), H('Client'), H('Document'), H('Agence'), H('Mode'), H('Montant', 'right')],
+        rows: [C(['28/11/2026', 'Youssef Mabrouk', 'FA-000123', 'Sousse', 'Espèces', '600,000']), C(['28/11/2026', 'Rania Ayari', 'FA-000126', 'Sousse', 'Carte', '535,500']), C(['27/11/2026', 'Hannibal Tours SARL', 'FA-000125', 'Djerba', 'Virement', '236,595']), C(['…', '118 lignes', '', '', '', ''])],
+        foot: 'Total : 44 106,220 DT · espèces 18 420,500 · chèque 9 315,000 · carte 11 640,720 · virement 4 730,000 · traite 0,000' },
+      dep: { label: 'Cautions (H-03)', cols: '1fr 1.6fr 1fr 1fr 1fr 1fr', head: [H('Contrat'), H('Client'), H('Reçu', 'right'), H('Restitué', 'right'), H('Retenu', 'right'), H('En cours', 'right')],
+        rows: [C(['CT-00211', 'Sami Jaziri', '1 000,000', '0,000', '0,000', '1 000,000']), C(['CT-00212', 'Youssef Mabrouk', '800,000', '800,000', '0,000', '0,000']), C(['CT-00201', 'Société Kerkennah Pêche', '1 000,000', '800,000', '200,000', '0,000']), C(['…', '61 lignes', '', '', '', ''])],
+        foot: 'Exporté à part : les cautions ne sont jamais dans le chiffre d’affaires (F-07) · en cours fin novembre : 18 500,000 DT' },
+      exp: { label: 'Dépenses (H-04)', cols: '0.9fr 1.5fr 1.4fr 1.2fr 1.2fr 1fr', head: [H('Date'), H('Véhicule'), H('Fournisseur'), H('Nature'), H('Pièce'), H('Montant HT', 'right')],
+        rows: [C(['26/11/2026', 'Kia Sportage 226 TU 3318', 'Garage Ennour', 'Réparation', 'OR-0151', '1 180,000']), C(['19/11/2026', 'Peugeot 208 214 TU 5873', 'Garage El Amel', 'Entretien', 'OR-0148', '260,000']), C(['01/11/2026', 'Peugeot 208 214 TU 5873', 'Société de leasing Atlas', 'Loyer de leasing', 'LS-2024-0418 · 34/36', '1 150,000']), C(['…', '96 lignes', '', '', '', ''])],
+        foot: 'Total novembre : 29 690,000 DT · par véhicule, fournisseur et nature' }
+    };
+    const j = J[st.tab];
+    const fixDraft = !!st.fixed.draft, fixCash = !!st.fixed.cash;
+    const ready = fixDraft && fixCash;
+    return {
+      nav: nav,
+      head: st.closed ? { label: '▣ Exportée et clôturée', bg: '#E7EBF0', ink: '#12304F' } : { label: '● Période ouverte', bg: '#E8F6EE', ink: '#11663B' },
+      months: [['Septembre', 'closed'], ['Octobre', 'closed'], ['Novembre', 'cur']].map((m) => ({ label: (m[1] === 'closed' || st.closed ? '▣ ' : '') + m[0], border: m[1] === 'cur' ? '1.5px solid #0B7A84' : '1px solid #DDE3E6', bg: m[1] === 'cur' ? '#F3FAFA' : '#FFFFFF', ink: '#1A2733' })),
+      checks: [
+        { glyph: '●', ink: '#11663B', text: 'Numérotation continue : FA-000094 à FA-000127 et AV-000017 à AV-000018, sans trou (RG-07).', hasFix: false },
+        { glyph: fixDraft ? '●' : '▲', ink: fixDraft ? '#11663B' : '#8A4006', text: fixDraft ? 'Facture complémentaire de CT-00211 validée (FA-000128).' : '1 facture en brouillon datée de novembre : facture complémentaire de CT-00211.', hasFix: !fixDraft, fixLabel: 'Valider la facture', fix: () => this.setState({ fixed: Object.assign({}, this.state.fixed, { draft: true }) }) },
+        { glyph: fixCash ? '●' : '▲', ink: fixCash ? '#11663B' : '#8A4006', text: fixCash ? 'Caisses des 4 agences clôturées au 30/11.' : '3 caisses sur 4 clôturées : celle de Sousse du 28/11 reste ouverte.', hasFix: !fixCash, fixLabel: 'Clôturer la caisse de Sousse', fix: () => this.setState({ fixed: Object.assign({}, this.state.fixed, { cash: true }) }) },
+        { glyph: '●', ink: '#11663B', text: 'Chaque dépense et chaque loyer sont imputés à un seul mois (RG-17).', hasFix: false }
+      ],
+      tabs: Object.keys(J).map((k) => ({ label: J[k].label, sel: st.tab === k ? 'true' : 'false', bg: st.tab === k ? '#12304F' : '#FFFFFF', ink: st.tab === k ? '#FFFFFF' : '#1A2733', border: st.tab === k ? '1px solid #12304F' : '1px solid #C9D2D7', pick: () => this.setState({ tab: k }) })),
+      j: j,
+      exXlsx: () => this.setState({ log: [{ t: j.label + ' · Excel', when: 'à l’instant', m: 'novembre 2026 · admin siège · format provisoire' }].concat(this.state.log) }),
+      exCsv: () => this.setState({ log: [{ t: j.label + ' · CSV', when: 'à l’instant', m: 'novembre 2026 · admin siège · séparateur « ; »' }].concat(this.state.log) }),
+      history: st.log.concat([
+        { t: 'Octobre 2026 · 4 journaux · Excel', when: '05/11/2026 10:12', m: 'admin siège · période clôturée le 05/11' },
+        { t: 'Septembre 2026 · 4 journaux · Excel', when: '06/10/2026 09:40', m: 'admin siège · période clôturée le 06/10' }
+      ]),
+      ack: st.ack, closed: st.closed,
+      toggleAck: () => this.setState({ ack: !this.state.ack }),
+      cannotClose: !(ready && st.ack) || st.closed,
+      closeBg: ready && st.ack && !st.closed ? '#12304F' : '#E4E8EB', closeInk: ready && st.ack && !st.closed ? '#FFFFFF' : '#6B7680',
+      closeLabel: st.closed ? '▣ Novembre 2026 clôturé' : 'Clôturer novembre 2026',
+      closeNote: st.closed ? 'Toute tentative de modification d’une facture de novembre sera refusée (scénario de recette 8).' : (!ready ? 'Corrigez d’abord les points signalés ci-dessus.' : (!st.ack ? 'Cochez la confirmation pour clôturer.' : 'Action définitive, inscrite au journal d’audit.')),
+      closeNoteInk: st.closed ? '#12304F' : '#56636E',
+      doClose: () => this.setState({ closed: true })
+    };
+  }
+
+}
+</script>
+</body>
+</html>

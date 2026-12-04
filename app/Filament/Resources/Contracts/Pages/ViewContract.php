@@ -14,6 +14,7 @@ use App\Domain\Rental\Exceptions\ContractException;
 use App\Enums\ContractStatus;
 use App\Enums\DamageDocumentKind;
 use App\Enums\InspectionType;
+use App\Filament\Concerns\DocumentHeading;
 use App\Filament\Forms\AmountField;
 use App\Filament\Resources\Contracts\ContractBillingActions;
 use App\Filament\Resources\Contracts\ContractResource;
@@ -24,6 +25,8 @@ use App\Models\Driver;
 use App\Models\InspectionDamage;
 use App\Models\User;
 use App\Support\Files\PrivateFiles;
+use App\Support\Ui\Format;
+use App\Support\Ui\StatusPresenter;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
 use Filament\Forms\Components\DatePicker;
@@ -39,6 +42,7 @@ use Filament\Resources\Pages\ViewRecord;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Support\Icons\Heroicon;
+use Illuminate\Contracts\Support\Htmlable;
 use InvalidArgumentException;
 
 /**
@@ -48,14 +52,34 @@ use InvalidArgumentException;
  */
 class ViewContract extends ViewRecord
 {
+    use DocumentHeading;
+
     protected static string $resource = ContractResource::class;
+
+    public function getTitle(): string|Htmlable
+    {
+        return 'Contrat '.$this->getRecord()->getAttribute('number');
+    }
+
+    public function getSubheading(): string|Htmlable|null
+    {
+        /** @var Contract $contract */
+        $contract = $this->getRecord();
+
+        return self::headingLine(StatusPresenter::contract($contract), [
+            $contract->customer->displayName(),
+            $contract->vehicle->label(),
+            'départ le '.Format::dateTime($contract->starts_at),
+            'retour prévu le '.Format::dateTime($contract->ends_at),
+        ]);
+    }
 
     protected function getHeaderActions(): array
     {
         $draft = fn (Contract $record): bool => $record->status === ContractStatus::Draft
             && (auth()->user()?->can('update', $record) ?? false);
 
-        return [
+        $actions = [
             ActionGroup::make([
                 Action::make('contractPdf')->label('Contrat (PDF)')->icon(Heroicon::OutlinedDocumentArrowDown)
                     ->url(fn (Contract $record): string => route('filament.admin.documents.contract', ['contract' => $record->id])),
@@ -246,6 +270,37 @@ class ViewContract extends ViewRecord
                     $this->perform(fn (User $actor) => app(CancelContract::class)->handle($record, (string) $data['reason'], $actor), 'Contrat annulé.');
                 }),
         ];
+
+        // Suite du retour (BO-Restitution) : frais figés, caution, facture complémentaire, clôture.
+        array_unshift($actions, Action::make('restitution')->label('Restitution →')->color('primary')
+            ->visible(fn (Contract $record): bool => $record->status === ContractStatus::Returned)
+            ->url(fn (Contract $record): string => ContractResource::getUrl('return', ['record' => $record])));
+
+        return self::arrange($actions);
+    }
+
+    /**
+     * En-tête de BO-Contrat-Detail : actions fréquentes au premier niveau, les autres dans
+     * « Plus d'actions ». Seule la présentation change : chaque action garde sa visibilité.
+     *
+     * @param  list<Action|ActionGroup>  $actions
+     * @return list<Action|ActionGroup>
+     */
+    private static function arrange(array $actions): array
+    {
+        $primary = ['restitution', 'departureInspection', 'returnInspection', 'extend', 'receiveDeposit', 'invoice', 'close'];
+        $top = [];
+        $more = [];
+
+        foreach ($actions as $action) {
+            if ($action instanceof ActionGroup || in_array($action->getName(), $primary, true)) {
+                $top[] = $action;
+            } else {
+                $more[] = $action;
+            }
+        }
+
+        return [...$top, ActionGroup::make($more)->label('Plus d’actions')->icon(Heroicon::OutlinedEllipsisHorizontal)->button()->color('gray')];
     }
 
     /**

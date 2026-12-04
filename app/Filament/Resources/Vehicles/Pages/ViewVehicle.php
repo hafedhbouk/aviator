@@ -16,6 +16,7 @@ use App\Models\User;
 use App\Models\Vehicle;
 use App\Support\Authorization\Permission;
 use Filament\Actions\Action;
+use Filament\Actions\ActionGroup;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
@@ -25,14 +26,36 @@ use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ViewRecord;
 use Filament\Support\Exceptions\Halt;
 use Filament\Support\Icons\Heroicon;
+use Illuminate\Contracts\View\View;
 
 class ViewVehicle extends ViewRecord
 {
     protected static string $resource = VehicleResource::class;
 
+    /**
+     * Bandeau de BO-Vehicule-Fiche : image, modèle, statut, immatriculation, actions.
+     */
+    public function getHeader(): ?View
+    {
+        return view('filament.vehicles.header', ['vehicle' => $this->getRecord(), 'actions' => $this->getCachedHeaderActions()]);
+    }
+
+    /**
+     * Synthèse et relations (documents, statuts, kilométrage) en onglets (BO-Vehicule-Fiche).
+     */
+    public function hasCombinedRelationManagerTabsWithContent(): bool
+    {
+        return true;
+    }
+
+    public function getContentTabLabel(): ?string
+    {
+        return 'Synthèse';
+    }
+
     protected function getHeaderActions(): array
     {
-        return [
+        $actions = [
             EditAction::make()
                 ->visible(fn (Vehicle $record): bool => $record->status !== VehicleStatus::Retired && (auth()->user()?->can('update', $record) ?? false)),
             Action::make('recordMileage')
@@ -117,6 +140,13 @@ class ViewVehicle extends ViewRecord
                     $this->refreshFormData(['status_label']);
                 }),
         ];
+
+        // « Modifier » au premier niveau ; le reste dans « Plus d'actions » (sortie du parc,
+        // correction de kilométrage : BO-Vehicule-Fiche). Visibilité et logique inchangées.
+        $primary = array_values(array_filter($actions, fn (Action $action): bool => in_array($action->getName(), ['edit', 'recordMileage'], true)));
+        $more = array_values(array_filter($actions, fn (Action $action): bool => ! in_array($action->getName(), ['edit', 'recordMileage'], true)));
+
+        return [...$primary, ActionGroup::make($more)->label('Plus d’actions')->icon(Heroicon::OutlinedEllipsisHorizontal)->button()->color('gray')];
     }
 
     /**

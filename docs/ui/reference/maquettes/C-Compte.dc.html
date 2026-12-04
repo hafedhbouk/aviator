@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Aviator — Espace client · Mon compte</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Manrope:wght@600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#075F67}a:hover{color:#12304F}
+button{cursor:pointer}
+</style>
+</helmet>
+<div style="width: 390px; min-height: 1700px; box-sizing: border-box; background: #F6F7F8; font-family: Inter, system-ui, sans-serif; color: #1A2733; display: flex; flex-direction: column; position: relative">
+  <header style="background: #0C2238; display: flex; align-items: center; justify-content: space-between; padding: 6px 8px; border-bottom: 3px solid #C68A70">
+    <img src="/_blob/52e40b95a7f61b34e7a7c6b8720a177b" alt="Aviator Rent Car" style="width: 130px; height: 52px; object-fit: cover; display: block">
+    <a href="C-Compte.dc.html" aria-label="Mon compte, Amine Ben Salah" style="width: 40px; height: 40px; margin-right: 4px; border-radius: 50%; background: #C68A70; color: #0C2238; font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: center; text-decoration: none">AB</a>
+  </header>
+  <main style="padding: 16px; display: flex; flex-direction: column; gap: 14px; flex-grow: 1">
+    <div style="display: flex; gap: 12px; align-items: center">
+      <span aria-hidden="true" style="width: 56px; height: 56px; border-radius: 50%; background: #C68A70; color: #0C2238; font-size: 20px; font-weight: 700; display: flex; align-items: center; justify-content: center">AB</span>
+      <span style="display: flex; flex-direction: column; gap: 2px"><h1 style="margin: 0; font-family: Manrope, Inter, sans-serif; font-size: 22px; font-weight: 800; color: #12304F">Amine Ben Salah</h1><span style="font-size: 13px; color: #56636E">Client depuis 2024 · 6 locations</span></span>
+    </div>
+
+    <section aria-labelledby="co" style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 12px; overflow: hidden">
+      <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 14px"><h2 id="co" style="margin: 0; font-size: 16px; font-weight: 600">Coordonnées</h2><a href="#" style="font-size: 14px; font-weight: 600; min-height: 44px; display: flex; align-items: center">Modifier</a></div>
+      <sc-for list="{{ info }}" as="i" hint-placeholder-count="3"><div style="display: flex; justify-content: space-between; gap: 10px; padding: 10px 14px; border-top: 1px solid #EEF1F2; font-size: 14px"><span style="color: #56636E">{{ i.k }}</span><span style="text-align: right">{{ i.v }}</span></div></sc-for>
+    </section>
+
+    <section aria-labelledby="dc" style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 12px; overflow: hidden">
+      <h2 id="dc" style="margin: 0; padding: 12px 14px; font-size: 16px; font-weight: 600">Mes documents</h2>
+      <sc-for list="{{ docs }}" as="d" hint-placeholder-count="2">
+        <div style="display: flex; gap: 10px; align-items: center; padding: 10px 14px; border-top: 1px solid #EEF1F2">
+          <span style="flex-grow: 1; display: flex; flex-direction: column; gap: 3px"><strong style="font-size: 14px; font-weight: 600">{{ d.k }}</strong><span style="align-self: flex-start; font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: {{ d.sb }}; color: {{ d.si }}">{{ d.s }}</span></span>
+          <button type="button" onClick="{{ d.act }}" style="font-family: inherit; height: 40px; padding: 0 12px; border-radius: 8px; border: 1px solid #C9D2D7; background: #FFFFFF; color: #075F67; font-size: 13px; font-weight: 600">{{ d.btn }}</button>
+        </div>
+      </sc-for>
+      <span style="display: block; padding: 10px 14px; border-top: 1px solid #EEF1F2; font-size: 12px; color: #56636E; line-height: 1.45">Vos pièces sont vérifiées par l’agence avant le départ (L-04). Elles ne sont visibles que par Aviator.</span>
+    </section>
+
+    <section aria-labelledby="cd" style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 12px; overflow: hidden">
+      <h2 id="cd" style="margin: 0; padding: 12px 14px; font-size: 16px; font-weight: 600">Conducteurs supplémentaires</h2>
+      <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; border-top: 1px solid #EEF1F2"><span style="display: flex; flex-direction: column; gap: 2px"><strong style="font-size: 14px; font-weight: 600">Sarra Ben Salah</strong><span style="font-size: 12px; color: #56636E">Permis ◷ en vérification</span></span><a href="#" style="font-size: 13px; font-weight: 600">Modifier</a></div>
+      <button type="button" style="font-family: inherit; width: 100%; height: 48px; border: none; border-top: 1px solid #EEF1F2; background: #FFFFFF; color: #075F67; font-size: 14px; font-weight: 600">+ Ajouter un conducteur</button>
+    </section>
+
+    <section aria-labelledby="nt" style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 12px; overflow: hidden">
+      <h2 id="nt" style="margin: 0; padding: 12px 14px; font-size: 16px; font-weight: 600">Notifications et préférences</h2>
+      <sc-for list="{{ prefs }}" as="p" hint-placeholder-count="6">
+        <button type="button" role="switch" aria-checked="{{ p.on }}" onClick="{{ p.toggle }}" style="font-family: inherit; width: 100%; display: flex; gap: 12px; align-items: center; padding: 10px 14px; border: none; border-top: 1px solid #EEF1F2; background: #FFFFFF; text-align: left; color: #1A2733; min-height: 52px">
+          <span style="flex-grow: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px">{{ p.k }}</span><sc-if value="{{ p.hasH }}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; color: #56636E">{{ p.h }}</span></sc-if></span>
+          <span style="width: 44px; height: 26px; border-radius: 999px; background: {{ p.track }}; position: relative; flex-shrink: 0"><span style="position: absolute; top: 3px; left: {{ p.knob }}; width: 20px; height: 20px; border-radius: 50%; background: #FFFFFF"></span></span>
+        </button>
+      </sc-for>
+      <span style="display: block; padding: 10px 14px; border-top: 1px solid #EEF1F2; font-size: 12px; color: #56636E; line-height: 1.45">Notifications sur ce téléphone uniquement, jamais par SMS. Tout reste consultable dans votre espace (L-20).</span>
+    </section>
+
+    <section aria-labelledby="pd" style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 12px; overflow: hidden">
+      <h2 id="pd" style="margin: 0; padding: 12px 14px; font-size: 16px; font-weight: 600">Mes données personnelles</h2>
+      <button type="button" onClick="{{ export }}" style="font-family: inherit; width: 100%; height: 52px; padding: 0 14px; border: none; border-top: 1px solid #EEF1F2; background: #FFFFFF; color: #075F67; font-size: 14px; font-weight: 600; text-align: left">{{ exportLabel }}</button>
+      <button type="button" onClick="{{ del }}" style="font-family: inherit; width: 100%; height: 52px; padding: 0 14px; border: none; border-top: 1px solid #EEF1F2; background: #FFFFFF; color: #9B1C17; font-size: 14px; font-weight: 600; text-align: left">Demander la suppression de mon compte</button>
+      <sc-if value="{{ delAsk }}" hint-placeholder-val="{{ false }}">
+        <div role="alertdialog" aria-labelledby="dq" style="margin: 0 14px 14px; padding: 12px; border-radius: 8px; background: #FDECEC; display: flex; flex-direction: column; gap: 10px">
+          <strong id="dq" style="font-size: 14px; color: #9B1C17">Supprimer votre compte ?</strong>
+          <span style="font-size: 13px; color: #3E4B57; line-height: 1.45">Votre accès en ligne sera fermé. Les factures et contrats restent conservés par Aviator pendant la durée légale (loi 2004-63). La demande est traitée par l’agence.</span>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px"><button type="button" onClick="{{ delNo }}" style="font-family: inherit; height: 44px; border-radius: 8px; border: 1px solid #C9D2D7; background: #FFFFFF; color: #1A2733; font-size: 14px; font-weight: 600">Annuler</button><button type="button" onClick="{{ delYes }}" style="font-family: inherit; height: 44px; border-radius: 8px; border: none; background: #C2261F; color: #FFFFFF; font-size: 14px; font-weight: 600">Envoyer la demande</button></div>
+        </div>
+      </sc-if>
+      <sc-if value="{{ delSent }}" hint-placeholder-val="{{ false }}"><span role="status" style="display: block; padding: 10px 14px; border-top: 1px solid #EEF1F2; font-size: 13px; color: #5A2FA6">◷ Demande de suppression envoyée. Vous recevrez une confirmation.</span></sc-if>
+    </section>
+
+    <div style="display: flex; flex-direction: column; gap: 6px; font-size: 14px">
+      <span style="display: flex; justify-content: space-between; padding: 10px 0"><span style="color: #3E4B57">Langue</span><strong>Français</strong></span>
+      <a href="#" style="min-height: 44px; display: flex; align-items: center; font-weight: 600">Changer mon mot de passe</a>
+      <a href="#" style="min-height: 44px; display: flex; align-items: center; font-weight: 600; color: #3E4B57">Se déconnecter</a>
+    </div>
+  </main>
+  <nav aria-label="Mon espace" style="position: sticky; bottom: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); background: #FFFFFF; border-top: 1px solid #DDE3E6; padding-bottom: 8px">
+    <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="5">
+      <a href="{{ t.href }}" aria-current="{{ t.cur }}" style="display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 0; min-height: 44px; color: {{ t.ink }}; font-weight: {{ t.fw }}; text-decoration: none; position: relative">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ t.d }}"></path></svg>
+        <span style="font-size: 10px">{{ t.label }}</span>
+        <sc-if value="{{ t.hasCount }}" hint-placeholder-val="{{ false }}"><span style="position: absolute; top: 4px; left: 54%; min-width: 16px; height: 16px; border-radius: 999px; background: #C2261F; color: #FFFFFF; font-size: 10px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{ t.count }}</span></sc-if>
+      </a>
+    </sc-for>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1700}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { off: { promo: true }, exp: false, delAsk: false, delSent: false, up: false }; }
+  renderVals() {
+    const tabs = [{"href": "C-Accueil.dc.html", "label": "Réserver", "d": "M11 18a7 7 0 100-14 7 7 0 000 14zM21 21l-5-5", "ink": "#56636E", "fw": "400", "cur": "false", "hasCount": false, "count": ""}, {"href": "C-Locations.dc.html", "label": "Mes locations", "d": "M5 16l1.5-5h11L19 16M3 16h18v3H3zM7 19v2M17 19v2", "ink": "#56636E", "fw": "400", "cur": "false", "hasCount": false, "count": ""}, {"href": "C-Factures.dc.html", "label": "Factures", "d": "M7 3h10v18l-2.5-1.5L12 21l-2.5-1.5L7 21zM10 8h4M10 12h4", "ink": "#56636E", "fw": "400", "cur": "false", "hasCount": false, "count": ""}, {"href": "C-Messages.dc.html", "label": "Messages", "d": "M4 5h16v11H9l-5 4z", "ink": "#56636E", "fw": "400", "cur": "false", "hasCount": true, "count": "1"}, {"href": "C-Compte.dc.html", "label": "Compte", "d": "M12 12a4 4 0 100-8 4 4 0 000 8zM4 21v-1a7 7 0 0114 0v1", "ink": "#075F67", "fw": "700", "cur": "page", "hasCount": false, "count": ""}];
+    const st = this.state;
+    const P = [['conf', 'Confirmation de réservation', ''], ['veille', 'Rappel la veille du départ', ''], ['retour', 'Rappel de retour', ''], ['fact', 'Facture disponible', ''], ['caution', 'Restitution de caution', ''], ['promo', 'Offres et messages commerciaux', 'Votre consentement, modifiable à tout moment (L-03)']];
+    return {
+      tabs: tabs,
+      info: [{ k: 'E-mail', v: 'amine.bs@exemple.tn · ✓ vérifié' }, { k: 'Téléphone', v: '+216 98 412 305' }, { k: 'Adresse', v: 'Sousse' }],
+      docs: [
+        { k: 'Permis de conduire', s: '● Vérifié · valable jusqu’en 06/2030', sb: '#E8F6EE', si: '#11663B', btn: 'Voir', act: () => {} },
+        { k: 'Pièce d’identité', s: st.up ? '◷ Envoyée · en vérification' : '▲ Expire le 15/01/2027', sb: st.up ? '#E6F4F5' : '#FEF3E2', si: st.up ? '#075F67' : '#8A4006', btn: st.up ? 'Voir' : 'Mettre à jour', act: () => this.setState({ up: true }) }
+      ],
+      prefs: P.map((p) => { const on = !st.off[p[0]]; return { k: p[1], h: p[2], hasH: !!p[2], on: on ? 'true' : 'false', track: on ? '#0B7A84' : '#C9D2D7', knob: on ? '21px' : '3px', toggle: () => { const o = Object.assign({}, this.state.off); o[p[0]] = !o[p[0]]; this.setState({ off: o }); } }; }),
+      export: () => this.setState({ exp: true }), exportLabel: st.exp ? '✓ Fichier en préparation · lien envoyé par e-mail' : 'Télécharger mes données (L-05)',
+      delAsk: st.delAsk, delSent: st.delSent,
+      del: () => this.setState({ delAsk: true }), delNo: () => this.setState({ delAsk: false }), delYes: () => this.setState({ delAsk: false, delSent: true })
+    };
+  }
+
+}
+</script>
+</body>
+</html>

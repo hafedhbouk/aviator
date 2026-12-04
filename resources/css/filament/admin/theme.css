@@ -1,0 +1,623 @@
+/*
+ * Thème du back-office Aviator (docs/ui/README.md, « Intégration technique »).
+ * Filament, puis les tokens du design system (copie exacte de docs/ui/tokens/aviator-theme.css,
+ * contrôlée par tests/Feature/Ui/ThemeTest.php), puis les polices auto-hébergées.
+ * Aucune couleur, taille, rayon ou ombre en dur ici : uniquement les tokens.
+ */
+@import '../../../../vendor/filament/filament/resources/css/theme.css';
+@import '../../aviator-theme.css';
+@import '../../fonts.css';
+
+@source '../../../../app/Filament/**/*';
+@source '../../../../app/Support/Ui/**/*';
+@source '../../../../resources/views/filament/**/*';
+@source '../../../../resources/views/components/**/*';
+
+/* ---------- Base (01-fondations) ---------- */
+:root {
+    --font-family: var(--font-sans);
+}
+
+.fi-body {
+    @apply bg-bg font-sans text-body text-ink;
+}
+
+/* Titres en Manrope, H1 de page en marine (01-fondations §2). */
+.fi-header-heading {
+    @apply font-display text-title-1 font-bold text-marine;
+}
+
+/* Sous-titre de page : texte courant muted (maquettes). */
+.fi-header-subheading {
+    @apply mt-1 max-w-none text-body text-muted;
+}
+
+h2.fi-section-header-heading {
+    @apply text-title-3 font-semibold text-ink;
+}
+
+/* Logo sur marine-900 (D1) : bandeau du logo, recadré comme la maquette (216 × 84). */
+.av-brand-logo {
+    @apply block h-21 w-54 object-cover;
+}
+
+/* Pages simples (connexion, 2FA, réinitialisation) : le logo est posé sur un bandeau
+   marine-900 en tête de la carte, jamais sur fond blanc (D1). */
+.fi-simple-header > .fi-logo {
+    @apply -mx-6 -mt-12 mb-6 flex justify-center self-stretch rounded-t-xl border-b border-nav-divider bg-marine-900 px-4 py-2 sm:-mx-12;
+}
+
+.fi-simple-main {
+    @apply rounded-xl shadow-lg;
+}
+
+/* Boutons pleins (02-composants §1) : fond du ton, texte blanc, survol -700.
+   Filament choisirait une nuance claire avec un texte foncé : on impose les tokens.
+   Hors @layer : ces règles passent avant les utilitaires de couleur de Filament. */
+.fi-btn.fi-color:not(.fi-outlined) {
+    @apply rounded-md font-semibold text-white;
+
+    &.fi-color-primary {
+        @apply bg-lagon hover:bg-lagon-700;
+    }
+
+    &.fi-color-success {
+        @apply bg-success hover:bg-success-700;
+    }
+
+    &.fi-color-warning {
+        @apply bg-warning hover:bg-warning-700;
+    }
+
+    &.fi-color-danger {
+        @apply bg-danger hover:bg-danger-700;
+    }
+
+    &.fi-color-info {
+        @apply bg-info hover:bg-info-700;
+    }
+
+    &.fi-color-approval {
+        @apply bg-approval hover:bg-approval-700;
+    }
+}
+
+/* Focus clavier : anneau 2 px lagon, décalage 2 px (05-accessibilite §2). */
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+    @apply outline-2 outline-offset-2 outline-lagon;
+}
+
+/* Filament retire le contour des liens du menu, des sous-menus et des onglets (outline-none, qui
+   met aussi --tw-outline-style à none) : l'anneau est rétabli en trait plein (contrôle clavier, lot UI-5). */
+.fi-sidebar-item-btn:focus-visible,
+.fi-tabs-item:focus-visible,
+.fi-dropdown-list-item:focus-visible {
+    @apply outline-2 outline-solid outline-offset-2 outline-lagon;
+}
+
+/* Textes secondaires de Filament (fil d'Ariane, descriptions et valeurs vides) : muted, 4,5:1
+   au moins sur surface, bg et fonds de ligne (05-accessibilite §1 ; subtle est réservé aux exemples). */
+.fi-breadcrumbs-item-label,
+.fi-ta-text-description,
+.fi-ta-placeholder,
+.fi-in-placeholder {
+    @apply text-muted;
+}
+
+/* Chiffres tabulaires des montants et numéros affichés par Filament. */
+.fi-ta-text-item.av-tabular,
+.av-tabular {
+    @apply tabular;
+}
+
+/* ==========================================================================
+   Composants Filament habillés (02-composants : on habille plutôt que recréer)
+   ========================================================================== */
+
+/* Boutons : 40 px sur ordinateur, 48 px sur tablette et smartphone (01-fondations §5). */
+.fi-btn {
+    @apply min-h-10 rounded-md text-body;
+}
+
+.fi-btn:not(.fi-color),
+.fi-btn.fi-color-gray {
+    @apply border border-line-strong bg-surface text-ink shadow-none ring-0 hover:bg-bg;
+}
+
+/* Champs : bordure line-strong, rayon 6 px, focus lagon, 40 px (48 px et texte 16 px hors ordinateur). */
+.fi-input-wrp {
+    @apply rounded-md bg-surface shadow-none ring-line-strong;
+}
+
+input.fi-input,
+.fi-select-input {
+    @apply min-h-10 text-body text-ink placeholder:text-subtle;
+}
+
+.fi-fo-field-label-content {
+    @apply text-label font-semibold text-ink-700;
+}
+
+.fi-fo-field-label-required-mark {
+    @apply text-danger-700;
+}
+
+.fi-fo-field-wrp-error-message {
+    @apply text-caption font-semibold text-danger-700;
+}
+
+/* Cartes et sections : bordure line, rayon 8 px, sans ombre marquée. */
+.fi-section:not(.fi-section-not-contained),
+.fi-ta-ctn,
+.fi-wi-stats-overview-stat {
+    @apply rounded-lg shadow-none ring-1 ring-line;
+}
+
+/* Tableaux (04-tableaux-graphiques §1) : en-tête bg 12 px 600 ink-700, lignes de 48 px au moins. */
+.fi-ta-header-cell {
+    @apply bg-bg py-2.5 text-caption font-semibold text-ink-700;
+}
+
+.fi-ta-cell {
+    @apply text-body text-ink;
+}
+
+.fi-ta-row {
+    @apply min-h-12 hover:bg-bg;
+}
+
+/* Fiches en lecture (infolists) : lignes « libellé → valeur » des cartes des maquettes
+   (libellé muted à gauche, valeur à droite en 600, filet line-soft entre les lignes). */
+.fi-in-entry.fi-in-entry-has-inline-label {
+    @apply grid-cols-2 items-baseline gap-x-4 border-b border-line-soft py-2;
+
+    & .fi-in-entry-content-col {
+        @apply col-span-1;
+    }
+
+    & .fi-in-entry-label {
+        @apply text-body font-normal text-muted;
+    }
+
+    & .fi-in-entry-content {
+        @apply text-end font-semibold text-ink tabular;
+    }
+}
+
+.fi-section-content:has(> .fi-sc > .fi-in-entry-has-inline-label) > .fi-sc {
+    @apply gap-y-0;
+}
+
+/* Pastilles Filament restantes : forme pilule des statuts. */
+.fi-badge {
+    @apply rounded-pill;
+}
+
+/* Onglets : actif lagon. */
+.fi-tabs-item.fi-active {
+    @apply bg-lagon-50 text-lagon-700;
+}
+
+/* Fenêtres : rayon 12 px, ombre lg (02-composants §6). */
+.fi-modal-window {
+    @apply rounded-xl shadow-lg;
+}
+
+/* Notifications : toast marine, texte blanc (02-composants §2, x-av.toast). */
+.fi-no-notification {
+    @apply rounded-lg bg-marine text-white shadow-lg ring-0;
+
+    & .fi-no-notification-title,
+    & .fi-no-notification-body {
+        @apply text-white;
+    }
+}
+
+@media (max-width: 1279.98px) {
+    .fi-btn {
+        @apply min-h-12;
+    }
+
+    input.fi-input,
+    .fi-select-input {
+        @apply min-h-12 text-input;
+    }
+}
+
+/* Navigation des sections (BO-Parametres) : carte blanche, section active lagon-50,
+   référence du module A en muted (badge de la section). */
+.fi-page-sub-navigation-sidebar-ctn {
+    @apply w-70 shrink-0 rounded-lg border border-line bg-surface p-2;
+}
+
+.fi-page-sub-navigation-sidebar {
+    @apply gap-y-1;
+
+    & .fi-sidebar-item-btn {
+        @apply min-h-11 justify-start rounded-md px-3;
+
+        & > .fi-icon {
+            @apply hidden;
+        }
+    }
+
+    & .fi-sidebar-item-label {
+        @apply text-body font-normal text-ink;
+    }
+
+    & .fi-sidebar-item.fi-sidebar-item-has-url > .fi-sidebar-item-btn {
+        @apply hover:bg-bg;
+    }
+
+    & .fi-sidebar-item.fi-active > .fi-sidebar-item-btn {
+        @apply bg-lagon-50;
+
+        & > .fi-sidebar-item-label {
+            @apply font-semibold text-lagon-700;
+        }
+    }
+
+    & .fi-sidebar-item-badge-ctn .fi-badge {
+        @apply bg-transparent px-0 text-caption font-normal text-muted ring-0;
+    }
+
+    & .fi-sidebar-group-label {
+        @apply text-caption font-semibold tracking-[0.08em] text-muted uppercase;
+    }
+}
+
+/* ==========================================================================
+   Coques du back-office (03-navigation §1, 06-responsive §1)
+   Ordinateur ≥ 1 280 px : menu latéral 248 px · tablette 768 à 1 279 px : rail 88 px ·
+   smartphone < 768 px : en-tête marine-900 et barre d'onglets en bas (x-av.tabbar).
+   Spécificité « html.fi » : passe avant les variables posées par Filament sur :root.
+   ========================================================================== */
+html.fi {
+    --sidebar-width: calc(var(--spacing) * 62);
+    --topbar-height: calc(var(--spacing) * 16);
+}
+
+@media (min-width: 768px) and (max-width: 1279.98px) {
+    html.fi {
+        --sidebar-width: calc(var(--spacing) * 22);
+    }
+}
+
+/* ---------- Menu sombre ---------- */
+.fi-sidebar {
+    @apply bg-marine-900;
+}
+
+/* Bandeau du logo (maquette : 216 × 84, padding 8 × 16, filet nav-divider). */
+.fi-body-has-topbar .fi-sidebar-header {
+    @apply flex h-auto justify-start border-b border-nav-divider bg-marine-900 px-4 py-2 shadow-none ring-0;
+}
+
+/* Libellé long sur ordinateur, libellé court dans le rail (MainNavigation::label). */
+.av-nav-short {
+    @apply hidden;
+}
+
+.fi-main-sidebar .fi-sidebar-nav {
+    @apply gap-y-3 px-3 py-3;
+}
+
+.fi-main-sidebar .fi-sidebar-nav-groups {
+    @apply mx-0 gap-y-3;
+}
+
+.fi-main-sidebar .fi-sidebar-group {
+    @apply gap-y-0.5;
+}
+
+.fi-main-sidebar .fi-sidebar-group-btn {
+    @apply px-2.5 pt-0 pb-1;
+}
+
+/* Titres de section en capitales (01-fondations §2 : 12 à 13 px, espacement 0,08 em). */
+.fi-main-sidebar .fi-sidebar-group-label {
+    @apply text-caption font-semibold tracking-[0.08em] text-nav-section uppercase;
+}
+
+.fi-main-sidebar .fi-sidebar-group-items {
+    @apply gap-y-0.5;
+}
+
+.fi-main-sidebar .fi-sidebar-item-btn {
+    @apply h-9 justify-start gap-2.5 rounded-md px-2.5 py-0;
+
+    & > .fi-icon {
+        @apply text-nav-section;
+    }
+}
+
+.fi-main-sidebar .fi-sidebar-item-label {
+    @apply text-body font-normal text-nav-ink;
+}
+
+.fi-main-sidebar .fi-sidebar-item.fi-sidebar-item-has-url > .fi-sidebar-item-btn {
+    @apply hover:bg-nav-divider focus-visible:bg-nav-divider;
+}
+
+.fi-main-sidebar .fi-sidebar-item.fi-active > .fi-sidebar-item-btn {
+    @apply bg-lagon hover:bg-lagon;
+
+    & > .fi-icon,
+    & > .fi-sidebar-item-label {
+        @apply font-semibold text-white;
+    }
+}
+
+/* Compteur : violet pour les approbations, texte blanc. */
+.fi-main-sidebar .fi-sidebar-item-badge-ctn .fi-badge {
+    @apply rounded-pill;
+}
+
+/* Ordinateur : menu sans icônes, comme la maquette. */
+@media (min-width: 1280px) {
+    .fi-main-sidebar .fi-sidebar-item-btn > .fi-icon {
+        @apply hidden;
+    }
+}
+
+/* Pied de menu (cloche, menu utilisateur) quand Filament les y place : texte clair. */
+.fi-sidebar-footer {
+    @apply border-nav-divider;
+}
+
+/* ---------- En-tête (x-av.topbar) ---------- */
+.fi-topbar {
+    @apply min-h-(--topbar-height) border-b border-line bg-surface px-6 shadow-none ring-0;
+}
+
+.fi-topbar-end {
+    @apply gap-x-3;
+}
+
+/* Le logo vit dans le menu latéral ; la barre du haut ne le répète pas. */
+.fi-topbar-start {
+    @apply hidden;
+}
+
+/* Ordinateur et tablette : menu (ou rail) fixe sur toute la hauteur, à gauche ; l'en-tête
+   et le contenu commencent à sa droite, comme sur les maquettes. Pas de bouton d'ouverture. */
+@media (min-width: 768px) {
+    .fi-body.fi-body-has-topbar .fi-sidebar,
+    .fi-body .fi-sidebar {
+        @apply fixed inset-y-0 start-0 top-0 z-40 h-dvh w-(--sidebar-width) translate-x-0 shadow-none ring-0;
+    }
+
+    .fi-topbar-ctn,
+    .fi-main-ctn {
+        @apply ms-(--sidebar-width);
+    }
+
+    .fi-sidebar-close-overlay,
+    .fi-topbar-open-sidebar-btn,
+    .fi-topbar-close-sidebar-btn {
+        @apply hidden!;
+    }
+}
+
+/* ---------- Tablette : rail de 88 px ---------- */
+@media (min-width: 768px) and (max-width: 1279.98px) {
+    .fi-body-has-topbar .fi-sidebar-header {
+        @apply justify-center px-1;
+    }
+
+    .av-nav-long {
+        @apply hidden;
+    }
+
+    .av-nav-short {
+        @apply inline;
+    }
+
+    .fi-sidebar-header .av-brand-logo {
+        @apply h-10 w-20 object-cover;
+    }
+
+    .fi-main-sidebar .fi-sidebar-nav {
+        @apply px-1.5;
+    }
+
+    .fi-main-sidebar .fi-sidebar-group-btn {
+        @apply hidden;
+    }
+
+    .fi-main-sidebar .fi-sidebar-nav-groups,
+    .fi-main-sidebar .fi-sidebar-nav {
+        @apply gap-y-0.5;
+    }
+
+    .fi-main-sidebar .fi-sidebar-item-btn {
+        @apply relative h-14 w-full flex-col justify-center gap-1 rounded-lg px-1;
+    }
+
+    .fi-main-sidebar .fi-sidebar-item-label {
+        @apply flex-none text-center text-caption leading-tight whitespace-normal;
+    }
+
+    .fi-main-sidebar .fi-sidebar-item-badge-ctn {
+        @apply absolute end-1 top-1;
+    }
+}
+
+/* ---------- Smartphone : en-tête marine-900 et barre d'onglets ---------- */
+@media (max-width: 767.98px) {
+    .fi-topbar {
+        @apply bg-marine-900 px-4 text-white;
+    }
+
+    .fi-topbar-start {
+        @apply flex;
+    }
+
+    .fi-topbar-start .av-brand-logo {
+        @apply h-12 w-28 object-cover;
+    }
+
+    /* Le menu complet s'ouvre par « Plus » dans la barre d'onglets. */
+    .fi-topbar-open-sidebar-btn,
+    .fi-topbar-close-sidebar-btn {
+        @apply hidden!;
+    }
+
+    .av-topbar-quick-action {
+        @apply hidden;
+    }
+
+    .av-agency-selector {
+        @apply bg-transparent px-0 text-on-marine-strong;
+    }
+
+    .fi-topbar .fi-icon-btn,
+    .fi-topbar .fi-icon-btn .fi-icon {
+        @apply text-white;
+    }
+
+    /* Place pour la barre d'onglets collée en bas. */
+    .fi-main-ctn {
+        @apply pb-20;
+    }
+}
+
+/* Planning (BO-Planning, 04-tableaux-graphiques §3) : blocs selon la légende, glyphe dans le libellé. */
+.av-plan-contract {
+    @apply border border-marine bg-marine text-white;
+}
+
+.av-plan-reservation {
+    @apply border border-lagon bg-lagon-50 text-lagon-700;
+}
+
+.av-plan-maintenance {
+    @apply border border-warning-200 bg-warning-50 text-warning-700;
+}
+
+.av-plan-unavailability {
+    @apply border border-danger-200 bg-danger-50 text-danger-700;
+}
+
+.av-plan-occupied {
+    @apply border border-line bg-neutral-50 text-neutral-700;
+}
+
+.av-plan-hatch {
+    @apply border border-line bg-[repeating-linear-gradient(135deg,var(--color-line-strong)_0_3px,transparent_3px_7px)];
+}
+
+.planning-late {
+    @apply border border-danger bg-danger text-white;
+}
+
+/* Glyphe de la légende devant le libellé du bloc : un statut n'est jamais porté par la couleur seule. */
+.ec-event {
+    &.av-plan-contract .ec-event-title::before {
+        content: '▶ ';
+    }
+
+    &.av-plan-reservation .ec-event-title::before {
+        content: '◆ ';
+    }
+
+    &.av-plan-maintenance .ec-event-title::before {
+        content: '▲ ';
+    }
+
+    &.av-plan-unavailability .ec-event-title::before {
+        content: '■ ';
+    }
+
+    &.av-plan-occupied .ec-event-title::before {
+        content: '○ ';
+    }
+
+    &.planning-late .ec-event-title::before {
+        content: '! ';
+    }
+}
+
+[data-calendar] {
+    & .ec-event {
+        @apply rounded-md text-caption font-semibold shadow-none;
+
+        & .ec-event-body,
+        & .ec-event-title,
+        & .ec-event-time {
+            @apply text-inherit;
+        }
+    }
+
+    & .ec-sidebar {
+        @apply w-60 min-w-60;
+    }
+
+    & .ec-sidebar .ec-row-head {
+        @apply truncate text-label;
+    }
+
+    & .ec-day.ec-today,
+    & .ec-today {
+        @apply bg-lagon-50;
+    }
+
+    & .ec-button {
+        @apply min-h-9 rounded-md border-line-strong bg-surface text-ink;
+
+        &.ec-active {
+            @apply bg-marine text-white;
+        }
+    }
+}
+
+@media (max-width: 767.98px) {
+    [data-calendar] .ec-sidebar {
+        @apply w-30 min-w-30;
+    }
+}
+
+/* Plein écran (état des lieux, signature : 03-navigation §1) : ni menu, ni rail, ni onglets. */
+.fi-body:has(.av-fullscreen) {
+    & .fi-main-sidebar,
+    & .av-tabbar,
+    & .fi-header {
+        @apply hidden!;
+    }
+
+    & .fi-topbar-ctn,
+    & .fi-main-ctn {
+        @apply ms-0!;
+    }
+
+    & .fi-main-ctn {
+        @apply pb-0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        @apply transition-none! animate-none!;
+    }
+}
+
+/* Choix en cartes (x-av.radio-card, 02-composants) : Radio Filament marqué .av-radio-cards.
+   Carte cliquable de 44 px min., bordure lagon et fond row-selected quand cochée (1,5 px de la
+   maquette sans token : bordure de 1 px, C31). */
+.fi-fo-radio.av-radio-cards {
+    @apply mt-1 grid gap-3 sm:grid-cols-3;
+}
+
+.fi-fo-radio.av-radio-cards .fi-fo-radio-label {
+    @apply flex min-h-11 cursor-pointer items-center gap-3 rounded-md border border-line-strong bg-surface px-4 py-2 text-body text-ink;
+}
+
+.fi-fo-radio.av-radio-cards .fi-fo-radio-label:has(input:checked) {
+    @apply border-lagon bg-row-selected;
+}
+
+.fi-fo-radio.av-radio-cards .fi-fo-radio-label:has(input:focus-visible) {
+    @apply outline-2 outline-offset-2 outline-lagon;
+}

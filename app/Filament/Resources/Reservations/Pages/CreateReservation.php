@@ -34,12 +34,14 @@ use Filament\Forms\Components\TextInput;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\CreateRecord;
-use Filament\Resources\Pages\CreateRecord\Concerns\HasWizard;
 use Filament\Schemas\Components\Actions;
 use Filament\Schemas\Components\Grid;
+use Filament\Schemas\Components\Group;
+use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
-use Filament\Schemas\Components\Wizard\Step;
+use Filament\Schemas\Schema;
+use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Database\Eloquent\Model;
 use InvalidArgumentException;
 use Throwable;
@@ -53,12 +55,27 @@ use Throwable;
  */
 class CreateReservation extends CreateRecord
 {
-    use HasWizard;
-
     protected static string $resource = ReservationResource::class;
 
     /** Choix « Louer maintenant » de l'étape Validation : contrat au comptoir, sans réservation. */
     public const RENT_NOW = 'rent_now';
+
+    /** Une réservation à la fois au comptoir : pas de « Créer et ajouter un autre ». */
+    protected static bool $canCreateAnother = false;
+
+    public function getTitle(): string|Htmlable
+    {
+        return 'Nouvelle réservation';
+    }
+
+    /**
+     * Bouton final de BO-Resa-Creation : le choix confirmée, brouillon ou location immédiate
+     * se fait dans l'estimation (« Enregistrer comme »).
+     */
+    protected function getCreateFormAction(): Action
+    {
+        return parent::getCreateFormAction()->label('Enregistrer la réservation');
+    }
 
     protected function getRedirectUrl(): string
     {
@@ -80,90 +97,102 @@ class CreateReservation extends CreateRecord
     public array $customerResults = [];
 
     /**
-     * @return list<Step>
+     * BO-Resa-Creation : page unique, sections numérotées à gauche (période et agences,
+     * véhicule, client, options) et estimation collante à droite (C-06). Les champs, leurs
+     * règles et l'enregistrement sont ceux de l'assistant précédent ; disponibilité et prix
+     * restent calculés par le domaine (RG-01, RG-02, RG-18).
      */
-    public function getSteps(): array
+    public function form(Schema $schema): Schema
     {
-        return [
-            Step::make('Client')->schema([
-                Grid::make(3)->schema([
-                    Select::make('search_criterion')->label('Rechercher par')->dehydrated(false)
-                        ->options(['id_document' => 'Pièce d\'identité', 'license' => 'Permis', 'phone' => 'Téléphone', 'name' => 'Nom complet'])
-                        ->default('id_document'),
-                    TextInput::make('search_value')->label('Valeur exacte')->dehydrated(false)->columnSpan(2)
-                        ->helperText('Nom : prénom et nom complets. Aucune recherche partielle ; chaque recherche est journalisée.'),
-                ]),
-                Actions::make([
-                    Action::make('searchCustomer')->label('Rechercher')->icon('heroicon-o-magnifying-glass')
-                        ->action(fn (Get $get, Set $set) => $this->searchCustomers($get, $set)),
-                    Action::make('newCustomer')->label('Nouveau client')->icon('heroicon-o-user-plus')->color('gray')
-                        ->schema([
-                            Radio::make('type')->label('Type')->options(['individual' => 'Particulier', 'company' => 'Entreprise'])->default('individual')->inline()->live(),
-                            Grid::make(2)->schema([
-                                TextInput::make('first_name')->label('Prénom')->visible(fn (Get $get): bool => $get('type') !== 'company'),
-                                TextInput::make('last_name')->label('Nom')->visible(fn (Get $get): bool => $get('type') !== 'company'),
-                                TextInput::make('company_name')->label('Raison sociale')->visible(fn (Get $get): bool => $get('type') === 'company'),
-                                TextInput::make('phone')->label('Téléphone')->tel(),
-                                Select::make('id_document_type')->label('Type de pièce')
-                                    ->options(['cin' => 'CIN', 'passport' => 'Passeport', 'residence_permit' => 'Titre de séjour'])->default('cin'),
-                                TextInput::make('id_document_number')->label('Numéro de pièce'),
-                                TextInput::make('license_number')->label('Numéro de permis'),
-                            ]),
-                        ])
-                        ->modalDescription('Pièce d\'identité ou permis obligatoire (D40). Un document déjà connu renvoie à la fiche existante.')
-                        ->action(fn (array $data, Set $set) => $this->createCustomer($data, $set)),
-                ]),
-                Select::make('customer_id')->label('Client')->required()->live()
-                    ->options(fn (): array => collect($this->customerResults)->mapWithKeys(fn (array $c): array => [
-                        $c['customer_id'] => $c['name'].($c['blacklisted'] ? ' — dérogation du super admin requise' : ($c['watched'] ? ' — vigilance' : '')),
-                    ])->all())
-                    ->placeholder('Recherchez ou créez le client'),
-                Textarea::make('override_reason')->label('Motif de la demande de dérogation (obligatoire)')
-                    ->visible(fn (Get $get): bool => $this->isBlacklisted($get('customer_id')))
-                    ->required(fn (Get $get): bool => $this->isBlacklisted($get('customer_id')))
-                    ->minLength(RequestApproval::MIN_REASON_LENGTH)->maxLength(1000)
-                    ->helperText('Client sur liste noire : la réservation est enregistrée en brouillon et la demande part au super admin. Elle ne pourra être confirmée qu\'après son approbation.'),
-            ]),
-            Step::make('Période')->columns(2)->schema([
-                Select::make('agency_id')->label('Agence de départ et de retour')->required()->live()
-                    ->options(fn (): array => $this->agencyOptions())
-                    ->default(fn (): ?int => $this->defaultAgency()),
-                Select::make('vehicle_category_id')->label('Catégorie')->required()->live()
-                    ->options(fn (): array => VehicleCategory::query()->where('is_active', true)->orderBy('sort_order')->pluck('name', 'id')->all()),
-                DateTimePicker::make('starts_at')->label('Départ')->seconds(false)->required()->live(onBlur: true),
-                DateTimePicker::make('ends_at')->label('Retour')->seconds(false)->required()->after('starts_at')->live(onBlur: true),
-            ]),
-            Step::make('Véhicule')->schema([
-                Select::make('vehicle_id')->label('Véhicule')
-                    ->placeholder('Sans véhicule précis : affectation au plus tard au départ')
-                    ->options(fn (Get $get): array => ReservationScreens::vehicleOptions($get('agency_id'), $get('vehicle_category_id'), $get('starts_at'), $get('ends_at')))
-                    ->disableOptionWhen(fn (string $label): bool => str_contains($label, 'non valide'))
-                    ->helperText('Véhicules localisés dans l\'agence de départ et libres sur la période, délai de préparation compris.'),
-            ]),
-            Step::make('Options et devis')->schema([
-                Repeater::make('option_lines')->label('Options')->defaultItems(0)->addActionLabel('Ajouter une option')->columns(2)->live()
-                    ->schema([
-                        Select::make('option_id')->label('Option')->required()
-                            ->options(fn (): array => Option::query()->where('is_active', true)->whereNotNull('amount')->orderBy('name')->pluck('name', 'id')->all()),
-                        TextInput::make('quantity')->label('Quantité')->integer()->minValue(1)->maxValue(10)->default(1)->required(),
+        return $schema->components([
+            Grid::make(['default' => 1, 'xl' => 3])->columnSpanFull()->schema([
+                Group::make([
+                    Section::make('1. Période et agences')->columns(2)->schema([
+                        Select::make('agency_id')->label('Agence de départ et de retour')->required()->live()
+                            ->options(fn (): array => $this->agencyOptions())
+                            ->default(fn (): ?int => $this->defaultAgency()),
+                        Select::make('vehicle_category_id')->label('Catégorie')->required()->live()
+                            ->options(fn (): array => VehicleCategory::query()->where('is_active', true)->orderBy('sort_order')->pluck('name', 'id')->all()),
+                        DateTimePicker::make('starts_at')->label('Départ')->seconds(false)->required()->live(onBlur: true),
+                        DateTimePicker::make('ends_at')->label('Retour')->seconds(false)->required()->after('starts_at')->live(onBlur: true),
                     ]),
-                AmountField::make('discount_amount')->label('Remise HT')->live(onBlur: true)
-                    ->helperText('Au-delà du seuil fixé par le super admin, la remise lui est soumise : la réservation est enregistrée, le départ attend son approbation.'),
-                Textarea::make('discount_reason')->label('Motif de la remise (obligatoire au-delà du seuil)')
-                    ->visible(fn (Get $get): bool => $this->discountNeedsApproval($get))
-                    ->required(fn (Get $get): bool => $this->discountNeedsApproval($get))
-                    ->minLength(RequestApproval::MIN_REASON_LENGTH)->maxLength(1000),
-                TextEntry::make('quote_preview')->label('Devis')->state(fn (Get $get): string => $this->quotePreview($get)),
+                    Section::make('2. Véhicule')
+                        ->description('Le véhicule est bloqué dès la confirmation ; sans véhicule précis, affectation au plus tard au départ (C-05).')
+                        ->schema([
+                            Select::make('vehicle_id')->label('Véhicule')
+                                ->placeholder('Sans véhicule précis : affectation au plus tard au départ')
+                                ->options(fn (Get $get): array => ReservationScreens::vehicleOptions($get('agency_id'), $get('vehicle_category_id'), $get('starts_at'), $get('ends_at')))
+                                ->disableOptionWhen(fn (string $label): bool => str_contains($label, 'non valide'))
+                                ->helperText('Véhicules localisés dans l\'agence de départ et libres sur la période, délai de préparation compris.'),
+                        ]),
+                    Section::make('3. Client')->schema([
+                        Grid::make(3)->schema([
+                            Select::make('search_criterion')->label('Rechercher par')->dehydrated(false)
+                                ->options(['id_document' => 'Pièce d\'identité', 'license' => 'Permis', 'phone' => 'Téléphone', 'name' => 'Nom complet'])
+                                ->default('id_document'),
+                            TextInput::make('search_value')->label('Valeur exacte')->dehydrated(false)->columnSpan(2)
+                                ->helperText('Nom : prénom et nom complets. Aucune recherche partielle ; chaque recherche est journalisée.'),
+                        ]),
+                        Actions::make([
+                            Action::make('searchCustomer')->label('Rechercher')->icon('heroicon-o-magnifying-glass')
+                                ->action(fn (Get $get, Set $set) => $this->searchCustomers($get, $set)),
+                            Action::make('newCustomer')->label('Nouveau client')->icon('heroicon-o-user-plus')->color('gray')
+                                ->schema([
+                                    Radio::make('type')->label('Type')->options(['individual' => 'Particulier', 'company' => 'Entreprise'])->default('individual')->inline()->live(),
+                                    Grid::make(2)->schema([
+                                        TextInput::make('first_name')->label('Prénom')->visible(fn (Get $get): bool => $get('type') !== 'company'),
+                                        TextInput::make('last_name')->label('Nom')->visible(fn (Get $get): bool => $get('type') !== 'company'),
+                                        TextInput::make('company_name')->label('Raison sociale')->visible(fn (Get $get): bool => $get('type') === 'company'),
+                                        TextInput::make('phone')->label('Téléphone')->tel(),
+                                        Select::make('id_document_type')->label('Type de pièce')
+                                            ->options(['cin' => 'CIN', 'passport' => 'Passeport', 'residence_permit' => 'Titre de séjour'])->default('cin'),
+                                        TextInput::make('id_document_number')->label('Numéro de pièce'),
+                                        TextInput::make('license_number')->label('Numéro de permis'),
+                                    ]),
+                                ])
+                                ->modalDescription('Pièce d\'identité ou permis obligatoire (D40). Un document déjà connu renvoie à la fiche existante.')
+                                ->action(fn (array $data, Set $set) => $this->createCustomer($data, $set)),
+                        ]),
+                        Select::make('customer_id')->label('Client')->required()->live()
+                            ->options(fn (): array => collect($this->customerResults)->mapWithKeys(fn (array $c): array => [
+                                $c['customer_id'] => $c['name'].($c['blacklisted'] ? ' — dérogation du super admin requise' : ($c['watched'] ? ' — vigilance' : '')),
+                            ])->all())
+                            ->placeholder('Recherchez ou créez le client'),
+                        Textarea::make('override_reason')->label('Motif de la demande de dérogation (obligatoire)')
+                            ->visible(fn (Get $get): bool => $this->isBlacklisted($get('customer_id')))
+                            ->required(fn (Get $get): bool => $this->isBlacklisted($get('customer_id')))
+                            ->minLength(RequestApproval::MIN_REASON_LENGTH)->maxLength(1000)
+                            ->helperText('Client sur liste noire : la réservation est enregistrée en brouillon et la demande part au super admin. Elle ne pourra être confirmée qu\'après son approbation.'),
+                    ]),
+                    Section::make('4. Options facturables')->schema([
+                        Repeater::make('option_lines')->label('Options')->defaultItems(0)->addActionLabel('Ajouter une option')->columns(2)->live()
+                            ->schema([
+                                Select::make('option_id')->label('Option')->required()
+                                    ->options(fn (): array => Option::query()->where('is_active', true)->whereNotNull('amount')->orderBy('name')->pluck('name', 'id')->all()),
+                                TextInput::make('quantity')->label('Quantité')->integer()->minValue(1)->maxValue(10)->default(1)->required(),
+                            ]),
+                        AmountField::make('discount_amount')->label('Remise HT')->live(onBlur: true)
+                            ->helperText('Au-delà du seuil fixé par le super admin, la remise lui est soumise : la réservation est enregistrée, le départ attend son approbation.'),
+                        Textarea::make('discount_reason')->label('Motif de la remise (obligatoire au-delà du seuil)')
+                            ->visible(fn (Get $get): bool => $this->discountNeedsApproval($get))
+                            ->required(fn (Get $get): bool => $this->discountNeedsApproval($get))
+                            ->minLength(RequestApproval::MIN_REASON_LENGTH)->maxLength(1000),
+                    ]),
+                ])->columnSpan(['default' => 1, 'xl' => 2]),
+                Section::make('Estimation (C-06)')
+                    ->extraAttributes(['class' => 'xl:sticky xl:top-20'])
+                    ->schema([
+                        TextEntry::make('quote_preview')->label('Devis')->state(fn (Get $get): string => $this->quotePreview($get)),
+                        Radio::make('status')->label('Enregistrer comme')->required()->default(ReservationStatus::Confirmed->value)
+                            ->options(fn (Get $get): array => $this->isBlacklisted($get('customer_id'))
+                                ? [ReservationStatus::Draft->value => 'Brouillon, en attente de la dérogation du super admin']
+                                : [ReservationStatus::Confirmed->value => 'Réservation confirmée', ReservationStatus::Draft->value => 'Brouillon (devis, sans véhicule retenu)']
+                                    + (is_numeric($get('vehicle_id')) ? [self::RENT_NOW => 'Louer maintenant : contrat immédiat, sans réservation'] : [])),
+                        TextEntry::make('tax_notice')->hiddenLabel()
+                            ->state('Taxes appliquées à la facture · aucun paiement en ligne : règlement en agence au départ.'),
+                    ])->columnSpan(1),
             ]),
-            Step::make('Validation')->schema([
-                Radio::make('status')->label('Enregistrer comme')->required()->default(ReservationStatus::Confirmed->value)
-                    ->options(fn (Get $get): array => $this->isBlacklisted($get('customer_id'))
-                        ? [ReservationStatus::Draft->value => 'Brouillon, en attente de la dérogation du super admin']
-                        : [ReservationStatus::Confirmed->value => 'Réservation confirmée', ReservationStatus::Draft->value => 'Brouillon (devis, sans véhicule retenu)']
-                            + (is_numeric($get('vehicle_id')) ? [self::RENT_NOW => 'Louer maintenant : contrat immédiat, sans réservation'] : [])),
-                TextEntry::make('final_quote')->label('Devis')->state(fn (Get $get): string => $this->quotePreview($get)),
-            ]),
-        ];
+        ]);
     }
 
     /**

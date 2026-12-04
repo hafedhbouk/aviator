@@ -95,5 +95,6 @@ it('affiche le montant en français', function (string $amount, string $expected
 })->with([
     ['1234.5', "1\u{202F}234,500 DT"],
     ['0.075', '0,075 DT'],
-    ['-1234567.891', "-1\u{202F}234\u{202F}567,891 DT"],
+    // Signe moins « − » (U+2212), pas un tiret (docs/ui/04-tableaux-graphiques §1).
+    ['-1234567.891', "\u{2212}1\u{202F}234\u{202F}567,891 DT"],
 ]);

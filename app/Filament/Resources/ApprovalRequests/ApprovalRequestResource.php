@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\ApprovalRequests;
 
 use App\Enums\ApprovalStatus;
+use App\Filament\Concerns\FrenchTitles;
 use App\Filament\Resources\ApprovalRequests\Pages\ListApprovalRequests;
 use App\Filament\Resources\ApprovalRequests\Pages\ViewApprovalRequest;
 use App\Filament\Resources\ApprovalRequests\Schemas\ApprovalRequestInfolist;
@@ -22,6 +23,8 @@ use UnitEnum;
  */
 class ApprovalRequestResource extends Resource
 {
+    use FrenchTitles;
+
     protected static ?string $model = ApprovalRequest::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCheckBadge;

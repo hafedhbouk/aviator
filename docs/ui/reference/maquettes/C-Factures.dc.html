@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Aviator — Espace client · Factures et cautions</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Manrope:wght@600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#075F67}a:hover{color:#12304F}
+button{cursor:pointer}
+</style>
+</helmet>
+<div style="width: 390px; min-height: 1300px; box-sizing: border-box; background: #F6F7F8; font-family: Inter, system-ui, sans-serif; color: #1A2733; display: flex; flex-direction: column; position: relative">
+  <header style="background: #0C2238; display: flex; align-items: center; justify-content: space-between; padding: 6px 8px; border-bottom: 3px solid #C68A70">
+    <img src="/_blob/52e40b95a7f61b34e7a7c6b8720a177b" alt="Aviator Rent Car" style="width: 130px; height: 52px; object-fit: cover; display: block">
+    <a href="C-Compte.dc.html" aria-label="Mon compte, Amine Ben Salah" style="width: 40px; height: 40px; margin-right: 4px; border-radius: 50%; background: #C68A70; color: #0C2238; font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: center; text-decoration: none">AB</a>
+  </header>
+  <main style="padding: 16px; display: flex; flex-direction: column; gap: 14px; flex-grow: 1">
+    <h1 style="margin: 0; font-family: Manrope, Inter, sans-serif; font-size: 24px; line-height: 30px; font-weight: 800; color: #12304F">Factures et cautions</h1>
+
+    <section aria-labelledby="ca" style="display: flex; flex-direction: column; gap: 10px">
+      <h2 id="ca" style="margin: 0; font-size: 16px; font-weight: 600">Mes cautions</h2>
+      <sc-for list="{{ cautions }}" as="c" hint-placeholder-count="2">
+        <article style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 12px">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 10px">
+            <span style="display: flex; flex-direction: column; gap: 2px"><strong style="font-size: 20px; color: #12304F; font-variant-numeric: tabular-nums">{{ c.amount }}</strong><span style="font-size: 13px; color: #3E4B57">{{ c.meta }}</span></span>
+            <span style="font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: {{ c.sb }}; color: {{ c.si }}; white-space: nowrap">{{ c.status }}</span>
+          </div>
+          <ol style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0">
+            <sc-for list="{{ c.steps }}" as="s" hint-placeholder-count="3">
+              <li style="display: flex; gap: 10px; align-items: flex-start; min-height: 40px">
+                <span style="display: flex; flex-direction: column; align-items: center; align-self: stretch"><span style="width: 14px; height: 14px; border-radius: 50%; background: {{ s.dot }}; border: 2px solid {{ s.ring }}; box-sizing: border-box; flex-shrink: 0"></span><span style="width: 2px; flex-grow: 1; background: {{ s.line }}"></span></span>
+                <span style="display: flex; flex-direction: column; gap: 1px; padding-bottom: 8px"><strong style="font-size: 13px; font-weight: 600; color: {{ s.ink }}">{{ s.t }}</strong><span style="font-size: 12px; color: #56636E">{{ s.d }}</span></span>
+              </li>
+            </sc-for>
+          </ol>
+        </article>
+      </sc-for>
+      <span style="font-size: 12px; color: #56636E; line-height: 1.45">En cas de retenue, le montant, le motif et le justificatif (photo, facture) s’affichent ici (L-17).</span>
+    </section>
+
+    <section aria-labelledby="fa" style="display: flex; flex-direction: column; gap: 10px">
+      <h2 id="fa" style="margin: 0; font-size: 16px; font-weight: 600">Mes factures</h2>
+      <sc-for list="{{ invoices }}" as="f" hint-placeholder-count="2">
+        <article style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 12px; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px">
+          <span style="display: flex; flex-direction: column; gap: 3px"><strong style="font-size: 15px; font-variant-numeric: tabular-nums">{{ f.no }}</strong><span style="font-size: 12px; color: #56636E">{{ f.meta }}</span><span style="align-self: flex-start; font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: {{ f.sb }}; color: {{ f.si }}">{{ f.status }}</span></span>
+          <span style="display: flex; flex-direction: column; align-items: flex-end; gap: 6px"><strong style="font-size: 16px; font-variant-numeric: tabular-nums">{{ f.amount }}</strong>
+            <sc-if value="{{ f.hasPdf }}" hint-placeholder-val="{{ true }}"><a href="#" aria-label="{{ f.aria }}" style="display: flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 12px; border-radius: 8px; border: 1px solid #C9D2D7; color: #075F67; font-size: 13px; font-weight: 600; text-decoration: none">PDF ↓</a></sc-if>
+          </span>
+        </article>
+      </sc-for>
+    </section>
+  </main>
+  <nav aria-label="Mon espace" style="position: sticky; bottom: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); background: #FFFFFF; border-top: 1px solid #DDE3E6; padding-bottom: 8px">
+    <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="5">
+      <a href="{{ t.href }}" aria-current="{{ t.cur }}" style="display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 0; min-height: 44px; color: {{ t.ink }}; font-weight: {{ t.fw }}; text-decoration: none; position: relative">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ t.d }}"></path></svg>
+        <span style="font-size: 10px">{{ t.label }}</span>
+        <sc-if value="{{ t.hasCount }}" hint-placeholder-val="{{ false }}"><span style="position: absolute; top: 4px; left: 54%; min-width: 16px; height: 16px; border-radius: 999px; background: #C2261F; color: #FFFFFF; font-size: 10px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{ t.count }}</span></sc-if>
+      </a>
+    </sc-for>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1300}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = {}; }
+  renderVals() {
+    const tabs = [{"href": "C-Accueil.dc.html", "label": "Réserver", "d": "M11 18a7 7 0 100-14 7 7 0 000 14zM21 21l-5-5", "ink": "#56636E", "fw": "400", "cur": "false", "hasCount": false, "count": ""}, {"href": "C-Locations.dc.html", "label": "Mes locations", "d": "M5 16l1.5-5h11L19 16M3 16h18v3H3zM7 19v2M17 19v2", "ink": "#56636E", "fw": "400", "cur": "false", "hasCount": false, "count": ""}, {"href": "C-Factures.dc.html", "label": "Factures", "d": "M7 3h10v18l-2.5-1.5L12 21l-2.5-1.5L7 21zM10 8h4M10 12h4", "ink": "#075F67", "fw": "700", "cur": "page", "hasCount": false, "count": ""}, {"href": "C-Messages.dc.html", "label": "Messages", "d": "M4 5h16v11H9l-5 4z", "ink": "#56636E", "fw": "400", "cur": "false", "hasCount": true, "count": "1"}, {"href": "C-Compte.dc.html", "label": "Compte", "d": "M12 12a4 4 0 100-8 4 4 0 000 8zM4 21v-1a7 7 0 0114 0v1", "ink": "#56636E", "fw": "400", "cur": "false", "hasCount": false, "count": ""}];
+    const S = (t, d, state) => ({ t: t, d: d, dot: state === 'done' ? '#0B7A84' : '#FFFFFF', ring: state === 'todo' ? '#C9D2D7' : '#0B7A84', line: state === 'done' ? '#0B7A84' : '#DDE3E6', ink: state === 'todo' ? '#56636E' : '#1A2733' });
+    return {
+      tabs: tabs,
+      cautions: [
+        { amount: '800,000 DT', meta: 'Chèque · CT-00218 · Peugeot 208', status: '◆ Reçue', sb: '#E6F4F5', si: '#075F67', steps: [S('Caution versée à l’agence de Sousse', '28/11/2026 à 14:02', 'done'), S('Location en cours', 'retour prévu le 05/12 à 18:00', 'now'), S('Restitution du chèque', 'au retour, si aucun frais', 'todo')] },
+        { amount: '800,000 DT', meta: 'Chèque · CT-00209 · Peugeot 208', status: '● Restituée', sb: '#E8F6EE', si: '#11663B', steps: [S('Caution versée', '21/11/2026', 'done'), S('Restituée en totalité', '26/11/2026 · aucune retenue', 'done')] }
+      ],
+      invoices: [
+        { no: 'Location en cours', meta: 'CT-00218 · facture émise au retour', amount: '—', status: '◌ À venir', sb: '#F0F2F5', si: '#3A4350', hasPdf: false, aria: '' },
+        { no: 'FA-000124', meta: '25/11/2026 · CT-00209 · Sousse', amount: '703,100 DT', status: '● Payée', sb: '#E8F6EE', si: '#11663B', hasPdf: true, aria: 'Télécharger la facture FA-000124 en PDF' }
+      ]
+    };
+  }
+
+}
+</script>
+</body>
+</html>

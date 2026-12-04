@@ -4,13 +4,16 @@ declare(strict_types=1);
 
 namespace App\Enums;
 
+use App\Support\Ui\PresentsStatus;
+use App\Support\Ui\Tone;
+
 /**
  * Statut du document (E11, D56) : brouillon → validée (numéro attribué) → émise
  * (remise au client, PDF figé) → avoir total. « Annulée » seulement pour une facture
  * validée jamais émise, motif à l'appui, numéro conservé (Q79). Une facture émise
  * s'annule par un avoir (E-04, RG-06).
  */
-enum InvoiceStatus: string
+enum InvoiceStatus: string implements PresentsStatus
 {
     case Draft = 'draft';
     case Validated = 'validated';
@@ -56,5 +59,31 @@ enum InvoiceStatus: string
             self::Issued => [self::Credited],
             self::Credited, self::Cancelled => [],
         }, true);
+    }
+
+    /**
+     * Glyphe affiché avec le libellé (docs/ui/02-composants.md §2).
+     * TODO(UI-C4) : glyphe et ton proposés pour Issued, Credited, Cancelled, absents de la maquette.
+     */
+    public function glyph(): string
+    {
+        return match ($this) {
+            self::Draft => '○',
+            self::Validated => '▣',
+            self::Issued => '▣',
+            self::Credited => '↺',
+            self::Cancelled => '×',
+        };
+    }
+
+    public function tone(): Tone
+    {
+        return match ($this) {
+            self::Draft => Tone::Neutral,
+            self::Validated => Tone::Brand,
+            self::Issued => Tone::Brand,
+            self::Credited => Tone::Info,
+            self::Cancelled => Tone::Danger,
+        };
     }
 }

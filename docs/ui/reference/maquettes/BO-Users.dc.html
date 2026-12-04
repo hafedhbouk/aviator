@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Aviator — Utilisateurs et droits</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Manrope:wght@600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#075F67}a:hover{color:#12304F}
+</style>
+</helmet>
+<div style="display: flex; flex-wrap: wrap; align-items: stretch; background: #F3F5F6; font-family: Inter, system-ui, sans-serif; color: #1A2733; min-height: 1600px">
+
+  <nav aria-label="Menu principal" style="flex: 1 1 248px; background: #0C2238; display: flex; flex-direction: column">
+    <div style="background: #0C2238; padding: 8px 16px; border-bottom: 1px solid #1C3754"><img src="/_blob/52e40b95a7f61b34e7a7c6b8720a177b" alt="Aviator Rent Car" style="width: 216px; height: 84px; object-fit: cover; display: block"></div>
+    <div style="padding: 12px; display: flex; flex-direction: column; gap: 14px">
+      <sc-for list="{{ nav }}" as="g" hint-placeholder-count="5">
+        <div style="display: flex; flex-direction: column; gap: 2px">
+          <span style="font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #8FA6BD; padding: 0 10px 4px">{{ g.title }}</span>
+          <sc-for list="{{ g.items }}" as="it" hint-placeholder-count="3">
+            <a href="{{ it.href }}" style="display: flex; align-items: center; gap: 10px; font-size: 14px; height: 36px; padding: 0 10px; border-radius: 6px; background: {{ it.bg }}; color: {{ it.ink }}; font-weight: {{ it.fw }}; text-decoration: none"><span style="flex-grow: 1">{{ it.label }}</span><sc-if value="{{ it.hasCount }}" hint-placeholder-val="{{ false }}"><span style="font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 999px; background: #6D3FC0; color: #FFFFFF">{{ it.count }}</span></sc-if></a>
+          </sc-for>
+        </div>
+      </sc-for>
+    </div>
+  </nav>
+
+  <div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+    <header style="min-height: 60px; background: #FFFFFF; border-bottom: 1px solid #DDE3E6; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 10px 24px; box-sizing: border-box">
+      <div style="font-size: 13px; color: #56636E">Administration › <strong style="color: #1A2733">Utilisateurs et droits</strong></div>
+      <div style="margin-left: auto; flex: 0 1 300px; height: 36px; display: flex; align-items: center; padding: 0 12px; border-radius: 6px; border: 1px solid #C9D2D7; font-size: 13px; color: #56636E">Client, véhicule, n° de document</div>
+      <button type="button" style="font-family: inherit; height: 36px; padding: 0 12px; border-radius: 6px; border: 1px solid #C9D2D7; background: #FFFFFF; font-size: 13px; font-weight: 600; color: #1A2733">Toutes agences ▾</button>
+      <span style="width: 34px; height: 34px; border-radius: 50%; background: #12304F; color: #FFFFFF; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center">SA</span>
+    </header>
+
+    <main style="padding: 28px 32px 48px; display: flex; flex-direction: column; gap: 20px; max-width: 1600px; box-sizing: border-box; width: 100%">
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px">
+        <div style="display: flex; flex-direction: column; gap: 4px">
+          <h1 style="margin: 0; font-family: Manrope, Inter, sans-serif; font-size: 28px; line-height: 36px; font-weight: 700; color: #12304F">Utilisateurs et droits</h1>
+          <span style="font-size: 14px; color: #56636E">Gérés par le super admin uniquement (J-01, J-02) · les droits sont contrôlés côté serveur sur chaque action</span>
+        </div>
+        <button type="button" onClick="{{ openNew }}" style="font-family: inherit; font-size: 14px; font-weight: 600; height: 40px; padding: 0 16px; border-radius: 6px; border: none; background: #0B7A84; color: #FFFFFF">+ Nouvel utilisateur</button>
+      </div>
+
+      <section style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 8px; overflow: hidden">
+        <div style="overflow-x: auto">
+          <div style="min-width: 1000px">
+            <div style="display: grid; grid-template-columns: 1.7fr 1.2fr 1fr 1fr 1.2fr 1fr 1.4fr; font-size: 12px; font-weight: 600; color: #3E4B57; background: #F3F5F6">
+              <span style="padding: 10px 20px">Utilisateur</span><span style="padding: 10px 12px">Profil</span><span style="padding: 10px 12px">Agence</span><span style="padding: 10px 12px">2FA (J-03)</span><span style="padding: 10px 12px">Dernière connexion</span><span style="padding: 10px 12px">Statut</span><span style="padding: 10px 20px">Actions</span>
+            </div>
+            <sc-for list="{{ users }}" as="u" hint-placeholder-count="6">
+              <div style="display: grid; grid-template-columns: 1.7fr 1.2fr 1fr 1fr 1.2fr 1fr 1.4fr; font-size: 13px; border-top: 1px solid #DDE3E6; align-items: center; min-height: 58px; opacity: {{ u.op }}">
+                <span style="padding: 8px 20px; display: flex; align-items: center; gap: 10px"><span style="width: 34px; height: 34px; border-radius: 50%; background: #12304F; color: #FFFFFF; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{ u.i }}</span><span style="display: flex; flex-direction: column"><strong style="font-weight: 600">{{ u.name }}</strong><span style="font-size: 12px; color: #56636E">{{ u.mail }}</span></span></span>
+                <span style="padding: 8px 12px"><span style="font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: {{ u.rb }}; color: {{ u.ri }}">{{ u.role }}</span></span>
+                <span style="padding: 8px 12px">{{ u.ag }}</span>
+                <span style="padding: 8px 12px; font-weight: 600; color: {{ u.fi }}">{{ u.fa }}</span>
+                <span style="padding: 8px 12px; color: #3E4B57; font-variant-numeric: tabular-nums">{{ u.last }}</span>
+                <span style="padding: 8px 12px"><span style="font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: {{ u.sb }}; color: {{ u.si }}">{{ u.status }}</span></span>
+                <span style="padding: 8px 20px; display: flex; gap: 6px">
+                  <button type="button" style="font-family: inherit; font-size: 12px; font-weight: 600; height: 32px; padding: 0 10px; border-radius: 6px; border: 1px solid #C9D2D7; background: #FFFFFF; color: #1A2733">Réinitialiser</button>
+                  <sc-if value="{{ u.canToggle }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ u.toggle }}" style="font-family: inherit; font-size: 12px; font-weight: 600; height: 32px; padding: 0 10px; border-radius: 6px; border: 1px solid #C9D2D7; background: #FFFFFF; color: {{ u.tInk }}">{{ u.tLabel }}</button></sc-if>
+                </span>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+        <div style="padding: 12px 20px; border-top: 1px solid #DDE3E6; font-size: 12px; color: #56636E">Un utilisateur est désactivé, jamais supprimé : son historique reste dans le journal d'audit · compte de secours du super admin : à décider (Q2)</div>
+      </section>
+
+      <section aria-labelledby="perm" style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 8px; overflow: hidden">
+        <div style="padding: 16px 20px; display: flex; justify-content: space-between; align-items: baseline"><h2 id="perm" style="margin: 0; font-size: 16px; font-weight: 600">Rôles et permissions (section 3.1)</h2><span style="font-size: 12px; color: #56636E">profils fixés par le cahier des charges ; seuil de remise paramétrable</span></div>
+        <div style="display: grid; grid-template-columns: 2.2fr 1fr 1fr 1fr; font-size: 12px; font-weight: 600; color: #3E4B57; background: #F3F5F6">
+          <span style="padding: 10px 20px">Permission</span><span style="padding: 10px 12px; text-align: center">Super admin</span><span style="padding: 10px 12px; text-align: center">Admin siège</span><span style="padding: 10px 12px; text-align: center">Agence</span>
+        </div>
+        <sc-for list="{{ perms }}" as="p" hint-placeholder-count="10">
+          <div style="display: grid; grid-template-columns: 2.2fr 1fr 1fr 1fr; font-size: 13px; border-top: 1px solid #DDE3E6; align-items: center; min-height: 42px">
+            <span style="padding: 6px 20px">{{ p.k }}</span>
+            <sc-for list="{{ p.c }}" as="c" hint-placeholder-count="3"><span style="padding: 6px 12px; text-align: center; font-size: 12px; font-weight: 600; color: {{ c.ink }}">{{ c.t }}</span></sc-for>
+          </div>
+        </sc-for>
+      </section>
+
+      <sc-if value="{{ modal }}" hint-placeholder-val="{{ false }}">
+        <div style="position: fixed; inset: 0; background: rgba(12,34,56,0.45); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 10">
+          <div role="dialog" aria-modal="true" aria-labelledby="nu-title" style="width: 100%; max-width: 520px; background: #FFFFFF; border-radius: 12px; box-shadow: 0 12px 32px rgba(18,48,79,0.16); overflow: hidden">
+            <div style="padding: 20px 20px 12px; display: flex; flex-direction: column; gap: 12px">
+              <h2 id="nu-title" style="margin: 0; font-family: Manrope, Inter, sans-serif; font-size: 18px; font-weight: 700; color: #12304F">Nouvel utilisateur</h2>
+              <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+                <div style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; font-weight: 500">Nom *</span><span style="font-size: 14px; height: 40px; padding: 0 12px; display: flex; align-items: center; border-radius: 6px; border: 1px solid #C9D2D7">Salma Ben Ammar</span></div>
+                <div style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; font-weight: 500">E-mail *</span><span style="font-size: 14px; height: 40px; padding: 0 12px; display: flex; align-items: center; border-radius: 6px; border: 1px solid #C9D2D7">s.benammar@aviator-rent-car.com</span></div>
+              </div>
+              <span style="font-size: 13px; font-weight: 500">Profil *</span>
+              <div style="display: flex; gap: 6px; flex-wrap: wrap">
+                <sc-for list="{{ roles }}" as="r" hint-placeholder-count="3"><button type="button" onClick="{{ r.pick }}" style="font-family: inherit; font-size: 13px; font-weight: 600; height: 38px; padding: 0 14px; border-radius: 999px; border: {{ r.border }}; background: {{ r.bg }}; color: {{ r.ink }}">{{ r.label }}</button></sc-for>
+              </div>
+              <sc-if value="{{ isAgent }}" hint-placeholder-val="{{ true }}">
+                <div style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; font-weight: 500">Agence de rattachement *</span>
+                  <div style="display: flex; gap: 6px; flex-wrap: wrap"><sc-for list="{{ ags }}" as="a" hint-placeholder-count="4"><button type="button" onClick="{{ a.pick }}" style="font-family: inherit; font-size: 13px; font-weight: 600; height: 36px; padding: 0 12px; border-radius: 6px; border: {{ a.border }}; background: {{ a.bg }}; color: {{ a.ink }}">{{ a.label }}</button></sc-for></div>
+                </div>
+              </sc-if>
+              <span style="font-size: 12px; color: #56636E; line-height: 1.5">{{ roleHelp }} Un e-mail de création du mot de passe est envoyé ; aucun mot de passe n'est saisi ici.</span>
+            </div>
+            <div style="display: flex; justify-content: flex-end; gap: 8px; padding: 12px 20px 20px">
+              <button type="button" onClick="{{ closeNew }}" style="font-family: inherit; font-size: 14px; font-weight: 600; height: 40px; padding: 0 16px; border-radius: 6px; border: 1px solid #C9D2D7; background: #FFFFFF; color: #1A2733">Annuler</button>
+              <button type="button" onClick="{{ create }}" disabled="{{ cannot }}" style="font-family: inherit; font-size: 14px; font-weight: 600; height: 40px; padding: 0 16px; border-radius: 6px; border: none; background: {{ okBg }}; color: {{ okInk }}">Créer l'utilisateur</button>
+            </div>
+          </div>
+        </div>
+      </sc-if>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1600}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { off: {}, modal: false, role: 'agent', ag: null, added: false }; }
+  renderVals() {
+    const nav = [{"title": "Pilotage", "items": [{"label": "Tableau de bord", "href": "BO-Dashboard-SA.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Approbations", "href": "BO-Dashboard-SA.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": true, "count": "3"}, {"label": "Statistiques", "href": "BO-Stats-Renta.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}]}, {"title": "Opérations", "items": [{"label": "Planning", "href": "BO-Planning.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Réservations", "href": "BO-Resa-Liste.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Contrats et états des lieux", "href": "BO-Contrat-Liste.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Cautions", "href": "BO-Cautions.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}]}, {"title": "Finances", "items": [{"label": "Factures et avoirs", "href": "BO-Factures.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Encaissements et caisse", "href": "BO-Caisse.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Impayés et relances", "href": "BO-Factures.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Exports comptables", "href": "BO-Exports.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}]}, {"title": "Parc", "items": [{"label": "Véhicules", "href": "BO-Parc-Liste.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Leasing et financements", "href": "BO-Leasing.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Maintenance et sinistres", "href": "BO-Maintenance.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Dépenses et fournisseurs", "href": "BO-Depenses.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}]}, {"title": "Clients", "items": [{"label": "Recherche de clients", "href": "BO-CRM-Recherche.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Carnet d’adresses", "href": "BO-Carnet.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Recommandations", "href": "BO-Recos.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Suivi clients", "href": "BO-CRM.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}]}, {"title": "Administration", "items": [{"label": "Paramétrage", "href": "BO-Parametres.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Utilisateurs et droits", "href": "BO-Users.dc.html", "bg": "#0B7A84", "ink": "#FFFFFF", "fw": "600", "hasCount": false, "count": ""}, {"label": "Journal d’audit", "href": "BO-Audit.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Import et sauvegarde", "href": "BO-Outils.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}]}];
+    const st = this.state;
+    const R = { sa: ['Super admin', '#12304F', '#FFFFFF'], as: ['Admin siège', '#E6F4F5', '#075F67'], agent: ['Utilisateur d’agence', '#F0F2F5', '#3A4350'] };
+    const U = [
+      ['u1', 'Direction Aviator', 'DA', 'direction@aviator-rent-car.com', 'sa', 'Toutes', true, 'aujourd’hui 22:41'],
+      ['u2', 'Admin siège', 'AS', 'siege@aviator-rent-car.com', 'as', 'Djerba · siège', true, 'aujourd’hui 18:02'],
+      ['u3', 'Agence de Djerba', 'DJ', 'djerba@aviator-rent-car.com', 'agent', 'Djerba', false, 'aujourd’hui 19:10'],
+      ['u4', 'Agence de Sfax', 'SF', 'sfax@aviator-rent-car.com', 'agent', 'Sfax', false, 'aujourd’hui 18:55'],
+      ['u5', 'Agence de Sousse', 'SO', 'sousse@aviator-rent-car.com', 'agent', 'Sousse', false, 'aujourd’hui 19:05'],
+      ['u6', 'Agence de Tunis', 'TU', 'tunis@aviator-rent-car.com', 'agent', 'Tunis', false, 'hier 18:30']
+    ];
+    if (st.added) U.push(['u7', 'Salma Ben Ammar', 'SB', 's.benammar@aviator-rent-car.com', st.role, st.role === 'agent' ? st.ag : (st.role === 'as' ? 'Djerba · siège' : 'Toutes'), st.role !== 'agent', 'invitation envoyée']);
+    const users = U.map((u) => { const off = !!st.off[u[0]]; const fa = u[4] !== 'agent'; return { name: u[1], i: u[2], mail: u[3], role: R[u[4]][0], rb: R[u[4]][1], ri: R[u[4]][2], ag: u[5], fa: fa ? (u[0] === 'u7' ? '◷ à activer' : '● activée') : 'facultative', fi: fa ? (u[0] === 'u7' ? '#8A4006' : '#11663B') : '#56636E', last: u[7], status: off ? '○ Désactivé' : (u[0] === 'u7' ? '◷ Invité' : '● Actif'), sb: off ? '#F0F2F5' : (u[0] === 'u7' ? '#FEF3E2' : '#E8F6EE'), si: off ? '#3A4350' : (u[0] === 'u7' ? '#8A4006' : '#11663B'), op: off ? '0.6' : '1', canToggle: u[4] !== 'sa', tLabel: off ? 'Réactiver' : 'Désactiver', tInk: off ? '#075F67' : '#9B1C17', toggle: () => { const o = Object.assign({}, this.state.off); o[u[0]] = !o[u[0]]; this.setState({ off: o }); } }; });
+    const Y = (t) => ({ t: '● ' + (t || 'oui'), ink: '#11663B' }), N = { t: '—', ink: '#8A949C' }, P = (t) => ({ t: '◐ ' + t, ink: '#8A4006' });
+    const ok = st.role !== 'agent' || st.ag;
+    return {
+      nav: nav,
+      users: users,
+      perms: [
+        { k: 'Carnet d’adresses complet et export des clients', c: [Y('journalisé'), N, N] },
+        { k: 'Recherche de client et fiche utile au contrat', c: [Y(), P('recherche'), P('recherche')] },
+        { k: 'Liste noire', c: [Y('validation'), P('proposition'), P('proposition')] },
+        { k: 'Approbations (remises, retenues, dérogations)', c: [Y(), N, N] },
+        { k: 'Contrats, factures, encaissements', c: [Y('toutes agences'), Y('toutes agences'), P('son agence')] },
+        { k: 'Annulation de facture (par avoir)', c: [Y(), Y(), N] },
+        { k: 'Remise au-delà du seuil', c: [Y(), Y(), P('sur approbation')] },
+        { k: 'Leasing, charges, rentabilité', c: [Y(), Y(), N] },
+        { k: 'Maintenance et sinistres', c: [Y(), Y(), P('son agence (D3)')] },
+        { k: 'Paramétrage, tarifs, exports comptables', c: [Y(), Y(), N] },
+        { k: 'Utilisateurs, droits, journal d’audit', c: [Y(), N, N] }
+      ],
+      modal: st.modal,
+      openNew: () => this.setState({ modal: true }), closeNew: () => this.setState({ modal: false }),
+      roles: [['agent', 'Utilisateur d’agence'], ['as', 'Admin siège'], ['sa', 'Super admin']].map((r) => ({ label: r[1], border: st.role === r[0] ? '1px solid #12304F' : '1px solid #C9D2D7', bg: st.role === r[0] ? '#12304F' : '#FFFFFF', ink: st.role === r[0] ? '#FFFFFF' : '#1A2733', pick: () => this.setState({ role: r[0] }) })),
+      isAgent: st.role === 'agent',
+      ags: ['Djerba', 'Sfax', 'Sousse', 'Tunis'].map((a) => ({ label: a, border: st.ag === a ? '1px solid #12304F' : '1px solid #C9D2D7', bg: st.ag === a ? '#12304F' : '#FFFFFF', ink: st.ag === a ? '#FFFFFF' : '#1A2733', pick: () => this.setState({ ag: a }) })),
+      roleHelp: st.role === 'agent' ? 'Agit uniquement sur son agence ; double authentification facultative.' : 'Double authentification obligatoire à la première connexion (J-03).',
+      cannot: !ok, okBg: ok ? '#0B7A84' : '#E4E8EB', okInk: ok ? '#FFFFFF' : '#6B7680',
+      create: () => this.setState({ modal: false, added: true })
+    };
+  }
+
+}
+</script>
+</body>
+</html>

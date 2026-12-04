@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Aviator — Statistiques · activité et agences</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Manrope:wght@600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#075F67}a:hover{color:#12304F}
+</style>
+</helmet>
+<div style="display: flex; flex-wrap: wrap; align-items: stretch; background: #F3F5F6; font-family: Inter, system-ui, sans-serif; color: #1A2733; min-height: 1600px">
+
+  <nav aria-label="Menu principal" style="flex: 1 1 248px; background: #0C2238; display: flex; flex-direction: column">
+    <div style="background: #0C2238; padding: 8px 16px; border-bottom: 1px solid #1C3754"><img src="/_blob/52e40b95a7f61b34e7a7c6b8720a177b" alt="Aviator Rent Car" style="width: 216px; height: 84px; object-fit: cover; display: block"></div>
+    <div style="padding: 12px; display: flex; flex-direction: column; gap: 14px">
+      <sc-for list="{{ nav }}" as="g" hint-placeholder-count="5">
+        <div style="display: flex; flex-direction: column; gap: 2px">
+          <span style="font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #8FA6BD; padding: 0 10px 4px">{{ g.title }}</span>
+          <sc-for list="{{ g.items }}" as="it" hint-placeholder-count="3">
+            <a href="{{ it.href }}" style="display: flex; align-items: center; gap: 10px; font-size: 14px; height: 36px; padding: 0 10px; border-radius: 6px; background: {{ it.bg }}; color: {{ it.ink }}; font-weight: {{ it.fw }}; text-decoration: none"><span style="flex-grow: 1">{{ it.label }}</span><sc-if value="{{ it.hasCount }}" hint-placeholder-val="{{ false }}"><span style="font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 999px; background: #6D3FC0; color: #FFFFFF">{{ it.count }}</span></sc-if></a>
+          </sc-for>
+        </div>
+      </sc-for>
+    </div>
+  </nav>
+
+  <div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+    <header style="min-height: 60px; background: #FFFFFF; border-bottom: 1px solid #DDE3E6; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 10px 24px; box-sizing: border-box">
+      <div style="font-size: 13px; color: #56636E">Pilotage › Statistiques › <strong style="color: #1A2733">Activité et agences</strong></div>
+      <div style="margin-left: auto; flex: 0 1 300px; height: 36px; display: flex; align-items: center; padding: 0 12px; border-radius: 6px; border: 1px solid #C9D2D7; font-size: 13px; color: #56636E">Client, véhicule, n° de document</div>
+      <button type="button" style="font-family: inherit; height: 36px; padding: 0 12px; border-radius: 6px; border: 1px solid #C9D2D7; background: #FFFFFF; font-size: 13px; font-weight: 600; color: #1A2733">Toutes agences ▾</button>
+      <span style="width: 34px; height: 34px; border-radius: 50%; background: #12304F; color: #FFFFFF; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center">SA</span>
+    </header>
+
+    <main style="padding: 28px 32px 48px; display: flex; flex-direction: column; gap: 20px; max-width: 1600px; box-sizing: border-box; width: 100%">
+      <div style="display: flex; flex-direction: column; gap: 4px">
+        <h1 style="margin: 0; font-family: Manrope, Inter, sans-serif; font-size: 28px; line-height: 36px; font-weight: 700; color: #12304F">Statistiques</h1>
+        <span style="font-size: 14px; color: #56636E">Novembre 2026 · comparé à novembre 2025 · un utilisateur d'agence ne voit que les chiffres de son agence</span>
+      </div>
+
+      <nav aria-label="Sections des statistiques" style="display: flex; gap: 4px; border-bottom: 1px solid #DDE3E6">
+        <a href="BO-Stats-Renta.dc.html" style="font-size: 14px; font-weight: 500; padding: 12px 14px; color: #3E4B57; text-decoration: none">Rentabilité</a>
+        <a href="BO-Stats-Activite.dc.html" aria-current="page" style="font-size: 14px; font-weight: 600; padding: 12px 14px; border-bottom: 2px solid #0B7A84; color: #075F67; text-decoration: none">Activité et agences</a>
+        <a href="BO-Stats-Charges.dc.html" style="font-size: 14px; font-weight: 500; padding: 12px 14px; color: #3E4B57; text-decoration: none">Charges et leasing</a>
+        <a href="BO-CRM.dc.html" style="font-size: 14px; font-weight: 500; padding: 12px 14px; color: #3E4B57; text-decoration: none">Clients et risques</a>
+      </nav>
+
+      <section aria-label="Indicateurs d'activité" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px">
+        <sc-for list="{{ kpis }}" as="k" hint-placeholder-count="5">
+          <div style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 8px; padding: 16px; display: flex; flex-direction: column; gap: 6px">
+            <div style="display: flex; justify-content: space-between"><span style="font-size: 13px; color: #56636E">{{ k.label }}</span><span style="font-size: 12px; color: #075F67" title="{{ k.formula }}">ⓘ</span></div>
+            <strong style="font-size: 22px; font-variant-numeric: tabular-nums">{{ k.value }}</strong>
+            <span style="font-size: 12px; font-weight: 600; color: {{ k.ink }}">{{ k.delta }}</span>
+          </div>
+        </sc-for>
+      </section>
+
+      <section aria-labelledby="util" style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 8px; padding: 20px; display: flex; flex-direction: column; gap: 14px">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px">
+          <h2 id="util" style="margin: 0; font-size: 16px; font-weight: 600">Comparaison des 4 agences (I-14)</h2>
+          <div role="radiogroup" aria-label="Indicateur" style="display: inline-flex; flex-wrap: wrap; gap: 6px">
+            <sc-for list="{{ metrics }}" as="m" hint-placeholder-count="4"><button type="button" role="radio" aria-checked="{{ m.sel }}" onClick="{{ m.pick }}" style="font-family: inherit; font-size: 12px; font-weight: 600; height: 30px; padding: 0 10px; border-radius: 999px; border: {{ m.border }}; background: {{ m.bg }}; color: {{ m.ink }}">{{ m.label }}</button></sc-for>
+          </div>
+        </div>
+        <sc-for list="{{ bars }}" as="b" hint-placeholder-count="4">
+          <div style="display: grid; grid-template-columns: 80px 1fr 150px; gap: 12px; align-items: center">
+            <span style="font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 8px"><span style="width: 8px; height: 8px; border-radius: 50%; background: {{ b.color }}"></span>{{ b.name }}</span>
+            <div style="position: relative; height: 24px; background: #F3F5F6; border-radius: 4px">
+              <div style="height: 24px; width: {{ b.pct }}; background: {{ b.color }}; border-radius: 0 4px 4px 0"></div>
+              <span style="position: absolute; top: -3px; left: {{ b.prevPct }}; width: 2px; height: 30px; background: #1A2733" title="N-1 : {{ b.prev }}"></span>
+            </div>
+            <span style="font-size: 13px; text-align: right; font-variant-numeric: tabular-nums"><strong>{{ b.value }}</strong> <span style="color: #56636E">· N-1 {{ b.prev }}</span></span>
+          </div>
+        </sc-for>
+        <span style="font-size: 12px; color: #56636E">Trait noir : même mois de l'année précédente · couleur fixe par agence · {{ metricHelp }}</span>
+      </section>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 16px; align-items: start">
+        <section aria-labelledby="price" style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 8px; overflow: hidden">
+          <div style="padding: 16px 20px"><h2 id="price" style="margin: 0; font-size: 16px; font-weight: 600">Prix moyen et durée par catégorie (I-13)</h2></div>
+          <div style="display: grid; grid-template-columns: 1.3fr 1fr 1fr 1fr 1fr; font-size: 12px; font-weight: 600; color: #3E4B57; background: #F3F5F6">
+            <span style="padding: 10px 20px">Catégorie</span><span style="padding: 10px 12px; text-align: right">Prix/jour</span><span style="padding: 10px 12px; text-align: right">Durée moy.</span><span style="padding: 10px 12px; text-align: right">Utilisation</span><span style="padding: 10px 20px; text-align: right">Revenu/j dispo</span>
+          </div>
+          <sc-for list="{{ cats }}" as="c" hint-placeholder-count="4">
+            <div style="display: grid; grid-template-columns: 1.3fr 1fr 1fr 1fr 1fr; font-size: 13px; border-top: 1px solid #DDE3E6; align-items: center; min-height: 52px; font-variant-numeric: tabular-nums">
+              <span style="padding: 6px 20px; display: flex; align-items: center; gap: 10px"><dc-import name="CarIllu" kind="{{ c.kind }}" color="#8C959D" w="48px" h="32px" radius="4px" hint-size="48px,32px"></dc-import><strong style="font-weight: 600">{{ c.name }}</strong></span>
+              <span style="padding: 6px 12px; text-align: right">{{ c.price }}</span><span style="padding: 6px 12px; text-align: right">{{ c.dur }}</span><span style="padding: 6px 12px; text-align: right">{{ c.util }}</span><strong style="padding: 6px 20px; text-align: right">{{ c.rev }}</strong>
+            </div>
+          </sc-for>
+          <div style="padding: 10px 20px; border-top: 1px solid #DDE3E6; font-size: 12px; color: #56636E">Revenu par jour disponible = CA HT ÷ jours où le véhicule était louable (I-12)</div>
+        </section>
+
+        <section aria-labelledby="resa" style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 8px; padding: 20px; display: flex; flex-direction: column; gap: 14px">
+          <h2 id="resa" style="margin: 0; font-size: 16px; font-weight: 600">Réservations (I-17)</h2>
+          <div style="display: flex; gap: 2px; height: 20px; border-radius: 4px; overflow: hidden">
+            <span style="width: 74%; background: #0B7A84"></span><span style="width: 9%; background: #A35A3C"></span><span style="width: 7%; background: #C9D2D7"></span><span style="width: 10%; background: #E6F4F5"></span>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px">
+            <span style="display: inline-flex; gap: 6px; align-items: center"><span style="width: 10px; height: 10px; border-radius: 2px; background: #0B7A84"></span>Converties 74 %</span>
+            <span style="display: inline-flex; gap: 6px; align-items: center"><span style="width: 10px; height: 10px; border-radius: 2px; background: #A35A3C"></span>Annulées 9 %</span>
+            <span style="display: inline-flex; gap: 6px; align-items: center"><span style="width: 10px; height: 10px; border-radius: 2px; background: #C9D2D7"></span>Expirées 7 %</span>
+            <span style="display: inline-flex; gap: 6px; align-items: center"><span style="width: 10px; height: 10px; border-radius: 2px; background: #E6F4F5; border: 1px solid #B5DDE0"></span>À venir 10 %</span>
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+            <div style="background: #F3F5F6; border-radius: 6px; padding: 12px; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 12px; color: #56636E">Délai moyen de réservation</span><strong style="font-size: 18px">6,2 jours</strong></div>
+            <div style="background: #F3F5F6; border-radius: 6px; padding: 12px; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 12px; color: #56636E">Réservations du mois</span><strong style="font-size: 18px">152</strong></div>
+          </div>
+          <h2 style="margin: 6px 0 0; font-size: 16px; font-weight: 600">Immobilisations (I-15)</h2>
+          <sc-for list="{{ immo }}" as="i" hint-placeholder-count="3">
+            <div style="display: grid; grid-template-columns: 110px 1fr 60px; gap: 10px; align-items: center; font-size: 13px"><span>{{ i.k }}</span><span style="height: 10px; background: #F3F5F6; border-radius: 4px; overflow: hidden"><span style="display: block; height: 10px; width: {{ i.pct }}; background: #B45309; border-radius: 0 4px 4px 0"></span></span><strong style="text-align: right; font-variant-numeric: tabular-nums">{{ i.v }}</strong></div>
+          </sc-for>
+        </section>
+      </div>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1600}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { m: 'util' }; }
+  renderVals() {
+    const nav = [{"title": "Pilotage", "items": [{"label": "Tableau de bord", "href": "BO-Dashboard-SA.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Approbations", "href": "BO-Dashboard-SA.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": true, "count": "3"}, {"label": "Statistiques", "href": "BO-Stats-Renta.dc.html", "bg": "#0B7A84", "ink": "#FFFFFF", "fw": "600", "hasCount": false, "count": ""}]}, {"title": "Opérations", "items": [{"label": "Planning", "href": "BO-Planning.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Réservations", "href": "BO-Resa-Liste.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Contrats et états des lieux", "href": "BO-Contrat-Liste.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Cautions", "href": "BO-Cautions.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}]}, {"title": "Finances", "items": [{"label": "Factures et avoirs", "href": "BO-Factures.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Encaissements et caisse", "href": "BO-Caisse.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Impayés et relances", "href": "BO-Factures.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Exports comptables", "href": "BO-Exports.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}]}, {"title": "Parc", "items": [{"label": "Véhicules", "href": "BO-Parc-Liste.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Leasing et financements", "href": "BO-Leasing.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Maintenance et sinistres", "href": "BO-Maintenance.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Dépenses et fournisseurs", "href": "BO-Depenses.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}]}, {"title": "Clients", "items": [{"label": "Recherche de clients", "href": "BO-CRM-Recherche.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Carnet d’adresses", "href": "BO-Carnet.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Recommandations", "href": "BO-Recos.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Suivi clients", "href": "BO-CRM.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}]}, {"title": "Administration", "items": [{"label": "Paramétrage", "href": "BO-Parametres.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Utilisateurs et droits", "href": "BO-Users.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Journal d’audit", "href": "BO-Audit.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Import et sauvegarde", "href": "BO-Outils.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}]}];
+    const st = this.state;
+    const AG = [['Djerba', '#00949E'], ['Sfax', '#C0683A'], ['Sousse', '#2F5FD0'], ['Tunis', '#B4457A']];
+    const M = {
+      util: { label: 'Taux d’utilisation', vals: [76, 70, 69, 64], prev: [71, 67, 66, 61], max: 100, f: (v) => v + ' %', help: 'jours loués ÷ jours disponibles (I-11)' },
+      ca: { label: 'CA HT', vals: [18420.5, 11080, 10950, 7800], prev: [16900, 10300, 10120, 7280], max: 20000, f: (v) => v.toLocaleString('fr-FR', { minimumFractionDigits: 3 }) + ' DT', help: 'net des avoirs (I-06)' },
+      rev: { label: 'Revenu par jour disponible', vals: [94.2, 87.5, 84.9, 77.1], prev: [88.6, 84.0, 80.3, 74.2], max: 100, f: (v) => v.toFixed(3).replace('.', ',') + ' DT', help: 'CA HT ÷ jours louables (I-12)' },
+      ct: { label: 'Contrats', vals: [41, 27, 26, 19], prev: [37, 26, 24, 18], max: 50, f: (v) => String(v), help: 'contrats démarrés dans le mois' }
+    };
+    const m = M[st.m];
+    return {
+      nav: nav,
+      kpis: [
+        { label: 'Taux d’utilisation', value: '71 %', delta: '▲ +4 pts vs N-1', ink: '#11663B', formula: 'Jours loués ÷ jours disponibles (I-11)' },
+        { label: 'Revenu par jour disponible', value: '86,640 DT', delta: '▲ +5,9 %', ink: '#11663B', formula: 'CA HT ÷ jours louables (I-12)' },
+        { label: 'Prix moyen par jour', value: '118,000 DT', delta: '▲ +2,1 %', ink: '#11663B', formula: 'CA location ÷ jours loués (I-13)' },
+        { label: 'Durée moyenne', value: '5,4 jours', delta: '● stable', ink: '#56636E', formula: 'I-13' },
+        { label: 'Jours d’immobilisation', value: '17', delta: '▼ −6 vs N-1', ink: '#11663B', formula: 'I-15' }
+      ],
+      metrics: Object.keys(M).map((k) => ({ label: M[k].label, sel: st.m === k ? 'true' : 'false', bg: st.m === k ? '#12304F' : '#FFFFFF', ink: st.m === k ? '#FFFFFF' : '#1A2733', border: st.m === k ? '1px solid #12304F' : '1px solid #C9D2D7', pick: () => this.setState({ m: k }) })),
+      bars: AG.map((a, i) => ({ name: a[0], color: a[1], value: m.f(m.vals[i]), prev: m.f(m.prev[i]), pct: (m.vals[i] / m.max * 100).toFixed(1) + '%', prevPct: (m.prev[i] / m.max * 100).toFixed(1) + '%' })),
+      metricHelp: m.help,
+      cats: [
+        { name: 'Citadine', kind: 'citadine', price: '98,000', dur: '4,9 j', util: '75 %', rev: '73,500' },
+        { name: 'Berline', kind: 'berline', price: '118,000', dur: '5,1 j', util: '63 %', rev: '74,340' },
+        { name: 'SUV', kind: 'suv', price: '158,000', dur: '6,2 j', util: '72 %', rev: '113,760' },
+        { name: 'Utilitaire', kind: 'utilitaire', price: '92,000', dur: '2,8 j', util: '58 %', rev: '53,360' }
+      ],
+      immo: [{ k: 'Réparation', v: '9 j', pct: '100%' }, { k: 'Sinistre', v: '5 j', pct: '56%' }, { k: 'Entretien', v: '3 j', pct: '33%' }]
+    };
+  }
+
+}
+</script>
+</body>
+</html>

@@ -2,6 +2,8 @@
 
 namespace App\Filament\Resources\Agencies;
 
+use App\Filament\Clusters\SettingsCluster;
+use App\Filament\Concerns\FrenchTitles;
 use App\Filament\Resources\Agencies\Pages\CreateAgency;
 use App\Filament\Resources\Agencies\Pages\EditAgency;
 use App\Filament\Resources\Agencies\Pages\ListAgencies;
@@ -17,7 +19,6 @@ use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
-use UnitEnum;
 
 /**
  * Agences et leurs lieux (A-02) : super admin et admin en écriture ; l'utilisateur
@@ -25,21 +26,38 @@ use UnitEnum;
  */
 class AgencyResource extends Resource
 {
+    use FrenchTitles;
+
+    protected static ?string $cluster = SettingsCluster::class;
+
+    protected static ?string $navigationLabel = 'Agences et horaires';
+
+    protected static ?int $navigationSort = 2;
+
+    protected static ?string $slug = 'agences';
+
+    /**
+     * Référence du module A dans la navigation des sections (BO-Parametres).
+     */
+    public static function getNavigationBadge(): ?string
+    {
+        return 'A-02';
+    }
+
+    public static function getNavigationBadgeColor(): ?string
+    {
+        return 'gray';
+    }
+
     protected static ?string $model = Agency::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedMapPin;
-
-    protected static string|UnitEnum|null $navigationGroup = 'Paramétrage';
-
-    protected static ?int $navigationSort = 2;
 
     protected static ?string $modelLabel = 'agence';
 
     protected static ?string $pluralModelLabel = 'agences';
 
     protected static ?string $recordTitleAttribute = 'name';
-
-    protected static ?string $slug = 'parametrage/agences';
 
     protected static bool $isGloballySearchable = false;
 

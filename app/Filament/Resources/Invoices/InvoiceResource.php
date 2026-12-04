@@ -2,6 +2,8 @@
 
 namespace App\Filament\Resources\Invoices;
 
+use App\Filament\Concerns\FrenchTitles;
+use App\Filament\Resources\Invoices\Pages\CreditInvoice;
 use App\Filament\Resources\Invoices\Pages\ListInvoices;
 use App\Filament\Resources\Invoices\Pages\ViewInvoice;
 use App\Filament\Resources\Invoices\Schemas\InvoiceInfolist;
@@ -22,6 +24,8 @@ use UnitEnum;
  */
 class InvoiceResource extends Resource
 {
+    use FrenchTitles;
+
     protected static ?string $model = Invoice::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedDocumentCurrencyDollar;
@@ -62,6 +66,7 @@ class InvoiceResource extends Resource
         return [
             'index' => ListInvoices::route('/'),
             'view' => ViewInvoice::route('/{record}'),
+            'credit' => CreditInvoice::route('/{record}/avoir'),
         ];
     }
 }

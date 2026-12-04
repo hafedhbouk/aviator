@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Aviator — Design system · Fondations</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Manrope:wght@600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#075F67}a:hover{color:#12304F}
+</style>
+</helmet>
+<div style="width: 1440px; min-height: 2600px; box-sizing: border-box; padding: 64px 72px; background: #F3F5F6; font-family: Inter, system-ui, sans-serif; color: #1A2733; display: flex; flex-direction: column; gap: 40px">
+
+  <div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 32px">
+    <div style="display: flex; flex-direction: column; gap: 10px">
+      <div style="font-size: 13px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #075F67">Design system · 01</div>
+      <h1 style="margin: 0; font-family: Manrope, Inter, sans-serif; font-size: 44px; line-height: 1.1; font-weight: 700; color: #12304F">Fondations et tokens</h1>
+      <p style="margin: 0; font-size: 17px; line-height: 1.5; color: #56636E; max-width: 860px">Chaque valeur porte un nom de token (<code style="font-size: 15px">--av-…</code>) repris tel quel dans la configuration Tailwind et le thème Filament. Aucun écran n'utilise une couleur, une taille ou un espacement qui ne figure pas ici.</p>
+    </div>
+    <div style="background: #0C2238; border-radius: 8px; padding: 4px 10px"><img src="/_blob/52e40b95a7f61b34e7a7c6b8720a177b" alt="Aviator Rent Car" style="width: 260px; height: 120px; object-fit: cover; display: block"></div>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 14px">
+    <h2 style="margin: 0; font-family: Manrope, Inter, sans-serif; font-size: 24px; font-weight: 700; color: #12304F">Couleurs de marque et d'interface</h2>
+    <div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px">
+      <sc-for list="{{ brand }}" as="c" hint-placeholder-count="12">
+        <div style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 8px; overflow: hidden">
+          <div style="height: 72px; background: {{ c.hex }}; border-bottom: 1px solid #DDE3E6"></div>
+          <div style="padding: 10px 12px; display: flex; flex-direction: column; gap: 3px">
+            <div style="font-size: 14px; font-weight: 600">{{ c.name }}</div>
+            <div style="font-size: 12px; color: #56636E; font-family: ui-monospace, Menlo, monospace">{{ c.token }}</div>
+            <div style="font-size: 12px; color: #56636E; font-variant-numeric: tabular-nums">{{ c.hex }} · {{ c.tw }}</div>
+            <div style="font-size: 12px; color: #3E4B57; line-height: 1.4">{{ c.use }}</div>
+          </div>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 14px">
+    <h2 style="margin: 0; font-family: Manrope, Inter, sans-serif; font-size: 24px; font-weight: 700; color: #12304F">Couleurs sémantiques (réservées aux statuts)</h2>
+    <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px">
+      <sc-for list="{{ semantic }}" as="s" hint-placeholder-count="5">
+        <div style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 8px; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+          <div style="display: flex; gap: 6px">
+            <span style="flex: 1 1 0; height: 40px; border-radius: 6px; background: {{ s.base }}"></span>
+            <span style="flex: 1 1 0; height: 40px; border-radius: 6px; background: {{ s.soft }}; border: 1px solid #DDE3E6"></span>
+            <span style="flex: 1 1 0; height: 40px; border-radius: 6px; background: {{ s.ink }}"></span>
+          </div>
+          <div style="font-size: 14px; font-weight: 600">{{ s.name }}</div>
+          <div style="font-size: 12px; color: #56636E; font-family: ui-monospace, Menlo, monospace; line-height: 1.5">{{ s.token }}-500 {{ s.base }}<br>{{ s.token }}-50 {{ s.soft }}<br>{{ s.token }}-700 {{ s.ink }}</div>
+          <span style="align-self: flex-start; font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: {{ s.soft }}; color: {{ s.ink }}">{{ s.glyph }} {{ s.example }}</span>
+          <div style="font-size: 12px; color: #3E4B57; line-height: 1.4">{{ s.use }}</div>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+
+  <div style="display: grid; grid-template-columns: 1.3fr 1fr; gap: 16px">
+    <div style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 8px; padding: 24px; display: flex; flex-direction: column; gap: 12px">
+      <h2 style="margin: 0; font-family: Manrope, Inter, sans-serif; font-size: 20px; font-weight: 700; color: #12304F">Typographie</h2>
+      <div style="font-size: 13px; color: #56636E">Manrope 700 pour les titres · Inter 400–600 pour l'interface · chiffres tabulaires (<code>font-variant-numeric: tabular-nums</code>) pour tout nombre.</div>
+      <sc-for list="{{ typo }}" as="ty" hint-placeholder-count="8">
+        <div style="display: flex; align-items: baseline; gap: 16px; border-top: 1px solid #DDE3E6; padding-top: 10px">
+          <span style="width: 170px; flex-shrink: 0; font-size: 12px; color: #56636E; font-family: ui-monospace, Menlo, monospace">{{ ty.token }}<br>{{ ty.spec }}</span>
+          <span style="font-family: {{ ty.font }}; font-size: {{ ty.size }}; line-height: {{ ty.lh }}; font-weight: {{ ty.weight }}; font-variant-numeric: tabular-nums; color: #1A2733">{{ ty.sample }}</span>
+        </div>
+      </sc-for>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 16px">
+      <div style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 8px; padding: 24px; display: flex; flex-direction: column; gap: 10px">
+        <h2 style="margin: 0; font-family: Manrope, Inter, sans-serif; font-size: 20px; font-weight: 700; color: #12304F">Espacements (base 4 px)</h2>
+        <sc-for list="{{ spaces }}" as="sp" hint-placeholder-count="10">
+          <div style="display: flex; align-items: center; gap: 12px">
+            <span style="width: 90px; font-size: 12px; font-family: ui-monospace, Menlo, monospace; color: #56636E">{{ sp.token }}</span>
+            <span style="height: 12px; width: {{ sp.px }}; background: #0B7A84; border-radius: 2px"></span>
+            <span style="font-size: 12px; color: #3E4B57">{{ sp.px }} · {{ sp.use }}</span>
+          </div>
+        </sc-for>
+      </div>
+      <div style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 8px; padding: 24px; display: flex; flex-direction: column; gap: 12px">
+        <h2 style="margin: 0; font-family: Manrope, Inter, sans-serif; font-size: 20px; font-weight: 700; color: #12304F">Rayons et ombres</h2>
+        <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px">
+          <sc-for list="{{ radii }}" as="r" hint-placeholder-count="4">
+            <div style="display: flex; flex-direction: column; gap: 6px; align-items: center">
+              <span style="width: 64px; height: 48px; border: 2px solid #12304F; border-radius: {{ r.px }}"></span>
+              <span style="font-size: 12px; font-family: ui-monospace, Menlo, monospace; color: #56636E">{{ r.token }}</span>
+              <span style="font-size: 11px; color: #3E4B57; text-align: center">{{ r.px }} · {{ r.use }}</span>
+            </div>
+          </sc-for>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; padding-top: 8px">
+          <sc-for list="{{ shadows }}" as="sh" hint-placeholder-count="3">
+            <div style="background: #FFFFFF; border-radius: 8px; padding: 14px; box-shadow: {{ sh.css }}; display: flex; flex-direction: column; gap: 4px">
+              <span style="font-size: 12px; font-family: ui-monospace, Menlo, monospace; color: #56636E">{{ sh.token }}</span>
+              <span style="font-size: 12px; color: #3E4B57">{{ sh.use }}</span>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px">
+    <div style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 8px; padding: 24px; display: flex; flex-direction: column; gap: 12px">
+      <h2 style="margin: 0; font-family: Manrope, Inter, sans-serif; font-size: 20px; font-weight: 700; color: #12304F">Points de rupture et grille</h2>
+      <sc-for list="{{ breakpoints }}" as="b" hint-placeholder-count="4">
+        <div style="display: grid; grid-template-columns: 90px 110px 1fr; gap: 12px; font-size: 13px; border-top: 1px solid #DDE3E6; padding-top: 10px; line-height: 1.5">
+          <span style="font-weight: 600">{{ b.name }}</span>
+          <span style="font-family: ui-monospace, Menlo, monospace; color: #56636E">{{ b.range }}</span>
+          <span style="color: #3E4B57">{{ b.rule }}</span>
+        </div>
+      </sc-for>
+    </div>
+    <div style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 8px; padding: 24px; display: flex; flex-direction: column; gap: 12px">
+      <h2 style="margin: 0; font-family: Manrope, Inter, sans-serif; font-size: 20px; font-weight: 700; color: #12304F">Graphiques : une couleur par agence</h2>
+      <div style="font-size: 13px; color: #56636E; line-height: 1.5">Palette validée (daltonisme, contraste ≥ 3:1, écart ΔE ≥ 14). La couleur suit l'agence, jamais son rang : Sfax reste cuivre-orangé même filtrée seule. Toujours accompagnée d'une légende ou d'un libellé direct.</div>
+      <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px">
+        <sc-for list="{{ agencies }}" as="a" hint-placeholder-count="4">
+          <div style="display: flex; flex-direction: column; gap: 6px">
+            <span style="height: 44px; border-radius: 6px; background: {{ a.hex }}"></span>
+            <span style="font-size: 14px; font-weight: 600">{{ a.name }}</span>
+            <span style="font-size: 12px; color: #56636E; font-family: ui-monospace, Menlo, monospace">{{ a.token }}<br>{{ a.hex }}</span>
+          </div>
+        </sc-for>
+      </div>
+      <div style="font-size: 12px; color: #3E4B57; line-height: 1.5; border-top: 1px solid #DDE3E6; padding-top: 10px">Une seule série (ex. CA du mois) : lagon <code>--av-lagon</code>. Comparaison N-1 : même couleur, trait pointillé. Les couleurs sémantiques ne servent jamais de série.</div>
+    </div>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px">
+    <div style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 8px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
+      <h2 style="margin: 0; font-family: Manrope, Inter, sans-serif; font-size: 20px; font-weight: 700; color: #12304F">Icônes</h2>
+      <div style="font-size: 13px; color: #56636E; line-height: 1.5">Trait de 1,75 px, grille 24 px, bouts arrondis : bibliothèque Heroicons (outline), déjà intégrée à Filament. Taille 20 px dans l'interface, 16 px dans les badges et tableaux. Une icône seule porte toujours un <code>aria-label</code>.</div>
+      <div style="display: flex; flex-wrap: wrap; gap: 10px">
+        <sc-for list="{{ icons }}" as="i" hint-placeholder-count="8">
+          <div style="width: 92px; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 4px; border: 1px solid #DDE3E6; border-radius: 6px">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#12304F" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ i.d }}"></path></svg>
+            <span style="font-size: 11px; color: #3E4B57; text-align: center">{{ i.label }}</span>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+    <div style="background: #12304F; border-radius: 8px; padding: 24px; display: flex; flex-direction: column; gap: 12px; color: #FFFFFF">
+      <h2 style="margin: 0; font-family: Manrope, Inter, sans-serif; font-size: 20px; font-weight: 700">Transposition Tailwind / Filament</h2>
+      <pre style="margin: 0; font-family: ui-monospace, Menlo, monospace; font-size: 12px; line-height: 1.6; color: #D5E4EE; white-space: pre-wrap">{{ code }}</pre>
+    </div>
+  </div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2600}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      brand: [
+        { name: 'Marine', token: '--av-marine', hex: '#12304F', tw: 'marine', use: 'Identité, titres, en-têtes de tableau sombres' },
+        { name: 'Marine profond', token: '--av-marine-900', hex: '#0C2238', tw: 'marine-900', use: 'Menu latéral, rail tablette, barre mobile, écran de connexion' },
+        { name: 'Lagon', token: '--av-lagon', hex: '#0B7A84', tw: 'lagon', use: 'Bouton principal, lien actif, focus (5:1 sur blanc)' },
+        { name: 'Lagon foncé', token: '--av-lagon-700', hex: '#075F67', tw: 'lagon-700', use: 'Survol du bouton, texte de lien (7:1)' },
+        { name: 'Lagon clair', token: '--av-lagon-50', hex: '#E6F4F5', tw: 'lagon-50', use: 'Menu actif, ligne sélectionnée, info' },
+        { name: 'Cuivre (marque)', token: '--av-cuivre', hex: '#C68A70', tw: 'cuivre', use: 'Logo et moments de marque uniquement ; jamais de texte sur blanc' },
+        { name: 'Encre', token: '--av-ink', hex: '#1A2733', tw: 'ink', use: 'Texte principal' },
+        { name: 'Ardoise', token: '--av-ink-700', hex: '#3E4B57', tw: 'ink-700', use: 'Texte de menu, texte secondaire fort' },
+        { name: 'Galet', token: '--av-muted', hex: '#56636E', tw: 'muted', use: 'Libellés, aides (6:1 sur blanc)' },
+        { name: 'Trait', token: '--av-line', hex: '#DDE3E6', tw: 'line', use: 'Bordures, séparateurs' },
+        { name: 'Écume', token: '--av-bg', hex: '#F3F5F6', tw: 'bg', use: 'Fond d’application, en-têtes de tableau' },
+        { name: 'Blanc', token: '--av-surface', hex: '#FFFFFF', tw: 'surface', use: 'Cartes, champs, en-tête, barre d\u2019onglets mobile' }
+      ],
+      semantic: [
+        { name: 'Succès', token: '--av-success', base: '#157F4A', soft: '#E8F6EE', ink: '#11663B', glyph: '●', example: 'Disponible', use: 'Disponible, confirmée, payée, restituée, recommandé' },
+        { name: 'Alerte', token: '--av-warning', base: '#B45309', soft: '#FEF3E2', ink: '#8A4006', glyph: '▲', example: 'Vigilance', use: 'Échéance proche, retard, vigilance, à restituer' },
+        { name: 'Critique', token: '--av-danger', base: '#C2261F', soft: '#FDECEC', ink: '#9B1C17', glyph: '■', example: 'Indisponible', use: 'Erreur, blocage, annulation, impayé ancien' },
+        { name: 'Approbation', token: '--av-approval', base: '#6D3FC0', soft: '#F1ECFB', ink: '#5A2FA6', glyph: '◷', example: 'En attente d’approbation', use: 'Uniquement les demandes soumises au super admin' },
+        { name: 'Neutre', token: '--av-neutral', base: '#8A929E', soft: '#F0F2F5', ink: '#3A4350', glyph: '○', example: 'Brouillon', use: 'Brouillon, standard, archivé, sorti du parc' }
+      ],
+      typo: [
+        { token: 'display', spec: 'Manrope 32/40 · 700', font: 'Manrope, Inter, sans-serif', size: '32px', lh: '40px', weight: '700', sample: 'Tableau de bord · novembre 2026' },
+        { token: 'title-1', spec: 'Manrope 26/34 · 700', font: 'Manrope, Inter, sans-serif', size: '26px', lh: '34px', weight: '700', sample: 'Peugeot 208 · 214 TU 5873' },
+        { token: 'title-2', spec: 'Manrope 20/28 · 700', font: 'Manrope, Inter, sans-serif', size: '20px', lh: '28px', weight: '700', sample: 'Contrat de leasing' },
+        { token: 'title-3', spec: 'Inter 16/24 · 600', font: 'Inter, sans-serif', size: '16px', lh: '24px', weight: '600', sample: 'Échéancier des loyers' },
+        { token: 'body', spec: 'Inter 14/22 · 400', font: 'Inter, sans-serif', size: '14px', lh: '22px', weight: '400', sample: 'Retour prévu le 09/12/2026 à 18:00, agence de Sfax.' },
+        { token: 'label', spec: 'Inter 13/18 · 500', font: 'Inter, sans-serif', size: '13px', lh: '18px', weight: '500', sample: 'Numéro de châssis' },
+        { token: 'caption', spec: 'Inter 12/16 · 400', font: 'Inter, sans-serif', size: '12px', lh: '16px', weight: '400', sample: 'Modifié par Admin siège le 27/11/2026 à 16:42' },
+        { token: 'amount', spec: 'Inter 15/22 · 600 · tabulaire', font: 'Inter, sans-serif', size: '15px', lh: '22px', weight: '600', sample: '1 250,500 DT' },
+        { token: 'kpi', spec: 'Inter 28/34 · 700 · tabulaire', font: 'Inter, sans-serif', size: '28px', lh: '34px', weight: '700', sample: '48 250,500 DT' }
+      ],
+      spaces: [
+        { token: 'space-1', px: '4px', use: 'icône ↔ texte' }, { token: 'space-2', px: '8px', use: 'badges, petits groupes' },
+        { token: 'space-3', px: '12px', use: 'champs d’une ligne' }, { token: 'space-4', px: '16px', use: 'entre cartes, padding mobile' },
+        { token: 'space-5', px: '20px', use: 'padding de carte' }, { token: 'space-6', px: '24px', use: 'sections de formulaire' },
+        { token: 'space-8', px: '32px', use: 'blocs de page' }, { token: 'space-10', px: '40px', use: 'padding de page desktop' },
+        { token: 'space-12', px: '48px', use: 'séparation majeure' }, { token: 'space-16', px: '64px', use: 'pages publiques' }
+      ],
+      radii: [
+        { token: 'radius-sm', px: '4px', use: 'cases, tags' }, { token: 'radius-md', px: '6px', use: 'boutons, champs' },
+        { token: 'radius-lg', px: '8px', use: 'cartes, tableaux' }, { token: 'radius-xl', px: '12px', use: 'modales, tiroirs' }
+      ],
+      shadows: [
+        { token: 'shadow-sm', css: '0 1px 2px rgba(18,48,79,0.06)', use: 'cartes au repos' },
+        { token: 'shadow-md', css: '0 4px 12px rgba(18,48,79,0.10)', use: 'menus, survol' },
+        { token: 'shadow-lg', css: '0 12px 32px rgba(18,48,79,0.16)', use: 'modales, tiroirs' }
+      ],
+      breakpoints: [
+        { name: 'Smartphone', range: '< 768', rule: 'Menu en barre d’onglets en bas ; tableaux → cartes ; 1 colonne ; marges 16 px ; action principale en bas d’écran.' },
+        { name: 'Tablette', range: '768–1023', rule: 'Menu en rail d’icônes (72 px) ; formulaires sur 1 ou 2 colonnes ; état des lieux plein écran ; cibles tactiles 48 px.' },
+        { name: 'Ordinateur', range: '1024–1439', rule: 'Menu latéral 248 px repliable ; grille 12 colonnes, gouttière 24 px ; marges 32 px.' },
+        { name: 'Large', range: '≥ 1440', rule: 'Référence des maquettes ; contenu limité à 1600 px ; tableaux avec colonnes optionnelles affichées.' }
+      ],
+      agencies: [
+        { name: 'Djerba', token: '--av-chart-djerba', hex: '#00949E' },
+        { name: 'Sfax', token: '--av-chart-sfax', hex: '#C0683A' },
+        { name: 'Sousse', token: '--av-chart-sousse', hex: '#2F5FD0' },
+        { name: 'Tunis', token: '--av-chart-tunis', hex: '#B4457A' }
+      ],
+      icons: [
+        { label: 'Tableau de bord', d: 'M3 12l9-9 9 9M5 10v10h5v-6h4v6h5V10' },
+        { label: 'Planning', d: 'M4 6h16v14H4zM4 10h16M9 3v4M15 3v4' },
+        { label: 'Véhicule', d: 'M5 16h14M6 16l1.5-6h9L18 16M7 19v-3M17 19v-3M8 13h1M15 13h1' },
+        { label: 'Contrat', d: 'M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6' },
+        { label: 'Facture', d: 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6' },
+        { label: 'Caution', d: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z' },
+        { label: 'Client', d: 'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c1-4 4-6 8-6s7 2 8 6' },
+        { label: 'Approbation', d: 'M9 12l2 2 4-4M12 21a9 9 0 100-18 9 9 0 000 18z' },
+        { label: 'Verrouillé', d: 'M6 11h12v10H6zM8 11V7a4 4 0 018 0v4' },
+        { label: 'Alerte', d: 'M12 4l9 16H3zM12 10v4M12 17h.01' },
+        { label: 'Notification', d: 'M6 16V11a6 6 0 0112 0v5l2 2H4zM10 21h4' },
+        { label: 'Maintenance', d: 'M14 6a4 4 0 00-5 5l-6 6 2 2 6-6a4 4 0 005-5l-2 2-2-2z' }
+      ],
+      code: "// tailwind.config.js (extrait)\ncolors: {\n  marine: { DEFAULT: '#12304F', 900: '#0C2238' },\n  lagon:  { DEFAULT: '#0B7A84', 700: '#075F67', 50: '#E6F4F5' },\n  cuivre: '#C68A70',\n  ink:    { DEFAULT: '#1A2733', 700: '#3E4B57' },\n  muted: '#56636E', line: '#DDE3E6', bg: '#F3F5F6',\n  success: { 500: '#157F4A', 50: '#E8F6EE', 700: '#11663B' },\n  warning: { 500: '#B45309', 50: '#FEF3E2', 700: '#8A4006' },\n  danger:  { 500: '#C2261F', 50: '#FDECEC', 700: '#9B1C17' },\n  approval:{ 500: '#6D3FC0', 50: '#F1ECFB', 700: '#5A2FA6' },\n},\nfontFamily: { display: ['Manrope'], sans: ['Inter'] },\n\n// Filament 5 : AdminPanelProvider\n->colors(['primary' => Color::hex('#0B7A84'),\n  'success' => '#157F4A', 'warning' => '#B45309',\n  'danger' => '#C2261F', 'gray' => Color::Slate])\n->font('Inter')->brandLogo(asset('logo-transparent.svg'))\n\n// Composants Blade : <x-av.badge status=\"vehicle.available\" />"
+    };
+  }
+}
+</script>
+</body>
+</html>

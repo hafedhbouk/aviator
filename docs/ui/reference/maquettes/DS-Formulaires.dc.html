@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Aviator — Design system · Formulaires</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Manrope:wght@600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#075F67}a:hover{color:#12304F}
+</style>
+</helmet>
+<div style="width: 1440px; min-height: 2200px; box-sizing: border-box; padding: 64px 72px; background: #F3F5F6; font-family: Inter, system-ui, sans-serif; color: #1A2733; display: flex; flex-direction: column; gap: 32px">
+
+  <div style="display: flex; flex-direction: column; gap: 10px">
+    <div style="font-size: 13px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #075F67">Design system · 03</div>
+    <h1 style="margin: 0; font-family: Manrope, Inter, sans-serif; font-size: 44px; line-height: 1.1; font-weight: 700; color: #12304F">Formulaires</h1>
+    <p style="margin: 0; font-size: 17px; line-height: 1.5; color: #56636E; max-width: 900px">Libellé au-dessus du champ, aide en dessous, erreur qui dit comment corriger. Champs de 40 px (48 px sur tablette), regroupés en sections titrées. Les contrôles métier sont vérifiés par le serveur ; l'interface les annonce au plus tôt.</p>
+  </div>
+
+  <div style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 8px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+    <h2 style="margin: 0; font-family: Manrope, Inter, sans-serif; font-size: 20px; font-weight: 700; color: #12304F">États d'un champ · <code style="font-size: 15px; color: #56636E">&lt;x-av.input&gt;</code></h2>
+    <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px">
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <label for="f1" style="font-size: 13px; font-weight: 500">Immatriculation *</label>
+        <input id="f1" placeholder="ex. 214 TU 5873" style="font-family: inherit; font-size: 14px; height: 40px; padding: 0 12px; border-radius: 6px; border: 1px solid #C9D2D7; background: #FFFFFF; color: #1A2733">
+        <span style="font-size: 12px; color: #56636E">Repos · champ vide</span>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <label for="f2" style="font-size: 13px; font-weight: 500">Immatriculation *</label>
+        <input id="f2" value="214 TU 58" style="font-family: inherit; font-size: 14px; height: 40px; padding: 0 12px; border-radius: 6px; border: 1.5px solid #0B7A84; box-shadow: 0 0 0 3px #E6F4F5; background: #FFFFFF; color: #1A2733">
+        <span style="font-size: 12px; color: #56636E">Focus · saisie en cours</span>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <label for="f3" style="font-size: 13px; font-weight: 500">Immatriculation *</label>
+        <input id="f3" value="214 TU 5873" style="font-family: inherit; font-size: 14px; height: 40px; padding: 0 12px; border-radius: 6px; border: 1px solid #C9D2D7; background: #FFFFFF; color: #1A2733">
+        <span style="font-size: 12px; color: #56636E">Rempli</span>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <label for="f4" style="font-size: 13px; font-weight: 500">Immatriculation *</label>
+        <input id="f4" value="214 TU 5873" aria-invalid="true" style="font-family: inherit; font-size: 14px; height: 40px; padding: 0 12px; border-radius: 6px; border: 1.5px solid #C2261F; background: #FFFFFF; color: #1A2733">
+        <span style="font-size: 12px; color: #9B1C17; line-height: 1.4">✕ Déjà utilisée par la Renault Clio du parc de Tunis. Vérifiez la saisie.</span>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <label for="f5" style="font-size: 13px; font-weight: 500; display: flex; gap: 6px; align-items: center">Numéro de facture <span style="font-size: 11px; color: #56636E">▣ verrouillé</span></label>
+        <input id="f5" value="FA-000124" readonly style="font-family: inherit; font-size: 14px; height: 40px; padding: 0 12px; border-radius: 6px; border: 1px dashed #C9D2D7; background: #F3F5F6; color: #3E4B57">
+        <span style="font-size: 12px; color: #56636E">Lecture seule · document validé</span>
+      </div>
+    </div>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: start">
+    <div style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 8px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+      <h2 style="margin: 0; font-family: Manrope, Inter, sans-serif; font-size: 18px; font-weight: 700; color: #12304F">Champs numériques</h2>
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <label for="n1" style="font-size: 13px; font-weight: 500">Loyer mensuel HT</label>
+        <div style="display: flex; align-items: center; height: 40px; border-radius: 6px; border: 1px solid #C9D2D7; background: #FFFFFF">
+          <input id="n1" value="1 250,500" style="font-family: inherit; font-size: 14px; border: none; background: transparent; flex-grow: 1; min-width: 0; padding: 0 12px; text-align: right; font-variant-numeric: tabular-nums; color: #1A2733">
+          <span style="padding: 0 12px; font-size: 13px; color: #56636E; border-left: 1px solid #DDE3E6; height: 100%; display: flex; align-items: center">DT</span>
+        </div>
+        <span style="font-size: 12px; color: #56636E">Toujours 3 décimales (millimes), espace pour les milliers, virgule décimale</span>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <label for="n2" style="font-size: 13px; font-weight: 500">Remise</label>
+        <div style="display: flex; align-items: center; height: 40px; border-radius: 6px; border: 1.5px solid #B45309; background: #FFFFFF">
+          <input id="n2" value="120,000" style="font-family: inherit; font-size: 14px; border: none; background: transparent; flex-grow: 1; min-width: 0; padding: 0 12px; text-align: right; font-variant-numeric: tabular-nums; color: #1A2733">
+          <span style="padding: 0 12px; font-size: 13px; color: #56636E; border-left: 1px solid #DDE3E6; height: 100%; display: flex; align-items: center">DT</span>
+        </div>
+        <span style="font-size: 12px; color: #8A4006; line-height: 1.4">▲ Seuil de l'agence : [SEUIL À DÉFINIR, Q10]. Au-delà, le contrat attend l'approbation du super admin.</span>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <label for="n3" style="font-size: 13px; font-weight: 500">Kilométrage au retour</label>
+        <div style="display: flex; align-items: center; height: 40px; border-radius: 6px; border: 1.5px solid #C2261F; background: #FFFFFF">
+          <input id="n3" value="48 210" aria-invalid="true" style="font-family: inherit; font-size: 14px; border: none; background: transparent; flex-grow: 1; min-width: 0; padding: 0 12px; text-align: right; font-variant-numeric: tabular-nums; color: #1A2733">
+          <span style="padding: 0 12px; font-size: 13px; color: #56636E; border-left: 1px solid #DDE3E6; height: 100%; display: flex; align-items: center">km</span>
+        </div>
+        <span style="font-size: 12px; color: #9B1C17; line-height: 1.4">✕ Inférieur au départ (48 350 km). Vérifiez le compteur ou demandez une correction tracée (B-03).</span>
+      </div>
+    </div>
+
+    <div style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 8px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
+      <h2 style="margin: 0; font-family: Manrope, Inter, sans-serif; font-size: 18px; font-weight: 700; color: #12304F">Dates, heures, disponibilité</h2>
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <label for="d1" style="font-size: 13px; font-weight: 500">Départ</label>
+          <input id="d1" value="02/12/2026" style="font-family: inherit; font-size: 14px; height: 40px; padding: 0 12px; border-radius: 6px; border: 1.5px solid #0B7A84; background: #FFFFFF; color: #1A2733">
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <label for="d2" style="font-size: 13px; font-weight: 500">Heure</label>
+          <select id="d2" style="font-family: inherit; font-size: 14px; height: 40px; padding: 0 10px; border-radius: 6px; border: 1px solid #C9D2D7; background: #FFFFFF; color: #1A2733"><option>09:30</option></select>
+        </div>
+      </div>
+      <div style="border: 1px solid #DDE3E6; border-radius: 8px; padding: 12px; box-shadow: 0 4px 12px rgba(18,48,79,0.10)">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px">
+          <span style="font-size: 14px; font-weight: 600">Décembre 2026</span>
+          <span style="font-size: 13px; color: #075F67">‹ ›</span>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; text-align: center; font-size: 12px">
+          <sc-for list="{{ dow }}" as="w" hint-placeholder-count="7"><span style="color: #56636E; padding: 4px 0">{{ w }}</span></sc-for>
+          <sc-for list="{{ days }}" as="d" hint-placeholder-count="35">
+            <span style="padding: 7px 0; border-radius: 4px; background: {{ d.bg }}; color: {{ d.ink }}; text-decoration: {{ d.deco }}; font-weight: {{ d.fw }}; font-variant-numeric: tabular-nums">{{ d.n }}</span>
+          </sc-for>
+        </div>
+        <div style="display: flex; gap: 12px; font-size: 11px; color: #3E4B57; margin-top: 10px; flex-wrap: wrap">
+          <span><span style="display: inline-block; width: 10px; height: 10px; background: #0B7A84; border-radius: 2px"></span> Période choisie</span>
+          <span style="text-decoration: line-through">12</span><span>Déjà occupé (RG-01)</span>
+        </div>
+      </div>
+      <span style="font-size: 12px; color: #56636E; line-height: 1.4">Format jj/mm/aaaa et 24 h. Pas de 30 min. Hors horaires d'ouverture de l'agence : heure grisée avec explication.</span>
+    </div>
+
+    <div style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 8px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
+      <h2 style="margin: 0; font-family: Manrope, Inter, sans-serif; font-size: 18px; font-weight: 700; color: #12304F">Recherche de client</h2>
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <label for="c1" style="font-size: 13px; font-weight: 500">Client</label>
+        <input id="c1" value="AB123456" style="font-family: inherit; font-size: 14px; height: 40px; padding: 0 12px; border-radius: 6px; border: 1.5px solid #0B7A84; background: #FFFFFF; color: #1A2733">
+        <span style="font-size: 12px; color: #56636E">Par n° de pièce, permis, téléphone ou nom exact (K-04)</span>
+      </div>
+      <div style="border: 1px solid #DDE3E6; border-radius: 8px; box-shadow: 0 4px 12px rgba(18,48,79,0.10); overflow: hidden">
+        <div style="padding: 12px; display: flex; flex-direction: column; gap: 4px; background: #E6F4F5">
+          <div style="display: flex; justify-content: space-between; align-items: center"><span style="font-size: 14px; font-weight: 600">Amine Ben Salah</span><span style="font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: #E8F6EE; color: #11663B">★ Recommandé</span></div>
+          <span style="font-size: 12px; color: #3E4B57">Particulier · CIN se terminant par 456 · 6 locations</span>
+        </div>
+        <div style="padding: 12px; display: flex; flex-direction: column; gap: 4px; border-top: 1px solid #DDE3E6">
+          <div style="display: flex; justify-content: space-between; align-items: center"><span style="font-size: 14px; font-weight: 600">Karim Trabelsi</span><span style="font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: #1A2733; color: #FFFFFF">■ Liste noire</span></div>
+          <span style="font-size: 12px; color: #3E4B57">Particulier · permis se terminant par 908</span>
+        </div>
+        <div style="padding: 10px 12px; border-top: 1px solid #DDE3E6; font-size: 13px; font-weight: 600; color: #075F67">+ Créer un nouveau client</div>
+      </div>
+      <span style="font-size: 12px; color: #56636E; line-height: 1.4">Aucune liste complète : sans critère, aucun résultat ne s'affiche. Coordonnées masquées hors super admin.</span>
+    </div>
+  </div>
+
+  <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; align-items: start">
+    <div style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 8px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
+      <h2 style="margin: 0; font-family: Manrope, Inter, sans-serif; font-size: 18px; font-weight: 700; color: #12304F">Choix</h2>
+      <div style="display: flex; flex-direction: column; gap: 10px; font-size: 14px">
+        <label style="display: flex; gap: 10px; align-items: center"><input type="checkbox" checked style="width: 18px; height: 18px; accent-color: #0B7A84"> Siège enfant (option facturable)</label>
+        <label style="display: flex; gap: 10px; align-items: center"><input type="checkbox" style="width: 18px; height: 18px; accent-color: #0B7A84"> GPS</label>
+        <div style="height: 1px; background: #DDE3E6"></div>
+        <span style="font-size: 13px; font-weight: 500">Kilométrage</span>
+        <label style="display: flex; gap: 10px; align-items: center"><input type="radio" name="km" checked style="width: 18px; height: 18px; accent-color: #0B7A84"> Illimité</label>
+        <label style="display: flex; gap: 10px; align-items: center"><input type="radio" name="km" style="width: 18px; height: 18px; accent-color: #0B7A84"> Forfait + prix du km supplémentaire</label>
+        <div style="height: 1px; background: #DDE3E6"></div>
+        <div style="display: flex; justify-content: space-between; align-items: center">
+          <span>Notifications de retard</span>
+          <span role="img" aria-label="Activé" style="width: 40px; height: 24px; border-radius: 999px; background: #0B7A84; position: relative; display: inline-block"><span style="position: absolute; top: 3px; left: 19px; width: 18px; height: 18px; border-radius: 50%; background: #FFFFFF"></span></span>
+        </div>
+      </div>
+    </div>
+
+    <div style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 8px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
+      <h2 style="margin: 0; font-family: Manrope, Inter, sans-serif; font-size: 18px; font-weight: 700; color: #12304F">Pièces jointes et photos</h2>
+      <div style="border: 1.5px dashed #9FB3BE; border-radius: 8px; padding: 18px; display: flex; flex-direction: column; align-items: center; gap: 6px; background: #F8FAFA; text-align: center">
+        <span style="font-size: 14px; font-weight: 600">Déposer la carte grise</span>
+        <span style="font-size: 12px; color: #56636E">PDF, JPG ou PNG · 10 Mo maximum</span>
+        <span style="font-size: 13px; font-weight: 600; color: #075F67">Choisir un fichier</span>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px">
+        <sc-for list="{{ photos }}" as="p" hint-placeholder-count="4">
+          <div style="aspect-ratio: 1; border-radius: 6px; background: #E4EAED; display: flex; align-items: flex-end; padding: 4px; font-size: 10px; color: #3E4B57">{{ p }}</div>
+        </sc-for>
+      </div>
+      <button type="button" style="font-family: inherit; font-size: 14px; font-weight: 600; height: 48px; border-radius: 6px; border: 1px solid #C9D2D7; background: #FFFFFF; color: #1A2733">Prendre une photo</button>
+      <span style="font-size: 12px; color: #56636E">Sur tablette, ouvre l'appareil photo ; photos compressées à l'envoi (6.5).</span>
+    </div>
+
+    <div style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 8px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
+      <h2 style="margin: 0; font-family: Manrope, Inter, sans-serif; font-size: 18px; font-weight: 700; color: #12304F">Double signature (tablette)</h2>
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <div style="display: flex; justify-content: space-between; font-size: 13px"><span style="font-weight: 600">1. Client · Amine Ben Salah</span><span style="font-size: 12px; font-weight: 600; color: #11663B">● Signé 09:41</span></div>
+        <div style="height: 96px; border: 1px solid #C9D2D7; border-radius: 8px; background: #FFFFFF">
+          <svg width="100%" height="96" viewBox="0 0 300 96" aria-hidden="true"><path d="M30 66 C 60 20, 80 90, 110 52 S 160 30, 180 62 S 230 44, 270 56" fill="none" stroke="#12304F" stroke-width="2.5" stroke-linecap="round"></path><line x1="24" y1="78" x2="276" y2="78" stroke="#DDE3E6" stroke-dasharray="4 4"></line></svg>
+        </div>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <div style="display: flex; justify-content: space-between; font-size: 13px"><span style="font-weight: 600">2. Agent · Agence de Sousse</span><span style="font-size: 12px; font-weight: 600; color: #8A4006">▲ En attente</span></div>
+        <div style="height: 96px; border: 1.5px dashed #0B7A84; border-radius: 8px; background: #F8FAFA; display: flex; align-items: center; justify-content: center; font-size: 13px; color: #56636E">Signez ici</div>
+      </div>
+      <button type="button" disabled style="font-family: inherit; font-size: 14px; font-weight: 600; height: 48px; border-radius: 6px; border: none; background: #E4E8EB; color: #6B7680">Valider l'état des lieux (2 signatures requises)</button>
+      <span style="font-size: 12px; color: #56636E; line-height: 1.4">Au départ et au retour. Chaque signature est horodatée ; « Effacer » reste possible tant que l'état des lieux n'est pas validé.</span>
+    </div>
+  </div>
+
+  <div style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 8px; padding: 24px; display: flex; flex-direction: column; gap: 20px">
+    <div style="display: flex; justify-content: space-between; align-items: baseline">
+      <h2 style="margin: 0; font-family: Manrope, Inter, sans-serif; font-size: 20px; font-weight: 700; color: #12304F">Formulaire en étapes · <code style="font-size: 15px; color: #56636E">&lt;x-av.wizard&gt;</code> · création de contrat</h2>
+      <span style="font-size: 12px; color: #56636E">Brouillon enregistré à chaque étape · retour possible sans perte</span>
+    </div>
+    <div style="display: flex; align-items: center; gap: 8px">
+      <sc-for list="{{ steps }}" as="s" hint-placeholder-count="7">
+        <div style="display: flex; align-items: center; gap: 8px; flex: 1 1 0; min-width: 0">
+          <span style="width: 28px; height: 28px; flex-shrink: 0; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; background: {{ s.bg }}; color: {{ s.ink }}; border: {{ s.border }}">{{ s.mark }}</span>
+          <span style="font-size: 13px; font-weight: {{ s.fw }}; color: {{ s.label }}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ s.name }}</span>
+          <sc-if value="{{ s.line }}" hint-placeholder-val="{{ true }}"><span style="flex-grow: 1; height: 2px; min-width: 12px; background: {{ s.lineColor }}"></span></sc-if>
+        </div>
+      </sc-for>
+    </div>
+    <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 24px">
+      <div style="display: flex; flex-direction: column; gap: 18px">
+        <div style="display: flex; flex-direction: column; gap: 4px">
+          <div style="font-family: Manrope, Inter, sans-serif; font-size: 18px; font-weight: 700; color: #12304F">4. Tarif et options</div>
+          <div style="font-size: 13px; color: #56636E">Grille « Citadine confort · basse saison » appliquée automatiquement.</div>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px">
+          <div style="display: flex; flex-direction: column; gap: 6px">
+            <label for="w1" style="font-size: 13px; font-weight: 500">Durée</label>
+            <input id="w1" value="7 jours · du 02/12 au 09/12/2026" readonly style="font-family: inherit; font-size: 14px; height: 40px; padding: 0 12px; border-radius: 6px; border: 1px solid #DDE3E6; background: #F3F5F6; color: #3E4B57">
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 6px">
+            <label for="w2" style="font-size: 13px; font-weight: 500">Conditions de carburant</label>
+            <select id="w2" style="font-family: inherit; font-size: 14px; height: 40px; padding: 0 10px; border-radius: 6px; border: 1px solid #C9D2D7; background: #FFFFFF; color: #1A2733"><option>Plein / plein</option></select>
+          </div>
+        </div>
+      </div>
+      <div style="background: #F3F5F6; border-radius: 8px; padding: 16px; display: flex; flex-direction: column; gap: 8px; font-size: 13px">
+        <div style="font-size: 14px; font-weight: 600">Estimation</div>
+        <div style="display: flex; justify-content: space-between"><span style="color: #56636E">Location 7 j × 120,000</span><span style="font-variant-numeric: tabular-nums">840,000 DT</span></div>
+        <div style="display: flex; justify-content: space-between"><span style="color: #56636E">Siège enfant</span><span style="font-variant-numeric: tabular-nums">35,000 DT</span></div>
+        <div style="display: flex; justify-content: space-between"><span style="color: #56636E">Remise</span><span style="font-variant-numeric: tabular-nums">−120,000 DT</span></div>
+        <div style="display: flex; justify-content: space-between; border-top: 1px solid #DDE3E6; padding-top: 8px; font-weight: 700"><span>Total HT</span><span style="font-variant-numeric: tabular-nums">755,000 DT</span></div>
+        <div style="font-size: 12px; color: #56636E">Taxes calculées à la facture selon les règles validées (A-08).</div>
+      </div>
+    </div>
+    <div style="display: flex; justify-content: space-between; border-top: 1px solid #DDE3E6; padding-top: 16px">
+      <button type="button" style="font-family: inherit; font-size: 14px; font-weight: 600; height: 40px; padding: 0 16px; border-radius: 6px; border: 1px solid #C9D2D7; background: #FFFFFF; color: #1A2733">← Véhicule</button>
+      <div style="display: flex; gap: 8px">
+        <button type="button" style="font-family: inherit; font-size: 14px; font-weight: 600; height: 40px; padding: 0 12px; border-radius: 6px; border: none; background: transparent; color: #075F67">Enregistrer le brouillon</button>
+        <button type="button" style="font-family: inherit; font-size: 14px; font-weight: 600; height: 40px; padding: 0 16px; border-radius: 6px; border: none; background: #0B7A84; color: #FFFFFF">Continuer : caution →</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2200}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const busy = [12, 13, 14, 20, 21];
+    const days = [];
+    for (let i = 0; i < 35; i++) {
+      const day = i; // décembre 2026 commence un mardi (2e colonne)
+      if (day < 1 || day > 31) { days.push({ n: '', bg: 'transparent', ink: '#1A2733', deco: 'none', fw: '400' }); continue; }
+      const sel = day >= 2 && day <= 9;
+      const end = day === 2 || day === 9;
+      const b = busy.indexOf(day) >= 0;
+      days.push({ n: String(day), bg: end ? '#0B7A84' : (sel ? '#E6F4F5' : 'transparent'), ink: end ? '#FFFFFF' : (b ? '#8A949C' : '#1A2733'), deco: b ? 'line-through' : 'none', fw: end ? '700' : '400' });
+    }
+    const names = ['Client', 'Conducteurs', 'Véhicule', 'Tarif et options', 'Caution', 'Récapitulatif', 'État des lieux et signature'];
+    const current = 3;
+    const steps = names.map((name, i) => {
+      const done = i < current, cur = i === current;
+      return {
+        name: name, mark: done ? '✓' : String(i + 1),
+        bg: done ? '#0B7A84' : (cur ? '#12304F' : '#FFFFFF'),
+        ink: done || cur ? '#FFFFFF' : '#56636E',
+        border: done || cur ? 'none' : '1.5px solid #C9D2D7',
+        fw: cur ? '700' : '500', label: cur ? '#12304F' : (done ? '#1A2733' : '#56636E'),
+        line: i < names.length - 1, lineColor: done ? '#0B7A84' : '#DDE3E6'
+      };
+    });
+    return {
+      dow: ['L', 'M', 'M', 'J', 'V', 'S', 'D'],
+      days: days,
+      photos: ['Avant', 'Arrière', 'Côté G.', 'Côté D.'],
+      steps: steps
+    };
+  }
+}
+</script>
+</body>
+</html>

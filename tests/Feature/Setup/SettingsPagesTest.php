@@ -77,7 +77,7 @@ it('enregistre les règles de réservation depuis la page et journalise avant et
         ->fillForm(['min_rental_days' => '2', 'min_notice_hours' => '', 'no_show_after_minutes' => '90'])
         ->call('save')
         ->assertHasNoFormErrors()
-        ->assertNotified('Réglages enregistrés');
+        ->assertNotified('Modifications enregistrées et inscrites au journal d’audit.');
 
     $settings = app(ReservationSettings::class);
     $settings->refresh();

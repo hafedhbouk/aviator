@@ -180,7 +180,8 @@ final class Money implements JsonSerializable, Stringable
     }
 
     /**
-     * Affichage en français : « 1 234,500 DT » (espace fine insécable pour les milliers).
+     * Affichage en français : « 1 234,500 DT » (espace fine insécable pour les milliers) ;
+     * négatif précédé du signe moins « − », pas d'un tiret (docs/ui/04-tableaux-graphiques §1).
      */
     public function format(): string
     {
@@ -193,7 +194,7 @@ final class Money implements JsonSerializable, Stringable
         $groups = array_map('strrev', array_reverse(str_split(strrev($integer), 3)));
         $grouped = implode("\u{202F}", $groups);
 
-        return ($negative ? '-' : '').$grouped.','.$decimals.' DT';
+        return ($negative ? "\u{2212}" : '').$grouped.','.$decimals.' DT';
     }
 
     public function __toString(): string

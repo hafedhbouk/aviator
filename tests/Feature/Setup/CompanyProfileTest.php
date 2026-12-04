@@ -75,7 +75,7 @@ it('crée la fiche unique au premier enregistrement, en TND, depuis la page', fu
         ->fillForm(companyData())
         ->call('save')
         ->assertHasNoFormErrors()
-        ->assertNotified('Fiche société enregistrée');
+        ->assertNotified('Modifications enregistrées et inscrites au journal d’audit.');
 
     $company = Company::query()->sole();
 

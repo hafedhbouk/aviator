@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 120" width="240" height="120" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Véhicule de catégorie citadine">
+  <defs>
+    <linearGradient id="shine-1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0.42"/><stop offset="0.55" stop-color="#FFFFFF" stop-opacity="0.06"/><stop offset="1" stop-color="#000000" stop-opacity="0.10"/></linearGradient>
+    <linearGradient id="glass-1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9FB8CC"/><stop offset="1" stop-color="#2C3E50"/></linearGradient>
+  </defs>
+  <ellipse cx="120" cy="111" rx="104" ry="5" fill="#0C2238" opacity="0.16"/>
+  <path d="M22 92 L22 74 Q23 64 38 61 L74 56 Q92 38 112 34 L152 34 Q170 35 182 50 L200 60 Q216 63 219 74 L219 92 Z" fill="#8C959D" stroke="none" stroke-width="1.2"/>
+  <path d="M22 92 L22 74 Q23 64 38 61 L74 56 Q92 38 112 34 L152 34 Q170 35 182 50 L200 60 Q216 63 219 74 L219 92 Z" fill="url(#shine-1)"/>
+  <rect x="26" y="82" width="190" height="9" rx="3" fill="#000000" opacity="0.14"/>
+  <path d="M80 57 Q95 42 113 39 L150 39 Q164 40 174 52 L178 57 Z" fill="url(#glass-1)"/>
+  <path d="M128 38 L126 58" stroke="#8C959D" stroke-width="4" fill="none"/>
+  <path d="M80 58 L80 88 M128 58 L128 88 M176 58 L178 86" stroke="#000000" stroke-opacity="0.18" stroke-width="1" fill="none"/>
+  <rect x="208" y="65" width="9" height="5" rx="2" fill="#F4F1E6"/>
+  <rect x="23" y="65" width="5" height="7" rx="1.5" fill="#B4362E"/>
+  <circle cx="62" cy="92" r="17" fill="#1E2730"/><circle cx="182" cy="92" r="17" fill="#1E2730"/>
+  <circle cx="62" cy="92" r="9" fill="#C3CBD1"/><circle cx="182" cy="92" r="9" fill="#C3CBD1"/>
+  <circle cx="62" cy="92" r="3" fill="#6B7680"/><circle cx="182" cy="92" r="3" fill="#6B7680"/>
+</svg>

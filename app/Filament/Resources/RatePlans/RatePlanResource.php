@@ -2,6 +2,8 @@
 
 namespace App\Filament\Resources\RatePlans;
 
+use App\Filament\Clusters\SettingsCluster;
+use App\Filament\Concerns\FrenchTitles;
 use App\Filament\Forms\AmountField;
 use App\Filament\Resources\RatePlans\Pages\CreateRatePlan;
 use App\Filament\Resources\RatePlans\Pages\EditRatePlan;
@@ -27,7 +29,6 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
-use UnitEnum;
 
 /**
  * Grilles tarifaires (A-04) : par catégorie et saison, communes ou propres à une
@@ -35,21 +36,36 @@ use UnitEnum;
  */
 class RatePlanResource extends Resource
 {
+    use FrenchTitles;
+
+    protected static ?string $cluster = SettingsCluster::class;
+
+    protected static ?string $navigationLabel = 'Grilles tarifaires';
+
+    protected static ?int $navigationSort = 4;
+
+    protected static ?string $slug = 'grilles-tarifaires';
+
+    /**
+     * Référence du module A dans la navigation des sections (BO-Parametres).
+     */
+    public static function getNavigationBadge(): ?string
+    {
+        return 'A-04';
+    }
+
+    public static function getNavigationBadgeColor(): ?string
+    {
+        return 'gray';
+    }
+
     protected static ?string $model = RatePlan::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCurrencyDollar;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Paramétrage';
-
-    protected static ?int $navigationSort = 5;
-
     protected static ?string $modelLabel = 'grille tarifaire';
 
     protected static ?string $pluralModelLabel = 'grilles tarifaires';
-
-    protected static ?string $navigationLabel = 'Grilles tarifaires';
-
-    protected static ?string $slug = 'parametrage/grilles';
 
     protected static bool $isGloballySearchable = false;
 
@@ -105,8 +121,10 @@ class RatePlanResource extends Resource
                 TextColumn::make('valid_to')->label('Au')->date('d/m/Y')->placeholder('Sans fin'),
                 TextColumn::make('lines')
                     ->label('Tranches')
-                    ->state(fn (RatePlan $record): string => self::linesSummary($record))
-                    ->wrap(),
+                    // Une tranche par ligne (lisible ; la matrice de la maquette ne correspond pas aux données, C10).
+                    ->state(fn (RatePlan $record): array => self::lineLabels($record))
+                    ->listWithLineBreaks()
+                    ->extraAttributes(['class' => 'av-tabular whitespace-nowrap']),
                 IconColumn::make('is_active')->label('Active')->boolean(),
             ])
             ->filters([
@@ -120,11 +138,14 @@ class RatePlanResource extends Resource
             ->toolbarActions([]);
     }
 
-    public static function linesSummary(RatePlan $plan): string
+    /**
+     * @return list<string>
+     */
+    public static function lineLabels(RatePlan $plan): array
     {
         return $plan->lines->map(fn (RatePlanLine $line): string => ($line->max_days === null
             ? "{$line->min_days} j et plus"
-            : "{$line->min_days} – {$line->max_days} j").' : '.$line->daily_amount->format())->implode(' ; ');
+            : "{$line->min_days} – {$line->max_days} j").' : '.$line->daily_amount->format())->values()->all();
     }
 
     /**

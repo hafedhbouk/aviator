@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Aviator — Restitution sur smartphone</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Manrope:wght@600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#075F67}a:hover{color:#12304F}
+button{cursor:pointer}
+</style>
+</helmet>
+<div style="width: 390px; min-height: 1500px; box-sizing: border-box; background: #F3F5F6; font-family: Inter, system-ui, sans-serif; color: #1A2733; display: flex; flex-direction: column; position: relative">
+  <header style="background: #0C2238; display: flex; align-items: center; justify-content: space-between; padding: 6px 8px 6px 8px; gap: 6px">
+    <a href="R-Agence-Tablette.dc.html" style="display: flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 6px; color: #FFFFFF; text-decoration: none; font-size: 15px; font-weight: 600"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>CT-00211</a>
+    <div style="display: flex; align-items: center; gap: 4px">
+      <span style="font-size: 12px; font-weight: 600; color: #D5E4EE; padding: 0 6px">Sousse</span>
+      <button type="button" aria-label="Notifications, 2 non lues" style="position: relative; width: 44px; height: 44px; border: none; background: transparent">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0112 0v5l2 2H4zM10 21h4"></path></svg>
+        <span style="position: absolute; top: 6px; right: 6px; min-width: 16px; height: 16px; border-radius: 999px; background: #C2261F; color: #FFFFFF; font-size: 10px; font-weight: 700; display: flex; align-items: center; justify-content: center">2</span>
+      </button>
+    </div>
+  </header>
+  <main style="padding: 16px; display: flex; flex-direction: column; gap: 14px; flex-grow: 1">
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <span style="align-self: flex-start; font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: {{ head.bg }}; color: {{ head.ink }}">{{ head.label }}</span>
+      <h1 style="margin: 0; font-family: Manrope, Inter, sans-serif; font-size: 22px; line-height: 28px; font-weight: 700; color: #12304F">Restitution</h1>
+      <div style="display: flex; gap: 10px; align-items: center">
+        <dc-import name="CarIllu" kind="suv" color="#2B2F36" w="72px" h="48px" radius="6px" hint-size="72px,48px"></dc-import>
+        <div style="display: flex; flex-direction: column; gap: 2px"><strong style="font-size: 14px">Hyundai Tucson · 231 TU 1407</strong><span style="font-size: 12px; color: #56636E">Sami Jaziri · retour prévu le 27/11 à 18:00</span></div>
+      </div>
+    </div>
+
+    <section aria-labelledby="rl" style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 8px; padding: 14px; display: flex; flex-direction: column; gap: 12px">
+      <h2 id="rl" style="margin: 0; font-size: 15px; font-weight: 600">1. Relevés au retour</h2>
+      <label style="display: flex; flex-direction: column; gap: 6px">
+        <span style="font-size: 13px; font-weight: 600; color: #3E4B57">Kilométrage</span>
+        <span style="display: flex; align-items: center; justify-content: space-between; height: 48px; padding: 0 12px; border-radius: 6px; border: 1px solid #C9D2D7; font-size: 16px; font-variant-numeric: tabular-nums"><span>27 900</span><span style="font-size: 13px; color: #56636E">km</span></span>
+        <span style="font-size: 12px; font-weight: 600; color: #8A4006">▲ 1 180 km parcourus · forfait 1 000 km (départ 26 720 km)</span>
+      </label>
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <span id="fu" style="font-size: 13px; font-weight: 600; color: #3E4B57">Carburant · départ : plein</span>
+        <div role="radiogroup" aria-labelledby="fu" style="display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 3px">
+          <sc-for list="{{ fuel }}" as="f" hint-placeholder-count="8"><button type="button" role="radio" aria-checked="{{ f.sel }}" aria-label="{{ f.aria }}" onClick="{{ f.pick }}" style="font-family: inherit; height: 44px; border: none; border-radius: 4px; background: {{ f.bg }}; color: {{ f.ink }}; font-size: 11px; font-weight: 700; padding: 0">{{ f.t }}</button></sc-for>
+        </div>
+        <span style="font-size: 12px; font-weight: 600; color: {{ fuelInk }}">{{ fuelNote }}</span>
+      </div>
+      <div style="display: flex; justify-content: space-between; font-size: 13px; padding-top: 8px; border-top: 1px solid #EEF1F2"><span style="color: #3E4B57">Retour constaté</span><strong style="color: #9B1C17; font-variant-numeric: tabular-nums">28/11 15:30 · +21 h 30</strong></div>
+    </section>
+
+    <section aria-labelledby="dm" style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 8px; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+      <h2 id="dm" style="margin: 0; font-size: 15px; font-weight: 600">2. Dommages</h2>
+      <div style="display: flex; gap: 10px; align-items: center; padding: 10px; border-radius: 8px; background: #FDECEC">
+        <span style="font-weight: 700; color: #9B1C17">■</span>
+        <div style="flex-grow: 1; display: flex; flex-direction: column; gap: 2px"><strong style="font-size: 13px; color: #9B1C17">Nouveau · rayure pare-chocs arrière</strong><span style="font-size: 12px; color: #3E4B57">Absent de l’état des lieux de départ · 2 photos</span></div>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px">
+        <sc-for list="{{ shots }}" as="s" hint-placeholder-count="4"><span style="height: 64px; border-radius: 6px; background: {{ s.bg }}; border: {{ s.border }}; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; color: {{ s.ink }}; text-align: center; line-height: 1.2">{{ s.t }}</span></sc-for>
+      </div>
+      <button type="button" style="font-family: inherit; font-size: 14px; font-weight: 600; height: 44px; border-radius: 6px; border: 1px solid #C9D2D7; background: #FFFFFF; color: #075F67">+ Déclarer un autre dommage</button>
+      <span style="font-size: 12px; color: #56636E">Le schéma du véhicule et la double signature se font sur tablette ou sur ce téléphone en mode paysage.</span>
+    </section>
+
+    <section aria-labelledby="fr" style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 8px; overflow: hidden">
+      <h2 id="fr" style="margin: 0; padding: 14px; font-size: 15px; font-weight: 600">3. Frais calculés</h2>
+      <sc-for list="{{ fees }}" as="f" hint-placeholder-count="4">
+        <div style="padding: 10px 14px; border-top: 1px solid #EEF1F2; display: flex; flex-direction: column; gap: 2px">
+          <div style="display: flex; justify-content: space-between; gap: 8px; font-size: 14px"><span><span style="color: {{ f.ink }}; font-weight: 700">{{ f.glyph }}</span> {{ f.label }}</span><strong style="font-variant-numeric: tabular-nums; white-space: nowrap">{{ f.amount }}</strong></div>
+          <span style="font-size: 12px; color: #56636E; line-height: 1.4">{{ f.calc }}</span>
+        </div>
+      </sc-for>
+      <div style="padding: 12px 14px; border-top: 1px solid #DDE3E6; background: #F3F5F6; display: flex; justify-content: space-between; font-size: 15px"><strong>Total HT</strong><strong style="font-variant-numeric: tabular-nums">{{ total }}</strong></div>
+    </section>
+
+    <section aria-labelledby="cs" style="display: flex; flex-direction: column; gap: 8px">
+      <h2 id="cs" style="margin: 0; font-size: 15px; font-weight: 600">4. Caution · chèque de 1 000,000 DT</h2>
+      <sc-for list="{{ choices }}" as="c" hint-placeholder-count="2">
+        <button type="button" role="radio" aria-checked="{{ c.sel }}" onClick="{{ c.pick }}" style="font-family: inherit; text-align: left; display: flex; gap: 10px; padding: 12px; border-radius: 8px; border: {{ c.border }}; background: {{ c.bg }}; color: #1A2733">
+          <span style="font-size: 18px; color: #0B7A84; line-height: 20px">{{ c.mark }}</span>
+          <span style="display: flex; flex-direction: column; gap: 3px"><strong style="font-size: 14px">{{ c.title }}</strong><span style="font-size: 12px; color: #3E4B57; line-height: 1.4">{{ c.text }}</span></span>
+        </button>
+      </sc-for>
+    </section>
+
+    <div style="position: sticky; bottom: 0; margin: 8px -16px -16px; padding: 12px 16px 20px; background: #FFFFFF; border-top: 1px solid #DDE3E6; display: flex; flex-direction: column; gap: 8px">
+      <span role="status" style="font-size: 12px; color: {{ noteInk }}; line-height: 1.4">{{ note }}</span>
+      <button type="button" onClick="{{ close }}" disabled="{{ notReady }}" style="font-family: inherit; font-size: 15px; font-weight: 600; height: 52px; border-radius: 8px; border: none; background: {{ btnBg }}; color: {{ btnInk }}">{{ btnLabel }}</button>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1500}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { fuel: 5, choice: null, closed: false }; }
+  renderVals() {
+    const st = this.state;
+    const miss = 8 - st.fuel;
+    const fuelAmt = miss * 50 / 8 * 2.525;
+    const fmt = (v) => { const s = v.toFixed(3).split('.'); return s[0].replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ',' + s[1] + ' DT'; };
+    const fees = [
+      { glyph: '!', ink: '#9B1C17', label: 'Retard', calc: '21 h 30 au-delà de la tolérance · 1 jour au tarif SUV', amount: fmt(160) },
+      { glyph: '▲', ink: '#8A4006', label: 'Kilomètres en plus', calc: '180 km × 0,250 DT/km', amount: fmt(45) },
+      { glyph: '▲', ink: '#8A4006', label: 'Carburant manquant', calc: miss + '/8 de 50 L × 2,525 DT/L', amount: fmt(fuelAmt) },
+      { glyph: '■', ink: '#9B1C17', label: 'Rayure pare-chocs arrière', calc: 'Barème des dommages ou devis à joindre', amount: fmt(150) }
+    ].filter((f) => f.label !== 'Carburant manquant' || miss > 0);
+    const total = 160 + 45 + fuelAmt + 150;
+    const C = { pay: ['Restituer toute la caution', 'Le client règle la facture complémentaire au comptoir ; son chèque lui est rendu.'], keep: ['Retenir les frais sur la caution', 'Retenue soumise à l’approbation du super admin, avec justificatifs (F-04, F-05).'] };
+    const keep = st.choice === 'keep';
+    const ready = st.choice && !st.closed;
+    return {
+      head: st.closed ? (keep ? { label: '◷ Clôturé · retenue à approuver', bg: '#F1ECFB', ink: '#5A2FA6' } : { label: '▣ Clôturé', bg: '#F0F2F5', ink: '#3A4350' }) : { label: '! Retour en retard · CT-00211', bg: '#FDECEC', ink: '#9B1C17' },
+      fuel: [1, 2, 3, 4, 5, 6, 7, 8].map((i) => ({ t: i === 8 ? 'P' : i + '/8', aria: i === 8 ? 'Plein' : i + ' huitièmes', sel: st.fuel === i ? 'true' : 'false', bg: i <= st.fuel ? (st.fuel === i ? '#075F67' : '#0B7A84') : '#E4E8EB', ink: i <= st.fuel ? '#FFFFFF' : '#3E4B57', pick: () => this.setState({ fuel: i }) })),
+      fuelNote: miss > 0 ? '▲ ' + miss + '/8 manquants par rapport au départ' : '● Même niveau qu’au départ',
+      fuelInk: miss > 0 ? '#8A4006' : '#11663B',
+      shots: [{ t: 'Rayure · vue large', bg: '#D9DEE2', border: 'none', ink: '#3E4B57' }, { t: 'Rayure · détail', bg: '#D9DEE2', border: 'none', ink: '#3E4B57' }, { t: '+ Photo', bg: '#F8FAFA', border: '1.5px dashed #9FB3BE', ink: '#075F67' }, { t: '+ Photo', bg: '#F8FAFA', border: '1.5px dashed #9FB3BE', ink: '#075F67' }],
+      fees: fees, total: fmt(total),
+      choices: ['pay', 'keep'].map((k) => ({ title: C[k][0], text: C[k][1], sel: st.choice === k ? 'true' : 'false', mark: st.choice === k ? '◉' : '○', border: st.choice === k ? '1.5px solid #0B7A84' : '1px solid #DDE3E6', bg: st.choice === k ? '#F3FAFA' : '#FFFFFF', pick: () => this.setState({ choice: k, closed: false }) })),
+      notReady: !ready, btnBg: ready ? '#0B7A84' : '#E4E8EB', btnInk: ready ? '#FFFFFF' : '#6B7680',
+      btnLabel: st.closed ? '✓ Contrat clôturé' : 'Générer la facture et clôturer',
+      close: () => this.setState({ closed: true }),
+      note: st.closed ? (keep ? '◷ Demande de retenue envoyée au super admin. Véhicule en maintenance (retour avec dommage).' : '● Facture complémentaire créée en brouillon. Véhicule en maintenance (retour avec dommage).') : (st.choice ? 'Le véhicule passera en maintenance : retour avec dommage.' : 'Choisissez le traitement de la caution pour continuer.'),
+      noteInk: st.closed ? (keep ? '#5A2FA6' : '#11663B') : '#56636E'
+    };
+  }
+
+}
+</script>
+</body>
+</html>

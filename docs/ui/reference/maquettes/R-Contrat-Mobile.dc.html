@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Aviator — Contrat sur smartphone, étape conducteur</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Manrope:wght@600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#075F67}a:hover{color:#12304F}
+button{cursor:pointer}
+</style>
+</helmet>
+<div style="width: 390px; min-height: 1100px; box-sizing: border-box; background: #F3F5F6; font-family: Inter, system-ui, sans-serif; color: #1A2733; display: flex; flex-direction: column; position: relative">
+  <header style="background: #0C2238; display: flex; align-items: center; justify-content: space-between; padding: 6px 8px 6px 8px; gap: 6px">
+    <a href="R-Resa-Mobile.dc.html" style="display: flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 6px; color: #FFFFFF; text-decoration: none; font-size: 15px; font-weight: 600"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>RS-00360</a>
+    <div style="display: flex; align-items: center; gap: 4px">
+      <span style="font-size: 12px; font-weight: 600; color: #D5E4EE; padding: 0 6px">Sousse</span>
+      <button type="button" aria-label="Notifications, 2 non lues" style="position: relative; width: 44px; height: 44px; border: none; background: transparent">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0112 0v5l2 2H4zM10 21h4"></path></svg>
+        <span style="position: absolute; top: 6px; right: 6px; min-width: 16px; height: 16px; border-radius: 999px; background: #C2261F; color: #FFFFFF; font-size: 10px; font-weight: 700; display: flex; align-items: center; justify-content: center">2</span>
+      </button>
+    </div>
+  </header>
+  <main style="padding: 16px; display: flex; flex-direction: column; gap: 14px; flex-grow: 1">
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <span style="font-size: 13px; font-weight: 600; color: #075F67">Étape 2 sur 7 · Conducteurs</span>
+      <div aria-hidden="true" style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px"><span style="height: 4px; border-radius: 2px; background: #0B7A84"></span><span style="height: 4px; border-radius: 2px; background: #0B7A84"></span><span style="height: 4px; border-radius: 2px; background: #DDE3E6"></span><span style="height: 4px; border-radius: 2px; background: #DDE3E6"></span><span style="height: 4px; border-radius: 2px; background: #DDE3E6"></span><span style="height: 4px; border-radius: 2px; background: #DDE3E6"></span><span style="height: 4px; border-radius: 2px; background: #DDE3E6"></span></div>
+      <span style="font-size: 12px; color: #56636E">Suivante : véhicule, puis tarif et options, caution, récapitulatif, état des lieux et signature</span>
+      <h1 style="margin: 4px 0 0; font-family: Manrope, Inter, sans-serif; font-size: 22px; line-height: 28px; font-weight: 700; color: #12304F">Conducteur principal</h1>
+      <span style="font-size: 13px; color: #56636E">Client : Société Médina Services · le conducteur est un salarié de la société</span>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 12px; background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 8px; padding: 14px">
+      <sc-for list="{{ fields }}" as="f" hint-placeholder-count="5">
+        <label style="display: flex; flex-direction: column; gap: 6px">
+          <span style="font-size: 13px; font-weight: 600; color: #3E4B57">{{ f.label }}</span>
+          <span style="display: flex; align-items: center; height: 48px; padding: 0 12px; border-radius: 6px; border: 1px solid #C9D2D7; font-size: 16px; font-variant-numeric: tabular-nums">{{ f.value }}</span>
+          <sc-if value="{{ f.hasHint }}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; font-weight: 600; color: {{ f.hintInk }}">{{ f.hint }}</span></sc-if>
+        </label>
+      </sc-for>
+    </div>
+
+    <section aria-labelledby="ph" style="display: flex; flex-direction: column; gap: 8px">
+      <h2 id="ph" style="margin: 0; font-size: 15px; font-weight: 600">Photos des pièces</h2>
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+        <sc-for list="{{ photos }}" as="p" hint-placeholder-count="4">
+          <button type="button" onClick="{{ p.take }}" style="font-family: inherit; height: 96px; border-radius: 8px; border: {{ p.border }}; background: {{ p.bg }}; color: {{ p.ink }}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; font-size: 13px; font-weight: 600">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ p.icon }}"></path></svg>
+            <span>{{ p.label }}</span><span style="font-size: 11px; font-weight: 500">{{ p.state }}</span>
+          </button>
+        </sc-for>
+      </div>
+      <span style="font-size: 12px; color: #56636E">L’appareil photo s’ouvre directement ; les images sont jointes à la fiche du conducteur.</span>
+    </section>
+
+    <div style="display: flex; gap: 12px; align-items: center; background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 8px; padding: 12px 14px">
+      <div style="flex-grow: 1; display: flex; flex-direction: column; gap: 2px"><strong style="font-size: 14px">Conducteur additionnel</strong><span style="font-size: 12px; color: #56636E">Option facturable (A-05)</span></div>
+      <button type="button" role="switch" aria-checked="{{ addOn }}" aria-label="Conducteur additionnel" onClick="{{ toggleAdd }}" style="width: 52px; height: 30px; border-radius: 999px; border: none; background: {{ addTrack }}; position: relative; flex-shrink: 0"><span style="position: absolute; top: 3px; left: {{ addKnob }}; width: 24px; height: 24px; border-radius: 50%; background: #FFFFFF"></span></button>
+    </div>
+
+    <div style="position: sticky; bottom: 0; margin: 8px -16px -16px; padding: 12px 16px 20px; background: #FFFFFF; border-top: 1px solid #DDE3E6; display: grid; grid-template-columns: 1fr 2fr; gap: 8px">
+      <button type="button" style="font-family: inherit; font-size: 15px; font-weight: 600; height: 52px; border-radius: 8px; border: 1px solid #C9D2D7; background: #FFFFFF; color: #1A2733">Retour</button>
+      <button type="button" onClick="{{ next }}" style="font-family: inherit; font-size: 15px; font-weight: 600; height: 52px; border-radius: 8px; border: none; background: {{ nextBg }}; color: {{ nextInk }}">{{ nextLabel }}</button>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1100}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { ph: { pr: true }, add: false, tried: false }; }
+  renderVals() {
+    const st = this.state;
+    const cam = 'M4 8h3l2-3h6l2 3h3v11H4zM12 17a4 4 0 100-8 4 4 0 000 8z';
+    const ok = 'M5 12l5 5 9-10';
+    const P = [['pr', 'Permis · recto'], ['pv', 'Permis · verso'], ['ir', 'Pièce d’identité · recto'], ['iv', 'Pièce d’identité · verso']];
+    const n = P.filter((p) => st.ph[p[0]]).length;
+    return {
+      fields: [
+        { label: 'Nom et prénom', value: 'Hichem Ayadi', hasHint: false },
+        { label: 'Pièce d’identité (CIN ou passeport)', value: 'CIN · 0•••••42', hasHint: false },
+        { label: 'Numéro de permis', value: '•••••118', hasHint: false },
+        { label: 'Permis délivré le', value: '14/03/2015', hasHint: true, hint: '● Ancienneté contrôlée selon le paramétrage (D-03)', hintInk: '#11663B' },
+        { label: 'Permis valable jusqu’au', value: '13/03/2030', hasHint: true, hint: '● Valable pendant toute la location', hintInk: '#11663B' }
+      ],
+      photos: P.map((p) => { const d = !!st.ph[p[0]]; return { label: p[1], state: d ? '✓ photo prise' : 'Prendre une photo', icon: d ? ok : cam, border: d ? '1.5px solid #157F4A' : (st.tried ? '1.5px dashed #C9821B' : '1.5px dashed #9FB3BE'), bg: d ? '#E8F6EE' : '#F8FAFA', ink: d ? '#11663B' : '#075F67', take: () => { const o = Object.assign({}, this.state.ph); o[p[0]] = !o[p[0]]; this.setState({ ph: o }); } }; }),
+      addOn: st.add ? 'true' : 'false', addTrack: st.add ? '#0B7A84' : '#C9D2D7', addKnob: st.add ? '25px' : '3px', toggleAdd: () => this.setState({ add: !st.add }),
+      nextBg: '#0B7A84', nextInk: '#FFFFFF',
+      nextLabel: n === 4 ? 'Continuer · véhicule' : 'Continuer (' + n + '/4 photos)',
+      next: () => this.setState({ tried: true })
+    };
+  }
+
+}
+</script>
+</body>
+</html>

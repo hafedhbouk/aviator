@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Filament\Pages\Settings;
 
+use App\Filament\Clusters\SettingsCluster;
 use App\Settings\ApprovalSettings;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -14,13 +15,15 @@ use Filament\Schemas\Components\Section;
  */
 class ApprovalSettingsPage extends SettingsPage
 {
-    protected static ?string $title = 'Approbations';
+    protected static ?string $cluster = SettingsCluster::class;
 
-    protected static ?string $navigationLabel = 'Approbations';
+    protected static ?string $navigationLabel = 'Règles d’approbation';
+
+    protected static ?int $navigationSort = 18;
 
     protected static ?string $slug = 'reglages/approbations';
 
-    protected static ?int $navigationSort = 4;
+    protected static ?string $title = 'Approbations';
 
     protected static function settingsClass(): string
     {

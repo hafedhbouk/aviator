@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Aviator — Contrat CT-00216</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Manrope:wght@600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#075F67}a:hover{color:#12304F}
+</style>
+</helmet>
+<div style="display: flex; flex-wrap: wrap; align-items: stretch; background: #F3F5F6; font-family: Inter, system-ui, sans-serif; color: #1A2733; min-height: 1500px">
+
+  <nav aria-label="Menu principal" style="flex: 1 1 248px; background: #0C2238; display: flex; flex-direction: column">
+    <div style="background: #0C2238; padding: 8px 16px; border-bottom: 1px solid #1C3754"><img src="/_blob/52e40b95a7f61b34e7a7c6b8720a177b" alt="Aviator Rent Car" style="width: 216px; height: 84px; object-fit: cover; display: block"></div>
+    <div style="padding: 12px; display: flex; flex-direction: column; gap: 14px">
+      <sc-for list="{{ nav }}" as="g" hint-placeholder-count="5">
+        <div style="display: flex; flex-direction: column; gap: 2px">
+          <span style="font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #8FA6BD; padding: 0 10px 4px">{{ g.title }}</span>
+          <sc-for list="{{ g.items }}" as="it" hint-placeholder-count="3">
+            <a href="{{ it.href }}" style="display: flex; align-items: center; gap: 10px; font-size: 14px; height: 36px; padding: 0 10px; border-radius: 6px; background: {{ it.bg }}; color: {{ it.ink }}; font-weight: {{ it.fw }}; text-decoration: none"><span style="flex-grow: 1">{{ it.label }}</span><sc-if value="{{ it.hasCount }}" hint-placeholder-val="{{ false }}"><span style="font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 999px; background: #6D3FC0; color: #FFFFFF">{{ it.count }}</span></sc-if></a>
+          </sc-for>
+        </div>
+      </sc-for>
+    </div>
+  </nav>
+
+  <div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+    <header style="min-height: 60px; background: #FFFFFF; border-bottom: 1px solid #DDE3E6; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 10px 24px; box-sizing: border-box">
+      <div style="font-size: 13px; color: #56636E">Opérations › <a href="BO-Contrat-Liste.dc.html" style="color: #56636E">Contrats</a> › <strong style="color: #1A2733">CT-00216</strong></div>
+      <div style="margin-left: auto; flex: 0 1 300px; height: 36px; display: flex; align-items: center; padding: 0 12px; border-radius: 6px; border: 1px solid #C9D2D7; font-size: 13px; color: #56636E">Client, véhicule, n° de document</div>
+      <span style="height: 36px; display: inline-flex; align-items: center; gap: 8px; padding: 0 12px; border-radius: 6px; background: #F3F5F6; font-size: 13px; font-weight: 600; color: #1A2733"><span style="width: 8px; height: 8px; border-radius: 50%; background: #2F5FD0"></span>Agence de Sousse</span>
+      <span style="width: 34px; height: 34px; border-radius: 50%; background: #12304F; color: #FFFFFF; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center">SO</span>
+    </header>
+
+    <main style="padding: 28px 32px 48px; display: flex; flex-direction: column; gap: 20px; max-width: 1600px; box-sizing: border-box; width: 100%">
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px">
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px">
+            <h1 style="margin: 0; font-family: Manrope, Inter, sans-serif; font-size: 28px; line-height: 36px; font-weight: 700; color: #12304F">Contrat CT-00216</h1>
+            <span style="font-size: 13px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: #12304F; color: #FFFFFF">▶ En cours</span>
+          </div>
+          <span style="font-size: 14px; color: #56636E">Nour Hammami · Renault Clio 233 TU 4105 · départ le 24/11/2026 à 12:00 de Sousse</span>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px">
+          <button type="button" style="font-family: inherit; font-size: 14px; font-weight: 600; height: 40px; padding: 0 14px; border-radius: 6px; border: 1px solid #C9D2D7; background: #FFFFFF; color: #1A2733">Restitution anticipée</button>
+          <button type="button" onClick="{{ openProl }}" style="font-family: inherit; font-size: 14px; font-weight: 600; height: 40px; padding: 0 14px; border-radius: 6px; border: 1px solid #C9D2D7; background: #FFFFFF; color: #1A2733">Prolonger</button>
+          <a href="BO-Restitution.dc.html" style="font-size: 14px; font-weight: 600; height: 40px; padding: 0 16px; border-radius: 6px; background: #0B7A84; color: #FFFFFF; display: inline-flex; align-items: center; text-decoration: none">Enregistrer le retour</a>
+        </div>
+      </div>
+
+      <sc-if value="{{ prolonged }}" hint-placeholder-val="{{ false }}">
+        <div role="status" style="display: flex; gap: 10px; padding: 14px 16px; border-radius: 8px; background: #E8F6EE; border: 1px solid #B8E0C9; color: #11663B; font-size: 13px; line-height: 1.5"><span style="font-weight: 700">●</span><span><strong>Contrat prolongé jusqu'au {{ newEnd }}.</strong> Avenant n° 1 créé ; complément estimé {{ extra }} HT, réglé à la restitution. Le planning est mis à jour.</span></div>
+      </sc-if>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; align-items: start">
+        <section style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 8px; overflow: hidden">
+          <dc-import name="CarIllu" kind="citadine" color="#3A4A6B" w="100%" h="180px" radius="0px" hint-size="100%,180px"></dc-import>
+          <div style="padding: 16px 20px; display: flex; flex-direction: column; gap: 4px">
+            <sc-for list="{{ period }}" as="l" hint-placeholder-count="5">
+              <div style="display: flex; justify-content: space-between; gap: 12px; font-size: 13px; border-top: 1px solid #EEF1F2; padding: 8px 0 2px"><span style="color: #56636E">{{ l.k }}</span><span style="font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; color: {{ l.ink }}">{{ l.v }}</span></div>
+            </sc-for>
+          </div>
+        </section>
+
+        <section style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 8px; padding: 20px; display: flex; flex-direction: column; gap: 4px">
+          <h2 style="margin: 0 0 8px; font-size: 16px; font-weight: 600">Conditions et montants</h2>
+          <sc-for list="{{ terms }}" as="l" hint-placeholder-count="7">
+            <div style="display: flex; justify-content: space-between; gap: 12px; font-size: 13px; border-top: 1px solid #EEF1F2; padding: 8px 0 2px"><span style="color: #56636E">{{ l.k }}</span><span style="text-align: right; font-variant-numeric: tabular-nums; font-weight: {{ l.fw }}">{{ l.v }}</span></div>
+          </sc-for>
+        </section>
+
+        <section style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 8px; padding: 20px; display: flex; flex-direction: column; gap: 10px">
+          <h2 style="margin: 0; font-size: 16px; font-weight: 600">État des lieux de départ</h2>
+          <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+            <sc-for list="{{ edl }}" as="e" hint-placeholder-count="3">
+              <div style="background: #F3F5F6; border-radius: 6px; padding: 10px; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 11px; color: #56636E">{{ e.k }}</span><strong style="font-size: 14px; font-variant-numeric: tabular-nums">{{ e.v }}</strong></div>
+            </sc-for>
+          </div>
+          <span style="font-size: 12px; color: #56636E">4 photos · signé par le client et l'agent le 24/11/2026 à 12:08</span>
+          <span style="font-size: 13px; font-weight: 600; color: #11663B">● Caution reçue : 800,000 DT en espèces · reçu REC-S-0392</span>
+        </section>
+
+        <section style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 8px; padding: 20px; display: flex; flex-direction: column; gap: 10px">
+          <h2 style="margin: 0; font-size: 16px; font-weight: 600">Documents (D-10)</h2>
+          <sc-for list="{{ docs }}" as="d" hint-placeholder-count="4">
+            <div style="display: flex; align-items: center; gap: 10px; border-top: 1px solid #EEF1F2; padding-top: 10px"><span style="font-size: 11px; font-weight: 700; color: #9B1C17; border: 1px solid #F2C4C1; border-radius: 4px; padding: 2px 5px">PDF</span><span style="font-size: 13px; flex-grow: 1">{{ d }}</span><span style="font-size: 13px; font-weight: 600; color: #075F67">Imprimer</span></div>
+          </sc-for>
+        </section>
+
+        <section style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 8px; padding: 20px; display: flex; flex-direction: column; gap: 10px">
+          <h2 style="margin: 0; font-size: 16px; font-weight: 600">Historique</h2>
+          <sc-for list="{{ history }}" as="h" hint-placeholder-count="4">
+            <div style="display: grid; grid-template-columns: 12px 1fr; gap: 10px"><span style="width: 10px; height: 10px; border-radius: 50%; margin-top: 5px; background: {{ h.dot }}"></span><div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 13px; font-weight: 600">{{ h.title }}</span><span style="font-size: 12px; color: #56636E">{{ h.meta }}</span></div></div>
+          </sc-for>
+        </section>
+      </div>
+
+      <sc-if value="{{ modal }}" hint-placeholder-val="{{ false }}">
+        <div style="position: fixed; inset: 0; background: rgba(12,34,56,0.45); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 10">
+          <div role="dialog" aria-modal="true" aria-labelledby="prol-title" style="width: 100%; max-width: 520px; background: #FFFFFF; border-radius: 12px; box-shadow: 0 12px 32px rgba(18,48,79,0.16); overflow: hidden">
+            <div style="padding: 20px 20px 12px; display: flex; flex-direction: column; gap: 10px">
+              <h2 id="prol-title" style="margin: 0; font-family: Manrope, Inter, sans-serif; font-size: 18px; font-weight: 700; color: #12304F">Prolonger le contrat CT-00216</h2>
+              <p style="margin: 0; font-size: 13px; line-height: 1.5; color: #3E4B57">Retour actuel : 28/11/2026 à 12:00. La disponibilité du véhicule est vérifiée sur la nouvelle période, délai de préparation compris (D-07).</p>
+              <div role="radiogroup" aria-label="Nouvelle date de retour" style="display: flex; flex-direction: column; gap: 6px">
+                <sc-for list="{{ dates }}" as="d" hint-placeholder-count="4">
+                  <button type="button" role="radio" aria-checked="{{ d.sel }}" onClick="{{ d.pick }}" disabled="{{ d.ko }}" style="font-family: inherit; text-align: left; min-height: 48px; padding: 8px 12px; border-radius: 6px; border: {{ d.border }}; background: {{ d.bg }}; display: flex; justify-content: space-between; align-items: center; gap: 12px; color: #1A2733">
+                    <span style="display: flex; flex-direction: column; gap: 2px"><strong style="font-size: 14px">{{ d.mark }} {{ d.label }}</strong><span style="font-size: 12px; color: {{ d.ink }}">{{ d.reason }}</span></span>
+                    <span style="font-size: 13px; font-variant-numeric: tabular-nums; color: #3E4B57">{{ d.extra }}</span>
+                  </button>
+                </sc-for>
+              </div>
+            </div>
+            <div style="display: flex; justify-content: flex-end; gap: 8px; padding: 12px 20px 20px">
+              <button type="button" onClick="{{ closeProl }}" style="font-family: inherit; font-size: 14px; font-weight: 600; height: 40px; padding: 0 16px; border-radius: 6px; border: 1px solid #C9D2D7; background: #FFFFFF; color: #1A2733">Annuler</button>
+              <button type="button" onClick="{{ doProl }}" disabled="{{ noDate }}" style="font-family: inherit; font-size: 14px; font-weight: 600; height: 40px; padding: 0 16px; border-radius: 6px; border: none; background: {{ okBg }}; color: {{ okInk }}">Prolonger et créer l'avenant</button>
+            </div>
+          </div>
+        </div>
+      </sc-if>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1500}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { modal: false, pick: null, done: null }; }
+  renderVals() {
+    const nav = [{"title": "Pilotage", "items": [{"label": "Aujourd’hui", "href": "BO-Dashboard-Agence.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Statistiques", "href": "BO-Stats-Activite.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}]}, {"title": "Opérations", "items": [{"label": "Planning", "href": "BO-Planning.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Réservations", "href": "BO-Resa-Liste.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Contrats et états des lieux", "href": "BO-Contrat-Liste.dc.html", "bg": "#0B7A84", "ink": "#FFFFFF", "fw": "600", "hasCount": false, "count": ""}, {"label": "Cautions", "href": "BO-Cautions.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}]}, {"title": "Finances", "items": [{"label": "Factures", "href": "BO-Factures.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Encaissements et caisse", "href": "BO-Caisse.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Impayés", "href": "BO-Factures.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}]}, {"title": "Parc", "items": [{"label": "Véhicules", "href": "BO-Parc-Liste.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Maintenance et sinistres", "href": "BO-Maintenance.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}]}, {"title": "Clients", "items": [{"label": "Recherche de clients", "href": "BO-CRM-Recherche.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Recommandations", "href": "BO-Recos.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Suivi clients", "href": "BO-CRM.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}]}];
+    const st = this.state;
+    const D = [
+      { id: 'd29', label: 'Dimanche 29/11/2026 · 12:00', ok: true, reason: '● Disponible', extra: '+95,000 DT', end: '29/11/2026 à 12:00' },
+      { id: 'd30', label: 'Lundi 30/11/2026 · 12:00', ok: true, reason: '● Disponible · préparation avant RS-00351 le 01/12 à 09:00', extra: '+190,000 DT', end: '30/11/2026 à 12:00' },
+      { id: 'd01', label: 'Mardi 01/12/2026 · 12:00', ok: false, reason: '■ Chevauchement avec la réservation RS-00351 (départ 01/12 à 09:00)', extra: '—' },
+      { id: 'd03', label: 'Jeudi 03/12/2026 · 12:00', ok: false, reason: '■ Chevauchement avec la réservation RS-00351', extra: '—' }
+    ];
+    const done = st.done ? D.find((d) => d.id === st.done) : null;
+    const hist = [
+      { title: 'Contrat signé · départ', meta: '24/11/2026 12:08 · état des lieux validé, véhicule « Loué »', dot: '#12304F' },
+      { title: 'Caution reçue · 800,000 DT', meta: '24/11/2026 12:02 · espèces', dot: '#0B7A84' },
+      { title: 'Créé au comptoir', meta: '24/11/2026 11:40 · agent de Sousse', dot: '#8A929E' }
+    ];
+    if (done) hist.unshift({ title: 'Prolongé · avenant n° 1', meta: 'Nouveau retour le ' + done.end + ' · ' + done.extra + ' HT', dot: '#157F4A' });
+    return {
+      nav: nav,
+      prolonged: !!done, newEnd: done ? done.end : '', extra: done ? done.extra.replace('+', '') : '',
+      period: [
+        { k: 'Véhicule', v: 'Renault Clio · 233 TU 4105', ink: '#1A2733' }, { k: 'Départ', v: '24/11/2026 · 12:00 · Sousse', ink: '#1A2733' },
+        { k: 'Retour prévu', v: done ? done.end.replace(' à ', ' · ') + ' · Sousse' : '28/11/2026 · 12:00 · Sousse', ink: done ? '#11663B' : '#1A2733' },
+        { k: 'Conducteur', v: 'Nour Hammami (seul conducteur)', ink: '#1A2733' }
+      ],
+      terms: [
+        { k: 'Grille', v: 'Citadine · basse saison · 95,000 DT/jour', fw: '400' }, { k: 'Kilométrage', v: 'Illimité', fw: '400' }, { k: 'Carburant', v: 'Plein / plein', fw: '400' },
+        { k: 'Location · 4 jours', v: '380,000 DT', fw: '400' }, { k: 'Avenants', v: done ? '1 · ' + done.extra : 'aucun', fw: '400' },
+        { k: 'Facturé à ce jour', v: '0,000 DT (facture à la restitution)', fw: '400' }, { k: 'Total HT estimé', v: done ? (done.id === 'd29' ? '475,000 DT' : '570,000 DT') : '380,000 DT', fw: '700' }
+      ],
+      edl: [{ k: 'Kilométrage', v: '21 980 km' }, { k: 'Carburant', v: 'Plein' }, { k: 'Dommages', v: 'Aucun' }],
+      docs: ['Contrat de location CT-00216', 'État des lieux de départ', 'Conditions générales', 'Reçu de caution REC-S-0392'].concat(done ? ['Avenant n° 1 · prolongation'] : []),
+      history: hist,
+      modal: st.modal,
+      openProl: () => this.setState({ modal: true, pick: null }),
+      closeProl: () => this.setState({ modal: false }),
+      dates: D.map((d) => ({ ...d, ko: !d.ok, sel: st.pick === d.id ? 'true' : 'false', mark: !d.ok ? '×' : (st.pick === d.id ? '◉' : '○'), ink: d.ok ? '#11663B' : '#9B1C17', border: st.pick === d.id ? '1.5px solid #0B7A84' : '1px solid #DDE3E6', bg: !d.ok ? '#FAFBFC' : (st.pick === d.id ? '#F3FAFA' : '#FFFFFF'), pick: () => { if (d.ok) this.setState({ pick: d.id }); } })),
+      noDate: !st.pick, okBg: st.pick ? '#0B7A84' : '#E4E8EB', okInk: st.pick ? '#FFFFFF' : '#6B7680',
+      doProl: () => this.setState({ done: st.pick, modal: false })
+    };
+  }
+
+}
+</script>
+</body>
+</html>

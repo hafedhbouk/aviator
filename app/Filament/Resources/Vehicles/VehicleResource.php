@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Vehicles;
 
+use App\Filament\Concerns\FrenchTitles;
 use App\Filament\Resources\Vehicles\Pages\CreateVehicle;
 use App\Filament\Resources\Vehicles\Pages\EditVehicle;
 use App\Filament\Resources\Vehicles\Pages\ListVehicles;
@@ -10,6 +11,7 @@ use App\Filament\Resources\Vehicles\RelationManagers\DocumentsRelationManager;
 use App\Filament\Resources\Vehicles\RelationManagers\MileageLogsRelationManager;
 use App\Filament\Resources\Vehicles\RelationManagers\StatusLogsRelationManager;
 use App\Filament\Resources\Vehicles\Schemas\VehicleForm;
+use App\Filament\Resources\Vehicles\Schemas\VehicleInfolist;
 use App\Filament\Resources\Vehicles\Tables\VehiclesTable;
 use App\Models\Vehicle;
 use BackedEnum;
@@ -25,6 +27,8 @@ use UnitEnum;
  */
 class VehicleResource extends Resource
 {
+    use FrenchTitles;
+
     protected static ?string $model = Vehicle::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedTruck;
@@ -48,6 +52,11 @@ class VehicleResource extends Resource
     public static function form(Schema $schema): Schema
     {
         return VehicleForm::configure($schema);
+    }
+
+    public static function infolist(Schema $schema): Schema
+    {
+        return VehicleInfolist::configure($schema);
     }
 
     public static function table(Table $table): Table

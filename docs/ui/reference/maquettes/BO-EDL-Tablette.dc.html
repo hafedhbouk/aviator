@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Aviator — État des lieux de départ sur tablette</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Manrope:wght@600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#075F67}a:hover{color:#12304F}
+</style>
+</helmet>
+<div style="width: 768px; min-height: 1500px; box-sizing: border-box; background: #F3F5F6; font-family: Inter, system-ui, sans-serif; color: #1A2733; display: flex; flex-direction: column">
+
+  <header style="background: #0C2238; color: #FFFFFF; display: flex; align-items: center; gap: 12px; padding: 10px 16px; min-height: 64px">
+    <a href="BO-Contrat-Wizard.dc.html" style="font-size: 14px; font-weight: 600; color: #D5E1EC; text-decoration: none; min-height: 44px; display: flex; align-items: center">← Contrat</a>
+    <div style="flex-grow: 1; display: flex; flex-direction: column; gap: 2px">
+      <span style="font-family: Manrope, Inter, sans-serif; font-size: 18px; font-weight: 700">État des lieux de départ</span>
+      <span style="font-size: 12px; color: #A9BCCF">CT-00218 · Amine Ben Salah · 28/11/2026 14:02</span>
+    </div>
+    <span style="font-size: 13px; font-weight: 600; padding: 6px 10px; border-radius: 999px; background: #16385C; color: #FFFFFF">{{ progress }}</span>
+  </header>
+
+  <main style="padding: 16px; display: flex; flex-direction: column; gap: 14px; flex-grow: 1">
+    <div style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 8px; padding: 12px; display: flex; align-items: center; gap: 14px">
+      <dc-import name="CarIllu" kind="citadine" color="#8C959D" w="110px" h="70px" radius="6px" hint-size="110px,70px"></dc-import>
+      <div style="display: flex; flex-direction: column; gap: 2px"><strong style="font-size: 16px">Peugeot 208 · 214 TU 5873</strong><span style="font-size: 13px; color: #56636E">Citadine · Gris · retour prévu le 05/12/2026 à 18:00</span></div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px">
+      <section style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 8px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+        <h2 style="margin: 0; font-size: 16px; font-weight: 600">Kilométrage</h2>
+        <div style="display: flex; align-items: center; height: 56px; border-radius: 8px; border: 1.5px solid #0B7A84; background: #FFFFFF">
+          <input aria-label="Kilométrage au départ" value="48 350" style="font-family: inherit; font-size: 24px; font-weight: 700; border: none; background: transparent; flex-grow: 1; min-width: 0; padding: 0 14px; text-align: right; color: #1A2733; font-variant-numeric: tabular-nums">
+          <span style="padding: 0 14px; font-size: 15px; color: #56636E">km</span>
+        </div>
+        <span style="font-size: 12px; color: #56636E">Dernier relevé : 48 350 km (correction tracée du 25/11)</span>
+      </section>
+      <section style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 8px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+        <div style="display: flex; justify-content: space-between; align-items: baseline"><h2 style="margin: 0; font-size: 16px; font-weight: 600">Carburant</h2><strong style="font-size: 15px; color: {{ fuelInk }}">{{ fuelLabel }}</strong></div>
+        <div role="radiogroup" aria-label="Niveau de carburant en huitièmes" style="display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px">
+          <sc-for list="{{ fuel }}" as="f" hint-placeholder-count="8">
+            <button type="button" role="radio" aria-checked="{{ f.sel }}" aria-label="{{ f.aria }}" onClick="{{ f.pick }}" style="height: 48px; border-radius: 6px; border: {{ f.border }}; background: {{ f.bg }}"></button>
+          </sc-for>
+        </div>
+        <div style="display: flex; justify-content: space-between; font-size: 12px; color: #56636E"><span>Vide</span><span>Plein</span></div>
+      </section>
+    </div>
+
+    <section style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 8px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+      <div style="display: flex; justify-content: space-between; align-items: baseline"><h2 style="margin: 0; font-size: 16px; font-weight: 600">Dommages</h2><span style="font-size: 12px; color: #56636E">Touchez une zone du véhicule pour signaler un dommage</span></div>
+      <div style="display: flex; gap: 16px; align-items: flex-start">
+        <svg viewBox="0 0 200 360" width="220" height="396" role="img" aria-label="Schéma du véhicule vu de dessus" style="flex-shrink: 0">
+          <rect x="28" y="58" width="16" height="44" rx="5" fill="#1E2730"></rect><rect x="156" y="58" width="16" height="44" rx="5" fill="#1E2730"></rect>
+          <rect x="28" y="250" width="16" height="44" rx="5" fill="#1E2730"></rect><rect x="156" y="250" width="16" height="44" rx="5" fill="#1E2730"></rect>
+          <rect x="40" y="16" width="120" height="328" rx="44" fill="#E4EAED" stroke="#8C959D" stroke-width="2"></rect>
+          <path d="M54 128 Q100 108 146 128 L140 162 Q100 152 60 162 Z" fill="#9FB8CC"></path>
+          <rect x="62" y="166" width="76" height="86" rx="10" fill="#D5DEE3"></rect>
+          <path d="M60 256 Q100 266 140 256 L146 284 Q100 298 54 284 Z" fill="#9FB8CC"></path>
+          <sc-for list="{{ zones }}" as="z" hint-placeholder-count="10">
+            <rect x="{{ z.x }}" y="{{ z.y }}" width="{{ z.w }}" height="{{ z.h }}" rx="6" fill="{{ z.fill }}" stroke="#0B7A84" stroke-opacity="0.35" stroke-dasharray="3 3" onClick="{{ z.add }}" style="cursor: pointer"></rect>
+          </sc-for>
+          <sc-for list="{{ markers }}" as="m" hint-placeholder-count="2">
+            <circle cx="{{ m.cx }}" cy="{{ m.cy }}" r="11" fill="{{ m.fill }}" stroke="#FFFFFF" stroke-width="2"></circle>
+            <text x="{{ m.cx }}" y="{{ m.ty }}" text-anchor="middle" font-size="11" font-weight="700" fill="#FFFFFF" font-family="Inter">{{ m.n }}</text>
+          </sc-for>
+        </svg>
+        <div style="flex-grow: 1; display: flex; flex-direction: column; gap: 8px">
+          <sc-for list="{{ dmgList }}" as="d" hint-placeholder-count="2">
+            <div style="border: 1px solid {{ d.border }}; border-radius: 8px; padding: 10px; display: flex; flex-direction: column; gap: 8px; background: {{ d.bg }}">
+              <div style="display: flex; align-items: center; gap: 8px"><span style="width: 22px; height: 22px; border-radius: 50%; background: {{ d.fill }}; color: #FFFFFF; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{ d.n }}</span><strong style="font-size: 14px; flex-grow: 1">{{ d.zone }}</strong><sc-if value="{{ d.removable }}" hint-placeholder-val="{{ true }}"><button type="button" aria-label="Retirer ce dommage" onClick="{{ d.remove }}" style="width: 36px; height: 36px; border: none; background: transparent; font-size: 18px; color: #56636E">×</button></sc-if></div>
+              <sc-if value="{{ d.removable }}" hint-placeholder-val="{{ true }}">
+                <div style="display: flex; gap: 6px">
+                  <sc-for list="{{ d.types }}" as="t" hint-placeholder-count="3">
+                    <button type="button" onClick="{{ t.pick }}" style="font-family: inherit; flex: 1 1 0; font-size: 13px; font-weight: 600; height: 40px; border-radius: 6px; border: {{ t.border }}; background: {{ t.bg }}; color: {{ t.ink }}">{{ t.label }}</button>
+                  </sc-for>
+                </div>
+              </sc-if>
+              <span style="font-size: 12px; color: #56636E">{{ d.meta }}</span>
+            </div>
+          </sc-for>
+          <sc-if value="{{ noNew }}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; color: #56636E; line-height: 1.5">Aucun nouveau dommage. Le dommage n° 1 a été constaté lors d'une location précédente.</span></sc-if>
+        </div>
+      </div>
+    </section>
+
+    <section style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 8px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+      <div style="display: flex; justify-content: space-between; align-items: baseline"><h2 style="margin: 0; font-size: 16px; font-weight: 600">Photos</h2><span style="font-size: 13px; color: {{ photoInk }}; font-weight: 600">{{ photoLabel }}</span></div>
+      <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px">
+        <sc-for list="{{ photos }}" as="p" hint-placeholder-count="4">
+          <button type="button" onClick="{{ p.take }}" style="font-family: inherit; padding: 0; border: none; background: transparent; display: flex; flex-direction: column; gap: 6px; text-align: left">
+            <sc-if value="{{ p.done }}" hint-placeholder-val="{{ false }}"><dc-import name="CarIllu" kind="citadine" color="#8C959D" w="100%" h="96px" radius="6px" hint-size="100%,96px"></dc-import></sc-if>
+            <sc-if value="{{ p.todo }}" hint-placeholder-val="{{ true }}"><span style="height: 96px; border-radius: 6px; border: 1.5px dashed #0B7A84; background: #F3FAFA; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; color: #075F67">Prendre</span></sc-if>
+            <span style="font-size: 12px; color: #3E4B57">{{ p.mark }} {{ p.label }}</span>
+          </button>
+        </sc-for>
+      </div>
+    </section>
+
+    <section style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 8px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+      <h2 style="margin: 0; font-size: 16px; font-weight: 600">Signatures</h2>
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+        <sc-for list="{{ sigs }}" as="s" hint-placeholder-count="2">
+          <div style="display: flex; flex-direction: column; gap: 6px">
+            <div style="display: flex; justify-content: space-between; font-size: 13px"><strong>{{ s.who }}</strong><span style="font-weight: 600; color: {{ s.ink }}">{{ s.state }}</span></div>
+            <button type="button" onClick="{{ s.sign }}" aria-label="{{ s.aria }}" style="padding: 0; height: 120px; border-radius: 8px; border: {{ s.border }}; background: {{ s.bg }}; cursor: pointer">
+              <sc-if value="{{ s.signed }}" hint-placeholder-val="{{ false }}"><svg width="100%" height="120" viewBox="0 0 300 120" aria-hidden="true"><path d="{{ s.path }}" fill="none" stroke="#12304F" stroke-width="2.5" stroke-linecap="round"></path><line x1="24" y1="96" x2="276" y2="96" stroke="#DDE3E6" stroke-dasharray="4 4"></line></svg></sc-if>
+              <sc-if value="{{ s.unsigned }}" hint-placeholder-val="{{ true }}"><span style="font-family: Inter, sans-serif; font-size: 14px; color: #56636E">Signez ici</span></sc-if>
+            </button>
+          </div>
+        </sc-for>
+      </div>
+      <span style="font-size: 12px; color: #56636E">En signant, le client reconnaît l'état du véhicule et les conditions générales remises avec le contrat.</span>
+    </section>
+  </main>
+
+  <div style="background: #FFFFFF; border-top: 1px solid #DDE3E6; padding: 12px 16px 20px; display: flex; align-items: center; gap: 12px">
+    <span style="flex-grow: 1; font-size: 13px; color: {{ footInk }}; line-height: 1.4">{{ footMsg }}</span>
+    <button type="button" disabled="{{ notReady }}" onClick="{{ validate }}" style="font-family: inherit; font-size: 15px; font-weight: 600; height: 52px; padding: 0 20px; border-radius: 6px; border: none; background: {{ btnBg }}; color: {{ btnInk }}">{{ btnLabel }}</button>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":768,"height":1500}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { fuel: 8, dmg: [], photos: { front: true }, sigs: {}, done: false }; }
+  renderVals() {
+    const st = this.state;
+    const Z = [
+      ['bumperF', 'Pare-chocs avant', 44, 16, 112, 26, 100, 30], ['hood', 'Capot', 52, 44, 96, 64, 100, 80], ['roof', 'Toit', 62, 166, 76, 86, 100, 208],
+      ['trunk', 'Coffre', 52, 294, 96, 24, 100, 306], ['bumperR', 'Pare-chocs arrière', 44, 320, 112, 24, 100, 333],
+      ['leftF', 'Côté gauche avant', 40, 104, 22, 96, 50, 150], ['leftR', 'Côté gauche arrière', 40, 204, 22, 90, 50, 248],
+      ['rightF', 'Côté droit avant', 138, 104, 22, 96, 150, 150], ['rightR', 'Côté droit arrière', 138, 204, 22, 90, 150, 248]
+    ];
+    const zone = (id) => Z.find((z) => z[0] === id);
+    const TYPES = [['rayure', 'Rayure'], ['choc', 'Choc'], ['bris', 'Bris']];
+    const existing = { zone: 'rightR', type: 'Rayure légère' };
+    const all = [{ id: 'old', zone: existing.zone, old: true, type: 'rayure' }].concat(st.dmg);
+    const markers = all.map((d, i) => { const z = zone(d.zone); return { cx: z[6], cy: z[7] + (d.old ? 0 : (i % 2 ? -14 : 14)), ty: z[7] + 4 + (d.old ? 0 : (i % 2 ? -14 : 14)), n: String(i + 1), fill: d.old ? '#8A929E' : '#C2261F' }; });
+    const dmgList = all.map((d, i) => ({
+      n: String(i + 1), zone: zone(d.zone)[1], fill: d.old ? '#8A929E' : '#C2261F', removable: !d.old, border: d.old ? '#DDE3E6' : '#F2C4C1', bg: d.old ? '#FAFBFC' : '#FFF7F7',
+      meta: d.old ? existing.type + ' · déjà constatée le 21/11/2026 (CT-00209) · non imputable à cette location' : 'Nouveau · ajoutez une photo de près dans « Photos »',
+      types: TYPES.map((t) => ({ label: t[1], bg: d.type === t[0] ? '#12304F' : '#FFFFFF', ink: d.type === t[0] ? '#FFFFFF' : '#1A2733', border: d.type === t[0] ? 'none' : '1px solid #C9D2D7',
+        pick: () => this.setState({ dmg: this.state.dmg.map((x) => x.id === d.id ? { ...x, type: t[0] } : x) }) })),
+      remove: () => this.setState({ dmg: this.state.dmg.filter((x) => x.id !== d.id) })
+    }));
+    const zones = Z.map((z) => ({ x: z[2], y: z[3], w: z[4], h: z[5], fill: all.some((d) => d.zone === z[0] && !d.old) ? 'rgba(194,38,31,0.12)' : 'rgba(11,122,132,0.04)',
+      add: () => this.setState({ dmg: this.state.dmg.concat([{ id: 'd' + Date.now(), zone: z[0], type: 'rayure' }]) }) }));
+    const PH = [['front', 'Avant ¾'], ['back', 'Arrière ¾'], ['left', 'Côté gauche'], ['right', 'Côté droit']];
+    const nPh = PH.filter((p) => st.photos[p[0]]).length;
+    const SIG = [['client', 'Client · Amine Ben Salah', 'M30 80 C 60 30, 80 110, 110 64 S 160 40, 180 78 S 230 56, 270 70'], ['agent', 'Agent · agence de Sousse', 'M40 76 C 70 50, 90 90, 120 60 S 170 70, 200 54 L 250 72']];
+    const nSig = SIG.filter((s) => st.sigs[s[0]]).length;
+    const missing = [];
+    if (nPh < 4) missing.push((4 - nPh) + ' photo(s)');
+    if (nSig < 2) missing.push((2 - nSig) + ' signature(s)');
+    const ready = missing.length === 0;
+    const fuelNames = ['', '1/8', '1/4', '3/8', '1/2', '5/8', '3/4', '7/8', 'Plein'];
+    return {
+      progress: (2 + (nPh === 4 ? 1 : 0) + nSig) + ' / 6 éléments',
+      fuel: [1, 2, 3, 4, 5, 6, 7, 8].map((n) => ({ sel: st.fuel === n ? 'true' : 'false', aria: fuelNames[n], bg: n <= st.fuel ? '#0B7A84' : '#F3F5F6', border: n <= st.fuel ? 'none' : '1px solid #C9D2D7', pick: () => this.setState({ fuel: n }) })),
+      fuelLabel: fuelNames[st.fuel], fuelInk: st.fuel === 8 ? '#11663B' : '#8A4006',
+      zones: zones, markers: markers, dmgList: dmgList, noNew: st.dmg.length === 0,
+      photos: PH.map((p) => ({ label: p[1], done: !!st.photos[p[0]], todo: !st.photos[p[0]], mark: st.photos[p[0]] ? '●' : '○', take: () => { const x = Object.assign({}, this.state.photos); x[p[0]] = !x[p[0]]; this.setState({ photos: x }); } })),
+      photoLabel: nPh + ' / 4 obligatoires', photoInk: nPh === 4 ? '#11663B' : '#8A4006',
+      sigs: SIG.map((s) => ({ who: s[1], path: s[2], signed: !!st.sigs[s[0]], unsigned: !st.sigs[s[0]], state: st.sigs[s[0]] ? '● Signé 14:0' + (s[0] === 'client' ? '9' : '9') : '▲ En attente', ink: st.sigs[s[0]] ? '#11663B' : '#8A4006', border: st.sigs[s[0]] ? '1px solid #C9D2D7' : '1.5px dashed #0B7A84', bg: st.sigs[s[0]] ? '#FFFFFF' : '#F8FAFA', aria: 'Signature : ' + s[1], sign: () => { const x = Object.assign({}, this.state.sigs); x[s[0]] = !x[s[0]]; this.setState({ sigs: x }); } })),
+      notReady: !ready || st.done,
+      footMsg: st.done ? '● État des lieux validé. Le véhicule passe en « Loué » ; PDF du contrat et de l’état des lieux prêts.' : (ready ? 'Tout est prêt.' : 'Reste à faire : ' + missing.join(' et ') + '.'),
+      footInk: st.done ? '#11663B' : (ready ? '#11663B' : '#8A4006'),
+      btnBg: !ready || st.done ? '#E4E8EB' : '#0B7A84', btnInk: !ready || st.done ? '#6B7680' : '#FFFFFF',
+      btnLabel: st.done ? '✓ Validé' : 'Valider l’état des lieux',
+      validate: () => this.setState({ done: true })
+    };
+  }
+}
+</script>
+</body>
+</html>

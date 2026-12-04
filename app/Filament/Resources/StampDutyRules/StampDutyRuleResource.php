@@ -5,6 +5,8 @@ namespace App\Filament\Resources\StampDutyRules;
 use App\Domain\Tax\Actions\SetFiscalRuleActive;
 use App\Domain\Tax\Exceptions\FiscalSetupException;
 use App\Enums\FiscalValidationStatus;
+use App\Filament\Clusters\SettingsCluster;
+use App\Filament\Concerns\FrenchTitles;
 use App\Filament\Resources\StampDutyRules\Pages\ManageStampDutyRules;
 use App\Models\StampDutyRule;
 use App\Models\User;
@@ -17,7 +19,6 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
-use UnitEnum;
 
 /**
  * Règles de timbre fiscal (référentiel v1.0, §3.4) : versions datées, jamais modifiées.
@@ -25,19 +26,36 @@ use UnitEnum;
  */
 class StampDutyRuleResource extends Resource
 {
+    use FrenchTitles;
+
+    protected static ?string $cluster = SettingsCluster::class;
+
+    protected static ?string $navigationLabel = 'Timbre fiscal';
+
+    protected static ?int $navigationSort = 13;
+
+    protected static ?string $slug = 'timbre-fiscal';
+
+    /**
+     * Référence du module A dans la navigation des sections (BO-Parametres).
+     */
+    public static function getNavigationBadge(): ?string
+    {
+        return 'A-08';
+    }
+
+    public static function getNavigationBadgeColor(): ?string
+    {
+        return 'gray';
+    }
+
     protected static ?string $model = StampDutyRule::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedTicket;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Paramètres fiscaux';
-
-    protected static ?int $navigationSort = 2;
-
     protected static ?string $modelLabel = 'règle de timbre';
 
     protected static ?string $pluralModelLabel = 'timbre fiscal';
-
-    protected static ?string $slug = 'fiscal/timbre';
 
     protected static bool $isGloballySearchable = false;
 

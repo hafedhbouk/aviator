@@ -4,6 +4,8 @@ namespace App\Filament\Resources\Suppliers;
 
 use App\Domain\Setup\Actions\SaveSupplier;
 use App\Domain\Setup\Exceptions\SetupException;
+use App\Filament\Clusters\SettingsCluster;
+use App\Filament\Concerns\FrenchTitles;
 use App\Filament\Resources\Suppliers\Pages\ManageSuppliers;
 use App\Models\Supplier;
 use App\Models\User;
@@ -21,28 +23,31 @@ use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
-use UnitEnum;
 
 /**
  * Fournisseurs (G-05) sur une page : super admin et admin seulement (SaveSupplier).
  */
 class SupplierResource extends Resource
 {
+    use FrenchTitles;
+
+    protected static ?string $cluster = SettingsCluster::class;
+
+    protected static ?string $navigationLabel = 'Fournisseurs';
+
+    protected static ?int $navigationSort = 17;
+
+    protected static ?string $slug = 'fournisseurs';
+
     protected static ?string $model = Supplier::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBuildingStorefront;
-
-    protected static string|UnitEnum|null $navigationGroup = 'Paramétrage';
-
-    protected static ?int $navigationSort = 8;
 
     protected static ?string $modelLabel = 'fournisseur';
 
     protected static ?string $pluralModelLabel = 'fournisseurs';
 
     protected static ?string $recordTitleAttribute = 'name';
-
-    protected static ?string $slug = 'parametrage/fournisseurs';
 
     protected static bool $isGloballySearchable = false;
 

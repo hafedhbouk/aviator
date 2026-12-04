@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Aviator — Dépenses et fournisseurs</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Manrope:wght@600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#075F67}a:hover{color:#12304F}
+</style>
+</helmet>
+<div style="display: flex; flex-wrap: wrap; align-items: stretch; background: #F3F5F6; font-family: Inter, system-ui, sans-serif; color: #1A2733; min-height: 1500px">
+
+  <nav aria-label="Menu principal" style="flex: 1 1 248px; background: #0C2238; display: flex; flex-direction: column">
+    <div style="background: #0C2238; padding: 8px 16px; border-bottom: 1px solid #1C3754"><img src="/_blob/52e40b95a7f61b34e7a7c6b8720a177b" alt="Aviator Rent Car" style="width: 216px; height: 84px; object-fit: cover; display: block"></div>
+    <div style="padding: 12px; display: flex; flex-direction: column; gap: 14px">
+      <sc-for list="{{ nav }}" as="g" hint-placeholder-count="5">
+        <div style="display: flex; flex-direction: column; gap: 2px">
+          <span style="font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #8FA6BD; padding: 0 10px 4px">{{ g.title }}</span>
+          <sc-for list="{{ g.items }}" as="it" hint-placeholder-count="3">
+            <a href="{{ it.href }}" style="display: flex; align-items: center; gap: 10px; font-size: 14px; height: 36px; padding: 0 10px; border-radius: 6px; background: {{ it.bg }}; color: {{ it.ink }}; font-weight: {{ it.fw }}; text-decoration: none"><span style="flex-grow: 1">{{ it.label }}</span><sc-if value="{{ it.hasCount }}" hint-placeholder-val="{{ false }}"><span style="font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 999px; background: #6D3FC0; color: #FFFFFF">{{ it.count }}</span></sc-if></a>
+          </sc-for>
+        </div>
+      </sc-for>
+    </div>
+  </nav>
+
+  <div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+    <header style="min-height: 60px; background: #FFFFFF; border-bottom: 1px solid #DDE3E6; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 10px 24px; box-sizing: border-box">
+      <div style="font-size: 13px; color: #56636E">Parc › <strong style="color: #1A2733">Dépenses et fournisseurs</strong></div>
+      <div style="margin-left: auto; flex: 0 1 300px; height: 36px; display: flex; align-items: center; padding: 0 12px; border-radius: 6px; border: 1px solid #C9D2D7; font-size: 13px; color: #56636E">Client, véhicule, n° de document</div>
+      <button type="button" style="font-family: inherit; height: 36px; padding: 0 12px; border-radius: 6px; border: 1px solid #C9D2D7; background: #FFFFFF; font-size: 13px; font-weight: 600; color: #1A2733">Toutes agences ▾</button>
+      <span style="width: 34px; height: 34px; border-radius: 50%; background: #12304F; color: #FFFFFF; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center">AS</span>
+    </header>
+
+    <main style="padding: 28px 32px 48px; display: flex; flex-direction: column; gap: 20px; max-width: 1600px; box-sizing: border-box; width: 100%">
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px">
+        <div style="display: flex; flex-direction: column; gap: 4px">
+          <h1 style="margin: 0; font-family: Manrope, Inter, sans-serif; font-size: 28px; line-height: 36px; font-weight: 700; color: #12304F">Dépenses par véhicule</h1>
+          <span style="font-size: 14px; color: #56636E">Suivi de gestion (G-04, G-08) · la comptabilisation reste faite par l'expert-comptable à partir des exports</span>
+        </div>
+        <div style="display: flex; gap: 8px">
+          <button type="button" style="font-family: inherit; font-size: 14px; font-weight: 600; height: 40px; padding: 0 14px; border-radius: 6px; border: 1px solid #C9D2D7; background: #FFFFFF; color: #1A2733">Exporter le rapport</button>
+          <button type="button" style="font-family: inherit; font-size: 14px; font-weight: 600; height: 40px; padding: 0 16px; border-radius: 6px; border: none; background: #0B7A84; color: #FFFFFF">+ Dépense</button>
+        </div>
+      </div>
+
+      <div style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 8px; padding: 12px 16px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center">
+        <div role="tablist" aria-label="Période" style="display: inline-flex; border: 1px solid #C9D2D7; border-radius: 6px; overflow: hidden">
+          <sc-for list="{{ periods }}" as="p" hint-placeholder-count="3"><button type="button" role="tab" aria-selected="{{ p.sel }}" onClick="{{ p.pick }}" style="font-family: inherit; font-size: 13px; font-weight: 600; height: 34px; padding: 0 14px; border: none; background: {{ p.bg }}; color: {{ p.ink }}">{{ p.label }}</button></sc-for>
+        </div>
+        <sc-for list="{{ filters }}" as="f" hint-placeholder-count="2"><button type="button" style="font-family: inherit; font-size: 13px; height: 34px; padding: 0 12px; border-radius: 6px; border: 1px solid #C9D2D7; background: #FFFFFF; color: #1A2733"><span style="color: #56636E">{{ f.k }}</span> <strong>{{ f.v }}</strong> ▾</button></sc-for>
+        <span style="margin-left: auto; font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums">Total {{ total }}</span>
+      </div>
+
+      <section aria-labelledby="nat" style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 8px; padding: 18px 20px; display: flex; flex-direction: column; gap: 10px">
+        <h2 id="nat" style="margin: 0; font-size: 16px; font-weight: 600">Par nature · {{ periodLabel }}</h2>
+        <sc-for list="{{ natures }}" as="n" hint-placeholder-count="7">
+          <div style="display: grid; grid-template-columns: 200px 1fr 130px 56px; gap: 12px; align-items: center; font-size: 13px">
+            <span>{{ n.k }}</span>
+            <span style="height: 10px; background: #F3F5F6; border-radius: 4px; overflow: hidden"><span style="display: block; height: 10px; width: {{ n.pct }}; background: #12304F; border-radius: 0 4px 4px 0"></span></span>
+            <strong style="text-align: right; font-variant-numeric: tabular-nums">{{ n.v }}</strong>
+            <span style="text-align: right; color: #56636E; font-variant-numeric: tabular-nums">{{ n.share }}</span>
+          </div>
+        </sc-for>
+      </section>
+
+      <section style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 8px; overflow: hidden">
+        <div style="padding: 16px 20px; display: flex; justify-content: space-between; align-items: baseline"><h2 style="margin: 0; font-size: 16px; font-weight: 600">Par véhicule · coût total (G-08)</h2><span style="font-size: 12px; color: #56636E">trié du plus coûteux au moins coûteux</span></div>
+        <div style="overflow-x: auto">
+          <div style="min-width: 1000px">
+            <div style="display: grid; grid-template-columns: 2fr 1fr 1fr 1fr 1fr 0.9fr 0.9fr 1.1fr; font-size: 12px; font-weight: 600; color: #3E4B57; background: #F3F5F6">
+              <span style="padding: 10px 20px">Véhicule</span><span style="padding: 10px 12px; text-align: right">Leasing / crédit</span><span style="padding: 10px 12px; text-align: right">Entretiens</span><span style="padding: 10px 12px; text-align: right">Réparations</span><span style="padding: 10px 12px; text-align: right">Assurance</span><span style="padding: 10px 12px; text-align: right">Autres</span><span style="padding: 10px 12px; text-align: right">Immob.</span><span style="padding: 10px 20px; text-align: right">Total</span>
+            </div>
+            <sc-for list="{{ rows }}" as="r" hint-placeholder-count="6">
+              <div style="display: grid; grid-template-columns: 2fr 1fr 1fr 1fr 1fr 0.9fr 0.9fr 1.1fr; font-size: 13px; border-top: 1px solid #DDE3E6; align-items: center; min-height: 54px; font-variant-numeric: tabular-nums">
+                <span style="padding: 6px 20px; display: flex; align-items: center; gap: 10px"><dc-import name="CarIllu" kind="{{ r.kind }}" color="{{ r.color }}" w="56px" h="38px" radius="6px" hint-size="56px,38px"></dc-import><span style="display: flex; flex-direction: column"><strong style="font-weight: 600">{{ r.car }}</strong><span style="font-size: 11px; color: #56636E">{{ r.plate }} · {{ r.ag }}</span></span></span>
+                <span style="padding: 6px 12px; text-align: right">{{ r.lease }}</span><span style="padding: 6px 12px; text-align: right">{{ r.maint }}</span><span style="padding: 6px 12px; text-align: right; color: {{ r.repInk }}; font-weight: {{ r.repFw }}">{{ r.rep }}</span><span style="padding: 6px 12px; text-align: right">{{ r.ins }}</span><span style="padding: 6px 12px; text-align: right">{{ r.other }}</span><span style="padding: 6px 12px; text-align: right">{{ r.immo }}</span>
+                <strong style="padding: 6px 20px; text-align: right">{{ r.total }}</strong>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+        <div style="padding: 12px 20px; border-top: 1px solid #DDE3E6; font-size: 12px; color: #56636E">▲ réparations au-dessus du seuil de 12 mois paramétré (I-10) · chaque dépense est rattachée à un seul mois (RG-17)</div>
+      </section>
+
+      <section style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 8px; overflow: hidden">
+        <div style="padding: 16px 20px; display: flex; justify-content: space-between; align-items: center"><h2 style="margin: 0; font-size: 16px; font-weight: 600">Fournisseurs (G-05)</h2><button type="button" style="font-family: inherit; font-size: 13px; font-weight: 600; height: 34px; padding: 0 12px; border-radius: 6px; border: 1px solid #C9D2D7; background: #FFFFFF; color: #1A2733">+ Fournisseur</button></div>
+        <sc-for list="{{ suppliers }}" as="s" hint-placeholder-count="4">
+          <div style="display: grid; grid-template-columns: 1.6fr 1.3fr 1.6fr 1fr 1fr; gap: 12px; align-items: center; padding: 12px 20px; border-top: 1px solid #DDE3E6; font-size: 13px">
+            <strong style="font-weight: 600">{{ s.name }}</strong><span style="color: #3E4B57; font-variant-numeric: tabular-nums">MF {{ s.mf }}</span><span style="color: #3E4B57">{{ s.contact }}</span><span style="color: #56636E">{{ s.kind }}</span><strong style="text-align: right; font-variant-numeric: tabular-nums">{{ s.total }}</strong>
+          </div>
+        </sc-for>
+      </section>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1500}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { per: 'month' }; }
+  renderVals() {
+    const nav = [{"title": "Pilotage", "items": [{"label": "Tableau de bord", "href": "BO-Dashboard-SA.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Approbations", "href": "BO-Dashboard-SA.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": true, "count": "3"}, {"label": "Statistiques", "href": "BO-Stats-Renta.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}]}, {"title": "Opérations", "items": [{"label": "Planning", "href": "BO-Planning.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Réservations", "href": "BO-Resa-Liste.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Contrats et états des lieux", "href": "BO-Contrat-Liste.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Cautions", "href": "BO-Cautions.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}]}, {"title": "Finances", "items": [{"label": "Factures et avoirs", "href": "BO-Factures.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Encaissements et caisse", "href": "BO-Caisse.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Impayés et relances", "href": "BO-Factures.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Exports comptables", "href": "BO-Exports.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}]}, {"title": "Parc", "items": [{"label": "Véhicules", "href": "BO-Parc-Liste.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Leasing et financements", "href": "BO-Leasing.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Maintenance et sinistres", "href": "BO-Maintenance.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Dépenses et fournisseurs", "href": "BO-Depenses.dc.html", "bg": "#0B7A84", "ink": "#FFFFFF", "fw": "600", "hasCount": false, "count": ""}]}, {"title": "Clients", "items": [{"label": "Recherche de clients", "href": "BO-CRM-Recherche.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Carnet d’adresses", "href": "BO-Carnet.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Recommandations", "href": "BO-Recos.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Suivi clients", "href": "BO-CRM.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}]}, {"title": "Administration", "items": [{"label": "Paramétrage", "href": "BO-Parametres.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Utilisateurs et droits", "href": "BO-Users.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Journal d’audit", "href": "BO-Audit.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Import et sauvegarde", "href": "BO-Outils.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}]}];
+    const st = this.state;
+    const k = st.per === 'month' ? 1 : (st.per === 'quarter' ? 3 : 12);
+    const fmt = (v) => { const s = v.toFixed(3).split('.'); return s[0].replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ',' + s[1] + ' DT'; };
+    const N = [['Loyers de leasing', 17100], ['Mensualités de crédit', 3990], ['Réparations', 2610], ['Assurance', 3300], ['Entretiens', 1480], ['Sinistres non couverts', 520], ['Vignette, visite, autres', 690]];
+    const tot = N.reduce((s, n) => s + n[1], 0) * k;
+    const R = [
+      ['Kia Sportage', '226 TU 3318', 'Sfax', 'suv', '#2E5A88', 0, 180, 1180, 140, 35, '3 j'],
+      ['Hyundai Tucson', '231 TU 1407', 'Djerba', 'suv', '#2B2F36', 1640, 0, 0, 160, 30, '0 j'],
+      ['Peugeot 208', '214 TU 5873', 'Sousse', 'citadine', '#8C959D', 1150, 260, 0, 96, 22, '2 j'],
+      ['Dacia Logan', '225 TU 2290', 'Tunis', 'berline', '#B7BEC4', 0, 0, 520, 0, 20, '4 j'],
+      ['VW Golf', '219 TU 7720', 'Tunis', 'berline', '#A8322D', 1290, 0, 0, 110, 20, '0 j'],
+      ['Renault Clio', '228 TU 9012', 'Djerba', 'citadine', '#E9ECEE', 980, 0, 0, 92, 20, '0 j']
+    ];
+    const rows = R.map((r) => { const t = (r[5] + r[6] + r[7] + r[8] + r[9]) * k; const f = (v) => v ? fmt(v * k).replace(' DT', '') : '—'; return { car: r[0], plate: r[1], ag: r[2], kind: r[3], color: r[4], lease: f(r[5]), maint: f(r[6]), rep: (r[7] > 1000 ? '▲ ' : '') + f(r[7]), repInk: r[7] > 1000 ? '#8A4006' : '#1A2733', repFw: r[7] > 1000 ? '700' : '400', ins: f(r[8]), other: f(r[9]), immo: r[10], total: fmt(t), t: t }; }).sort((a, b) => b.t - a.t);
+    return {
+      nav: nav,
+      periods: [['month', 'Novembre 2026'], ['quarter', 'Trimestre'], ['year', '2026']].map((p) => ({ label: p[1], sel: st.per === p[0] ? 'true' : 'false', bg: st.per === p[0] ? '#12304F' : '#FFFFFF', ink: st.per === p[0] ? '#FFFFFF' : '#1A2733', pick: () => this.setState({ per: p[0] }) })),
+      periodLabel: st.per === 'month' ? 'novembre 2026' : (st.per === 'quarter' ? 'septembre à novembre 2026 (projection démo)' : 'année 2026 (projection démo)'),
+      filters: [{ k: 'Agence', v: 'Toutes' }, { k: 'Fournisseur', v: 'Tous' }],
+      total: fmt(tot),
+      natures: N.map((n) => ({ k: n[0], v: fmt(n[1] * k), pct: (n[1] / 17100 * 100).toFixed(0) + '%', share: (n[1] / (tot / k) * 100).toFixed(0) + ' %' })),
+      rows: rows,
+      suppliers: [
+        { name: 'Garage El Amel', mf: '1622843/B/A/M/000', contact: 'Sousse · +216 73 300 412', kind: 'Entretien, réparation', total: '6 840,000 DT' },
+        { name: 'Garage Ennour', mf: '1588012/C/A/M/000', contact: 'Sfax · +216 74 211 650', kind: 'Réparation', total: '4 120,000 DT' },
+        { name: 'Pneus Cap Bon', mf: '1704551/D/A/M/000', contact: 'Tunis · +216 71 940 228', kind: 'Pneumatiques', total: '2 260,000 DT' },
+        { name: 'Auto Sahel Distribution', mf: '1490330/A/A/M/000', contact: 'Sousse · +216 73 228 119', kind: 'Achat de véhicules', total: '96 400,000 DT' }
+      ]
+    };
+  }
+
+}
+</script>
+</body>
+</html>

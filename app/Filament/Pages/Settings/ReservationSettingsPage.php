@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Filament\Pages\Settings;
 
+use App\Filament\Clusters\SettingsCluster;
 use App\Settings\ReservationSettings;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -14,13 +15,28 @@ use Filament\Schemas\Components\Section;
  */
 class ReservationSettingsPage extends SettingsPage
 {
-    protected static ?string $title = 'Règles de réservation';
+    protected static ?string $cluster = SettingsCluster::class;
 
-    protected static ?string $navigationLabel = 'Réservation';
+    protected static ?string $navigationLabel = 'Règles de réservation';
+
+    protected static ?int $navigationSort = 7;
 
     protected static ?string $slug = 'reglages/reservation';
 
-    protected static ?int $navigationSort = 1;
+    /**
+     * Référence du module A dans la navigation des sections (BO-Parametres).
+     */
+    public static function getNavigationBadge(): ?string
+    {
+        return 'A-06';
+    }
+
+    public static function getNavigationBadgeColor(): ?string
+    {
+        return 'gray';
+    }
+
+    protected static ?string $title = 'Règles de réservation';
 
     protected static function settingsClass(): string
     {

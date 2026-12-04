@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Aviator — Espace client · Devis et réservation</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Manrope:wght@600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#075F67}a:hover{color:#12304F}
+button{cursor:pointer}
+</style>
+</helmet>
+<div style="width: 390px; min-height: 1600px; box-sizing: border-box; background: #F6F7F8; font-family: Inter, system-ui, sans-serif; color: #1A2733; display: flex; flex-direction: column; position: relative">
+  <header style="background: #0C2238; display: flex; align-items: center; justify-content: space-between; padding: 6px 8px; border-bottom: 3px solid #C68A70">
+    <a href="C-Resultats.dc.html" style="display: flex; align-items: center; gap: 4px; min-height: 52px; padding: 0 6px; color: #FFFFFF; text-decoration: none; font-size: 15px; font-weight: 600"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>Résultats</a>
+    <a href="C-Compte.dc.html" aria-label="Mon compte, Amine Ben Salah" style="width: 40px; height: 40px; margin-right: 4px; border-radius: 50%; background: #C68A70; color: #0C2238; font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: center; text-decoration: none">AB</a>
+  </header>
+  <main style="padding: 16px; display: flex; flex-direction: column; gap: 14px; flex-grow: 1">
+    <sc-if value="{{ form }}" hint-placeholder-val="{{ true }}">
+      <div style="display: flex; gap: 12px; align-items: center; background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 12px; padding: 12px">
+        <dc-import name="CarIllu" kind="citadine" color="#8C959D" w="96px" h="64px" radius="8px" hint-size="96px,64px"></dc-import>
+        <span style="display: flex; flex-direction: column; gap: 2px"><strong style="font-size: 17px; font-family: Manrope, Inter, sans-serif">Citadine</strong><span style="font-size: 13px; color: #3E4B57">Sousse · 12/12 10:00 → 15/12 10:00</span><span style="font-size: 12px; color: #56636E">Renault Clio, Hyundai i10 ou similaire</span></span>
+      </div>
+
+      <section aria-labelledby="op" style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 12px; overflow: hidden">
+        <h2 id="op" style="margin: 0; padding: 14px; font-size: 16px; font-weight: 600">Options</h2>
+        <sc-for list="{{ opts }}" as="o" hint-placeholder-count="4">
+          <button type="button" role="switch" aria-checked="{{ o.on }}" onClick="{{ o.toggle }}" style="font-family: inherit; width: 100%; display: flex; gap: 12px; align-items: center; padding: 12px 14px; border: none; border-top: 1px solid #EEF1F2; background: #FFFFFF; text-align: left; color: #1A2733; min-height: 56px">
+            <span style="flex-grow: 1; display: flex; flex-direction: column; gap: 2px"><strong style="font-size: 14px; font-weight: 600">{{ o.k }}</strong><span style="font-size: 12px; color: #56636E">{{ o.p }}</span></span>
+            <span style="width: 44px; height: 26px; border-radius: 999px; background: {{ o.track }}; position: relative; flex-shrink: 0"><span style="position: absolute; top: 3px; left: {{ o.knob }}; width: 20px; height: 20px; border-radius: 50%; background: #FFFFFF"></span></span>
+          </button>
+        </sc-for>
+      </section>
+
+      <section aria-labelledby="dv" style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 12px; overflow: hidden">
+        <h2 id="dv" style="margin: 0; padding: 14px; font-size: 16px; font-weight: 600">Votre devis</h2>
+        <sc-for list="{{ lines }}" as="l" hint-placeholder-count="3">
+          <div style="display: flex; justify-content: space-between; gap: 10px; padding: 8px 14px; font-size: 14px; font-variant-numeric: tabular-nums"><span style="color: #3E4B57">{{ l.k }}</span><span>{{ l.v }}</span></div>
+        </sc-for>
+        <div style="display: flex; justify-content: space-between; padding: 12px 14px; margin-top: 6px; border-top: 1px solid #DDE3E6; background: #F6F7F8"><strong style="font-size: 15px">Total location HT</strong><strong style="font-size: 18px; color: #12304F; font-variant-numeric: tabular-nums">{{ total }}</strong></div>
+        <div style="padding: 10px 14px; display: flex; flex-direction: column; gap: 8px; font-size: 13px; color: #3E4B57; line-height: 1.45">
+          <span>Taxes appliquées sur la facture selon la réglementation en vigueur.</span>
+          <span><strong style="color: #1A2733">Caution demandée au départ : 800,000 DT</strong>, versée à l’agence et rendue au retour si aucun frais.</span>
+          <span><strong style="color: #1A2733">Annulation :</strong> [conditions à définir · Q22]. Au-delà du délai, votre demande est transmise à l’agence.</span>
+        </div>
+      </section>
+
+      <div style="display: flex; gap: 10px; padding: 12px 14px; border-radius: 10px; background: #F4E9E3; color: #5E3320; font-size: 13px; line-height: 1.45">
+        <strong style="font-size: 16px">◆</strong><span><strong>Rien à payer maintenant.</strong> Vous réglez la location et la caution à l’agence de Sousse, au départ. Apportez votre permis et votre pièce d’identité.</span>
+      </div>
+
+      <fieldset style="border: 1px dashed #9FB3BE; border-radius: 10px; padding: 10px 12px; margin: 0; display: flex; flex-direction: column; gap: 8px">
+        <legend style="font-size: 12px; font-weight: 600; color: #56636E; padding: 0 4px">Démonstration · confirmation selon le paramètre (Q22)</legend>
+        <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px">
+          <sc-for list="{{ cases }}" as="c" hint-placeholder-count="3"><button type="button" aria-pressed="{{ c.sel }}" onClick="{{ c.pick }}" style="font-family: inherit; font-size: 12px; font-weight: 600; min-height: 44px; padding: 4px; border-radius: 6px; border: {{ c.border }}; background: {{ c.bg }}; color: {{ c.ink }}; line-height: 1.2">{{ c.label }}</button></sc-for>
+        </div>
+      </fieldset>
+
+      <div style="position: sticky; bottom: 0; margin: 4px -16px -16px; padding: 12px 16px 20px; background: #FFFFFF; border-top: 1px solid #DDE3E6; display: flex; flex-direction: column; gap: 6px">
+        <button type="button" onClick="{{ book }}" style="font-family: inherit; font-size: 16px; font-weight: 600; height: 54px; border-radius: 8px; border: none; background: #0B7A84; color: #FFFFFF">Réserver · {{ total }} à régler en agence</button>
+        <span style="font-size: 12px; color: #56636E; text-align: center">Réservation au nom d’Amine Ben Salah</span>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ result }}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 32px 8px 8px; text-align: center">
+        <span aria-hidden="true" style="width: 72px; height: 72px; border-radius: 50%; background: {{ res.bg }}; color: {{ res.ink }}; font-size: 30px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{ res.glyph }}</span>
+        <h1 style="margin: 0; font-family: Manrope, Inter, sans-serif; font-size: 24px; line-height: 30px; font-weight: 800; color: #12304F">{{ res.title }}</h1>
+        <span style="font-size: 15px; color: #3E4B57; line-height: 1.5">{{ res.text }}</span>
+      </div>
+      <sc-if value="{{ res.hasRecap }}" hint-placeholder-val="{{ true }}">
+        <div style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 8px; font-size: 14px">
+          <div style="display: flex; justify-content: space-between"><span style="color: #3E4B57">Réservation</span><strong style="font-variant-numeric: tabular-nums">RS-00368</strong></div>
+          <div style="display: flex; justify-content: space-between"><span style="color: #3E4B57">Citadine · Sousse</span><span style="font-variant-numeric: tabular-nums">12/12 → 15/12</span></div>
+          <div style="display: flex; justify-content: space-between"><span style="color: #3E4B57">À régler en agence</span><strong style="font-variant-numeric: tabular-nums">{{ total }} HT</strong></div>
+          <div style="display: flex; justify-content: space-between"><span style="color: #3E4B57">Caution au départ</span><strong style="font-variant-numeric: tabular-nums">800,000 DT</strong></div>
+        </div>
+      </sc-if>
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <a href="{{ res.href }}" style="display: flex; align-items: center; justify-content: center; height: 52px; border-radius: 8px; background: #0B7A84; color: #FFFFFF; font-size: 15px; font-weight: 600; text-decoration: none">{{ res.cta }}</a>
+        <button type="button" onClick="{{ again }}" style="font-family: inherit; height: 48px; border-radius: 8px; border: 1px solid #C9D2D7; background: #FFFFFF; color: #1A2733; font-size: 15px; font-weight: 600">Revenir au devis</button>
+      </div>
+    </sc-if>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1600}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { on: {}, c: 'auto', done: false }; }
+  renderVals() {
+    const st = this.state;
+    const O = [['add', 'Conducteur additionnel', 20, true], ['child', 'Siège enfant', 5], ['gps', 'GPS', 4], ['fr', 'Franchise réduite', 12]];
+    const fmt = (v) => { const s = v.toFixed(3).split('.'); return s[0].replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ',' + s[1] + ' DT'; };
+    const sel = O.filter((o) => st.on[o[0]]);
+    const cost = (o) => (o[3] ? o[2] : o[2] * 3);
+    const total = 285 + sel.reduce((s, o) => s + cost(o), 0);
+    const R = {
+      auto: { glyph: '✓', bg: '#E8F6EE', ink: '#11663B', title: 'Réservation confirmée', text: 'Votre citadine vous attend à l’agence de Sousse le samedi 12 décembre à 10:00. Un rappel vous sera envoyé la veille.', hasRecap: true, cta: 'Voir mes locations', href: 'C-Locations.dc.html' },
+      agence: { glyph: '◷', bg: '#E6F4F5', ink: '#075F67', title: 'Demande envoyée à l’agence', text: 'L’agence de Sousse confirme votre réservation rapidement. Vous recevrez une notification dès sa réponse.', hasRecap: true, cta: 'Voir mes locations', href: 'C-Locations.dc.html' },
+      bloque: { glyph: '☏', bg: '#F0F2F5', ink: '#3A4350', title: 'Contactez l’agence pour finaliser', text: 'Nous ne pouvons pas finaliser cette réservation en ligne. L’agence de Sousse vous aide par téléphone ou au comptoir, tous les jours de 08:00 à 19:00.', hasRecap: false, cta: 'Appeler l’agence', href: '#' }
+    };
+    return {
+      form: !st.done, result: st.done, res: R[st.c],
+      opts: O.map((o) => { const on = !!st.on[o[0]]; return { k: o[1], p: fmt(o[2]) + (o[3] ? ' HT · forfait' : ' HT / jour') + ' · démonstration', on: on ? 'true' : 'false', track: on ? '#0B7A84' : '#C9D2D7', knob: on ? '21px' : '3px', toggle: () => { const n = Object.assign({}, this.state.on); n[o[0]] = !n[o[0]]; this.setState({ on: n }); } }; }),
+      lines: [{ k: 'Citadine · 3 jours × 95,000 DT', v: fmt(285) }].concat(sel.map((o) => ({ k: o[1] + (o[3] ? ' · forfait' : ' · 3 jours'), v: fmt(cost(o)) }))),
+      total: fmt(total),
+      cases: [['auto', 'Confirmation immédiate'], ['agence', 'Validation par l’agence'], ['bloque', 'Client non autorisé (L-12)']].map((c) => ({ label: c[1], sel: st.c === c[0] ? 'true' : 'false', bg: st.c === c[0] ? '#12304F' : '#FFFFFF', ink: st.c === c[0] ? '#FFFFFF' : '#1A2733', border: st.c === c[0] ? '1px solid #12304F' : '1px solid #C9D2D7', pick: () => this.setState({ c: c[0] }) })),
+      book: () => this.setState({ done: true }), again: () => this.setState({ done: false })
+    };
+  }
+
+}
+</script>
+</body>
+</html>

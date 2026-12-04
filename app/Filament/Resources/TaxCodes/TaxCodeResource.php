@@ -3,6 +3,8 @@
 namespace App\Filament\Resources\TaxCodes;
 
 use App\Enums\TaxNature;
+use App\Filament\Clusters\SettingsCluster;
+use App\Filament\Concerns\FrenchTitles;
 use App\Filament\Resources\TaxCodes\Pages\ListTaxCodes;
 use App\Filament\Resources\TaxCodes\Pages\ViewTaxCode;
 use App\Filament\Resources\TaxCodes\RelationManagers\RulesRelationManager;
@@ -19,7 +21,6 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
-use UnitEnum;
 
 /**
  * Codes fiscaux du référentiel validé (liste fermée, lecture seule) et versions de leurs
@@ -27,21 +28,38 @@ use UnitEnum;
  */
 class TaxCodeResource extends Resource
 {
+    use FrenchTitles;
+
+    protected static ?string $cluster = SettingsCluster::class;
+
+    protected static ?string $navigationLabel = 'Taxes';
+
+    protected static ?int $navigationSort = 12;
+
+    protected static ?string $slug = 'taxes';
+
+    /**
+     * Référence du module A dans la navigation des sections (BO-Parametres).
+     */
+    public static function getNavigationBadge(): ?string
+    {
+        return 'A-08';
+    }
+
+    public static function getNavigationBadgeColor(): ?string
+    {
+        return 'gray';
+    }
+
     protected static ?string $model = TaxCode::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedReceiptPercent;
-
-    protected static string|UnitEnum|null $navigationGroup = 'Paramètres fiscaux';
-
-    protected static ?int $navigationSort = 1;
 
     protected static ?string $modelLabel = 'code fiscal';
 
     protected static ?string $pluralModelLabel = 'codes fiscaux et TVA';
 
     protected static ?string $recordTitleAttribute = 'code';
-
-    protected static ?string $slug = 'fiscal/codes';
 
     protected static bool $isGloballySearchable = false;
 

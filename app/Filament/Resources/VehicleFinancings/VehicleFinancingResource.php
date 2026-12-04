@@ -4,6 +4,7 @@ namespace App\Filament\Resources\VehicleFinancings;
 
 use App\Enums\FinancingOutcome;
 use App\Enums\FinancingType;
+use App\Filament\Concerns\FrenchTitles;
 use App\Filament\Resources\VehicleFinancings\Pages\CreateVehicleFinancing;
 use App\Filament\Resources\VehicleFinancings\Pages\EditVehicleFinancing;
 use App\Filament\Resources\VehicleFinancings\Pages\ListVehicleFinancings;
@@ -16,6 +17,7 @@ use BackedEnum;
 use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
 use Filament\Resources\Resource;
+use Filament\Schemas\Components\View;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
@@ -29,6 +31,8 @@ use UnitEnum;
  */
 class VehicleFinancingResource extends Resource
 {
+    use FrenchTitles;
+
     protected static ?string $model = VehicleFinancing::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBanknotes;
@@ -52,6 +56,17 @@ class VehicleFinancingResource extends Resource
     public static function form(Schema $schema): Schema
     {
         return VehicleFinancingForm::configure($schema);
+    }
+
+    /**
+     * Fiche (BO-Leasing) : tuiles, conditions, fin du leasing et frise ; l'échéancier détaillé
+     * reste le gestionnaire de relation (pointage).
+     */
+    public static function infolist(Schema $schema): Schema
+    {
+        return $schema->components([
+            View::make('filament.financings.view')->columnSpanFull(),
+        ]);
     }
 
     public static function table(Table $table): Table

@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Composant image véhicule</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: {{ w }}; height: {{ h }}; border-radius: {{ radius }}; background: {{ bgCss }}; overflow: hidden; display: flex; align-items: center; justify-content: center; position: relative; box-sizing: border-box">
+  <sc-if value="{{ hasPhoto }}" hint-placeholder-val="{{ false }}">
+    <img src="{{ photo }}" alt="{{ alt }}" style="width: 100%; height: 100%; object-fit: cover; display: block">
+  </sc-if>
+  <sc-if value="{{ noPhoto }}" hint-placeholder-val="{{ true }}">
+    <svg viewBox="0 0 240 120" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="{{ alt }}">
+      <defs>
+        <linearGradient id="av-car-shine" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.42"></stop>
+          <stop offset="0.55" stop-color="#FFFFFF" stop-opacity="0.06"></stop>
+          <stop offset="1" stop-color="#000000" stop-opacity="0.10"></stop>
+        </linearGradient>
+        <linearGradient id="av-car-glass" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#9FB8CC"></stop>
+          <stop offset="1" stop-color="#2C3E50"></stop>
+        </linearGradient>
+      </defs>
+      <ellipse cx="120" cy="111" rx="104" ry="5" fill="#0C2238" opacity="0.16"></ellipse>
+      <path d="{{ shape.body }}" fill="{{ color }}" stroke="{{ outline }}" stroke-width="1.2"></path>
+      <path d="{{ shape.body }}" fill="url(#av-car-shine)"></path>
+      <rect x="{{ shape.sx }}" y="{{ shape.sy }}" width="{{ shape.sw }}" height="9" rx="3" fill="#000000" opacity="0.14"></rect>
+      <path d="{{ shape.glass }}" fill="url(#av-car-glass)"></path>
+      <path d="{{ shape.pillar }}" stroke="{{ color }}" stroke-width="4" fill="none"></path>
+      <path d="{{ shape.door }}" stroke="#000000" stroke-opacity="0.18" stroke-width="1" fill="none"></path>
+      <rect x="{{ shape.hx }}" y="{{ shape.hy }}" width="9" height="5" rx="2" fill="#F4F1E6"></rect>
+      <rect x="{{ shape.tx }}" y="{{ shape.ty }}" width="5" height="7" rx="1.5" fill="#B4362E"></rect>
+      <circle cx="{{ shape.w1 }}" cy="{{ shape.wy }}" r="{{ shape.wr }}" fill="#1E2730"></circle>
+      <circle cx="{{ shape.w2 }}" cy="{{ shape.wy }}" r="{{ shape.wr }}" fill="#1E2730"></circle>
+      <circle cx="{{ shape.w1 }}" cy="{{ shape.wy }}" r="{{ shape.rr }}" fill="#C3CBD1"></circle>
+      <circle cx="{{ shape.w2 }}" cy="{{ shape.wy }}" r="{{ shape.rr }}" fill="#C3CBD1"></circle>
+      <circle cx="{{ shape.w1 }}" cy="{{ shape.wy }}" r="3" fill="#6B7680"></circle>
+      <circle cx="{{ shape.w2 }}" cy="{{ shape.wy }}" r="3" fill="#6B7680"></circle>
+    </svg>
+  </sc-if>
+  <sc-if value="{{ showTag }}" hint-placeholder-val="{{ false }}">
+    <span style="position: absolute; left: 6px; bottom: 6px; font-family: Inter, sans-serif; font-size: 10px; font-weight: 600; padding: 2px 6px; border-radius: 4px; background: rgba(255,255,255,0.88); color: #3E4B57">Illustration · photo à ajouter</span>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"kind":{"editor":"enum","options":["citadine","berline","suv","utilitaire"],"default":"citadine"},"color":{"editor":"color","default":"#8C959D","options":["#8C959D","#E9ECEE","#2B2F36","#2E5A88","#B23A32"]},"w":{"editor":"text","default":"240px"},"h":{"editor":"text","default":"150px"},"radius":{"editor":"text","default":"8px"},"photo":{"editor":"text","default":""},"tag":{"editor":"boolean","default":false},"bg":{"editor":"boolean","default":true},"$preview":{"width":240,"height":150}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const S = {
+      citadine: { body: 'M22 92 L22 74 Q23 64 38 61 L74 56 Q92 38 112 34 L152 34 Q170 35 182 50 L200 60 Q216 63 219 74 L219 92 Z', glass: 'M80 57 Q95 42 113 39 L150 39 Q164 40 174 52 L178 57 Z', pillar: 'M128 38 L126 58', door: 'M80 58 L80 88 M128 58 L128 88 M176 58 L178 86', sx: 26, sy: 82, sw: 190, hx: 208, hy: 65, tx: 23, ty: 65, w1: 62, w2: 182, wy: 92, wr: 17, rr: 9 },
+      berline: { body: 'M12 92 L12 76 Q13 67 28 64 L70 58 Q90 40 114 36 L148 36 Q166 37 180 52 L214 58 Q228 62 229 74 L229 92 Z', glass: 'M76 59 Q93 43 115 41 L147 41 Q162 42 173 55 L174 59 Z', pillar: 'M124 40 L122 60', door: 'M76 60 L76 88 M124 60 L124 88 M174 60 L176 86', sx: 16, sy: 82, sw: 210, hx: 218, hy: 63, tx: 13, ty: 66, w1: 54, w2: 190, wy: 92, wr: 17, rr: 9 },
+      suv: { body: 'M16 94 L16 66 Q17 56 30 54 L60 50 L80 30 Q85 25 96 25 L170 25 Q182 25 189 34 L204 50 Q220 53 223 64 L223 94 Z', glass: 'M66 50 L84 31 Q88 29 96 29 L168 29 Q178 29 184 37 L196 50 Z', pillar: 'M128 28 L128 52 M96 30 L92 50', door: 'M66 52 L66 90 M128 52 L128 90 M196 52 L198 86', sx: 20, sy: 83, sw: 200, hx: 211, hy: 58, tx: 17, ty: 58, w1: 60, w2: 184, wy: 94, wr: 19, rr: 10 },
+      utilitaire: { body: 'M14 94 L14 38 Q14 26 28 25 L156 25 Q170 25 180 38 L198 60 Q222 64 225 76 L225 94 Z', glass: 'M158 31 Q168 31 175 40 L190 58 L158 58 Z', pillar: 'M150 26 L150 92', door: 'M150 30 L150 90 M100 30 L100 90', sx: 18, sy: 84, sw: 204, hx: 214, hy: 66, tx: 15, ty: 54, w1: 56, w2: 188, wy: 94, wr: 18, rr: 9 }
+    };
+    const kind = S[this.props.kind] ? this.props.kind : 'citadine';
+    const color = this.props.color || '#8C959D';
+    const hex = color.replace('#', '');
+    const r = parseInt(hex.substr(0, 2), 16), g = parseInt(hex.substr(2, 2), 16), b = parseInt(hex.substr(4, 2), 16);
+    const light = (0.299 * r + 0.587 * g + 0.114 * b) > 200;
+    const photo = this.props.photo || '';
+    const bg = this.props.bg ?? true;
+    return {
+      w: this.props.w || '240px', h: this.props.h || '150px', radius: this.props.radius || '8px',
+      bgCss: bg ? 'linear-gradient(180deg, #F1F4F6 0%, #E2E8EC 100%)' : 'transparent',
+      color: color, outline: light ? '#AEB8C0' : 'none',
+      shape: S[kind],
+      photo: photo, hasPhoto: !!photo, noPhoto: !photo,
+      showTag: !!this.props.tag && !photo,
+      alt: 'Véhicule de catégorie ' + kind
+    };
+  }
+}
+</script>
+</body>
+</html>

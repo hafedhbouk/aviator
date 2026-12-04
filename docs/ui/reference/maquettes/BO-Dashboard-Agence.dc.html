@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Aviator — Tableau de bord agence de Sousse</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Manrope:wght@600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#075F67}a:hover{color:#12304F}
+</style>
+</helmet>
+<div style="display: flex; flex-wrap: wrap; align-items: stretch; background: #F3F5F6; font-family: Inter, system-ui, sans-serif; color: #1A2733; min-height: 1650px">
+
+  <nav aria-label="Menu principal" style="flex: 1 1 248px; background: #0C2238; display: flex; flex-direction: column">
+    <div style="background: #0C2238; padding: 8px 16px; border-bottom: 1px solid #1C3754"><img src="/_blob/52e40b95a7f61b34e7a7c6b8720a177b" alt="Aviator Rent Car" style="width: 216px; height: 84px; object-fit: cover; display: block"></div>
+    <div style="padding: 12px; display: flex; flex-direction: column; gap: 14px">
+      <sc-for list="{{ nav }}" as="g" hint-placeholder-count="5">
+        <div style="display: flex; flex-direction: column; gap: 2px">
+          <span style="font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #8FA6BD; padding: 0 10px 4px">{{ g.title }}</span>
+          <sc-for list="{{ g.items }}" as="it" hint-placeholder-count="3">
+            <a href="{{ it.href }}" style="display: flex; align-items: center; gap: 10px; font-size: 14px; height: 36px; padding: 0 10px; border-radius: 6px; background: {{ it.bg }}; color: {{ it.ink }}; font-weight: {{ it.fw }}; text-decoration: none">
+              <span style="flex-grow: 1">{{ it.label }}</span>
+              <sc-if value="{{ it.hasTag }}" hint-placeholder-val="{{ false }}"><span style="font-size: 11px; color: #8FA6BD">{{ it.tag }}</span></sc-if>
+            </a>
+          </sc-for>
+        </div>
+      </sc-for>
+    </div>
+  </nav>
+
+  <div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+    <header style="min-height: 60px; background: #FFFFFF; border-bottom: 1px solid #DDE3E6; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 10px 24px; box-sizing: border-box">
+      <div style="font-size: 13px; color: #56636E">Pilotage › <strong style="color: #1A2733">Aujourd'hui</strong></div>
+      <div style="margin-left: auto; flex: 0 1 300px; height: 36px; display: flex; align-items: center; padding: 0 12px; border-radius: 6px; border: 1px solid #C9D2D7; font-size: 13px; color: #56636E">Client, véhicule, n° de document</div>
+      <span style="height: 36px; display: inline-flex; align-items: center; gap: 8px; padding: 0 12px; border-radius: 6px; background: #F3F5F6; font-size: 13px; font-weight: 600; color: #1A2733"><span style="width: 8px; height: 8px; border-radius: 50%; background: #2F5FD0"></span>Agence de Sousse</span>
+      <button type="button" aria-label="Notifications, 2 non lues" style="font-family: inherit; position: relative; width: 36px; height: 36px; border: none; background: transparent">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1A2733" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0112 0v5l2 2H4zM10 21h4"></path></svg>
+        <span style="position: absolute; top: 2px; right: 2px; min-width: 16px; height: 16px; border-radius: 999px; background: #C2261F; color: #FFFFFF; font-size: 10px; font-weight: 700; display: flex; align-items: center; justify-content: center">2</span>
+      </button>
+      <span style="width: 34px; height: 34px; border-radius: 50%; background: #12304F; color: #FFFFFF; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center">SO</span>
+    </header>
+
+    <main style="padding: 28px 32px 48px; display: flex; flex-direction: column; gap: 24px; max-width: 1600px; box-sizing: border-box; width: 100%">
+
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px">
+        <div style="display: flex; flex-direction: column; gap: 4px">
+          <h1 style="margin: 0; font-family: Manrope, Inter, sans-serif; font-size: 28px; line-height: 36px; font-weight: 700; color: #12304F">Aujourd'hui · samedi 28 novembre</h1>
+          <span style="font-size: 14px; color: #56636E">Agence de Sousse · ouverte de 08:00 à 19:00</span>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px">
+          <button type="button" style="font-family: inherit; font-size: 14px; font-weight: 600; height: 40px; padding: 0 14px; border-radius: 6px; border: 1px solid #C9D2D7; background: #FFFFFF; color: #1A2733">Encaisser</button>
+          <button type="button" style="font-family: inherit; font-size: 14px; font-weight: 600; height: 40px; padding: 0 14px; border-radius: 6px; border: 1px solid #C9D2D7; background: #FFFFFF; color: #1A2733">Nouveau contrat</button>
+          <button type="button" style="font-family: inherit; font-size: 14px; font-weight: 600; height: 40px; padding: 0 16px; border-radius: 6px; border: none; background: #0B7A84; color: #FFFFFF">+ Nouvelle réservation</button>
+        </div>
+      </div>
+
+      <div role="alert" style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center; padding: 12px 16px; border-radius: 8px; background: #FDECEC; border: 1px solid #F2C4C1; color: #9B1C17">
+        <span style="font-weight: 700">!</span>
+        <span style="font-size: 14px; font-weight: 600">1 retour en retard</span>
+        <span style="font-size: 13px">Hyundai Tucson 231 TU 1407 · Sami Jaziri · prévu hier à 18:00</span>
+        <a href="#" style="margin-left: auto; font-size: 13px; font-weight: 600; color: #9B1C17">Voir le contrat</a>
+      </div>
+
+      <section aria-label="Indicateurs du jour" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px">
+        <sc-for list="{{ counters }}" as="c" hint-placeholder-count="4">
+          <div style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 8px; padding: 16px 18px; display: flex; align-items: center; gap: 14px">
+            <span style="width: 44px; height: 44px; border-radius: 8px; background: {{ c.soft }}; color: {{ c.ink }}; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums">{{ c.n }}</span>
+            <div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 600">{{ c.label }}</span><span style="font-size: 12px; color: #56636E">{{ c.note }}</span></div>
+          </div>
+        </sc-for>
+      </section>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 16px">
+        <sc-for list="{{ boards }}" as="b" hint-placeholder-count="2">
+          <section style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 8px; overflow: hidden">
+            <div style="display: flex; justify-content: space-between; align-items: center; padding: 16px 20px"><h2 style="margin: 0; font-size: 16px; font-weight: 600">{{ b.title }}</h2><span style="font-size: 13px; color: #56636E">{{ b.count }}</span></div>
+            <sc-for list="{{ b.rows }}" as="r" hint-placeholder-count="4">
+              <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 12px 20px; border-top: 1px solid #DDE3E6">
+                <span style="font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; width: 48px">{{ r.time }}</span>
+                <dc-import name="CarIllu" kind="{{ r.kind }}" color="{{ r.color }}" w="64px" h="44px" radius="6px" hint-size="64px,44px"></dc-import>
+                <div style="flex: 1 1 200px; display: flex; flex-direction: column; gap: 2px">
+                  <span style="font-size: 14px; font-weight: 600">{{ r.client }}</span>
+                  <span style="font-size: 12px; color: #56636E">{{ r.car }}</span>
+                </div>
+                <span style="font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: {{ r.soft }}; color: {{ r.ink }}; white-space: nowrap">{{ r.status }}</span>
+                <button type="button" style="font-family: inherit; font-size: 13px; font-weight: 600; height: 36px; padding: 0 12px; border-radius: 6px; border: {{ r.btnBorder }}; background: {{ r.btnBg }}; color: {{ r.btnInk }}">{{ r.action }}</button>
+              </div>
+            </sc-for>
+          </section>
+        </sc-for>
+      </div>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px">
+        <section aria-labelledby="pend" style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 8px; padding: 20px; display: flex; flex-direction: column; gap: 10px">
+          <h2 id="pend" style="margin: 0; font-size: 16px; font-weight: 600">Mes demandes au super admin</h2>
+          <div style="display: flex; flex-direction: column; gap: 6px; padding: 12px; border-radius: 6px; background: #F1ECFB; color: #5A2FA6">
+            <span style="font-size: 13px; font-weight: 600">◷ Remise · Amine Ben Salah</span>
+            <span style="font-size: 12px">Envoyée à 14:06 · le contrat CT-00218 reste en brouillon jusqu'à la décision</span>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 6px; padding: 12px; border-radius: 6px; background: #E8F6EE; color: #11663B">
+            <span style="font-size: 13px; font-weight: 600">● Retenue approuvée · CT-00201</span>
+            <span style="font-size: 12px">Hier à 17:30 · reçu de caution à remettre au client</span>
+          </div>
+        </section>
+
+        <section aria-labelledby="dep" style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 8px; padding: 20px; display: flex; flex-direction: column; gap: 10px">
+          <div style="display: flex; justify-content: space-between"><h2 id="dep" style="margin: 0; font-size: 16px; font-weight: 600">Cautions à restituer</h2><span style="font-size: 13px; color: #56636E">2</span></div>
+          <sc-for list="{{ deposits }}" as="d" hint-placeholder-count="2">
+            <div style="display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; border-top: 1px solid #EEF1F2; padding-top: 10px">
+              <span style="font-size: 13px; font-weight: 600">{{ d.client }}</span><span style="font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums">{{ d.amount }}</span>
+              <span style="font-size: 12px; color: #56636E">{{ d.meta }}</span><span style="font-size: 12px; font-weight: 600; color: #8A4006; text-align: right">▲ {{ d.age }}</span>
+            </div>
+          </sc-for>
+        </section>
+
+        <section aria-labelledby="month" style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 8px; padding: 20px; display: flex; flex-direction: column; gap: 10px">
+          <div style="display: flex; justify-content: space-between"><h2 id="month" style="margin: 0; font-size: 16px; font-weight: 600">Activité de l'agence · novembre</h2><a href="#" style="font-size: 13px; font-weight: 600">Statistiques</a></div>
+          <sc-for list="{{ month }}" as="m" hint-placeholder-count="4">
+            <div style="display: flex; justify-content: space-between; font-size: 13px; border-top: 1px solid #EEF1F2; padding-top: 8px"><span style="color: #3E4B57">{{ m.k }}</span><strong style="font-variant-numeric: tabular-nums">{{ m.v }}</strong></div>
+          </sc-for>
+        </section>
+
+        <section aria-labelledby="other" style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 8px; padding: 20px; display: flex; flex-direction: column; gap: 10px">
+          <div style="display: flex; justify-content: space-between; align-items: baseline"><h2 id="other" style="margin: 0; font-size: 16px; font-weight: 600">Disponible ailleurs aujourd'hui</h2><span style="font-size: 11px; color: #56636E">lecture seule</span></div>
+          <div style="display: grid; grid-template-columns: 1fr repeat(3, 48px); font-size: 12px; color: #56636E; gap: 4px"><span></span><span style="text-align: right">Djerba</span><span style="text-align: right">Sfax</span><span style="text-align: right">Tunis</span></div>
+          <sc-for list="{{ elsewhere }}" as="e" hint-placeholder-count="4">
+            <div style="display: grid; grid-template-columns: 1fr repeat(3, 48px); font-size: 13px; gap: 4px; border-top: 1px solid #EEF1F2; padding-top: 8px"><span>{{ e.cat }}</span><strong style="text-align: right; font-variant-numeric: tabular-nums">{{ e.d }}</strong><strong style="text-align: right; font-variant-numeric: tabular-nums">{{ e.s }}</strong><strong style="text-align: right; font-variant-numeric: tabular-nums">{{ e.t }}</strong></div>
+          </sc-for>
+        </section>
+      </div>
+
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1650}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const HREF = {"Tableau de bord": "BO-Dashboard-SA.dc.html", "Approbations": "BO-Dashboard-SA.dc.html", "Statistiques": "BO-Stats-Activite.dc.html", "Planning": "BO-Planning.dc.html", "Réservations": "BO-Resa-Liste.dc.html", "Contrats et états des lieux": "BO-Contrat-Liste.dc.html", "Cautions": "BO-Cautions.dc.html", "Factures et avoirs": "BO-Factures.dc.html", "Factures": "BO-Factures.dc.html", "Encaissements et caisse": "BO-Caisse.dc.html", "Impayés et relances": "BO-Factures.dc.html", "Impayés": "BO-Factures.dc.html", "Exports comptables": "BO-Exports.dc.html", "Véhicules": "BO-Parc-Liste.dc.html", "Leasing et financements": "BO-Leasing.dc.html", "Maintenance et sinistres": "BO-Maintenance.dc.html", "Fournisseurs": "BO-Depenses.dc.html", "Recherche de clients": "BO-CRM-Recherche.dc.html", "Carnet d’adresses": "BO-Carnet.dc.html", "Recommandations": "BO-Recos.dc.html", "Réclamations et interactions": "BO-CRM.dc.html", "Paramétrage": "BO-Parametres.dc.html", "Paramétrage et tarifs": "BO-Parametres.dc.html", "Utilisateurs et droits": "BO-Users.dc.html", "Journal d’audit": "BO-Audit.dc.html", "Aujourd’hui": "BO-Dashboard-Agence.dc.html"};
+    const it = (label, active, tag) => ({ href: HREF[label] || '#', label: label, bg: active ? '#0B7A84' : 'transparent', ink: active ? '#FFFFFF' : '#D5E1EC', fw: active ? '600' : '400', hasTag: !!tag, tag: tag || '' });
+    const S = { ok: ['#E8F6EE', '#11663B'], warn: ['#FEF3E2', '#8A4006'], bad: ['#FDECEC', '#9B1C17'], brand: ['#12304F', '#FFFFFF'], info: ['#E6F4F5', '#075F67'], wait: ['#F1ECFB', '#5A2FA6'], neutral: ['#F0F2F5', '#3A4350'] };
+    const P = ['none', '#0B7A84', '#FFFFFF'], Sec = ['1px solid #C9D2D7', '#FFFFFF', '#1A2733'];
+    const CAR = {'214 TU 5873': ['citadine', '#8C959D'], '228 TU 9012': ['citadine', '#E9ECEE'], '231 TU 1407': ['suv', '#2B2F36'], '226 TU 3318': ['suv', '#2E5A88'], '219 TU 7720': ['berline', '#A8322D'], '233 TU 4105': ['citadine', '#3A4A6B'], '240 TU 6611': ['citadine', '#B23A32'], '225 TU 2290': ['berline', '#B7BEC4'], '236 TU 8054': ['citadine', '#E9ECEE'], '222 TU 5160': ['utilitaire', '#E9ECEE'], '238 TU 4471': ['suv', '#7A8B6F'], '241 TU 3087': ['suv', '#E9ECEE']};
+    const kc = (car) => { const m = car.match(/\d{3} TU \d{4}/); const c = m ? CAR[m[0]] : null; return c || (car.indexOf('SUV') >= 0 ? ['suv', '#B7BEC4'] : ['citadine', '#B7BEC4']); };
+    const row = (time, client, car, status, k, action, primary) => ({ kind: kc(car)[0], color: kc(car)[1], time: time, client: client, car: car, status: status, soft: S[k][0], ink: S[k][1], action: action, btnBorder: (primary ? P : Sec)[0], btnBg: (primary ? P : Sec)[1], btnInk: (primary ? P : Sec)[2] });
+    return {
+      nav: [{ title: 'Pilotage', items: [{ href: 'BO-Dashboard-Agence.dc.html', label: 'Aujourd’hui', bg: '#0B7A84', ink: '#FFFFFF', fw: '600', hasCount: false, count: '' }, { href: 'BO-Stats-Activite.dc.html', label: 'Statistiques', bg: 'transparent', ink: '#D5E1EC', fw: '400', hasCount: false, count: '' }] }, { title: 'Opérations', items: [{ href: 'BO-Planning.dc.html', label: 'Planning', bg: 'transparent', ink: '#D5E1EC', fw: '400', hasCount: false, count: '' }, { href: 'BO-Resa-Liste.dc.html', label: 'Réservations', bg: 'transparent', ink: '#D5E1EC', fw: '400', hasCount: false, count: '' }, { href: 'BO-Contrat-Liste.dc.html', label: 'Contrats et états des lieux', bg: 'transparent', ink: '#D5E1EC', fw: '400', hasCount: false, count: '' }, { href: 'BO-Cautions.dc.html', label: 'Cautions', bg: 'transparent', ink: '#D5E1EC', fw: '400', hasCount: false, count: '' }] }, { title: 'Finances', items: [{ href: 'BO-Factures.dc.html', label: 'Factures', bg: 'transparent', ink: '#D5E1EC', fw: '400', hasCount: false, count: '' }, { href: 'BO-Caisse.dc.html', label: 'Encaissements et caisse', bg: 'transparent', ink: '#D5E1EC', fw: '400', hasCount: false, count: '' }, { href: 'BO-Factures.dc.html', label: 'Impayés', bg: 'transparent', ink: '#D5E1EC', fw: '400', hasCount: false, count: '' }] }, { title: 'Parc', items: [{ href: 'BO-Parc-Liste.dc.html', label: 'Véhicules', bg: 'transparent', ink: '#D5E1EC', fw: '400', hasCount: false, count: '' }, { href: 'BO-Maintenance.dc.html', label: 'Maintenance et sinistres', bg: 'transparent', ink: '#D5E1EC', fw: '400', hasCount: false, count: '' }] }, { title: 'Clients', items: [{ href: 'BO-CRM-Recherche.dc.html', label: 'Recherche de clients', bg: 'transparent', ink: '#D5E1EC', fw: '400', hasCount: false, count: '' }, { href: 'BO-Recos.dc.html', label: 'Recommandations', bg: 'transparent', ink: '#D5E1EC', fw: '400', hasCount: false, count: '' }, { href: 'BO-CRM.dc.html', label: 'Suivi clients', bg: 'transparent', ink: '#D5E1EC', fw: '400', hasCount: false, count: '' }] }],
+      counters: [
+        { n: '3', label: 'Départs', note: 'dont 1 déjà parti', soft: '#E6F4F5', ink: '#075F67' },
+        { n: '4', label: 'Retours', note: 'dont 1 rentré', soft: '#12304F', ink: '#FFFFFF' },
+        { n: '1', label: 'Retard', note: 'depuis hier 18:00', soft: '#FDECEC', ink: '#9B1C17' },
+        { n: '7', label: 'Disponibles', note: 'sur 10 véhicules', soft: '#E8F6EE', ink: '#11663B' }
+      ],
+      boards: [
+        { title: 'Départs du jour', count: '3', rows: [
+          row('09:30', 'Leïla Gharbi', 'Renault Clio · 228 TU 9012', '● Parti', 'ok', 'Voir le contrat', false),
+          row('14:00', 'Amine Ben Salah', 'Peugeot 208 · 214 TU 5873', '◷ Remise à approuver', 'wait', 'Ouvrir le brouillon', false),
+          row('16:30', 'Société Médina Services', 'Catégorie SUV · véhicule à affecter', '◆ Confirmée', 'info', 'Démarrer le contrat', true)
+        ] },
+        { title: 'Retours du jour', count: '4', rows: [
+          row('10:00', 'Youssef Mabrouk', 'VW Golf · 219 TU 7720', '● Rentré', 'ok', 'Voir l’état des lieux', false),
+          row('12:00', 'Nour Hammami', 'Renault Clio · 233 TU 4105', '▶ En cours', 'brand', 'Enregistrer le retour', true),
+          row('17:00', 'Hannibal Tours SARL', 'Hyundai Creta · 238 TU 4471', '▶ En cours', 'brand', 'Enregistrer le retour', false),
+          row('18:30', 'Rania Ayari', 'Peugeot 208 · 240 TU 6611', '▶ En cours', 'brand', 'Enregistrer le retour', false)
+        ] }
+      ],
+      deposits: [
+        { client: 'Youssef Mabrouk', amount: '800,000 DT', meta: 'Espèces · CT-00212 · rentré ce matin', age: 'Aujourd’hui' },
+        { client: 'Mehdi Karoui', amount: '1 000,000 DT', meta: 'Chèque · CT-00199 · retour du 24/11', age: '4 jours' }
+      ],
+      month: [
+        { k: 'Chiffre d’affaires HT', v: '10 950,000 DT' }, { k: 'Contrats', v: '26' },
+        { k: 'Taux d’utilisation', v: '69 %' }, { k: 'Impayés', v: '0,000 DT' }
+      ],
+      elsewhere: [
+        { cat: 'Citadine', d: '4', s: '2', t: '1' }, { cat: 'Berline', d: '1', s: '0', t: '1' },
+        { cat: 'SUV', d: '2', s: '1', t: '0' }, { cat: 'Utilitaire', d: '0', s: '1', t: '0' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Aviator — Recommandations et liste noire</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Manrope:wght@600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#075F67}a:hover{color:#12304F}
+</style>
+</helmet>
+<div style="display: flex; flex-wrap: wrap; align-items: stretch; background: #F3F5F6; font-family: Inter, system-ui, sans-serif; color: #1A2733; min-height: 1400px">
+
+  <nav aria-label="Menu principal" style="flex: 1 1 248px; background: #0C2238; display: flex; flex-direction: column">
+    <div style="background: #0C2238; padding: 8px 16px; border-bottom: 1px solid #1C3754"><img src="/_blob/52e40b95a7f61b34e7a7c6b8720a177b" alt="Aviator Rent Car" style="width: 216px; height: 84px; object-fit: cover; display: block"></div>
+    <div style="padding: 12px; display: flex; flex-direction: column; gap: 14px">
+      <sc-for list="{{ nav }}" as="g" hint-placeholder-count="5">
+        <div style="display: flex; flex-direction: column; gap: 2px">
+          <span style="font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #8FA6BD; padding: 0 10px 4px">{{ g.title }}</span>
+          <sc-for list="{{ g.items }}" as="it" hint-placeholder-count="3">
+            <a href="{{ it.href }}" style="display: flex; align-items: center; gap: 10px; font-size: 14px; height: 36px; padding: 0 10px; border-radius: 6px; background: {{ it.bg }}; color: {{ it.ink }}; font-weight: {{ it.fw }}; text-decoration: none"><span style="flex-grow: 1">{{ it.label }}</span><sc-if value="{{ it.hasCount }}" hint-placeholder-val="{{ false }}"><span style="font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 999px; background: #6D3FC0; color: #FFFFFF">{{ it.count }}</span></sc-if></a>
+          </sc-for>
+        </div>
+      </sc-for>
+    </div>
+  </nav>
+
+  <div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+    <header style="min-height: 60px; background: #FFFFFF; border-bottom: 1px solid #DDE3E6; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 10px 24px; box-sizing: border-box">
+      <div style="font-size: 13px; color: #56636E">Clients › <strong style="color: #1A2733">Recommandations</strong></div>
+      <div style="margin-left: auto; flex: 0 1 300px; height: 36px; display: flex; align-items: center; padding: 0 12px; border-radius: 6px; border: 1px solid #C9D2D7; font-size: 13px; color: #56636E">Client, véhicule, n° de document</div>
+      <button type="button" style="font-family: inherit; height: 36px; padding: 0 12px; border-radius: 6px; border: 1px solid #C9D2D7; background: #FFFFFF; font-size: 13px; font-weight: 600; color: #1A2733">Toutes agences ▾</button>
+      <span style="width: 34px; height: 34px; border-radius: 50%; background: #12304F; color: #FFFFFF; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center">SA</span>
+    </header>
+
+    <main style="padding: 28px 32px 48px; display: flex; flex-direction: column; gap: 20px; max-width: 1600px; box-sizing: border-box; width: 100%">
+      <div style="display: flex; flex-direction: column; gap: 4px">
+        <h1 style="margin: 0; font-family: Manrope, Inter, sans-serif; font-size: 28px; line-height: 36px; font-weight: 700; color: #12304F">Recommandations et liste noire</h1>
+        <span style="font-size: 14px; color: #56636E">Partagées entre les 4 agences · motifs uniquement factuels · jamais visibles par le client</span>
+      </div>
+
+      <section aria-label="Répartition des clients" style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 8px; padding: 16px 20px; display: flex; flex-direction: column; gap: 10px">
+        <div style="display: flex; gap: 2px; height: 14px; border-radius: 4px; overflow: hidden">
+          <sc-for list="{{ dist }}" as="d" hint-placeholder-count="4"><span style="width: {{ d.pct }}; background: {{ d.bar }}"></span></sc-for>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 18px; font-size: 13px">
+          <sc-for list="{{ dist }}" as="d" hint-placeholder-count="4"><span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; border-radius: 2px; background: {{ d.bar }}"></span>{{ d.label }} <strong style="font-variant-numeric: tabular-nums">{{ d.n }}</strong></span></sc-for>
+        </div>
+      </section>
+
+      <section aria-labelledby="queue" style="background: #FFFFFF; border: 1px solid #D6C8F2; border-radius: 8px; overflow: hidden">
+        <div style="padding: 14px 20px; background: #F1ECFB; display: flex; justify-content: space-between; align-items: center"><h2 id="queue" style="margin: 0; font-size: 16px; font-weight: 600; color: #5A2FA6">◷ {{ queueLabel }}</h2><span style="font-size: 12px; color: #5A2FA6">décision tracée au journal d'audit</span></div>
+        <sc-if value="{{ empty }}" hint-placeholder-val="{{ false }}"><div style="padding: 24px 20px; font-size: 13px; color: #56636E; text-align: center">● Aucune demande en attente.</div></sc-if>
+        <sc-for list="{{ queue }}" as="q" hint-placeholder-count="2">
+          <div style="padding: 16px 20px; border-top: 1px solid #EEE8FA; display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start">
+            <span style="width: 44px; height: 44px; border-radius: 50%; background: #E7EBF0; color: #12304F; font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0">{{ q.i }}</span>
+            <div style="flex: 1 1 360px; display: flex; flex-direction: column; gap: 6px">
+              <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center"><span style="font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: #F0F2F5; color: #3A4350">{{ q.type }}</span><strong style="font-size: 15px">{{ q.name }}</strong><span style="font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: {{ q.rb }}; color: {{ q.ri }}">{{ q.cur }}</span></div>
+              <span style="font-size: 13px; line-height: 1.5">{{ q.text }}</span>
+              <span style="font-size: 12px; color: #56636E">{{ q.meta }}</span>
+            </div>
+            <div style="display: flex; gap: 8px">
+              <button type="button" onClick="{{ q.refuse }}" style="font-family: inherit; font-size: 13px; font-weight: 600; height: 40px; padding: 0 14px; border-radius: 6px; border: 1px solid #C9D2D7; background: #FFFFFF; color: #9B1C17">Refuser</button>
+              <button type="button" onClick="{{ q.approve }}" style="font-family: inherit; font-size: 13px; font-weight: 600; height: 40px; padding: 0 14px; border-radius: 6px; border: none; background: #0B7A84; color: #FFFFFF">{{ q.okLabel }}</button>
+            </div>
+          </div>
+        </sc-for>
+      </section>
+
+      <sc-if value="{{ hasDecisions }}" hint-placeholder-val="{{ false }}">
+        <section style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 8px; padding: 16px 20px; display: flex; flex-direction: column; gap: 8px">
+          <h2 style="margin: 0; font-size: 15px; font-weight: 600">Décisions de cette session</h2>
+          <sc-for list="{{ decisions }}" as="d" hint-placeholder-count="2"><div style="font-size: 13px; color: {{ d.ink }}; line-height: 1.5">{{ d.text }}</div></sc-for>
+        </section>
+      </sc-if>
+
+      <section style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 8px; overflow: hidden">
+        <div style="padding: 16px 20px; display: flex; justify-content: space-between; align-items: baseline"><h2 style="margin: 0; font-size: 16px; font-weight: 600">Dernières recommandations · 4 agences</h2><span style="font-size: 12px; color: #56636E">historique en ajout seul (RG-16)</span></div>
+        <sc-for list="{{ feed }}" as="f" hint-placeholder-count="5">
+          <a href="BO-Client-Fiche.dc.html" style="display: grid; grid-template-columns: 150px 1.4fr 2.4fr 1fr; gap: 12px; align-items: center; padding: 12px 20px; border-top: 1px solid #DDE3E6; font-size: 13px; color: #1A2733; text-decoration: none">
+            <span><span style="font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: {{ f.rb }}; color: {{ f.ri }}; white-space: nowrap">{{ f.level }}</span></span>
+            <strong style="font-weight: 600">{{ f.name }}</strong>
+            <span style="color: #3E4B57">{{ f.text }}</span>
+            <span style="font-size: 12px; color: #56636E; text-align: right">{{ f.meta }}</span>
+          </a>
+        </sc-for>
+      </section>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1400}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { dec: {} }; }
+  renderVals() {
+    const nav = [{"title": "Pilotage", "items": [{"label": "Tableau de bord", "href": "BO-Dashboard-SA.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Approbations", "href": "BO-Dashboard-SA.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": true, "count": "3"}, {"label": "Statistiques", "href": "BO-Stats-Renta.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}]}, {"title": "Opérations", "items": [{"label": "Planning", "href": "BO-Planning.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Réservations", "href": "BO-Resa-Liste.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Contrats et états des lieux", "href": "BO-Contrat-Liste.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Cautions", "href": "BO-Cautions.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}]}, {"title": "Finances", "items": [{"label": "Factures et avoirs", "href": "BO-Factures.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Encaissements et caisse", "href": "BO-Caisse.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Impayés et relances", "href": "BO-Factures.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Exports comptables", "href": "BO-Exports.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}]}, {"title": "Parc", "items": [{"label": "Véhicules", "href": "BO-Parc-Liste.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Leasing et financements", "href": "BO-Leasing.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Maintenance et sinistres", "href": "BO-Maintenance.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Dépenses et fournisseurs", "href": "BO-Depenses.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}]}, {"title": "Clients", "items": [{"label": "Recherche de clients", "href": "BO-CRM-Recherche.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Carnet d’adresses", "href": "BO-Carnet.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Recommandations", "href": "BO-Recos.dc.html", "bg": "#0B7A84", "ink": "#FFFFFF", "fw": "600", "hasCount": false, "count": ""}, {"label": "Suivi clients", "href": "BO-CRM.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}]}, {"title": "Administration", "items": [{"label": "Paramétrage", "href": "BO-Parametres.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Utilisateurs et droits", "href": "BO-Users.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Journal d’audit", "href": "BO-Audit.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Import et sauvegarde", "href": "BO-Outils.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}]}];
+    const st = this.state;
+    const Q = [
+      { id: 'bl', i: 'WS', type: 'Proposition de liste noire', name: 'Walid Saïdi', cur: '▲ Vigilance', rb: '#FEF3E2', ri: '#8A4006', text: 'Deux réservations non honorées sans prévenir (RS-00321, RS-00339) et un chèque de caution rejeté par la banque le 14/11/2026.', meta: 'Proposée par l’agence de Tunis le 27/11/2026 à 17:52 · pièces : relevé bancaire', okLabel: 'Valider la liste noire', okText: 'Walid Saïdi est inscrit sur liste noire : alerte dans les 4 agences, réservation en ligne bloquée.', koText: 'Proposition refusée : Walid Saïdi reste en vigilance.' },
+      { id: 'der', i: 'KT', type: 'Demande de dérogation', name: 'Karim Trabelsi', cur: '■ Liste noire', rb: '#1A2733', ri: '#FFFFFF', text: 'Réservation d’une citadine du 30/11 au 03/12 à Sousse. L’agence indique que l’impayé à l’origine de l’inscription a été réglé le 20/11.', meta: 'Demandée par l’agence de Sousse le 28/11/2026 à 14:31 · RG-15', okLabel: 'Accorder la dérogation', okText: 'Dérogation accordée pour cette réservation uniquement ; le client reste sur liste noire.', koText: 'Dérogation refusée : la réservation ne peut pas être confirmée.' }
+    ];
+    const pending = Q.filter((q) => !st.dec[q.id]);
+    const decide = (id, v) => () => { const d = Object.assign({}, this.state.dec); d[id] = v; this.setState({ dec: d }); };
+    const RE = { rec: ['★ Recommandé', '#E8F6EE', '#11663B'], std: ['○ Standard', '#F0F2F5', '#3A4350'], vig: ['▲ Vigilance', '#FEF3E2', '#8A4006'], bl: ['■ Liste noire', '#1A2733', '#FFFFFF'] };
+    const F = (k, name, text, meta) => ({ level: RE[k][0], rb: RE[k][1], ri: RE[k][2], name, text, meta });
+    return {
+      nav: nav,
+      dist: [
+        { label: '★ Recommandé', n: '186', pct: '18.4%', bar: '#157F4A' }, { label: '○ Standard', n: '792', pct: '78.3%', bar: '#B7BEC4' },
+        { label: '▲ Vigilance', n: '29', pct: '2.9%', bar: '#B45309' }, { label: '■ Liste noire', n: '5', pct: '0.5%', bar: '#1A2733' }
+      ],
+      queueLabel: pending.length ? pending.length + (pending.length > 1 ? ' demandes attendent votre décision' : ' demande attend votre décision') : 'Demandes à traiter',
+      empty: pending.length === 0,
+      queue: pending.map((q) => ({ ...q, approve: decide(q.id, 'ok'), refuse: decide(q.id, 'ko') })),
+      hasDecisions: Object.keys(st.dec).length > 0,
+      decisions: Q.filter((q) => st.dec[q.id]).map((q) => ({ text: (st.dec[q.id] === 'ok' ? '● ' + q.okText : '■ ' + q.koText), ink: st.dec[q.id] === 'ok' ? '#11663B' : '#9B1C17' })),
+      feed: [
+        F('rec', 'Hannibal Tours SARL', 'Location sans incident · règlements à l’échéance', '27/11 · Djerba'),
+        F('vig', 'Walid Saïdi', 'Réservation non honorée sans prévenir (RS-00339)', '27/11 · Tunis'),
+        F('rec', 'Amine Ben Salah', 'Location sans incident', '26/11 · Sousse'),
+        F('std', 'Société Kerkennah Pêche', 'Retenue de 200,000 DT réglée ; rien à signaler', '20/11 · Sfax'),
+        F('vig', 'Nadia Chebbi', 'Retour avec 2 jours de retard non signalé', '12/10 · Sfax')
+      ]
+    };
+  }
+
+}
+</script>
+</body>
+</html>

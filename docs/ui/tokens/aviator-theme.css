@@ -1,0 +1,114 @@
+/*
+ * Aviator Rent Car : tokens du design system (validé le 28/11/2026)
+ * Format : Tailwind CSS v4 (configuration en CSS avec @theme).
+ * À importer dans le thème Filament du back-office ET dans le CSS de l'espace client :
+ *   @import "tailwindcss";
+ *   @import "./aviator-theme.css";
+ * Source de vérité : docs/ui/01-fondations.md. Ne pas ajouter de couleur hors de ce fichier.
+ */
+
+@theme {
+  /* ---------- Polices ---------- */
+  --font-display: "Manrope", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+
+  /* ---------- Couleurs de marque ---------- */
+  --color-marine: #12304F;        /* identité, titres, en-têtes sombres */
+  --color-marine-900: #0C2238;    /* menu latéral, rail tablette, en-tête mobile */
+  --color-lagon: #0B7A84;         /* action principale, élément actif, focus (5:1 sur blanc) */
+  --color-lagon-700: #075F67;     /* survol, texte de lien (7:1) */
+  --color-lagon-50: #E6F4F5;      /* menu actif clair, ligne sélectionnée, information */
+  --color-cuivre: #C68A70;        /* marque uniquement : logo, filet, avatar client. Jamais de texte sur blanc */
+  --color-cuivre-50: #F4E9E3;     /* fond des encarts de marque (espace client) */
+  --color-cuivre-700: #5E3320;    /* texte sur cuivre-50 */
+
+  /* ---------- Neutres ---------- */
+  --color-ink: #1A2733;           /* texte principal */
+  --color-ink-700: #3E4B57;       /* texte secondaire fort */
+  --color-muted: #56636E;         /* libellés, aides (6:1 sur blanc) */
+  --color-subtle: #6B7680;        /* texte d'exemple (placeholder), bouton désactivé */
+  --color-line: #DDE3E6;          /* bordures, séparateurs */
+  --color-line-strong: #C9D2D7;   /* bordure de champ et de bouton secondaire */
+  --color-line-soft: #EEF1F2;     /* séparateur interne de liste */
+  --color-bg: #F3F5F6;            /* fond d'application, en-têtes de tableau */
+  --color-bg-client: #F6F7F8;     /* fond de l'espace client */
+  --color-surface: #FFFFFF;       /* cartes, champs, en-têtes */
+  --color-disabled: #E4E8EB;      /* fond de bouton désactivé, piste de bascule segmentée */
+  --color-nav-ink: #D5E1EC;       /* texte inactif du menu sombre */
+
+  /* ---------- Couleurs sémantiques (base / soft = fond / ink = texte sur soft) ---------- */
+  --color-success: #157F4A;  --color-success-50: #E8F6EE;  --color-success-700: #11663B;
+  --color-warning: #B45309;  --color-warning-50: #FEF3E2;  --color-warning-700: #8A4006;
+  --color-danger: #C2261F;   --color-danger-50: #FDECEC;   --color-danger-700: #9B1C17;
+  --color-approval: #6D3FC0; --color-approval-50: #F1ECFB; --color-approval-700: #5A2FA6; /* réservé aux demandes d'approbation */
+  --color-neutral: #8A929E;  --color-neutral-50: #F0F2F5;  --color-neutral-700: #3A4350;
+  --color-info: #0B7A84;     --color-info-50: #E6F4F5;     --color-info-700: #075F67;
+
+  /* ---------- Couleurs des agences (graphiques et pastilles uniquement) ---------- */
+  --color-agency-djerba: #00949E;
+  --color-agency-sfax: #C0683A;
+  --color-agency-sousse: #2F5FD0;
+  --color-agency-tunis: #B4457A;
+
+  /* ---------- Menu sombre (marine-900) ---------- */
+  --color-nav-section: #8FA6BD;   /* titres de section du menu, en capitales */
+  --color-nav-divider: #1C3754;   /* filet sous le logo */
+  --color-on-marine: #C9D6E2;     /* texte secondaire sur marine (espace client) */
+  --color-on-marine-strong: #D5E4EE;
+
+  /* ---------- États d'interface ---------- */
+  --color-row-selected: #F3FAFA;  /* ligne ou carte sélectionnée, avec bordure lagon */
+  --color-row-late: #FFF7F7;      /* ligne en retard (retour non effectué) */
+  --color-todo-bg: #FFF8EE;       /* valeur « à définir » dans le paramétrage */
+  --color-todo-line: #E9B36A;
+  --color-dropzone-bg: #F8FAFA;   /* zone d'ajout de photo ou de fichier */
+  --color-dropzone-line: #9FB3BE; /* bordure pointillée 1.5 px */
+  --color-table-head-soft: #FAFBFC;
+  --color-icon-off: #8A949C;      /* glyphe inactif, jour barré du calendrier */
+  /* Bordures des encarts d'alerte (1 px) */
+  --color-success-200: #B8E0C9; --color-info-200: #B5DDE0; --color-warning-200: #F3C98B;
+  --color-danger-200: #F2C4C1;  --color-approval-200: #D6C8F2; --color-cuivre-200: #E2B8A4;
+  --color-marine-50: #E7EBF0;   /* pastille « Droits » du journal, fond neutre marine */
+
+  /* ---------- Graphiques ---------- */
+  --color-chart-positive: #0B7A84; /* barres divergentes : marge positive */
+  --color-chart-negative: #A35A3C; /* barres divergentes : marge négative (pas de rouge d'erreur) */
+  --color-chart-track: #E4EAED;    /* fond des jauges et barres de progression */
+  --color-chart-grid: #EEF1F2;     /* quadrillage, toujours discret */
+
+  /* ---------- Typographie (taille / interligne) ---------- */
+  --text-display: 32px;  --text-display--line-height: 40px;
+  --text-title-1: 26px;  --text-title-1--line-height: 34px;
+  --text-title-2: 20px;  --text-title-2--line-height: 28px;
+  --text-title-3: 16px;  --text-title-3--line-height: 24px;
+  --text-body: 14px;     --text-body--line-height: 22px;
+  --text-label: 13px;    --text-label--line-height: 18px;
+  --text-caption: 12px;  --text-caption--line-height: 16px;
+  --text-amount: 15px;   --text-amount--line-height: 22px;
+  --text-kpi: 28px;      --text-kpi--line-height: 34px;
+  --text-input: 16px;    --text-input--line-height: 24px; /* champs sur mobile : évite le zoom iOS */
+
+  /* ---------- Rayons ---------- */
+  --radius-sm: 4px;   /* cases, tags */
+  --radius-md: 6px;   /* boutons, champs */
+  --radius-lg: 8px;   /* cartes, tableaux */
+  --radius-xl: 12px;  /* modales, tiroirs, cartes de l'espace client */
+  --radius-pill: 999px; /* badges, pastilles, filtres */
+
+  /* ---------- Ombres ---------- */
+  --shadow-sm: 0 1px 2px rgba(18, 48, 79, 0.06);
+  --shadow-md: 0 4px 12px rgba(18, 48, 79, 0.10);
+  --shadow-lg: 0 12px 32px rgba(18, 48, 79, 0.16);
+
+  /* ---------- Tailles d'écran (alignées sur les défauts Tailwind) ----------
+     < md (768)  : smartphone, barre d'onglets en bas
+     md à < xl   : tablette, rail de 88 px
+     >= xl (1280): ordinateur, menu latéral de 248 px ; maquettes de référence à 1440 */
+  --breakpoint-md: 768px;
+  --breakpoint-xl: 1280px;
+}
+
+/* Espacements : échelle Tailwind par défaut (1 = 4 px). Utiliser uniquement 1, 2, 3, 4, 5, 6, 8, 10, 12, 16. */
+
+/* Chiffres alignés pour tous les montants, dates, heures, kilométrages et numéros */
+@utility tabular { font-variant-numeric: tabular-nums; }

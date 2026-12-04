@@ -6,16 +6,16 @@
 <div class="vehicle-history">
     <style>
         .vehicle-history table { width: 100%; border-collapse: collapse; font-size: .875rem; }
-        .vehicle-history th, .vehicle-history td { text-align: left; padding: .4rem .5rem; border-bottom: 1px solid rgb(229 231 235 / .7); vertical-align: top; }
+        .vehicle-history th, .vehicle-history td { text-align: left; padding: .4rem .5rem; border-bottom: 1px solid var(--color-line-soft); vertical-align: top; }
         .vehicle-history th { font-weight: 600; }
-        .vehicle-history .vh-muted { color: rgb(107 114 128); }
+        .vehicle-history .vh-muted { color: var(--color-muted); }
         .vehicle-history .vh-scroll { overflow-x: auto; }
     </style>
 
     @if ($entries === [])
         <p class="vh-muted">Aucun événement enregistré.</p>
     @else
-        <div class="vh-scroll">
+        <div class="vh-scroll" tabindex="0" role="region" aria-label="Historique des statuts (défilement horizontal)">
             <table>
                 <thead>
                     <tr>

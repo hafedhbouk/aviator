@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Filament\Pages\Settings;
 
+use App\Filament\Clusters\SettingsCluster;
 use App\Settings\InspectionSettings;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Section;
@@ -13,13 +14,15 @@ use Filament\Schemas\Components\Section;
  */
 class InspectionSettingsPage extends SettingsPage
 {
-    protected static ?string $title = 'États des lieux';
+    protected static ?string $cluster = SettingsCluster::class;
 
     protected static ?string $navigationLabel = 'États des lieux';
 
+    protected static ?int $navigationSort = 10;
+
     protected static ?string $slug = 'reglages/etats-des-lieux';
 
-    protected static ?int $navigationSort = 3;
+    protected static ?string $title = 'États des lieux';
 
     protected static function settingsClass(): string
     {

@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Aviator — Restitution du contrat CT-00211</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Manrope:wght@600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#075F67}a:hover{color:#12304F}
+</style>
+</helmet>
+<div style="display: flex; flex-wrap: wrap; align-items: stretch; background: #F3F5F6; font-family: Inter, system-ui, sans-serif; color: #1A2733; min-height: 1800px">
+
+  <nav aria-label="Menu principal" style="flex: 1 1 248px; background: #0C2238; display: flex; flex-direction: column">
+    <div style="background: #0C2238; padding: 8px 16px; border-bottom: 1px solid #1C3754"><img src="/_blob/52e40b95a7f61b34e7a7c6b8720a177b" alt="Aviator Rent Car" style="width: 216px; height: 84px; object-fit: cover; display: block"></div>
+    <div style="padding: 12px; display: flex; flex-direction: column; gap: 14px">
+      <sc-for list="{{ nav }}" as="g" hint-placeholder-count="5">
+        <div style="display: flex; flex-direction: column; gap: 2px">
+          <span style="font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #8FA6BD; padding: 0 10px 4px">{{ g.title }}</span>
+          <sc-for list="{{ g.items }}" as="it" hint-placeholder-count="3">
+            <a href="{{ it.href }}" style="display: flex; align-items: center; gap: 10px; font-size: 14px; height: 36px; padding: 0 10px; border-radius: 6px; background: {{ it.bg }}; color: {{ it.ink }}; font-weight: {{ it.fw }}; text-decoration: none"><span style="flex-grow: 1">{{ it.label }}</span><sc-if value="{{ it.hasCount }}" hint-placeholder-val="{{ false }}"><span style="font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 999px; background: #6D3FC0; color: #FFFFFF">{{ it.count }}</span></sc-if></a>
+          </sc-for>
+        </div>
+      </sc-for>
+    </div>
+  </nav>
+
+  <div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+    <header style="min-height: 60px; background: #FFFFFF; border-bottom: 1px solid #DDE3E6; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 10px 24px; box-sizing: border-box">
+      <div style="font-size: 13px; color: #56636E">Opérations › <a href="BO-Contrat-Liste.dc.html" style="color: #56636E">Contrats</a> › CT-00211 › <strong style="color: #1A2733">Restitution</strong></div>
+      <div style="margin-left: auto; flex: 0 1 300px; height: 36px; display: flex; align-items: center; padding: 0 12px; border-radius: 6px; border: 1px solid #C9D2D7; font-size: 13px; color: #56636E">Client, véhicule, n° de document</div>
+      <span style="height: 36px; display: inline-flex; align-items: center; gap: 8px; padding: 0 12px; border-radius: 6px; background: #F3F5F6; font-size: 13px; font-weight: 600; color: #1A2733"><span style="width: 8px; height: 8px; border-radius: 50%; background: #2F5FD0"></span>Agence de Sousse</span>
+      <span style="width: 34px; height: 34px; border-radius: 50%; background: #12304F; color: #FFFFFF; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center">SO</span>
+    </header>
+
+    <main style="padding: 28px 32px 48px; display: flex; flex-direction: column; gap: 20px; max-width: 1600px; box-sizing: border-box; width: 100%">
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px">
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px">
+            <h1 style="margin: 0; font-family: Manrope, Inter, sans-serif; font-size: 28px; line-height: 36px; font-weight: 700; color: #12304F">Restitution · CT-00211</h1>
+            <span style="font-size: 13px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: {{ head.bg }}; color: {{ head.ink }}">{{ head.label }}</span>
+          </div>
+          <span style="font-size: 14px; color: #56636E">Sami Jaziri · Hyundai Tucson 231 TU 1407 · retour enregistré le 28/11/2026 à 15:30 à Sousse</span>
+        </div>
+        <a href="BO-EDL-Tablette.dc.html" style="font-size: 14px; font-weight: 600; height: 40px; padding: 0 14px; border-radius: 6px; border: 1px solid #C9D2D7; background: #FFFFFF; color: #1A2733; display: inline-flex; align-items: center; text-decoration: none">Voir l'état des lieux de retour</a>
+      </div>
+
+      <section aria-labelledby="cmp" style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 8px; overflow: hidden">
+        <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: center; padding: 16px 20px">
+          <dc-import name="CarIllu" kind="suv" color="#2B2F36" w="120px" h="76px" radius="6px" hint-size="120px,76px"></dc-import>
+          <h2 id="cmp" style="margin: 0; font-size: 16px; font-weight: 600; flex-grow: 1">Comparaison départ et retour (D-06)</h2>
+          <span style="font-size: 12px; color: #11663B; font-weight: 600">● Kilométrage de retour ≥ départ (RG-04)</span>
+        </div>
+        <div style="overflow-x: auto">
+          <div style="min-width: 760px">
+            <div style="display: grid; grid-template-columns: 1.1fr 1.3fr 1.3fr 1.4fr; font-size: 12px; font-weight: 600; color: #3E4B57; background: #F3F5F6">
+              <span style="padding: 10px 20px">Élément</span><span style="padding: 10px 12px">Départ · 22/11 10:00</span><span style="padding: 10px 12px">Retour · 28/11 15:30</span><span style="padding: 10px 20px">Écart</span>
+            </div>
+            <sc-for list="{{ cmp }}" as="c" hint-placeholder-count="5">
+              <div style="display: grid; grid-template-columns: 1.1fr 1.3fr 1.3fr 1.4fr; font-size: 13px; border-top: 1px solid #DDE3E6; align-items: center; min-height: 48px">
+                <span style="padding: 8px 20px; font-weight: 600">{{ c.k }}</span>
+                <span style="padding: 8px 12px; font-variant-numeric: tabular-nums">{{ c.a }}</span>
+                <span style="padding: 8px 12px; font-variant-numeric: tabular-nums">{{ c.b }}</span>
+                <span style="padding: 8px 20px; font-weight: 600; color: {{ c.ink }}">{{ c.d }}</span>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </section>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+        <section aria-labelledby="fees" style="flex: 999 1 560px; min-width: 0; background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 8px; overflow: hidden">
+          <div style="padding: 16px 20px; display: flex; justify-content: space-between; align-items: baseline"><h2 id="fees" style="margin: 0; font-size: 16px; font-weight: 600">Frais calculés (D-09)</h2><span style="font-size: 12px; color: #56636E">selon les paramètres du contrat et de l'agence</span></div>
+          <sc-for list="{{ fees }}" as="f" hint-placeholder-count="4">
+            <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center; padding: 12px 20px; border-top: 1px solid #DDE3E6">
+              <span style="font-size: 12px; font-weight: 700; color: {{ f.ink }}; width: 16px">{{ f.glyph }}</span>
+              <div style="flex: 1 1 280px; display: flex; flex-direction: column; gap: 2px"><strong style="font-size: 14px">{{ f.label }}</strong><span style="font-size: 12px; color: #56636E">{{ f.calc }}</span></div>
+              <span style="font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums">{{ f.amount }}</span>
+            </div>
+          </sc-for>
+          <div style="display: flex; justify-content: space-between; padding: 14px 20px; border-top: 1px solid #DDE3E6; background: #F3F5F6; font-size: 16px; font-weight: 700"><span>Total des frais HT</span><span style="font-variant-numeric: tabular-nums">402,344 DT</span></div>
+          <div style="padding: 12px 20px; border-top: 1px solid #DDE3E6; font-size: 13px; color: #3E4B57; line-height: 1.5">Ces frais feront l'objet d'une <strong>facture complémentaire</strong> liée au contrat (E-05) ; ses taxes et son numéro sont attribués à la validation (A-08, RG-07).</div>
+        </section>
+
+        <section aria-labelledby="dep" style="flex: 1 1 340px; max-width: 460px; background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 8px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
+          <h2 id="dep" style="margin: 0; font-size: 16px; font-weight: 600">Caution · 1 000,000 DT · chèque</h2>
+          <span style="font-size: 12px; color: #56636E">Reçue le 22/11/2026 · chèque n° 0039912 · Banque du Sahel</span>
+          <div role="radiogroup" aria-label="Traitement de la caution" style="display: flex; flex-direction: column; gap: 8px">
+            <sc-for list="{{ choices }}" as="c" hint-placeholder-count="2">
+              <button type="button" role="radio" aria-checked="{{ c.sel }}" onClick="{{ c.pick }}" style="font-family: inherit; text-align: left; padding: 12px 14px; border-radius: 8px; border: {{ c.border }}; background: {{ c.bg }}; display: flex; flex-direction: column; gap: 4px; color: #1A2733">
+                <strong style="font-size: 14px">{{ c.mark }} {{ c.title }}</strong><span style="font-size: 12px; color: #3E4B57; line-height: 1.5">{{ c.text }}</span>
+              </button>
+            </sc-for>
+          </div>
+          <sc-if value="{{ hasSplit }}" hint-placeholder-val="{{ true }}">
+            <div style="display: flex; flex-direction: column; gap: 6px; background: #F3F5F6; border-radius: 6px; padding: 12px">
+              <sc-for list="{{ split }}" as="s" hint-placeholder-count="3">
+                <div style="display: flex; justify-content: space-between; font-size: 13px"><span style="color: #3E4B57">{{ s.k }}</span><strong style="font-variant-numeric: tabular-nums; color: {{ s.ink }}">{{ s.v }}</strong></div>
+              </sc-for>
+              <div style="height: 8px; border-radius: 999px; background: #E4EAED; overflow: hidden; display: flex; gap: 2px; margin-top: 4px"><span style="width: {{ restPct }}; background: #157F4A"></span><span style="width: {{ retPct }}; background: #6D3FC0"></span></div>
+              <span style="font-size: 11px; color: #56636E">Restitué + retenu ≤ reçu (RG-08)</span>
+            </div>
+          </sc-if>
+          <button type="button" onClick="{{ close }}" disabled="{{ notReady }}" style="font-family: inherit; font-size: 14px; font-weight: 600; height: 44px; border-radius: 6px; border: none; background: {{ btnBg }}; color: {{ btnInk }}">{{ btnLabel }}</button>
+          <span style="font-size: 12px; color: {{ noteInk }}; line-height: 1.5">{{ note }}</span>
+        </section>
+      </div>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1800}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { choice: null, closed: false }; }
+  renderVals() {
+    const nav = [{"title": "Pilotage", "items": [{"label": "Aujourd’hui", "href": "BO-Dashboard-Agence.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Statistiques", "href": "BO-Stats-Activite.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}]}, {"title": "Opérations", "items": [{"label": "Planning", "href": "BO-Planning.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Réservations", "href": "BO-Resa-Liste.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Contrats et états des lieux", "href": "BO-Contrat-Liste.dc.html", "bg": "#0B7A84", "ink": "#FFFFFF", "fw": "600", "hasCount": false, "count": ""}, {"label": "Cautions", "href": "BO-Cautions.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}]}, {"title": "Finances", "items": [{"label": "Factures", "href": "BO-Factures.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Encaissements et caisse", "href": "BO-Caisse.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Impayés", "href": "BO-Factures.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}]}, {"title": "Parc", "items": [{"label": "Véhicules", "href": "BO-Parc-Liste.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Maintenance et sinistres", "href": "BO-Maintenance.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}]}, {"title": "Clients", "items": [{"label": "Recherche de clients", "href": "BO-CRM-Recherche.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Recommandations", "href": "BO-Recos.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Suivi clients", "href": "BO-CRM.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}]}];
+    const st = this.state;
+    const C = {
+      pay: { title: 'Restituer toute la caution', text: 'Le client règle la facture complémentaire au comptoir ; le chèque de caution lui est rendu.', mark: '' },
+      keep: { title: 'Retenir les frais sur la caution', text: 'La retenue, montant de la facture complémentaire TTC, est soumise à l’approbation du super admin, avec justificatifs (F-04, F-05).', mark: '' }
+    };
+    const choices = ['pay', 'keep'].map((k) => ({ ...C[k], sel: st.choice === k ? 'true' : 'false', mark: st.choice === k ? '◉' : '○', border: st.choice === k ? '1.5px solid #0B7A84' : '1px solid #DDE3E6', bg: st.choice === k ? '#F3FAFA' : '#FFFFFF', pick: () => this.setState({ choice: k, closed: false }) }));
+    const keep = st.choice === 'keep';
+    return {
+      nav: nav,
+      head: st.closed ? (keep ? { label: '◷ Clôturé · retenue à approuver', bg: '#F1ECFB', ink: '#5A2FA6' } : { label: '▣ Clôturé', bg: '#F0F2F5', ink: '#3A4350' }) : { label: '! Retour en retard', bg: '#FDECEC', ink: '#9B1C17' },
+      cmp: [
+        { k: 'Date et heure', a: '22/11/2026 10:00', b: '28/11/2026 15:30', d: '+21 h 30 après le retour prévu (27/11 18:00)', ink: '#9B1C17' },
+        { k: 'Kilométrage', a: '26 720 km', b: '27 900 km', d: '1 180 km · forfait 1 000 km', ink: '#8A4006' },
+        { k: 'Carburant', a: 'Plein', b: '5/8', d: '3/8 manquants', ink: '#8A4006' },
+        { k: 'Dommages', a: 'Aucun', b: '1 nouveau : rayure pare-chocs arrière', d: 'photo et schéma joints', ink: '#9B1C17' },
+        { k: 'Signatures', a: 'Client et agent', b: 'Client et agent', d: '● complètes', ink: '#11663B' }
+      ],
+      fees: [
+        { glyph: '!', ink: '#9B1C17', label: 'Retard de restitution', calc: '21 h 30 au-delà de la tolérance de 1 h (A-06) · facturé 1 jour au tarif SUV de 160,000 DT (RG-09)', amount: '160,000 DT' },
+        { glyph: '▲', ink: '#8A4006', label: 'Kilomètres supplémentaires', calc: '180 km au-delà du forfait × 0,250 DT/km (D-05)', amount: '45,000 DT' },
+        { glyph: '▲', ink: '#8A4006', label: 'Carburant manquant', calc: '3/8 d’un réservoir de 50 L = 18,75 L × 2,525 DT/L', amount: '47,344 DT' },
+        { glyph: '■', ink: '#9B1C17', label: 'Dommage · rayure pare-chocs arrière', calc: 'Montant selon le barème des dommages ou le devis à joindre', amount: '150,000 DT' }
+      ],
+      choices: choices,
+      hasSplit: keep,
+      split: [{ k: 'Caution reçue', v: '1 000,000 DT', ink: '#1A2733' }, { k: 'Retenue proposée (facture TTC)', v: 'selon A-08', ink: '#5A2FA6' }, { k: 'Restitué au client', v: 'le solde', ink: '#11663B' }],
+      restPct: '55%', retPct: '45%',
+      notReady: !st.choice || st.closed,
+      btnBg: !st.choice || st.closed ? '#E4E8EB' : '#0B7A84', btnInk: !st.choice || st.closed ? '#6B7680' : '#FFFFFF',
+      btnLabel: st.closed ? '✓ Contrat clôturé' : 'Générer la facture et clôturer le contrat',
+      close: () => this.setState({ closed: true }),
+      note: st.closed ? (keep ? '◷ Demande de retenue envoyée au super admin. Le véhicule passe en « En maintenance » (retour avec dommage, 5.1). Le contrat clôturé n’est plus modifiable.' : '● Facture complémentaire créée en brouillon. Le véhicule passe en « En maintenance » (retour avec dommage, 5.1). Le contrat clôturé n’est plus modifiable.') : (st.choice ? 'Le véhicule passera en « En maintenance » : retour avec dommage (5.1).' : 'Choisissez le traitement de la caution pour continuer.'),
+      noteInk: st.closed ? (keep ? '#5A2FA6' : '#11663B') : '#56636E'
+    };
+  }
+
+}
+</script>
+</body>
+</html>

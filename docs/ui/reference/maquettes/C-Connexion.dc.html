@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Aviator — Espace client · Connexion et création de compte</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Manrope:wght@600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#075F67}a:hover{color:#12304F}
+button{cursor:pointer}
+</style>
+</helmet>
+<div style="width: 390px; min-height: 1200px; box-sizing: border-box; background: #F6F7F8; font-family: Inter, system-ui, sans-serif; color: #1A2733; display: flex; flex-direction: column; position: relative">
+  <header style="background: #0C2238; display: flex; align-items: center; justify-content: space-between; padding: 6px 8px; border-bottom: 3px solid #C68A70">
+    <img src="/_blob/52e40b95a7f61b34e7a7c6b8720a177b" alt="Aviator Rent Car" style="width: 130px; height: 52px; object-fit: cover; display: block">
+    <span></span>
+  </header>
+  <main style="padding: 16px; display: flex; flex-direction: column; gap: 14px; flex-grow: 1">
+    <div style="display: flex; flex-direction: column; gap: 4px; padding-top: 6px">
+      <h1 style="margin: 0; font-family: Manrope, Inter, sans-serif; font-size: 24px; line-height: 30px; font-weight: 800; color: #12304F">{{ title }}</h1>
+      <span style="font-size: 14px; color: #3E4B57">{{ sub }}</span>
+    </div>
+    <div aria-hidden="true" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px"><sc-for list="{{ bar }}" as="b" hint-placeholder-count="3"><span style="height: 4px; border-radius: 2px; background: {{ b }}"></span></sc-for></div>
+
+    <sc-if value="{{ s1 }}" hint-placeholder-val="{{ true }}">
+      <div role="tablist" aria-label="Identifiant" style="display: grid; grid-template-columns: 1fr 1fr; padding: 3px; border-radius: 8px; background: #E4E8EB">
+        <sc-for list="{{ ids }}" as="i" hint-placeholder-count="2"><button type="button" role="tab" aria-selected="{{ i.sel }}" onClick="{{ i.pick }}" style="font-family: inherit; height: 40px; border-radius: 6px; border: none; background: {{ i.bg }}; color: {{ i.ink }}; font-size: 14px; font-weight: 600">{{ i.label }}</button></sc-for>
+      </div>
+      <div style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 14px">
+        <label style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; font-weight: 600; color: #3E4B57">Nom et prénom</span><span style="display: flex; align-items: center; height: 48px; padding: 0 12px; border-radius: 8px; border: 1px solid #C9D2D7; font-size: 16px">Amine Ben Salah</span></label>
+        <label style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; font-weight: 600; color: #3E4B57">{{ idLabel }}</span><span style="display: flex; align-items: center; height: 48px; padding: 0 12px; border-radius: 8px; border: 1px solid #C9D2D7; font-size: 16px">{{ idValue }}</span></label>
+        <label style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; font-weight: 600; color: #3E4B57">Mot de passe</span><span style="display: flex; align-items: center; justify-content: space-between; height: 48px; padding: 0 12px; border-radius: 8px; border: 1px solid #C9D2D7; font-size: 16px; letter-spacing: 3px">••••••••••<span style="font-size: 13px; letter-spacing: 0; color: #075F67; font-weight: 600">Afficher</span></span><span style="font-size: 12px; color: #11663B">● 10 caractères ou plus</span></label>
+        <label style="display: flex; gap: 10px; align-items: flex-start; font-size: 13px; color: #3E4B57; line-height: 1.45"><span aria-hidden="true" style="width: 20px; height: 20px; border-radius: 4px; background: #0B7A84; color: #FFFFFF; font-size: 13px; display: flex; align-items: center; justify-content: center; flex-shrink: 0">✓</span>J’accepte les <a href="#">conditions de réservation en ligne</a> et la <a href="#">politique de confidentialité</a>.</label>
+        <button type="button" onClick="{{ go2 }}" style="font-family: inherit; height: 52px; border-radius: 8px; border: none; background: #0B7A84; color: #FFFFFF; font-size: 16px; font-weight: 600">Créer mon compte</button>
+      </div>
+      <span style="font-size: 14px; text-align: center; color: #3E4B57">Déjà un compte ? <a href="#" style="font-weight: 600">Se connecter</a> · <a href="#">Mot de passe oublié</a></span>
+    </sc-if>
+
+    <sc-if value="{{ s2 }}" hint-placeholder-val="{{ false }}">
+      <div style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 14px">
+        <span style="font-size: 14px; color: #3E4B57; line-height: 1.5">{{ verifText }}</span>
+        <sc-if value="{{ isMail }}" hint-placeholder-val="{{ true }}"><div role="group" aria-label="Code à 6 chiffres" style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px">
+          <sc-for list="{{ code }}" as="c" hint-placeholder-count="6"><span style="height: 54px; border-radius: 8px; border: 1.5px solid {{ c.b }}; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums">{{ c.v }}</span></sc-for>
+        </div></sc-if>
+        <sc-if value="{{ isTel }}" hint-placeholder-val="{{ false }}"><label style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; font-weight: 600; color: #3E4B57">Adresse e-mail (recommandée)</span><span style="display: flex; align-items: center; height: 48px; padding: 0 12px; border-radius: 8px; border: 1px solid #C9D2D7; font-size: 16px; color: #6B7680">vous@exemple.tn</span></label></sc-if>
+        <button type="button" onClick="{{ go3 }}" style="font-family: inherit; height: 52px; border-radius: 8px; border: none; background: #0B7A84; color: #FFFFFF; font-size: 16px; font-weight: 600">{{ verifBtn }}</button>
+        <button type="button" style="font-family: inherit; min-height: 44px; border: none; background: transparent; color: #075F67; font-size: 14px; font-weight: 600">Renvoyer le code</button>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ s3 }}" hint-placeholder-val="{{ false }}">
+      <div style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 14px">
+        <span style="font-size: 14px; color: #3E4B57; line-height: 1.5">Vous avez déjà loué chez Aviator ? Indiquez votre pièce d’identité ou votre permis pour retrouver vos locations et factures.</span>
+        <label style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; font-weight: 600; color: #3E4B57">Numéro de CIN, passeport ou permis</span><span style="display: flex; align-items: center; height: 48px; padding: 0 12px; border-radius: 8px; border: 1px solid #C9D2D7; font-size: 16px; font-variant-numeric: tabular-nums">0841 2456</span></label>
+        <sc-if value="{{ found }}" hint-placeholder-val="{{ false }}">
+          <div role="status" style="display: flex; gap: 10px; padding: 12px; border-radius: 8px; background: #E6F4F5; color: #075F67; font-size: 13px; line-height: 1.45"><strong>◆</strong><span><strong>Une fiche client correspond.</strong> L’agence vérifie qu’il s’agit bien de vous ; vos locations passées apparaîtront ensuite dans votre espace (L-02).</span></div>
+        </sc-if>
+        <button type="button" onClick="{{ link }}" style="font-family: inherit; height: 52px; border-radius: 8px; border: none; background: {{ linkBg }}; color: #FFFFFF; font-size: 16px; font-weight: 600">{{ linkLabel }}</button>
+        <a href="C-Locations.dc.html" style="min-height: 44px; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 600">{{ skipLabel }}</a>
+      </div>
+    </sc-if>
+  </main>
+  <footer style="background: #0C2238; color: #C9D6E2; padding: 20px 16px 24px; display: flex; flex-direction: column; gap: 10px; font-size: 13px">
+    <div style="display: flex; flex-wrap: wrap; gap: 6px 16px"><a href="#" style="color: #FFFFFF">Agences et horaires</a><a href="#" style="color: #FFFFFF">Conditions de location</a><a href="#" style="color: #FFFFFF">Confidentialité</a><a href="#" style="color: #FFFFFF">Contact</a></div>
+    <span>Aviator Rent Car · Djerba, Sfax, Sousse, Tunis · aviator-rent-car.com</span>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1200}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { s: 1, id: 'mail', found: false }; }
+  renderVals() {
+    const st = this.state;
+    const mail = st.id === 'mail';
+    const T = { 1: ['Créer mon compte', 'Pour réserver et suivre vos locations.'], 2: [mail ? 'Vérifiez votre e-mail' : 'Sécurisez votre compte', 'Étape 2 sur 3'], 3: ['Déjà client d’une agence ?', 'Étape 3 sur 3 · facultatif'] };
+    return {
+      title: T[st.s][0], sub: T[st.s][1],
+      bar: [1, 2, 3].map((i) => (i <= st.s ? '#0B7A84' : '#DDE3E6')),
+      s1: st.s === 1, s2: st.s === 2, s3: st.s === 3,
+      ids: [['mail', 'E-mail'], ['tel', 'Téléphone']].map((i) => ({ label: i[1], sel: st.id === i[0] ? 'true' : 'false', bg: st.id === i[0] ? '#FFFFFF' : 'transparent', ink: st.id === i[0] ? '#12304F' : '#3E4B57', pick: () => this.setState({ id: i[0] }) })),
+      idLabel: mail ? 'Adresse e-mail' : 'Numéro de téléphone', idValue: mail ? 'amine.bs@exemple.tn' : '+216 •• ••• 305',
+      go2: () => this.setState({ s: 2 }), go3: () => this.setState({ s: 3 }),
+      verifText: mail ? 'Nous avons envoyé un code à 6 chiffres à amine.bs@exemple.tn. Il est valable 15 minutes.' : 'Aviator n’envoie pas de SMS : un numéro de téléphone ne peut pas être vérifié par code. Ajoutez une adresse e-mail pour recevoir un code et récupérer votre compte ; sinon, l’agence confirme votre numéro à votre premier passage. [proposition à valider]',
+      isMail: mail, isTel: !mail, verifBtn: mail ? 'Vérifier' : 'Continuer',
+      code: ['4', '8', '1', '', '', ''].map((v, i) => ({ v: v, b: i === 3 ? '#0B7A84' : '#C9D2D7' })),
+      found: st.found, link: () => this.setState({ found: true }), linkBg: st.found ? '#075F67' : '#0B7A84', linkLabel: st.found ? '✓ Demande de rattachement envoyée' : 'Retrouver mes locations',
+      skipLabel: st.found ? 'Accéder à mon espace' : 'Passer cette étape'
+    };
+  }
+
+}
+</script>
+</body>
+</html>

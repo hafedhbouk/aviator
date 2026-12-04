@@ -8,6 +8,9 @@ use App\Models\User;
 use App\Policies\ActivityPolicy;
 use App\Support\Audit\RecordAuthenticationEvents;
 use App\Support\Privacy\BlindIndex;
+use Filament\Notifications\Livewire\Notifications;
+use Filament\Support\Enums\Alignment;
+use Filament\Support\Enums\VerticalAlignment;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
@@ -41,6 +44,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Toasts en bas au centre (docs/ui/02-composants.md §2, x-av.toast).
+        Notifications::alignment(Alignment::Center);
+        Notifications::verticalAlignment(VerticalAlignment::End);
+
         // D19 : règles locales de mot de passe, sans vérification en ligne (pas d'uncompromised()).
         Password::defaults(fn (): Password => Password::min(12)
             ->max(128)

@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Aviator — Avoir sur la facture FA-000124</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Manrope:wght@600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#075F67}a:hover{color:#12304F}
+</style>
+</helmet>
+<div style="display: flex; flex-wrap: wrap; align-items: stretch; background: #F3F5F6; font-family: Inter, system-ui, sans-serif; color: #1A2733; min-height: 1500px">
+
+  <nav aria-label="Menu principal" style="flex: 1 1 248px; background: #0C2238; display: flex; flex-direction: column">
+    <div style="background: #0C2238; padding: 8px 16px; border-bottom: 1px solid #1C3754"><img src="/_blob/52e40b95a7f61b34e7a7c6b8720a177b" alt="Aviator Rent Car" style="width: 216px; height: 84px; object-fit: cover; display: block"></div>
+    <div style="padding: 12px; display: flex; flex-direction: column; gap: 14px">
+      <sc-for list="{{ nav }}" as="g" hint-placeholder-count="5">
+        <div style="display: flex; flex-direction: column; gap: 2px">
+          <span style="font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #8FA6BD; padding: 0 10px 4px">{{ g.title }}</span>
+          <sc-for list="{{ g.items }}" as="it" hint-placeholder-count="3">
+            <a href="{{ it.href }}" style="display: flex; align-items: center; gap: 10px; font-size: 14px; height: 36px; padding: 0 10px; border-radius: 6px; background: {{ it.bg }}; color: {{ it.ink }}; font-weight: {{ it.fw }}; text-decoration: none"><span style="flex-grow: 1">{{ it.label }}</span><sc-if value="{{ it.hasCount }}" hint-placeholder-val="{{ false }}"><span style="font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 999px; background: #6D3FC0; color: #FFFFFF">{{ it.count }}</span></sc-if></a>
+          </sc-for>
+        </div>
+      </sc-for>
+    </div>
+  </nav>
+
+  <div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+    <header style="min-height: 60px; background: #FFFFFF; border-bottom: 1px solid #DDE3E6; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 10px 24px; box-sizing: border-box">
+      <div style="font-size: 13px; color: #56636E">Finances › <a href="BO-Factures.dc.html" style="color: #56636E">Factures et avoirs</a> › FA-000124 › <strong style="color: #1A2733">Nouvel avoir</strong></div>
+      <div style="margin-left: auto; flex: 0 1 300px; height: 36px; display: flex; align-items: center; padding: 0 12px; border-radius: 6px; border: 1px solid #C9D2D7; font-size: 13px; color: #56636E">Client, véhicule, n° de document</div>
+      <button type="button" style="font-family: inherit; height: 36px; padding: 0 12px; border-radius: 6px; border: 1px solid #C9D2D7; background: #FFFFFF; font-size: 13px; font-weight: 600; color: #1A2733">Toutes agences ▾</button>
+      <span style="width: 34px; height: 34px; border-radius: 50%; background: #12304F; color: #FFFFFF; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center">SA</span>
+    </header>
+
+    <main style="padding: 28px 32px 48px; display: flex; flex-direction: column; gap: 20px; max-width: 1600px; box-sizing: border-box; width: 100%">
+      <div style="display: flex; flex-direction: column; gap: 4px">
+        <h1 style="margin: 0; font-family: Manrope, Inter, sans-serif; font-size: 28px; line-height: 36px; font-weight: 700; color: #12304F">{{ title }}</h1>
+        <span style="font-size: 14px; color: #56636E">Sur la facture validée FA-000124 · Amine Ben Salah · contrat CT-00209 · l'avoir reste lié à la facture d'origine (E-04)</span>
+      </div>
+
+      <sc-if value="{{ done }}" hint-placeholder-val="{{ false }}">
+        <div role="status" style="display: flex; flex-wrap: wrap; gap: 10px; padding: 14px 16px; border-radius: 8px; background: #E8F6EE; border: 1px solid #B8E0C9; color: #11663B; font-size: 13px; line-height: 1.5"><span style="font-weight: 700">●</span><span><strong>Avoir AV-000019 validé.</strong> Numéro attribué à la validation, à la suite d'AV-000018, sans trou (RG-07, scénario de recette 7). Il est verrouillé comme la facture. Le client dispose d'un crédit de {{ ttc }}.</span></div>
+      </sc-if>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+        <section style="flex: 999 1 560px; min-width: 0; background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 8px; overflow: hidden">
+          <div style="padding: 16px 20px; display: flex; justify-content: space-between; align-items: baseline"><h2 style="margin: 0; font-size: 16px; font-weight: 600">Lignes de la facture à créditer</h2><span style="font-size: 12px; color: #56636E">Avoir total : cochez toutes les lignes</span></div>
+          <div style="display: grid; grid-template-columns: 44px 3fr 1.2fr 1.6fr; font-size: 12px; font-weight: 600; color: #3E4B57; background: #F3F5F6">
+            <span></span><span style="padding: 10px 12px">Désignation</span><span style="padding: 10px 12px; text-align: right">Facturé HT</span><span style="padding: 10px 16px">Montant crédité HT</span>
+          </div>
+          <sc-for list="{{ lines }}" as="l" hint-placeholder-count="3">
+            <div style="display: grid; grid-template-columns: 44px 3fr 1.2fr 1.6fr; font-size: 13px; border-top: 1px solid #DDE3E6; align-items: center; min-height: 56px; background: {{ l.bg }}">
+              <span style="padding: 0 14px"><input type="checkbox" aria-label="Créditer : {{ l.d }}" checked="{{ l.on }}" onChange="{{ l.toggle }}" disabled="{{ locked }}" style="width: 18px; height: 18px; accent-color: #0B7A84"></span>
+              <span style="padding: 8px 12px">{{ l.d }}</span>
+              <span style="padding: 8px 12px; text-align: right; font-variant-numeric: tabular-nums">{{ l.ht }}</span>
+              <span style="padding: 8px 16px">
+                <sc-if value="{{ l.on }}" hint-placeholder-val="{{ false }}">
+                  <span style="display: flex; gap: 6px">
+                    <sc-for list="{{ l.parts }}" as="p" hint-placeholder-count="2">
+                      <button type="button" onClick="{{ p.pick }}" disabled="{{ locked }}" style="font-family: inherit; font-size: 12px; font-weight: 600; height: 32px; padding: 0 10px; border-radius: 6px; border: {{ p.border }}; background: {{ p.bg }}; color: {{ p.ink }}; font-variant-numeric: tabular-nums">{{ p.label }}</button>
+                    </sc-for>
+                  </span>
+                </sc-if>
+                <sc-if value="{{ l.off }}" hint-placeholder-val="{{ true }}"><span style="font-size: 12px; color: #8A949C">non crédité</span></sc-if>
+              </span>
+            </div>
+          </sc-for>
+          <div style="padding: 16px 20px; border-top: 1px solid #DDE3E6; display: flex; flex-direction: column; gap: 8px">
+            <span style="font-size: 13px; font-weight: 500">Motif de l'avoir *</span>
+            <div style="display: flex; flex-wrap: wrap; gap: 6px">
+              <sc-for list="{{ motifs }}" as="m" hint-placeholder-count="4">
+                <button type="button" onClick="{{ m.pick }}" disabled="{{ locked }}" style="font-family: inherit; font-size: 13px; font-weight: 600; height: 38px; padding: 0 12px; border-radius: 999px; border: {{ m.border }}; background: {{ m.bg }}; color: {{ m.ink }}">{{ m.label }}</button>
+              </sc-for>
+            </div>
+          </div>
+        </section>
+
+        <aside style="flex: 1 1 320px; max-width: 420px; background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 8px; padding: 18px; display: flex; flex-direction: column; gap: 10px">
+          <h2 style="margin: 0; font-size: 16px; font-weight: 600">Aperçu de l'avoir</h2>
+          <div style="display: flex; justify-content: space-between; font-size: 13px"><span style="color: #56636E">Numéro</span><strong>{{ number }}</strong></div>
+          <div style="display: flex; justify-content: space-between; font-size: 13px"><span style="color: #56636E">Facture d'origine</span><strong>FA-000124 · 703,100 DT TTC</strong></div>
+          <div style="display: flex; justify-content: space-between; font-size: 13px; border-top: 1px solid #EEF1F2; padding-top: 8px"><span style="color: #56636E">Total HT crédité</span><strong style="font-variant-numeric: tabular-nums">{{ ht }}</strong></div>
+          <div style="display: flex; justify-content: space-between; font-size: 13px"><span style="color: #56636E">TVA 19 % (démonstration)</span><span style="font-variant-numeric: tabular-nums">{{ tva }}</span></div>
+          <div style="display: flex; justify-content: space-between; font-size: 16px; font-weight: 700; border-top: 1px solid #DDE3E6; padding-top: 8px"><span>Total TTC crédité</span><span style="font-variant-numeric: tabular-nums">{{ ttc }}</span></div>
+          <span style="font-size: 12px; color: #56636E">Un avoir ne peut pas dépasser le montant facturé. La facture FA-000124 n'est pas modifiée.</span>
+          <button type="button" onClick="{{ askValidate }}" disabled="{{ cannot }}" style="font-family: inherit; font-size: 14px; font-weight: 600; height: 44px; border-radius: 6px; border: none; background: {{ btnBg }}; color: {{ btnInk }}; margin-top: 6px">{{ btnLabel }}</button>
+          <span style="font-size: 12px; color: #8A4006">{{ hint }}</span>
+        </aside>
+      </div>
+
+      <sc-if value="{{ confirm }}" hint-placeholder-val="{{ false }}">
+        <div style="position: fixed; inset: 0; background: rgba(12,34,56,0.45); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 10">
+          <div role="dialog" aria-modal="true" aria-labelledby="av-title" style="width: 100%; max-width: 460px; background: #FFFFFF; border-radius: 12px; box-shadow: 0 12px 32px rgba(18,48,79,0.16); overflow: hidden">
+            <div style="padding: 20px 20px 12px; display: flex; flex-direction: column; gap: 10px">
+              <h2 id="av-title" style="margin: 0; font-family: Manrope, Inter, sans-serif; font-size: 18px; font-weight: 700; color: #12304F">Valider l'avoir ?</h2>
+              <p style="margin: 0; font-size: 13px; line-height: 1.5; color: #3E4B57">Le numéro définitif AV-000019 sera attribué. L'avoir ne pourra plus être modifié ni supprimé.</p>
+              <div style="display: flex; justify-content: space-between; background: #F3F5F6; border-radius: 6px; padding: 12px; font-size: 13px"><span>Montant TTC crédité</span><strong style="font-variant-numeric: tabular-nums">{{ ttc }}</strong></div>
+            </div>
+            <div style="display: flex; justify-content: flex-end; gap: 8px; padding: 12px 20px 20px">
+              <button type="button" onClick="{{ cancelConfirm }}" style="font-family: inherit; font-size: 14px; font-weight: 600; height: 40px; padding: 0 16px; border-radius: 6px; border: 1px solid #C9D2D7; background: #FFFFFF; color: #1A2733">Revenir</button>
+              <button type="button" onClick="{{ validate }}" style="font-family: inherit; font-size: 14px; font-weight: 600; height: 40px; padding: 0 16px; border-radius: 6px; border: none; background: #0B7A84; color: #FFFFFF">Valider et numéroter</button>
+            </div>
+          </div>
+        </div>
+      </sc-if>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1500}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { sel: { delivery: 'full' }, motif: null, confirm: false, done: false }; }
+  renderVals() {
+    const nav = [{"title": "Pilotage", "items": [{"label": "Tableau de bord", "href": "BO-Dashboard-SA.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Approbations", "href": "BO-Dashboard-SA.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": true, "count": "3"}, {"label": "Statistiques", "href": "BO-Stats-Renta.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}]}, {"title": "Opérations", "items": [{"label": "Planning", "href": "BO-Planning.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Réservations", "href": "BO-Resa-Liste.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Contrats et états des lieux", "href": "BO-Contrat-Liste.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Cautions", "href": "BO-Cautions.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}]}, {"title": "Finances", "items": [{"label": "Factures et avoirs", "href": "BO-Factures.dc.html", "bg": "#0B7A84", "ink": "#FFFFFF", "fw": "600", "hasCount": false, "count": ""}, {"label": "Encaissements et caisse", "href": "BO-Caisse.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Impayés et relances", "href": "BO-Factures.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Exports comptables", "href": "BO-Exports.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}]}, {"title": "Parc", "items": [{"label": "Véhicules", "href": "BO-Parc-Liste.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Leasing et financements", "href": "BO-Leasing.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Maintenance et sinistres", "href": "BO-Maintenance.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Dépenses et fournisseurs", "href": "BO-Depenses.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}]}, {"title": "Clients", "items": [{"label": "Recherche de clients", "href": "BO-CRM-Recherche.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Carnet d’adresses", "href": "BO-Carnet.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Recommandations", "href": "BO-Recos.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Suivi clients", "href": "BO-CRM.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}]}, {"title": "Administration", "items": [{"label": "Paramétrage", "href": "BO-Parametres.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Utilisateurs et droits", "href": "BO-Users.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Journal d’audit", "href": "BO-Audit.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}, {"label": "Import et sauvegarde", "href": "BO-Outils.dc.html", "bg": "transparent", "ink": "#D5E1EC", "fw": "400", "hasCount": false, "count": ""}]}];
+    const st = this.state;
+    const fmt = (v) => { const s = v.toFixed(3).split('.'); return s[0].replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ',' + s[1] + ' DT'; };
+    const L = [['rent', 'Location Peugeot 208 · 5 jours × 108,000', 540, 108], ['gps', 'GPS · 5 jours × 4,000', 20, 4], ['delivery', 'Livraison à domicile', 30, 15]];
+    const locked = st.done;
+    let ht = 0;
+    const lines = L.map((l) => {
+      const v = st.sel[l[0]];
+      if (v === 'full') ht += l[2]; else if (v === 'part') ht += l[3];
+      const P = (k, label) => ({ label: label, border: v === k ? '1px solid #12304F' : '1px solid #C9D2D7', bg: v === k ? '#12304F' : '#FFFFFF', ink: v === k ? '#FFFFFF' : '#1A2733', pick: () => { const x = Object.assign({}, this.state.sel); x[l[0]] = k; this.setState({ sel: x }); } });
+      return { d: l[1], ht: fmt(l[2]), on: !!v, off: !v, bg: v ? '#F3FAFA' : '#FFFFFF',
+        toggle: () => { const x = Object.assign({}, this.state.sel); if (x[l[0]]) delete x[l[0]]; else x[l[0]] = 'full'; this.setState({ sel: x }); },
+        parts: [P('full', 'Totalité · ' + fmt(l[2])), P('part', 'Partiel · ' + fmt(l[3]))] };
+    });
+    const tva = Math.round(ht * 0.19 * 1000) / 1000;
+    const M = ['Prestation non effectuée', 'Erreur de tarif', 'Geste commercial', 'Restitution anticipée (D-08)'];
+    const cannot = locked || ht === 0 || !st.motif;
+    return {
+      nav: nav,
+      title: st.done ? 'Avoir AV-000019' : 'Nouvel avoir',
+      done: st.done, locked: locked,
+      lines: lines,
+      motifs: M.map((m) => ({ label: m, border: st.motif === m ? '1px solid #12304F' : '1px solid #C9D2D7', bg: st.motif === m ? '#12304F' : '#FFFFFF', ink: st.motif === m ? '#FFFFFF' : '#1A2733', pick: () => this.setState({ motif: m }) })),
+      number: st.done ? '▣ AV-000019' : 'attribué à la validation',
+      ht: '−' + fmt(ht), tva: '−' + fmt(tva), ttc: fmt(ht + tva),
+      cannot: cannot, btnBg: cannot ? '#E4E8EB' : '#0B7A84', btnInk: cannot ? '#6B7680' : '#FFFFFF',
+      btnLabel: st.done ? '✓ Avoir validé' : 'Valider l’avoir',
+      hint: st.done ? '' : (ht === 0 ? 'Cochez au moins une ligne.' : (!st.motif ? 'Choisissez un motif.' : '')),
+      askValidate: () => this.setState({ confirm: true }),
+      cancelConfirm: () => this.setState({ confirm: false }),
+      confirm: st.confirm,
+      validate: () => this.setState({ confirm: false, done: true })
+    };
+  }
+
+}
+</script>
+</body>
+</html>

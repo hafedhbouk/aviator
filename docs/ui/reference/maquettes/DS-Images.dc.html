@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Aviator — Design system · Images des véhicules</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Manrope:wght@600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#075F67}a:hover{color:#12304F}
+</style>
+</helmet>
+<div style="width: 1440px; min-height: 1700px; box-sizing: border-box; padding: 64px 72px; background: #F3F5F6; font-family: Inter, system-ui, sans-serif; color: #1A2733; display: flex; flex-direction: column; gap: 32px">
+
+  <div style="display: flex; flex-direction: column; gap: 10px">
+    <div style="font-size: 13px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #075F67">Design system · 06</div>
+    <h1 style="margin: 0; font-family: Manrope, Inter, sans-serif; font-size: 44px; line-height: 1.1; font-weight: 700; color: #12304F">Images des véhicules · <code style="font-size: 26px; color: #56636E">&lt;x-av.vehicle-image&gt;</code></h1>
+    <p style="margin: 0; font-size: 17px; line-height: 1.5; color: #56636E; max-width: 960px">Chaque véhicule s'affiche avec sa photo, envoyée depuis sa fiche (B-08). Tant qu'aucune photo n'existe, une illustration de sa catégorie, dans sa couleur, prend la place : aucune liste ni planning ne reste sans image. Les catégories ont aussi leur image, utilisée par l'espace client (L-06).</p>
+  </div>
+
+  <section style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 8px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+    <h2 style="margin: 0; font-family: Manrope, Inter, sans-serif; font-size: 20px; font-weight: 700; color: #12304F">Illustrations de repli, par catégorie et par couleur</h2>
+    <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px">
+      <sc-for list="{{ kinds }}" as="k" hint-placeholder-count="4">
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <dc-import name="CarIllu" kind="{{ k.kind }}" color="{{ k.color }}" w="100%" h="170px" hint-size="100%,170px"></dc-import>
+          <span style="font-size: 14px; font-weight: 600">{{ k.label }}</span>
+          <span style="font-size: 12px; color: #56636E">{{ k.example }}</span>
+        </div>
+      </sc-for>
+    </div>
+    <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center">
+      <span style="font-size: 13px; color: #56636E; margin-right: 6px">Couleur reprise de la fiche (B-01) :</span>
+      <sc-for list="{{ colors }}" as="c" hint-placeholder-count="6">
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 4px">
+          <dc-import name="CarIllu" kind="citadine" color="{{ c.hex }}" w="110px" h="68px" radius="6px" hint-size="110px,68px"></dc-import>
+          <span style="font-size: 11px; color: #3E4B57">{{ c.name }}</span>
+        </div>
+      </sc-for>
+    </div>
+  </section>
+
+  <section style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 8px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+    <h2 style="margin: 0; font-family: Manrope, Inter, sans-serif; font-size: 20px; font-weight: 700; color: #12304F">Formats d'affichage</h2>
+    <div style="display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-end">
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <dc-import name="CarIllu" kind="citadine" color="#8C959D" w="64px" h="44px" radius="6px" hint-size="64px,44px"></dc-import>
+        <span style="font-size: 12px; font-weight: 600">Vignette 64 × 44</span><span style="font-size: 11px; color: #56636E">listes, tableaux, recherche</span>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <dc-import name="CarIllu" kind="suv" color="#2B2F36" w="120px" h="72px" radius="6px" hint-size="120px,72px"></dc-import>
+        <span style="font-size: 12px; font-weight: 600">Planning 120 × 72</span><span style="font-size: 11px; color: #56636E">ligne de la frise, contrats</span>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <dc-import name="CarIllu" kind="berline" color="#A8322D" w="280px" h="175px" radius="8px" hint-size="280px,175px"></dc-import>
+        <span style="font-size: 12px; font-weight: 600">Carte 16:10</span><span style="font-size: 11px; color: #56636E">catalogue, espace client, tableau de bord</span>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <dc-import name="CarIllu" kind="citadine" color="#8C959D" w="360px" h="270px" radius="8px" tag="{{ true }}" hint-size="360px,270px"></dc-import>
+        <span style="font-size: 12px; font-weight: 600">Principale 4:3</span><span style="font-size: 11px; color: #56636E">fiche véhicule, état des lieux</span>
+      </div>
+    </div>
+  </section>
+
+  <div style="display: grid; grid-template-columns: 1.2fr 1fr; gap: 16px; align-items: start">
+    <section style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 8px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
+      <h2 style="margin: 0; font-family: Manrope, Inter, sans-serif; font-size: 20px; font-weight: 700; color: #12304F">Galerie de la fiche véhicule</h2>
+      <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 10px">
+        <dc-import name="CarIllu" kind="citadine" color="#8C959D" w="100%" h="236px" tag="{{ true }}" hint-size="100%,236px"></dc-import>
+        <div style="display: grid; grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 10px">
+          <div style="border-radius: 8px; border: 1.5px dashed #9FB3BE; background: #F8FAFA; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-align: center; padding: 8px">
+            <span style="font-size: 22px; color: #075F67" aria-hidden="true">+</span>
+            <span style="font-size: 13px; font-weight: 600; color: #075F67">Ajouter des photos</span>
+            <span style="font-size: 11px; color: #56636E">JPG ou PNG · compressées à l'envoi</span>
+          </div>
+          <div style="border-radius: 8px; background: #F3F5F6; padding: 10px; font-size: 12px; line-height: 1.5; color: #3E4B57">Angles conseillés : avant ¾, arrière ¾, côté gauche, côté droit, tableau de bord. La première photo devient l'image principale.</div>
+        </div>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px">
+        <sc-for list="{{ angles }}" as="a" hint-placeholder-count="5">
+          <div style="display: flex; flex-direction: column; gap: 4px">
+            <div style="height: 56px; border-radius: 6px; background: {{ a.bg }}; border: {{ a.border }}; display: flex; align-items: center; justify-content: center; font-size: 11px; color: #56636E">{{ a.state }}</div>
+            <span style="font-size: 11px; color: #3E4B57; text-align: center">{{ a.label }}</span>
+          </div>
+        </sc-for>
+      </div>
+    </section>
+
+    <section style="background: #FFFFFF; border: 1px solid #DDE3E6; border-radius: 8px; padding: 24px; display: flex; flex-direction: column; gap: 12px">
+      <h2 style="margin: 0; font-family: Manrope, Inter, sans-serif; font-size: 20px; font-weight: 700; color: #12304F">Règles</h2>
+      <sc-for list="{{ rules }}" as="r" hint-placeholder-count="7">
+        <div style="font-size: 13px; line-height: 1.5; color: #3E4B57; border-top: 1px solid #EEF1F2; padding-top: 8px">{{ r }}</div>
+      </sc-for>
+      <div style="display: flex; flex-direction: column; gap: 8px; border-top: 1px solid #DDE3E6; padding-top: 12px">
+        <span style="font-size: 13px; font-weight: 600">Clients : initiales, pas de portrait</span>
+        <div style="display: flex; gap: 8px">
+          <sc-for list="{{ avatars }}" as="v" hint-placeholder-count="4">
+            <span style="width: 40px; height: 40px; border-radius: 50%; background: {{ v.bg }}; color: {{ v.ink }}; font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{ v.i }}</span>
+          </sc-for>
+        </div>
+        <span style="font-size: 12px; color: #56636E; line-height: 1.5">Le cahier des charges ne prévoit pas de photo des clients ; seules les pièces d'identité et permis sont stockés, hors du dossier public (6.2). À ajouter seulement si la direction le décide.</span>
+      </div>
+    </section>
+  </div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1700}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      kinds: [
+        { kind: 'citadine', color: '#8C959D', label: 'Citadine', example: 'Peugeot 208, Renault Clio, Hyundai i10' },
+        { kind: 'berline', color: '#2E5A88', label: 'Berline', example: 'VW Golf, Dacia Logan' },
+        { kind: 'suv', color: '#2B2F36', label: 'SUV', example: 'Hyundai Tucson, Kia Sportage' },
+        { kind: 'utilitaire', color: '#E9ECEE', label: 'Utilitaire', example: 'Renault Kangoo' }
+      ],
+      colors: [
+        { name: 'Gris', hex: '#8C959D' }, { name: 'Blanc', hex: '#E9ECEE' }, { name: 'Noir', hex: '#2B2F36' },
+        { name: 'Bleu', hex: '#2E5A88' }, { name: 'Rouge', hex: '#B23A32' }, { name: 'Bleu nuit', hex: '#3A4A6B' }
+      ],
+      angles: [
+        { label: 'Avant ¾', state: '● envoyée', bg: '#E8F6EE', border: '1px solid #B8E0C9' },
+        { label: 'Arrière ¾', state: '● envoyée', bg: '#E8F6EE', border: '1px solid #B8E0C9' },
+        { label: 'Côté gauche', state: 'à ajouter', bg: '#F8FAFA', border: '1px dashed #9FB3BE' },
+        { label: 'Côté droit', state: 'à ajouter', bg: '#F8FAFA', border: '1px dashed #9FB3BE' },
+        { label: 'Intérieur', state: 'à ajouter', bg: '#F8FAFA', border: '1px dashed #9FB3BE' }
+      ],
+      rules: [
+        'Photo stockée hors du dossier public, servie uniquement aux utilisateurs connectés (6.2) ; l’espace client n’affiche que l’image de la catégorie.',
+        'Recadrage automatique au centre ; le véhicule reste entier dans les vignettes (object-fit: cover sur fond clair).',
+        'Photos compressées à l’envoi pour l’hébergement mutualisé (6.5) : 1 600 px de large maximum.',
+        'L’illustration de repli porte la mention « photo à ajouter » sur la fiche, jamais dans les listes.',
+        'Une image n’est jamais le seul porteur d’information : l’immatriculation et le modèle sont toujours écrits à côté.',
+        'Les photos de l’état des lieux (D-06) restent attachées au contrat ; elles ne remplacent pas la photo du véhicule.'
+      ],
+      avatars: [
+        { i: 'AB', bg: '#E6F4F5', ink: '#075F67' }, { i: 'LG', bg: '#F1ECFB', ink: '#5A2FA6' },
+        { i: 'HT', bg: '#FEF3E2', ink: '#8A4006' }, { i: 'SJ', bg: '#E7EBF0', ink: '#12304F' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>
