@@ -127,7 +127,7 @@ class InvoiceInfolist
     private static function line(InvoiceLine $line): string
     {
         $quantity = str_replace('.', ',', rtrim(rtrim($line->quantity, '0'), '.'));
-        $text = "{$line->label} — ".($line->tax_code_id === null ? 'code fiscal à choisir' : $line->taxCode->code)
+        $text = "{$line->label} — ".($line->tax_code_id === null ? 'code fiscal à choisir' : $line->taxCode->label)
             ." — {$quantity} × {$line->unit_amount_excl_tax->format()}";
 
         if (! $line->discount_amount->isZero()) {

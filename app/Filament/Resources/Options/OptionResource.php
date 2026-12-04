@@ -77,8 +77,8 @@ class OptionResource extends Resource
                 AmountField::make('amount')->label('Prix HT'),
                 AmountField::make('max_amount_per_rental')->label('Plafond par location (HT)')->placeholder('Sans plafond'),
                 Select::make('tax_code_id')->label('Code fiscal')
-                    ->options(fn (): array => TaxCode::query()->orderBy('id')->get()
-                        ->mapWithKeys(fn (TaxCode $code): array => [$code->id => "{$code->code} — {$code->label}"])->all())
+                    ->options(fn (): array => TaxCode::query()->orderBy('label')->get()
+                        ->mapWithKeys(fn (TaxCode $code): array => [$code->id => $code->label])->all())
                     ->helperText('Choisi selon la nature réelle de la prestation, jamais d\'après son nom. Sans code, l\'option ne peut pas être activée.'),
                 Toggle::make('is_active')->label('Active')->default(false)
                     ->helperText('Activable avec un code fiscal applicable et un prix HT.'),
@@ -94,7 +94,7 @@ class OptionResource extends Resource
                 TextColumn::make('name')->label('Nom')->searchable(),
                 TextColumn::make('pricing_unit')->label('Prix')->formatStateUsing(fn (string $state): string => Option::PRICING_UNITS[$state] ?? $state),
                 TextColumn::make('amount')->label('Prix HT')->formatStateUsing(fn (?Money $state): string => $state?->format() ?? 'Non fixé')->placeholder('Non fixé'),
-                TextColumn::make('taxCode.code')->label('Code fiscal')->placeholder('Aucun')->fontFamily('mono'),
+                TextColumn::make('taxCode.label')->label('Code fiscal')->placeholder('Aucun'),
                 IconColumn::make('is_active')->label('Active')->boolean(),
             ])
             ->recordActions([ViewAction::make(), EditAction::make()])
