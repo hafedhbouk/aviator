@@ -9,6 +9,7 @@ use App\Filament\Navigation\MainNavigation;
 use App\Filament\Pages\DailyMovements;
 use App\Filament\Pages\SwitchAgency;
 use App\Filament\Support\LocalFontProvider;
+use App\Http\Controllers\ApprovalFileController;
 use App\Http\Controllers\BillingDocumentController;
 use App\Http\Controllers\ContractDocumentController;
 use App\Http\Controllers\DamageFileDocumentController;
@@ -128,6 +129,10 @@ class AdminPanelProvider extends PanelProvider
                     ->whereNumber('document')
                     ->middleware(EnsurePrivilegedTwoFactor::class)
                     ->name('private-files.damage-document');
+                Route::get('fichiers/approbations/{approval}/justificatif', ApprovalFileController::class)
+                    ->whereNumber('approval')
+                    ->middleware(EnsurePrivilegedTwoFactor::class)
+                    ->name('private-files.approval-file');
                 // Documents du contrat en PDF (D-10, D43), après la policy du contrat.
                 Route::get('documents/contrats/{contract}', [ContractDocumentController::class, 'contract'])
                     ->whereNumber('contract')

@@ -20,6 +20,8 @@ use App\Enums\InvoiceLineNature;
 use App\Enums\InvoiceType;
 use App\Enums\JustificationKind;
 use App\Enums\PaymentStatus;
+use App\Filament\Resources\ApprovalRequests\Pages\ListApprovalRequests;
+use App\Filament\Resources\ApprovalRequests\Pages\ViewApprovalRequest;
 use App\Models\Agency;
 use App\Models\ApprovalRequest;
 use App\Models\CashSession;
@@ -43,6 +45,7 @@ use Database\Seeders\FiscalReferenceSeeder;
 use Database\Seeders\PaymentMethodSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Storage;
+use Livewire\Livewire;
 
 /*
  * Cautions (phase 6, lot L10, module F, RG-08, Q51, Q52, Q54, Q56, D46, D58, E23) et
@@ -303,4 +306,35 @@ it('refuse la clôture du contrat tant qu\'une retenue attend le super admin, pu
     $this->desk->refund($deposit, null, ['payment_method_id' => methodId('cash')], $this->agent);
 
     expect(array_filter($conditions->failures($this->contract->refresh()), fn (string $failure): bool => str_contains($failure, 'caution') || str_contains($failure, 'retenue')))->toBe([]);
+});
+
+it('présente la retenue au super admin : titre, montants figés, client, justificatif (C37)', function () {
+    $deposit = receiveDeposit();
+    returnContract();
+    $request = requestRetention($deposit, feeInvoice());
+    $this->actingAs($this->superAdmin);
+
+    Livewire::test(ViewApprovalRequest::class, ['record' => $request->getRouteKey()])
+        ->assertSee('Retenue sur caution · '.$this->contract->number)
+        ->assertSee(e(Money::of('120.000')->format()))
+        ->assertSee($deposit->receipt_number)
+        ->assertSee(e($this->customer->displayName()))
+        ->assertSee(e(route('filament.admin.private-files.approval-file', ['approval' => $request->id])), false)
+        ->assertDontSee('Afficher');
+
+    Livewire::test(ListApprovalRequests::class)
+        ->assertCanSeeTableRecords([$request])
+        ->assertSee(e(Money::of('120.000')->format()));
+});
+
+it('sert le justificatif de la retenue au super admin et à l\'agence de la caution seulement (C37, RG-13)', function () {
+    $deposit = receiveDeposit();
+    returnContract();
+    $request = requestRetention($deposit, feeInvoice());
+    $url = route('filament.admin.private-files.approval-file', ['approval' => $request->id]);
+
+    $this->actingAs($this->superAdmin)->get($url)->assertOk();
+    $this->actingAs($this->agent)->get($url)->assertOk();
+    $this->actingAs($this->agentSousse)->get($url)->assertNotFound();
+    $this->actingAs($this->agent)->get(route('filament.admin.private-files.approval-file', ['approval' => $request->id + 1]))->assertNotFound();
 });

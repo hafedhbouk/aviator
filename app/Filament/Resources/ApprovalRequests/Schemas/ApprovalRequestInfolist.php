@@ -3,15 +3,17 @@
 namespace App\Filament\Resources\ApprovalRequests\Schemas;
 
 use App\Domain\Crm\CustomerRiskGate;
-use App\Enums\ApprovalStatus;
 use App\Enums\ApprovalType;
 use App\Enums\ReservationStatus;
 use App\Filament\Resources\Contracts\ContractResource;
+use App\Filament\Resources\Deposits\DepositResource;
+use App\Filament\Resources\Invoices\InvoiceResource;
 use App\Filament\Resources\Reservations\ReservationResource;
 use App\Models\ApprovalRequest;
 use App\Models\Contract;
 use App\Models\ContractExtension;
 use App\Models\Customer;
+use App\Models\Deposit;
 use App\Models\Reservation;
 use App\Support\Money\Money;
 use Carbon\CarbonImmutable;
@@ -22,7 +24,8 @@ use Filament\Schemas\Schema;
 /**
  * Contexte d'une demande (P5, étape 4) : document, client et son niveau de
  * recommandation, historique de ses locations dans le réseau, données figées de la
- * demande (montant, pourcentage, seuil), motif saisi ; puis la décision.
+ * demande (montant, pourcentage, seuil), motif saisi ; puis la décision. Retenue sur
+ * caution : caution, montants figés, facture de frais et justificatif (F-04, C37).
  */
 class ApprovalRequestInfolist
 {
@@ -31,32 +34,12 @@ class ApprovalRequestInfolist
         $at = fn ($state): string => $state?->timezone((string) config('app.timezone'))->format('d/m/Y H:i') ?? '—';
         $dt = fn ($state): string => is_string($state) ? Money::of($state)->format() : '—';
         $discount = fn (ApprovalRequest $record): bool => $record->type === ApprovalType::Discount;
+        $retention = fn (ApprovalRequest $record): bool => $record->type === ApprovalType::Retention;
+        $date = fn ($state): string => is_string($state) ? CarbonImmutable::parse($state)->timezone((string) config('app.timezone'))->format('d/m/Y H:i') : '—';
 
         return $schema
             ->components([
-                Section::make('Demande')->columnSpanFull()->columns(4)->schema([
-                    TextEntry::make('type')->label('Demande')
-                        ->formatStateUsing(fn (ApprovalType $state): string => $state->label()),
-                    TextEntry::make('status')->label('État')->badge()
-                        ->formatStateUsing(fn (ApprovalStatus $state): string => $state->label())
-                        ->color(fn (ApprovalStatus $state): string => $state->color()),
-                    TextEntry::make('agency.name')->label('Agence'),
-                    TextEntry::make('requester.name')->label('Demandeur'),
-                    TextEntry::make('created_at')->label('Demandée le')->formatStateUsing($at),
-                    TextEntry::make('payload.document_number')->label('Document')
-                        ->url(fn (ApprovalRequest $record): ?string => match (true) {
-                            $record->subject instanceof Reservation => ReservationResource::getUrl('view', ['record' => $record->subject_id]),
-                            $record->subject instanceof Contract => ContractResource::getUrl('view', ['record' => $record->subject_id]),
-                            $record->subject instanceof ContractExtension => ContractResource::getUrl('view', ['record' => $record->subject->contract_id]),
-                            default => null,
-                        }),
-                    TextEntry::make('payload.starts_at')->label('Départ')
-                        ->formatStateUsing(fn ($state): string => is_string($state) ? CarbonImmutable::parse($state)->timezone((string) config('app.timezone'))->format('d/m/Y H:i') : '—'),
-                    TextEntry::make('payload.ends_at')->label('Retour')
-                        ->formatStateUsing(fn ($state): string => is_string($state) ? CarbonImmutable::parse($state)->timezone((string) config('app.timezone'))->format('d/m/Y H:i') : '—'),
-                    TextEntry::make('reason')->label('Motif du demandeur')->columnSpanFull(),
-                ]),
-                Section::make('Remise demandée')->columnSpanFull()->columns(4)->visible($discount)->schema([
+                Section::make('Remise demandée')->columnSpanFull()->columns(['default' => 2, 'lg' => 4])->visible($discount)->schema([
                     TextEntry::make('payload.subtotal_amount')->label('Montant avant remise HT')->formatStateUsing($dt),
                     TextEntry::make('payload.discount_amount')->label('Remise HT')->formatStateUsing($dt),
                     TextEntry::make('payload.discount_percent')->label('Remise')
@@ -65,7 +48,41 @@ class ApprovalRequestInfolist
                         ->formatStateUsing(fn ($state): string => is_string($state) ? $state.' %' : '—'),
                     TextEntry::make('payload.total_excluding_tax')->label('Total HT après remise')->formatStateUsing($dt),
                 ]),
-                Section::make('Client')->columnSpanFull()->columns(3)->schema([
+                Section::make('Retenue demandée')->columnSpanFull()->columns(['default' => 2, 'lg' => 3])->visible($retention)->schema([
+                    TextEntry::make('payload.retention_amount')->label('Retenue demandée')->formatStateUsing($dt)->weight('bold'),
+                    TextEntry::make('payload.deposit_amount')->label('Caution reçue')->formatStateUsing($dt),
+                    TextEntry::make('payload.remaining_amount')->label('Reste disponible')->formatStateUsing($dt),
+                    TextEntry::make('payload.deposit_receipt')->label('Reçu de caution')
+                        ->url(fn (ApprovalRequest $record): ?string => $record->subject instanceof Deposit
+                            ? DepositResource::getUrl('view', ['record' => $record->subject_id]) : null),
+                    TextEntry::make('payload.invoice_number')->label('Facture des frais')->placeholder('—')
+                        ->url(fn (ApprovalRequest $record): ?string => is_int($record->payload['invoice_id'] ?? null)
+                            ? InvoiceResource::getUrl('view', ['record' => $record->payload['invoice_id']]) : null),
+                    TextEntry::make('justification')->label('Justificatif (F-04)')
+                        ->state(fn (ApprovalRequest $record): string => is_string($record->payload['file_path'] ?? null) ? 'Ouvrir le justificatif' : 'Aucun')
+                        ->url(fn (ApprovalRequest $record): ?string => is_string($record->payload['file_path'] ?? null)
+                            ? route('filament.admin.private-files.approval-file', ['approval' => $record->id]) : null, shouldOpenInNewTab: true)
+                        ->color('primary'),
+                ]),
+                // Type, état et agence : titre et sous-titre de la page (C37).
+                Section::make('Demande')->columnSpanFull()->columns(['default' => 2, 'lg' => 4])->schema([
+                    TextEntry::make('requester.name')->label('Demandeur'),
+                    TextEntry::make('created_at')->label('Demandée le')->formatStateUsing($at),
+                    TextEntry::make('payload.document_number')->label('Document')
+                        ->url(fn (ApprovalRequest $record): ?string => match (true) {
+                            $record->subject instanceof Reservation => ReservationResource::getUrl('view', ['record' => $record->subject_id]),
+                            $record->subject instanceof Contract => ContractResource::getUrl('view', ['record' => $record->subject_id]),
+                            $record->subject instanceof ContractExtension => ContractResource::getUrl('view', ['record' => $record->subject->contract_id]),
+                            $record->subject instanceof Deposit => ContractResource::getUrl('view', ['record' => $record->subject->contract_id]),
+                            default => null,
+                        }),
+                    TextEntry::make('payload.starts_at')->label('Départ')->formatStateUsing($date)
+                        ->visible(fn (ApprovalRequest $record): bool => is_string($record->payload['starts_at'] ?? null)),
+                    TextEntry::make('payload.ends_at')->label('Retour')->formatStateUsing($date)
+                        ->visible(fn (ApprovalRequest $record): bool => is_string($record->payload['ends_at'] ?? null)),
+                    TextEntry::make('reason')->label('Motif du demandeur')->columnSpanFull(),
+                ]),
+                Section::make('Client')->columnSpanFull()->columns(['default' => 2, 'lg' => 3])->schema([
                     TextEntry::make('customer_name')->label('Client')
                         ->state(fn (ApprovalRequest $record): string => self::customer($record)?->displayName() ?? '—'),
                     TextEntry::make('customer_level')->label('Recommandation')
@@ -77,7 +94,7 @@ class ApprovalRequestInfolist
                             ->whereIn('status', [ReservationStatus::Confirmed->value, ReservationStatus::Converted->value])
                             ->count().' réservation(s) confirmée(s) ou convertie(s)'),
                 ]),
-                Section::make('Décision')->columnSpanFull()->columns(3)
+                Section::make('Décision')->columnSpanFull()->columns(['default' => 2, 'lg' => 3])
                     ->visible(fn (ApprovalRequest $record): bool => ! $record->isPending())
                     ->schema([
                         TextEntry::make('decider.name')->label('Par')->placeholder('Annulation automatique'),
@@ -95,7 +112,7 @@ class ApprovalRequestInfolist
             $subject = Contract::query()->withoutGlobalScopes()->find($subject->contract_id);
         }
 
-        return $subject instanceof Reservation || $subject instanceof Contract
+        return $subject instanceof Reservation || $subject instanceof Contract || $subject instanceof Deposit
             ? Customer::query()->withoutGlobalScopes()->find($subject->customer_id)
             : null;
     }
