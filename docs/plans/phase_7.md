@@ -5,7 +5,7 @@
 | Phase | 7. CRM et recommandations (lot 1) |
 | Branche | `phase/07-crm`, créée le 04/12/2026 depuis `main` (`b1f3fd9`, fusion de la pull request n° 12) |
 | Budget | **21 j** de référence ; projeté **20,75 j**, car la table `customer_recommendations` a été créée en phase 4. **Seuil d'alerte : 25,2 j** (référence + 20 %). Le plan prévoit **20 j** (§4) |
-| Statut | **Plan validé le 04/12/2026** (lots, décisions D60 à D66, application par défaut de Q17, Q48, Q64, Q65, Q66) ; **en cours** : lots L1 à L6 réalisés |
+| Statut | **Plan validé le 04/12/2026** (lots, décisions D60 à D66, application par défaut de Q17, Q48, Q64, Q65, Q66) ; **en cours** : lots L1 à L7 réalisés |
 | Critère d'acceptation | **Scénario 13** vert : l'admin du siège ou un utilisateur d'agence tente d'ouvrir le carnet d'adresses complet ou d'exporter les clients ; refus, tentative journalisée. **Scénario 14** vert : client mis sur liste noire à Tunis ; alerte à Djerba dès la recherche ; réservation bloquée sans dérogation du super admin. **Import des clients avec rapport des doublons et des anomalies** |
 | Sources | Cahier, module K (K-01 à K-18), §3.1, §6.3, RG-14 à RG-16 ; D11, D13, D15, D17, D24, D40, D46 ; Q17, Q18, Q48, Q64 à Q67, Q77 ; fiches UI `docs/ui/ecrans/15-relation-client.md` (BO-CRM-Recherche, BO-Carnet, BO-Client-Fiche, BO-Recos, BO-CRM) ; `docs/modele_donnees.md` (tables de la phase 7) |
 
@@ -132,7 +132,8 @@ Tables prévues par `docs/modele_donnees.md` pour la phase 7 :
 | L4. Vue d'ensemble | 1,5 j | 1,25 j | 6,25 j | −0,75 j |
 | L5. Carnet d'adresses et fuites | 2,5 j | 2,5 j | 8,75 j | −0,75 j |
 | L6. Recommandations et liste noire | 3 j | 2,75 j | 11,5 j | −1 j |
-| L7 à L10 | 7,5 j | | | |
+| L7. Import des clients | 3 j | 2,75 j | 14,25 j | −1,25 j |
+| L8 à L10 | 4,5 j | | | |
 
 ### Écarts du lot L1
 
@@ -204,3 +205,17 @@ Tables prévues par `docs/modele_donnees.md` pour la phase 7 :
 ### Validation des points ouverts des lots L1 à L6 (04/12/2026)
 
 Validés par le responsable technique : Q48, Q64, Q65, Q66 (répondues) ; Q17 (développement sur la liste par défaut, production soumise au conseil juridique) ; Q67 (avant la mise en production) ; Q18 (import développé sur des données de test). Écarts acceptés : contrat concerné facultatif (K-09) ; droits de modification de la fiche ; portée RG-13 de la fiche pour l'agence ; adresse sur les factures ; écarts d'interface du carnet, de la recherche et de BO-Recos. **Changement** : numéros complets de pièce et de permis ajoutés à l'export du carnet (voir les écarts du lot L5). Q98 : proposition de règles dans `docs/questions_ouvertes.md`, non codée (D65).
+
+### Écarts du lot L7
+
+- **Données de test** (décision du 04/12/2026, Q18) : l'import suit le modèle `docs/import_clients_modele.md` ; testé sur un fichier généré de 1 000 lignes (doublons internes et externes, anomalies, lignes sans pièce ni permis). L'import réel attend le fichier d'Aviator ; si ses colonnes diffèrent, la reconnaissance des en-têtes est à compléter (petite reprise).
+- **Colonnes reconnues automatiquement** : en-têtes sans accents, casse ni ponctuation, avec quelques synonymes (`Téléphone`, `Tél`, `GSM`, `E-mail`, `N° de pièce`, `Agence`…) ; colonnes inconnues ou en double ignorées et signalées. **Pas d'écran de correspondance manuelle** (étape « 2. Colonnes » de la maquette réduite à ce constat) tant que le fichier réel n'est pas connu. Fichier refusé sans `type` ni `agence_origine`, ou sans `nom` ni `raison_sociale` ; 5 000 lignes au plus ; 5 Mo au plus par la page.
+- **Doublons non importés (D63)**, au lieu des « doublons fusionnés » de la maquette : même pièce, même permis ou même téléphone, par empreinte, qu'une ligne précédente du fichier (« que la ligne N ») ou qu'un client en base ; la fiche existante n'est pas modifiée. Le téléphone suffit à écarter une ligne (D63), alors qu'au comptoir il ne donne qu'un avertissement.
+- **Lignes rejetées** : la colonne en cause est nommée, **jamais la valeur** (rapport et page). Une CIN de moins de 8 chiffres est rejetée (zéro initial perdu par une colonne Excel au format nombre) : rien n'est deviné. Un permis sur une ligne « entreprise » est rejeté (ses conducteurs se saisissent sur la fiche). `pays` et `nationalite` : code à deux lettres (colonne de la fiche), précisé dans le modèle.
+- **Fiche « à compléter »** (ni pièce ni permis) : importée avec `needs_completion` ; **réservation et contrat refusés côté serveur** (`CustomerRiskGate::assertComplete`, appelé par `SaveReservation` et `OpenContract`, au comptoir comme depuis une réservation) jusqu'à la saisie de la pièce ou du permis sur la fiche, qui lève la mention. Aucune dérogation possible.
+- **Simulation obligatoire** : le fichier est copié sur le disque privé (`imports/customers`, nom aléatoire, SHA-256) et contrôlé sans écrire de client ; l'import réel exige la même empreinte (fichier inchangé). Un fichier déjà importé (même empreinte) est refusé. Le fichier source est conservé sur le disque privé, comme le rapport (purge avec les autres pièces, Q20).
+- **Import par paquets de 200 lignes** : chaque paquet est une transaction sous le verrou de création des clients (D38) ; chaque ligne traitée est inscrite dans `customer_import_rows` (unique par numéro de ligne) avec le client créé, d'où une reprise sans double import. Page : un paquet par rafraîchissement (`wire:poll`, aucun traitement long dans une requête) ; s'il est interrompu, l'import reprend à la réouverture de la page. Commande `aviator:import-customers` (simulation seule par défaut, `--import`, `--resume=N`, `--user=` d'un super admin) en secours dans le terminal de cPanel.
+- **Rapport** (xlsx, disque privé) : une ligne par ligne du fichier (ligne, client, résultat, détail, traitement), réécrit après l'import. Téléchargement par le super admin seul, journalisé (`customer_access`, sans valeur). Le test d'audit des fuites (`CustomerLeakAuditTest`) admet ce troisième téléchargement dans `app/`.
+- **Droits** : super admin seul, par la permission du carnet complet (`customers.address_book`, RG-14) plutôt qu'une permission nouvelle ; refus journalisé (`access_denied`, cible `customer_import`). Menu « Import et sauvegarde » (Administration, libellé court « Outils »).
+- **Page BO-Outils** : bloc « Import des clients depuis Excel » seul ; « Sauvegardes » (J-08) et « Mes notifications » (J-13) relèvent d'autres phases. Tuile « prêts à importer » = clients complets ; le bouton « Importer N clients » compte aussi les fiches « à compléter », qui sont importées (la maquette les excluait du nombre). Aucun consentement importé (pas de colonne au modèle : consentement absent, D66).
+- Rendu comparé à la capture `BO-Outils` à 1 440 et 390 px (compte local `qa.ui.sa`, dépôt d'un `.xlsx` fictif dans le navigateur). Constat hors lot : la page de connexion renvoie une erreur 500 (« No hint path defined for [layouts] ») quand un utilisateur déjà connecté y revient ; présente dans le journal depuis le 03/12, à traiter à part.
