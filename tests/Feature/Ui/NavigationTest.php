@@ -59,7 +59,7 @@ it('montre au super admin le menu normatif, sans les modules pas encore dévelop
             'Factures et avoirs', 'Encaissements et caisse', 'Impayés et relances',
             'Véhicules', 'Leasing et financements',
             'Recherche de clients', 'Carnet d’adresses', 'Recommandations',
-            'Paramétrage', 'Utilisateurs et droits', 'Journal d’audit',
+            'Paramétrage', 'Utilisateurs et droits', 'Journal d’audit', 'Import et sauvegarde',
         ])
         ->and($navigation['tabs'])->toBe(['Accueil', 'Approbations', 'Recherche', 'Plus']);
 });

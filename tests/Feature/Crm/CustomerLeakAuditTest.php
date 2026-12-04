@@ -140,9 +140,12 @@ it('n\'a aucun sélecteur de client alimenté par la base (relation ou liste de 
 });
 
 it('n\'utilise aucun export générique de Filament : seul le carnet exporte des clients, par AddressBook', function () {
+    // Le rapport d'import (L7) ne contient que le nom des clients et le résultat de chaque ligne :
+    // super admin seul, téléchargement journalisé (CustomerImporter::downloadReport).
     expect(appFilesMatching('/Filament\\\\Actions\\\\Export|ExportBulkAction|Exports\\\\Exporter/'))->toBe([])
         ->and(appFilesMatching('/->download\(|streamDownload\(/'))->toBe([
             'Filament/Pages/FiscalConfigurationReportPage.php',
+            'Filament/Pages/ToolsPage.php',
             'Filament/Resources/Customers/Pages/ListCustomers.php',
         ]);
 });
