@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Crm\Actions;
 
+use App\Domain\Crm\CustomerRecordAccess;
 use App\Domain\Crm\CustomerRiskGate;
 use App\Domain\Crm\Exceptions\CrmException;
 use App\Enums\CustomerType;
@@ -31,6 +32,7 @@ use Illuminate\Validation\Rule;
  * - Même téléphone qu'une fiche existante : simple avertissement (nombre de fiches),
  *   un numéro pouvant être partagé.
  * - Un particulier qui donne son permis devient aussi conducteur (Q47).
+ * - La fiche créée ou retrouvée est ouverte à son auteur pour 8 h (D60).
  * - Tous les profils, pour une agence sur laquelle ils agissent. Journal
  *   `customer_access` sans aucune valeur saisie.
  */
@@ -43,6 +45,7 @@ final class CreateCounterCustomer
         private readonly CustomerRiskGate $risk,
         private readonly CurrentAgency $currentAgency,
         private readonly DatabaseLock $lock,
+        private readonly CustomerRecordAccess $records,
     ) {}
 
     /**
@@ -62,6 +65,7 @@ final class CreateCounterCustomer
 
             if ($existing !== null) {
                 $this->record($actor, 'customer_matched', $existing->id);
+                $this->records->grant($actor, [$existing]);
 
                 return [
                     'customer' => $existing,
@@ -78,6 +82,7 @@ final class CreateCounterCustomer
 
             $customer = $this->create($values, $agencyId, $actor);
             $this->record($actor, 'customer_created', $customer->id);
+            $this->records->grant($actor, [$customer]);
 
             return ['customer' => $customer, 'created' => true, 'blacklisted' => false, 'watched' => false, 'phone_matches' => $phoneMatches];
         });

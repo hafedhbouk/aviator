@@ -24,6 +24,8 @@ use Illuminate\Support\Facades\RateLimiter;
  *   coordonnées, ni liste complète, ni export (D13).
  * - Chaque recherche est inscrite au journal `customer_access` : utilisateur, critère,
  *   nombre de résultats, **jamais la valeur recherchée**.
+ * - Chaque client trouvé ouvre sa fiche à l'utilisateur pour `crm.search_grant_hours`
+ *   heures (D60, CustomerRecordAccess).
  * - Au-delà de 30 recherches par heure pour un utilisateur, refus ; le super admin est
  *   prévenu une fois par heure, sans donnée client.
  */
@@ -38,6 +40,7 @@ final class CustomerSearch
     public function __construct(
         private readonly BlindIndex $index,
         private readonly CustomerRiskGate $risk,
+        private readonly CustomerRecordAccess $records,
     ) {}
 
     /**
@@ -78,6 +81,9 @@ final class CustomerSearch
             ->event('customer_search')
             ->withProperties(['criterion' => $criterion, 'results' => $found->count()])
             ->log('Recherche de clients');
+
+        // Accès temporaire aux fiches trouvées (D60, Q64).
+        $this->records->grant($actor, $found);
 
         return $found->map(fn (Customer $customer): array => [
             'customer_id' => $customer->id,
