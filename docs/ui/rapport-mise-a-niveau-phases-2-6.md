@@ -1,6 +1,6 @@
 # Rapport · Mise à niveau de l'interface des phases 2 à 6
 
-Branche `ui/mise-a-niveau-phases-2-6` (depuis `main`, `363600d`). État au 03/12/2026 : **rapport final** du lot. Tous les écrans prévus sont traités (§2) et la vérification finale est faite (§1 bis) ; les écarts avec la maquette sont notés sans être tranchés (§2, §5).
+Branche `ui/mise-a-niveau-phases-2-6` (depuis `main`, `363600d`). État au 03/12/2026 : **rapport final** du lot, **validé par Hafedh le 04/12/2026**. Tous les écrans prévus sont traités (§2) et la vérification finale est faite (§1 bis) ; les écarts avec la maquette sont notés sans être tranchés (§2, §5).
 
 Référence : `docs/ui/ecarts-phases-2-6.md` (état des lieux, contradictions C1 à C27, découpage). Décision budgétaire (Hafedh, 29/11/2026) : les 42 j restants vont sur un avenant, sur la marge du lot 1 (`docs/projet.md`).
 

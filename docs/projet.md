@@ -3,7 +3,7 @@
 > Lue par Claude Code au début de chaque session. Mettez-la à jour à chaque validation de phase.
 > Les valeurs `[À COMPLÉTER]` sont demandées au moment de la phase qui en a besoin.
 
-Dernière mise à jour : 29/11/2026 (rapport de la phase 6)
+Dernière mise à jour : 04/12/2026 (validation de la mise à niveau de l'interface)
 
 ## 1. Projet
 
@@ -117,6 +117,7 @@ Statuts : À démarrer · En cours · En attente de validation · Validée · Va
 | 18/11/2026 | **TTN, situation B** (Q84) : demande d'adhésion déposée ; factures papier conformes autorisées pendant la finalisation, sous réserve de conserver la preuve du dépôt. Interface `ElectronicInvoicingProvider` dans le lot 1 ; connecteur TTN en avenant séparé, **pas préalable** à la mise en production du lot 1, à livrer dès la finalisation de l'adhésion. Écart cumulé du lot 1 sans devises : 263,5 j (+18,5 j, +7,6 %) | Direction |
 | 29/11/2026 | **Mise à niveau de l'interface des phases 2 à 6** (dossier UI v1.0, `docs/ui/`) : plan et contradictions C1 à C27 validés avec leurs propositions par défaut (`docs/ui/ecarts-phases-2-6.md`) ; branche `ui/mise-a-niveau-phases-2-6` depuis `main` (`363600d`). Charge estimée 48,75 j (+21 % sur le lot 1) ; lots UI-0 à UI-3 (partie 1) réalisés, ≈ 6,75 j. **Les 42 j restants vont sur un avenant, sur la marge du lot 1** (réponse de Hafedh). Captures et code des maquettes versionnés dans Git. Comptes de recette visuelle locaux `qa.ui.*@aviator.test` autorisés dans la base de développement (jamais en recette ni en production) | Hafedh (responsable technique) |
 | 29/11/2026 | **Rapport de la phase 6** (`docs/rapports/phase_6.md`) : statut proposé « Validée avec réserves » ; scénarios 5, 6, 7 et la première moitié du scénario 8 verts, tests de référence du référentiel verts, scénario 12 par type de document ; charge estimée 28,5 j pour 37 j ; revue sans défaut bloquant ; questions Q95 à Q97 pour le cabinet. En attente de validation | Claude Code (proposé) |
+| 04/12/2026 | **Mise à niveau de l'interface des phases 2 à 6 validée** (`docs/ui/rapport-mise-a-niveau-phases-2-6.md`) : 37 j réalisés pour 48,75 j estimés, aucun travail restant ; pull request vers `main`, ainsi que celle du correctif de sécurité Filament 5.12.4 (`fix/filament-5.12.1`). Décisions sur les points ouverts du rapport : **C36** position sur le schéma facultative pour les dommages « Jantes » et « Intérieur » ; **C37** affichage de l'approbation sur smartphone à revoir librement par le développeur ; **C38** codes fiscaux des lignes affichés en français ; **C39** « Annuler sans avoir » sur une facture payée non émise à vérifier dans les règles métier (jugé contradictoire). Travaux sur la branche `fix/ui-decisions-c36-c39` | Hafedh (responsable technique) |
 
 ## 7. Points à confirmer avec Oxahost avant commande
 
