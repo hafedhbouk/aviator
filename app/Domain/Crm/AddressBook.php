@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Crm;
 
 use App\Enums\ContractStatus;
+use App\Enums\CustomerSegment;
 use App\Enums\CustomerType;
 use App\Enums\RecommendationLevel;
 use App\Models\Contract;
@@ -33,7 +34,7 @@ use OpenSpout\Writer\XLSX\Writer;
  * RecordConsent), calculés ici pour l'ensemble des clients. Sans recommandation effective,
  * le client est au niveau « Standard », niveau par défaut (K-08).
  *
- * @phpstan-type Filters array{search?: string|null, agency_id?: int|string|null, type?: string|null, level?: string|null, consent?: string|null}
+ * @phpstan-type Filters array{search?: string|null, agency_id?: int|string|null, type?: string|null, level?: string|null, consent?: string|null, segment?: string|null}
  * @phpstan-type Stats array{rentals: int, revenue: Money, level: RecommendationLevel, consent_on: CarbonImmutable|null}
  */
 final class AddressBook
@@ -49,6 +50,7 @@ final class AddressBook
         private readonly CustomerDataAccess $access,
         private readonly CustomerRevenue $revenue,
         private readonly CustomerRiskGate $risk,
+        private readonly CustomerSegments $segments,
     ) {}
 
     /**
@@ -116,6 +118,13 @@ final class AddressBook
             $query->where(fn (Builder $where) => $where
                 ->whereIn('id', array_keys(array_filter($levels, fn (RecommendationLevel $l): bool => $l === $level)))
                 ->when($level === RecommendationLevel::Standard, fn (Builder $q) => $q->orWhereNotIn('id', array_keys($levels))));
+        }
+
+        // Segment (K-16, D64) : calculé à la demande ; le carnet et les segments sont au super admin.
+        $segment = CustomerSegment::tryFrom((string) ($filters['segment'] ?? ''));
+
+        if ($segment !== null) {
+            $query->whereIn('id', $this->segments->ids($segment));
         }
 
         $consent = $filters['consent'] ?? null;
@@ -234,6 +243,7 @@ final class AddressBook
             'type' => $filters['type'] ?? null,
             'level' => $filters['level'] ?? null,
             'consent' => $filters['consent'] ?? null,
+            'segment' => $filters['segment'] ?? null,
         ], fn (mixed $value): bool => filled($value));
 
         if (filled($filters['search'] ?? null)) {

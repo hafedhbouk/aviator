@@ -6,6 +6,7 @@ namespace App\Filament\Resources\Customers\Tables;
 
 use App\Domain\Crm\AddressBook;
 use App\Domain\Crm\CustomerCard;
+use App\Enums\CustomerSegment;
 use App\Enums\CustomerType;
 use App\Enums\RecommendationLevel;
 use App\Filament\Resources\Customers\CustomerResource;
@@ -69,7 +70,10 @@ final class CustomersTable
                     ->state(fn (Customer $record, ListCustomers $livewire): PresentsStatus => self::consent($livewire->stats($record)['consent_on'])),
             ])
             ->filters([
-                // TODO(L9) : filtre « Segment » (D64), avec la page Suivi clients.
+                // Segments (K-16, D64) : liens « Voir la liste » de « Suivi clients ».
+                SelectFilter::make('segment')->label('Segment')
+                    ->options(collect(CustomerSegment::cases())->mapWithKeys(fn (CustomerSegment $segment): array => [$segment->value => $segment->label()])->all())
+                    ->query($filter('segment')),
                 SelectFilter::make('agency')->label('Agence')
                     ->options(fn (): array => Agency::query()->orderBy('name')->pluck('name', 'id')->all())
                     ->query($filter('agency_id')),
@@ -85,7 +89,7 @@ final class CustomersTable
             ], layout: FiltersLayout::AboveContent)
             // Filtres appliqués dès le choix, sur une rangée (BO-Carnet).
             ->deferFilters(false)
-            ->filtersFormColumns(['default' => 1, 'md' => 2, 'xl' => 4])
+            ->filtersFormColumns(['default' => 1, 'md' => 3, 'xl' => 5])
             ->emptyStateHeading('Aucun client')
             ->emptyStateDescription('Aucun client ne correspond à ces filtres.');
     }

@@ -6,6 +6,7 @@ use App\Domain\Crm\Actions\AddRecommendation;
 use App\Domain\Crm\Actions\RecordConsent;
 use App\Domain\Crm\Actions\RecordFollowUp;
 use App\Domain\Crm\Actions\RecordInteraction;
+use App\Domain\Crm\Actions\ScheduleFollowUp;
 use App\Domain\Crm\Actions\UpdateCustomer;
 use App\Domain\Crm\AddressBook;
 use App\Domain\Crm\ComplaintAssignees;
@@ -214,6 +215,7 @@ class ViewCustomer extends ViewRecord
             $this->consentAction(),
             $this->interactAction(),
             $this->recommendAction(),
+            $this->followUpReminderAction(),
             Action::make('newReservation')->label('Nouvelle réservation')
                 ->url(fn (): string => ReservationResource::getUrl('create', ['client' => $this->customer()->id]))
                 ->visible(fn (): bool => ReservationResource::canCreate()),
@@ -364,6 +366,45 @@ class ViewCustomer extends ViewRecord
                 Notification::make()->success()
                     ->title($interaction->type->opensComplaint() ? 'Interaction enregistrée, réclamation ouverte.' : 'Interaction enregistrée.')
                     ->send();
+            });
+    }
+
+    /**
+     * « + Rappel » (K-17) : rappel de suivi pour ce client, affiché dans « Suivi clients » de
+     * son responsable. Règles et droits : ScheduleFollowUp.
+     */
+    private function followUpReminderAction(): Action
+    {
+        return Action::make('reminder')->label('+ Rappel')->color('gray')
+            ->modalHeading('Rappel de suivi')
+            ->modalDescription('Par exemple : proposer le renouvellement annuel, rappeler après une annulation. Le rappel s\'affiche dans « Suivi clients » de son responsable ; aucune notification n\'est envoyée.')
+            ->modalSubmitActionLabel('Programmer')
+            ->fillForm(fn (): array => ['assigned_to' => $this->actor()->id, 'due_on' => today()->toDateString()])
+            ->schema(fn (): array => [
+                TextInput::make('note')->label('Rappel')->required()->maxLength(ScheduleFollowUp::MAX_NOTE)
+                    ->helperText('Court et factuel : il apparaît dans la liste des rappels.'),
+                Grid::make(['default' => 1, 'md' => 2])->schema([
+                    Select::make('assigned_to')->label('Responsable')->required()
+                        ->options(fn (): array => app(ScheduleFollowUp::class)->assignees()->pluck('name', 'id')->all()),
+                    DatePicker::make('due_on')->label('À faire le')->required()->minDate(today()),
+                ]),
+            ])
+            ->action(function (array $data, Action $action): void {
+                try {
+                    app(ScheduleFollowUp::class)->forCustomer($this->customer(), $data, $this->actor());
+                } catch (CrmException $exception) {
+                    Notification::make()->danger()->title($exception->getMessage())->send();
+                    $action->halt();
+
+                    return;
+                } catch (ValidationException $exception) {
+                    Notification::make()->danger()->title(collect($exception->errors())->flatten()->first() ?? 'Saisie invalide.')->send();
+                    $action->halt();
+
+                    return;
+                }
+
+                Notification::make()->success()->title('Rappel programmé.')->send();
             });
     }
 

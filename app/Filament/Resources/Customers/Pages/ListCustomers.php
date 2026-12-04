@@ -113,7 +113,7 @@ class ListCustomers extends ListRecords
     /**
      * Filtres de la table, dans le format d'AddressBook.
      *
-     * @return array{search?: string|null, agency_id?: int|string|null, type?: string|null, level?: string|null, consent?: string|null}
+     * @return array{search?: string|null, agency_id?: int|string|null, type?: string|null, level?: string|null, consent?: string|null, segment?: string|null}
      */
     private function exportFilters(): array
     {
@@ -125,6 +125,7 @@ class ListCustomers extends ListRecords
             'type' => $value('type'),
             'level' => $value('level'),
             'consent' => $value('consent'),
+            'segment' => $value('segment'),
         ];
     }
 
