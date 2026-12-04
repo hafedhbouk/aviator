@@ -130,7 +130,8 @@ Tables prévues par `docs/modele_donnees.md` pour la phase 7 :
 | L2. Recherche et création au comptoir | 1,5 j | 1,5 j | 2,75 j | −0,25 j |
 | L3. Fiche client | 2,5 j | 2,25 j | 5 j | −0,5 j |
 | L4. Vue d'ensemble | 1,5 j | 1,25 j | 6,25 j | −0,75 j |
-| L5 à L10 | 13 j | | | |
+| L5. Carnet d'adresses et fuites | 2,5 j | 2,5 j | 8,75 j | −0,75 j |
+| L6 à L10 | 10,5 j | | | |
 
 ### Écarts du lot L1
 
@@ -169,3 +170,17 @@ Tables prévues par `docs/modele_donnees.md` pour la phase 7 :
 - La carte « Recommandations » (troisième colonne de la capture) arrive au lot L6 ; d'ici là, la liste occupe deux colonnes. « Interactions (K-14) » au lot L8.
 - Smartphone (390 px) : les trois compteurs sur une rangée, chaque montant sur toute la largeur (montants coupés sur deux lignes sinon).
 - Rendu comparé à la capture à 1 440 et 390 px (compte local `qa.ui.agence`, client de développement de Sousse).
+
+### Écarts du lot L5
+
+- **Faille corrigée (D60)** : `SaveReservation` et `OpenContract::atCounter` acceptaient n'importe quel numéro de client existant. Un utilisateur d'agence pouvait réserver pour un client deviné (numéro modifié dans l'état Livewire de la page de réservation), puis ouvrir sa fiche par « document actif ». Les deux actions exigent désormais que l'utilisateur puisse ouvrir la fiche du client (recherche exacte, création au comptoir ou document actif) ; sinon refus « retrouvez-le d'abord par la recherche exacte », journalisé dans `customer_access`. La liste des résultats de recherche de la page de réservation est verrouillée (`#[Locked]`). Conséquence sur les tests existants des phases 4 à 6 : leurs clients, créés directement en base, sont désormais « retrouvés » par l'utilisateur avant la réservation (assistant de test `customerFoundBy()`, qui passe par `CustomerRecordAccess::grant`, comme la recherche).
+- **Carnet d'adresses** (`ListCustomers`, `App\Domain\Crm\AddressBook`) : super admin seul. Les autres profils voient l'état « accès refusé » de la fiche UI (texte de la maquette, profil réel), la tentative est journalisée (`access_denied`, `address_book`), aucune ligne n'est lue. Ouverture (`address_book_viewed`) et export (`address_book_exported`, nombre de clients et filtres) journalisés ; la valeur recherchée n'est jamais inscrite (`search: true`), comme D24.
+- Recherche du carnet partielle (nom, téléphone, e-mail) : réservée au super admin, qui détient le carnet ; la recherche exacte (D24) reste la seule pour les autres profils.
+- Sans recommandation effective, le carnet affiche le niveau « Standard », niveau par défaut (K-08) ; le filtre « Standard » inclut ces clients.
+- Filtre « Segment » de la maquette : au lot L9, avec les segments (D64).
+- **Export Excel** (OpenSpout, déjà installé par Filament, déclaré en dépendance directe) : coordonnées, agence d'origine, locations, CA 12 mois, recommandation, consentement, date de création. **Numéros de pièce et de permis non exportés** (valeur par défaut prudente : la maquette parle de « pièces » sans préciser ; à confirmer). Fichier temporaire supprimé après l'envoi, aucune copie conservée sur le serveur. Pas d'export par la file d'attente de Filament (table `exports`, notifications) : aucun export générique.
+- CA 12 mois : une seule règle, `App\Domain\Crm\CustomerRevenue`, partagée par la fiche (L4), le carnet et les segments (L9).
+- **Parrain (K-13)** : choisi par le super admin dans la modification de la fiche, par une recherche dans le carnet ; les autres profils n'ont pas le champ et `UpdateCustomer` le refuse.
+- **Audit des fuites indirectes** (`CustomerLeakAuditTest`) : aucune ressource cherchable par la recherche globale de Filament ; aucun sélecteur de client alimenté par la base (relation ou liste de tous les clients) ; aucun export générique de Filament, et deux téléchargements seulement dans `app/` (rapport de configuration fiscale, carnet) ; cartes et résultats de recherche sans coordonnée ; `?client=` deviné ignoré. Les listes métier (réservations, contrats, factures, encaissements) n'affichent que le nom (D13) et n'ont pas de recherche sur le client. Les approbations n'affichent que le nom, le niveau et le nombre de réservations.
+- **Exposition connue, non modifiée** : la facture validée garde un instantané du client (nom, matricule, RNE, adresse), mention de la facture imprimée par l'agence (phase 6). L'agence voit donc l'adresse d'un client sur ses propres factures, comme sur le document papier.
+- **Rendu comparé à la capture BO-Carnet** (1440 px) : colonne « Type » affichée à partir de 1536 px et e-mail tronqué à 26 caractères (titre au survol), pour que le tableau tienne sans défilement horizontal à 1440 px avec le menu latéral ; filtres appliqués dès le choix (pas de bouton « Appliquer », absent de la maquette). Sur mobile, le tableau défile horizontalement (écran de bureau réservé au super admin).
