@@ -5,12 +5,18 @@ namespace App\Filament\Resources\Customers\Pages;
 use App\Domain\Crm\Actions\RecordConsent;
 use App\Domain\Crm\Actions\UpdateCustomer;
 use App\Domain\Crm\CustomerCard;
+use App\Domain\Crm\CustomerOverview;
 use App\Domain\Crm\CustomerProfile;
 use App\Domain\Crm\CustomerRecordAccess;
 use App\Domain\Crm\Exceptions\CrmException;
+use App\Filament\Resources\Contracts\ContractResource;
 use App\Filament\Resources\Customers\CustomerResource;
+use App\Filament\Resources\Invoices\InvoiceResource;
 use App\Filament\Resources\Reservations\ReservationResource;
+use App\Models\Contract;
 use App\Models\Customer;
+use App\Models\Invoice;
+use App\Models\Reservation;
 use App\Models\User;
 use Filament\Actions\Action;
 use Filament\Forms\Components\DatePicker;
@@ -31,10 +37,12 @@ use Illuminate\Validation\ValidationException;
  * Fiche client (BO-Client-Fiche, K-01, K-07, K-13). Accès contrôlé par
  * CustomerPolicy::view (D60) : refus en 404, journalisé ; chaque ouverture est
  * inscrite au journal `customer_access` (identifiant du client et motif d'accès).
- * Contenu selon le profil : CustomerProfile. Vue d'ensemble des documents (K-02) au lot
- * L4, recommandations au lot L6, interactions au lot L8.
+ * Contenu selon le profil : CustomerProfile ; vue d'ensemble des documents (K-02) dans la
+ * portée de l'utilisateur : CustomerOverview. Recommandations au lot L6, interactions au lot L8.
  *
  * @phpstan-import-type Card from CustomerCard
+ * @phpstan-import-type Figures from CustomerOverview
+ * @phpstan-import-type Entry from CustomerOverview
  */
 class ViewCustomer extends ViewRecord
 {
@@ -85,6 +93,39 @@ class ViewCustomer extends ViewRecord
     public function card(): array
     {
         return $this->card ??= app(CustomerCard::class)->for($this->customer());
+    }
+
+    /**
+     * @return Figures
+     */
+    public function figures(): array
+    {
+        return app(CustomerOverview::class)->figures($this->customer(), $this->actor());
+    }
+
+    /**
+     * @return array{entries: list<Entry>, total: int}
+     */
+    public function documents(): array
+    {
+        return app(CustomerOverview::class)->documents($this->customer(), $this->actor());
+    }
+
+    /**
+     * Lien vers le document, seulement si sa policy autorise l'utilisateur à l'ouvrir.
+     *
+     * @param  Entry  $entry
+     */
+    public function documentUrl(array $entry): ?string
+    {
+        $model = $entry['model'];
+        $resource = match (true) {
+            $model instanceof Reservation => ReservationResource::class,
+            $model instanceof Contract => ContractResource::class,
+            $model instanceof Invoice => InvoiceResource::class,
+        };
+
+        return $resource::canView($model) ? $resource::getUrl('view', ['record' => $model]) : null;
     }
 
     public function getTitle(): string|Htmlable

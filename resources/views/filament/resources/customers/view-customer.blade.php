@@ -1,12 +1,15 @@
 {{-- Fiche client : BO-Client-Fiche (docs/ui/ecrans/15-relation-client.md). Contenu selon le
-     profil : App\Domain\Crm\CustomerProfile (aucune décision dans la vue). Vue d'ensemble des
-     documents (K-02) au lot L4, recommandations au lot L6, interactions au lot L8. --}}
+     profil : App\Domain\Crm\CustomerProfile ; vue d'ensemble (K-02) dans la portée de
+     l'utilisateur : App\Domain\Crm\CustomerOverview (aucune décision dans la vue).
+     Recommandations au lot L6, interactions au lot L8. --}}
 @php
     /** @var \App\Filament\Resources\Customers\Pages\ViewCustomer $this */
     $profile = $this->profile();
     $card = $this->card();
     $rows = $profile->identityRows();
     $drivers = $profile->drivers();
+    $figures = $this->figures();
+    $documents = $this->documents();
 @endphp
 
 <x-filament-panels::page>
@@ -30,7 +33,20 @@
             </x-av.alert>
         @endif
 
-        <div class="grid grid-cols-1 gap-4 xl:grid-cols-3">
+        {{-- Smartphone : les trois compteurs sur une rangée, chaque montant sur toute la largeur. --}}
+        <div class="av-customer-figures grid grid-flow-dense grid-cols-6 gap-3 md:grid-cols-3 md:gap-4 xl:grid-cols-5">
+            <x-av.kpi-tile class="col-span-2 md:col-span-1" label="Locations" :value="(string) $figures['rentals']" />
+            <x-av.kpi-tile class="col-span-6 md:col-span-1" label="CA · 12 mois" :value="\App\Support\Ui\Format::money($figures['revenue'])" info="Hors taxes, net des avoirs, factures validées sur 12 mois glissants" />
+            <x-av.kpi-tile class="col-span-6 md:col-span-1" label="Impayés" :value="\App\Support\Ui\Format::money($figures['unpaid'])" :tone="$figures['unpaid']->isPositive() ? \App\Support\Ui\Tone::Danger : \App\Support\Ui\Tone::Success" />
+            <x-av.kpi-tile class="col-span-2 md:col-span-1" label="Retards" :value="(string) $figures['late']" :tone="$figures['late'] > 0 ? \App\Support\Ui\Tone::Warning : null" />
+            <x-av.kpi-tile class="col-span-2 md:col-span-1" label="Sinistres" :value="(string) $figures['damages']" :tone="$figures['damages'] > 0 ? \App\Support\Ui\Tone::Warning : null" />
+        </div>
+        @if ($figures['scoped'])
+            <p class="-mt-3 text-caption text-muted">Chiffres et documents de vos agences seulement (RG-13).</p>
+        @endif
+
+        <div class="grid grid-cols-1 items-start gap-4 xl:grid-cols-3">
+            <div class="flex min-w-0 flex-col gap-4">
             <x-av.card :title="'Identité et permis'" class="av-customer-identity">
                 <x-slot:aside>{{ $profile->fullAccess() ? 'fiche complète · super admin' : 'vue agence · K-04' }}</x-slot:aside>
                 <dl class="flex flex-col">
@@ -55,6 +71,40 @@
                     </div>
                 @empty
                     <x-av.state kind="empty" title="Aucun conducteur">Un particulier qui donne son permis devient conducteur (Q47).</x-av.state>
+                @endforelse
+            </x-av.card>
+            </div>
+
+            {{-- TODO(L6) : carte « Recommandations » en troisième colonne ; d'ici là, la liste occupe deux colonnes. --}}
+            <x-av.card :title="'Réservations, contrats et factures (K-02)'" class="av-customer-documents xl:col-span-2" flush>
+                @if ($documents['total'] > count($documents['entries']))
+                    <x-slot:aside><span class="tabular">{{ count($documents['entries']) }}</span> sur <span class="tabular">{{ $documents['total'] }}</span></x-slot:aside>
+                @endif
+                @forelse ($documents['entries'] as $entry)
+                    @php($url = $this->documentUrl($entry))
+                    <div class="flex items-start gap-3 border-b border-line-soft px-5 py-4 last:border-b-0">
+                        @if ($entry['image'] !== null)
+                            <x-av.vehicle-image :kind="$entry['image']['kind']" :color="$entry['image']['color']" :alt="$entry['image']['alt']" format="thumb" />
+                        @else
+                            <span aria-hidden="true" class="flex h-11 w-16 shrink-0 items-center justify-center rounded-md border border-line bg-bg text-caption font-bold text-ink-700">FA</span>
+                        @endif
+                        <div class="flex min-w-0 flex-1 flex-col gap-1">
+                            @if ($url !== null)
+                                <a href="{{ $url }}" class="text-body font-semibold text-ink hover:underline">{{ $entry['title'] }}</a>
+                            @else
+                                <span class="text-body font-semibold text-ink">{{ $entry['title'] }}</span>
+                            @endif
+                            <span class="text-caption text-ink-700 tabular">{{ $entry['details'] }}</span>
+                            @if ($entry['notes'] !== [])
+                                <span class="text-caption text-ink-700 tabular">{{ implode(' · ', $entry['notes']) }}</span>
+                            @endif
+                            <span><x-av.badge :status="$entry['status']" /></span>
+                        </div>
+                    </div>
+                @empty
+                    <div class="px-5 py-4">
+                        <x-av.state kind="empty" title="Aucun document">{{ $figures['scoped'] ? 'Aucune réservation, aucun contrat ni aucune facture de ce client dans vos agences.' : 'Aucune réservation, aucun contrat ni aucune facture pour ce client.' }}</x-av.state>
+                    </div>
                 @endforelse
             </x-av.card>
         </div>
