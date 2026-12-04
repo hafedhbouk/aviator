@@ -9,6 +9,7 @@ use App\Models\Contract;
 use App\Models\Invoice;
 use App\Models\User;
 use App\Policies\Concerns\ForbidsDeletingNumberedDocuments;
+use App\Support\Authorization\Permission;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -76,12 +77,16 @@ class InvoicePolicy
     }
 
     /**
-     * Avoir sur une facture : profil d'une agence de la facture (L6) ; l'action vérifie
-     * que la facture est émise et encore créditable.
+     * Avoir sur une facture (L6) : profils du siège seulement, super admin et admin
+     * (permission « toutes agences ») ; décision C33 de Hafedh du 04/12/2026, l'utilisateur
+     * d'agence ne crée plus d'avoir. L'action vérifie que la facture est émise et encore
+     * créditable.
      */
     public function creditNote(User $actor, Invoice $invoice): bool
     {
-        return $invoice->status !== InvoiceStatus::Draft && $actor->canActOnAgency($invoice->agency_id);
+        return $invoice->status !== InvoiceStatus::Draft
+            && $actor->hasPermissionTo(Permission::AgenciesAll->value)
+            && $actor->canActOnAgency($invoice->agency_id);
     }
 
     /**

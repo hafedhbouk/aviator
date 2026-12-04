@@ -49,6 +49,8 @@ beforeEach(function () {
     $this->sousse = Agency::factory()->create(['code' => 'SOU', 'name' => 'Sousse']);
     $this->agent = userWithProfile(Role::AgencyUser, ['agency_id' => $this->sfax->id]);
     $this->agentSousse = userWithProfile(Role::AgencyUser, ['agency_id' => $this->sousse->id]);
+    // C33 : l'avoir est créé par un profil du siège (super admin ou admin).
+    $this->admin = userWithProfile(Role::Admin);
     $this->customer = Customer::factory()->create(['origin_agency_id' => $this->sfax->id]);
 });
 
@@ -79,7 +81,7 @@ function lineOf(Invoice $invoice, string $label): int
 
 function creditNote(Invoice $invoice, ?array $amounts, string $reason = 'Geste commercial accordé au client'): Invoice
 {
-    return app(CreateCreditNote::class)->handle($invoice, $amounts, $reason, test()->agent);
+    return app(CreateCreditNote::class)->handle($invoice, $amounts, $reason, test()->admin);
 }
 
 it('plafonne les avoirs au montant de la facture : 50,000 puis 87,850 acceptés, 0,001 refusé (annexe B, scénario 7)', function () {
@@ -162,6 +164,9 @@ it('ne crédite qu\'une facture émise : une facture validée s\'annule, un avoi
     expect(fn () => creditNote($validated, null))->toThrow(CreditNoteException::class, 's\'annule sans avoir')
         ->and(fn () => creditNote($note, null))->toThrow(CreditNoteException::class, 'ne se crédite pas')
         ->and(fn () => app(CreateCreditNote::class)->handle(issuedReferenceInvoice(), null, 'Geste commercial accordé', $this->agentSousse))
+        ->toThrow(CreditNoteException::class, 'non autorisée')
+        // C33 : l'utilisateur de l'agence de la facture ne crée pas d'avoir non plus.
+        ->and(fn () => app(CreateCreditNote::class)->handle(issuedReferenceInvoice(), null, 'Geste commercial accordé', $this->agent))
         ->toThrow(CreditNoteException::class, 'non autorisée');
 });
 

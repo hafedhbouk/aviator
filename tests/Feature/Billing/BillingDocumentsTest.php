@@ -150,7 +150,7 @@ it('porte la mention « Règles fiscales non confirmées » hors production seul
 
 it('imprime l\'avoir avec la facture initiale, son motif et son total, sans échéance (§6)', function () {
     $invoice = issuedFor(Customer::factory()->create(['origin_agency_id' => $this->agency->id]), [['RENTAL', '100.000', 'Location']]);
-    $note = app(CreateCreditNote::class)->handle($invoice, null, 'Facture établie au mauvais client', $this->agent);
+    $note = app(CreateCreditNote::class)->handle($invoice, null, 'Facture établie au mauvais client', userWithProfile(Role::Admin)); // C33
     $page = html('pdf.invoice', $this->docs->viewData($note));
 
     expect($page)->toContain('Avoir n° AV-000001')

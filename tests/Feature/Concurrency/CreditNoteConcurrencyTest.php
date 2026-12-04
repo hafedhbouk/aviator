@@ -62,7 +62,7 @@ beforeEach(function () {
 function startCreditNoteWorker(string $amount): Process
 {
     $process = new Process(
-        [PHP_BINARY, base_path('tests/Support/credit_note_worker.php'), (string) test()->agent->id, (string) test()->invoice->id, (string) test()->line->id, $amount],
+        [PHP_BINARY, base_path('tests/Support/credit_note_worker.php'), (string) userWithProfile(Role::Admin)->id, (string) test()->invoice->id, (string) test()->line->id, $amount],
         base_path(), ['APP_ENV' => 'testing'], null, 120,
     );
     $process->start();
