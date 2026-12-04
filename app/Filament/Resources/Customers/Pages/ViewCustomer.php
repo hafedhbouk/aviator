@@ -4,15 +4,20 @@ namespace App\Filament\Resources\Customers\Pages;
 
 use App\Domain\Crm\Actions\AddRecommendation;
 use App\Domain\Crm\Actions\RecordConsent;
+use App\Domain\Crm\Actions\RecordFollowUp;
+use App\Domain\Crm\Actions\RecordInteraction;
 use App\Domain\Crm\Actions\UpdateCustomer;
 use App\Domain\Crm\AddressBook;
+use App\Domain\Crm\ComplaintAssignees;
 use App\Domain\Crm\CustomerCard;
 use App\Domain\Crm\CustomerOverview;
 use App\Domain\Crm\CustomerProfile;
 use App\Domain\Crm\CustomerRecordAccess;
 use App\Domain\Crm\Exceptions\CrmException;
+use App\Domain\Crm\InteractionHistory;
 use App\Domain\Crm\RecommendationHistory;
 use App\Domain\Crm\RecommendationReasons;
+use App\Enums\InteractionType;
 use App\Enums\RecommendationLevel;
 use App\Enums\RecommendationStatus;
 use App\Filament\Resources\Contracts\ContractResource;
@@ -21,6 +26,7 @@ use App\Filament\Resources\Invoices\InvoiceResource;
 use App\Filament\Resources\Reservations\ReservationResource;
 use App\Models\Contract;
 use App\Models\Customer;
+use App\Models\CustomerInteraction;
 use App\Models\Invoice;
 use App\Models\Reservation;
 use App\Models\User;
@@ -28,6 +34,7 @@ use App\Support\Authorization\Role;
 use App\Support\Ui\Format;
 use Filament\Actions\Action;
 use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\Radio;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
@@ -48,12 +55,14 @@ use Illuminate\Validation\ValidationException;
  * CustomerPolicy::view (D60) : refus en 404, journalisé ; chaque ouverture est
  * inscrite au journal `customer_access` (identifiant du client et motif d'accès).
  * Contenu selon le profil : CustomerProfile ; vue d'ensemble des documents (K-02) dans la
- * portée de l'utilisateur : CustomerOverview. Recommandations : RecommendationHistory, AddRecommendation ; interactions au lot L8.
+ * portée de l'utilisateur : CustomerOverview. Recommandations : RecommendationHistory, AddRecommendation ; interactions (K-14) :
+ * InteractionHistory, RecordInteraction, RecordFollowUp.
  *
  * @phpstan-import-type Card from CustomerCard
  * @phpstan-import-type Figures from CustomerOverview
  * @phpstan-import-type Entry from CustomerOverview
  * @phpstan-import-type Entry from RecommendationHistory as HistoryEntry
+ * @phpstan-import-type Entry from InteractionHistory as InteractionEntry
  */
 class ViewCustomer extends ViewRecord
 {
@@ -203,6 +212,7 @@ class ViewCustomer extends ViewRecord
         return [
             $this->editAction(),
             $this->consentAction(),
+            $this->interactAction(),
             $this->recommendAction(),
             Action::make('newReservation')->label('Nouvelle réservation')
                 ->url(fn (): string => ReservationResource::getUrl('create', ['client' => $this->customer()->id]))
@@ -292,6 +302,125 @@ class ViewCustomer extends ViewRecord
                         : 'Recommandation enregistrée.')
                     ->send();
             });
+    }
+
+    /**
+     * « + Interaction » (K-14) : appel, e-mail, visite, réclamation, litige. Une réclamation
+     * ou un litige ouvre une réclamation (K-15), traitée depuis « Suivi clients ». Règles et
+     * droits : RecordInteraction.
+     */
+    private function interactAction(): Action
+    {
+        return Action::make('interact')->label('+ Interaction')->color('gray')
+            ->modalHeading('Nouvelle interaction')
+            ->modalDescription('Journal visible dans l\'agence de saisie et par le siège (RG-13), jamais par le client. Des faits seulement : aucune donnée de santé ni opinion.')
+            ->modalSubmitActionLabel('Enregistrer')
+            ->fillForm(fn (): array => [
+                'occurred_at' => now()->format('Y-m-d H:i'),
+                'assigned_to' => app(ComplaintAssignees::class)->canHandle($this->actor(), $this->interactionAgency()) ? $this->actor()->id : null,
+                'due_on' => app(RecordInteraction::class)->defaultDueOn()->toDateString(),
+            ])
+            ->schema(fn (): array => [
+                Radio::make('type')->label('Type')->required()->live()->inline()
+                    ->options(collect(InteractionType::cases())->mapWithKeys(fn (InteractionType $type): array => [$type->value => $type->label()])->all()),
+                Grid::make(['default' => 1, 'md' => 2])->schema([
+                    TextInput::make('subject')->label('Objet')->required()->maxLength(255)
+                        ->helperText('Court : il apparaît dans les listes.'),
+                    DateTimePicker::make('occurred_at')->label('Date')->seconds(false)->maxDate(now()),
+                ]),
+                Textarea::make('body')->label('Compte rendu')->required()->rows(3)->maxLength(RecordInteraction::MAX_BODY),
+                Textarea::make('follow_up')->label('Suite donnée')->rows(2)->maxLength(RecordInteraction::MAX_FOLLOW_UP)
+                    ->helperText('Facultatif ; peut être complétée plus tard.')
+                    ->visible(fn (Get $get): bool => ! (InteractionType::tryFrom((string) $get('type'))?->opensComplaint() ?? false)),
+                Callout::make('Réclamation (K-15)')->color('info')
+                    ->description('Une réclamation est ouverte et suivie dans « Suivi clients » : responsable, échéance, puis suite donnée au traitement.')
+                    ->visible(fn (Get $get): bool => InteractionType::tryFrom((string) $get('type'))?->opensComplaint() ?? false),
+                Grid::make(['default' => 1, 'md' => 2])->schema([
+                    Select::make('assigned_to')->label('Responsable')->placeholder('À désigner')
+                        ->options(fn (): array => app(ComplaintAssignees::class)->options($this->interactionAgency())),
+                    DatePicker::make('due_on')->label('Échéance')->minDate(today())
+                        ->helperText('Proposée selon le réglage « Échéance d’une réclamation » (Q99).'),
+                ])->visible(fn (Get $get): bool => InteractionType::tryFrom((string) $get('type'))?->opensComplaint() ?? false),
+            ])
+            ->action(function (array $data, Action $action): void {
+                if (! (InteractionType::tryFrom((string) ($data['type'] ?? ''))?->opensComplaint() ?? false)) {
+                    unset($data['assigned_to'], $data['due_on']);
+                }
+
+                try {
+                    $interaction = app(RecordInteraction::class)->handle($this->customer(), $data, $this->actor());
+                } catch (CrmException $exception) {
+                    Notification::make()->danger()->title($exception->getMessage())->send();
+                    $action->halt();
+
+                    return;
+                } catch (ValidationException $exception) {
+                    Notification::make()->danger()->title(collect($exception->errors())->flatten()->first() ?? 'Saisie invalide.')->send();
+                    $action->halt();
+
+                    return;
+                }
+
+                Notification::make()->success()
+                    ->title($interaction->type->opensComplaint() ? 'Interaction enregistrée, réclamation ouverte.' : 'Interaction enregistrée.')
+                    ->send();
+            });
+    }
+
+    /**
+     * « Suite donnée » d'une interaction de la carte K-14 (hors réclamation).
+     */
+    public function followUpAction(): Action
+    {
+        return Action::make('followUp')->label('Suite donnée')->link()->size('sm')
+            ->modalHeading('Suite donnée')
+            ->modalSubmitActionLabel('Enregistrer')
+            ->fillForm(fn (array $arguments): array => ['follow_up' => $this->interaction($arguments)->follow_up])
+            ->schema([
+                Textarea::make('follow_up')->label('Suite donnée')->required()->rows(3)->maxLength(RecordInteraction::MAX_FOLLOW_UP),
+            ])
+            ->action(function (array $data, array $arguments, Action $action): void {
+                try {
+                    app(RecordFollowUp::class)->handle($this->interaction($arguments), (string) ($data['follow_up'] ?? ''), $this->actor());
+                } catch (CrmException $exception) {
+                    Notification::make()->danger()->title($exception->getMessage())->send();
+                    $action->halt();
+
+                    return;
+                } catch (ValidationException $exception) {
+                    Notification::make()->danger()->title(collect($exception->errors())->flatten()->first() ?? 'Saisie invalide.')->send();
+                    $action->halt();
+
+                    return;
+                }
+
+                Notification::make()->success()->title('Suite donnée enregistrée.')->send();
+            });
+    }
+
+    /**
+     * Interaction de ce client, dans la portée de l'utilisateur (AgencyScope) ; 404 sinon.
+     *
+     * @param  array<string, mixed>  $arguments
+     */
+    private function interaction(array $arguments): CustomerInteraction
+    {
+        return CustomerInteraction::query()
+            ->where('customer_id', $this->customer()->id)
+            ->findOrFail((int) ($arguments['interaction'] ?? 0));
+    }
+
+    private function interactionAgency(): int
+    {
+        return app(RecordInteraction::class)->agencyOf($this->actor(), $this->customer());
+    }
+
+    /**
+     * @return array{entries: list<InteractionEntry>, total: int, scoped: bool}
+     */
+    public function interactions(): array
+    {
+        return app(InteractionHistory::class)->of($this->customer(), $this->actor());
     }
 
     /**

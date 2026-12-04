@@ -6,6 +6,7 @@ namespace App\Filament\Navigation;
 
 use App\Filament\Clusters\SettingsCluster;
 use App\Filament\Pages\CashRegisterPage;
+use App\Filament\Pages\CustomerFollowUpPage;
 use App\Filament\Pages\CustomerSearchPage;
 use App\Filament\Pages\DailyMovements;
 use App\Filament\Pages\Dashboard;
@@ -39,8 +40,7 @@ use Illuminate\Support\HtmlString;
  * (canAccess, policies) : le menu ne donne aucun droit, il les reflète.
  *
  * Entrées des modules pas encore développés (Statistiques, Exports comptables,
- * Maintenance et sinistres, Dépenses et fournisseurs, Suivi clients, Import et
- * sauvegarde) : absentes jusqu'à leur lot (décision C24,
+ * Maintenance et sinistres, Dépenses et fournisseurs) : absentes jusqu'à leur lot (décision C24,
  * docs/ui/ecarts-phases-2-6.md).
  */
 final class MainNavigation
@@ -98,6 +98,7 @@ final class MainNavigation
                     ->activeWhen(fn (): bool => request()->routeIs(CustomerResource::getRouteBaseName().'.index'))
                     ->visible($user?->checkPermissionTo(Permission::CustomersAddressBook->value) ?? false),
                 self::resource(CustomerRecommendationResource::class, 'Recommandations', Heroicon::OutlinedStar, 'Recos'),
+                self::page(CustomerFollowUpPage::class, 'Suivi clients', Heroicon::OutlinedChatBubbleLeftRight, 'Suivi'),
             ]),
             self::group('Administration', [
                 NavigationItem::make('Paramétrage')->key('settings')

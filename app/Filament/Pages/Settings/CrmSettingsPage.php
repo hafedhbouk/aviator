@@ -44,6 +44,10 @@ class CrmSettingsPage extends SettingsPage
                 TextInput::make('loyal_min_rentals')->label('Client fidèle à partir de')->required()->integer()->suffix('locations sur 12 mois')
                     ->helperText('D64 : 3 locations par défaut.'),
             ]),
+            Section::make('Réclamations')->columns(2)->schema([
+                TextInput::make('complaint_due_days')->label('Échéance d’une réclamation')->required()->integer()->minValue(1)->maxValue(60)->suffix('jours')
+                    ->helperText('K-15, Q99 : 3 jours par défaut, à confirmer. Échéance proposée à l’ouverture, modifiable.'),
+            ]),
             Section::make('Motifs des recommandations')->schema([
                 KeyValue::make('recommendation_reasons')->label('Motifs (liste fermée)')->required()
                     ->keyLabel('Code')->valueLabel('Libellé affiché')->addActionLabel('Ajouter un motif')

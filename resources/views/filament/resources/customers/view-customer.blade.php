@@ -1,7 +1,8 @@
 {{-- Fiche client : BO-Client-Fiche (docs/ui/ecrans/15-relation-client.md). Contenu selon le
      profil : App\Domain\Crm\CustomerProfile ; vue d'ensemble (K-02) dans la portée de
      l'utilisateur : App\Domain\Crm\CustomerOverview (aucune décision dans la vue).
-     Recommandations : App\Domain\Crm\RecommendationHistory ; interactions au lot L8. --}}
+     Recommandations : App\Domain\Crm\RecommendationHistory ; interactions (K-14) :
+     App\Domain\Crm\InteractionHistory. --}}
 @php
     /** @var \App\Filament\Resources\Customers\Pages\ViewCustomer $this */
     $profile = $this->profile();
@@ -11,6 +12,7 @@
     $figures = $this->figures();
     $documents = $this->documents();
     $recommendations = $this->recommendations();
+    $interactions = $this->interactions();
 @endphp
 
 <x-filament-panels::page>
@@ -69,6 +71,32 @@
                     </div>
                 @empty
                     <x-av.state kind="empty" title="Aucun conducteur">Un particulier qui donne son permis devient conducteur (Q47).</x-av.state>
+                @endforelse
+            </x-av.card>
+
+            <x-av.card :title="'Interactions (K-14)'" class="av-customer-interactions">
+                @if ($interactions['total'] > count($interactions['entries']))
+                    <x-slot:aside><span class="tabular">{{ count($interactions['entries']) }}</span> sur <span class="tabular">{{ $interactions['total'] }}</span></x-slot:aside>
+                @endif
+                @forelse ($interactions['entries'] as $entry)
+                    <div class="flex flex-col gap-1 border-b border-line-soft py-3 first:pt-0 last:border-b-0 last:pb-0">
+                        <p class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                            <span class="text-body font-semibold text-ink">{{ $entry['type'] }}</span>
+                            <span class="text-caption text-ink-700 tabular">{{ $entry['meta'] }}</span>
+                        </p>
+                        <p class="text-body font-semibold text-ink">{{ $entry['subject'] }}</p>
+                        <p class="whitespace-pre-line text-body text-ink-700">{{ $entry['body'] }}</p>
+                        @if ($entry['complaint'] !== null && ! $entry['follow_up_done'])
+                            <p class="flex flex-wrap items-center gap-2"><x-av.badge :status="$entry['complaint']" /><span class="text-caption text-ink-700 tabular">{{ $entry['follow_up'] }}</span></p>
+                        @elseif ($entry['follow_up'] !== null)
+                            <p class="text-caption font-semibold text-success-700"><span aria-hidden="true">●</span> {{ $entry['follow_up'] }}</p>
+                        @endif
+                        @if ($entry['can_follow_up'])
+                            <span>{{ ($this->followUpAction)(['interaction' => $entry['id']])->label($entry['follow_up'] === null ? '+ Suite donnée' : 'Modifier la suite donnée') }}</span>
+                        @endif
+                    </div>
+                @empty
+                    <x-av.state kind="empty" title="Aucune interaction">{{ $interactions['scoped'] ? 'Aucun appel, e-mail, visite ni réclamation de ce client dans vos agences.' : 'Aucun appel, e-mail, visite ni réclamation pour ce client.' }}</x-av.state>
                 @endforelse
             </x-av.card>
             </div>

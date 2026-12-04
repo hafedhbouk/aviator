@@ -28,6 +28,9 @@ class CrmSettings extends Settings
      */
     public array $recommendation_reasons;
 
+    /** K-15, Q99 : échéance proposée à l'ouverture d'une réclamation, en jours (3). */
+    public int $complaint_due_days;
+
     public static function group(): string
     {
         return 'crm';
