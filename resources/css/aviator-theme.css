@@ -1,5 +1,6 @@
 /*
  * Aviator Rent Car : tokens du design system (validé le 28/11/2026)
+ * v1.1 (04/12/2026, décision C35 de Hafedh) : points de rupture en rem, comme ceux de Tailwind.
  * Format : Tailwind CSS v4 (configuration en CSS avec @theme).
  * À importer dans le thème Filament du back-office ET dans le CSS de l'espace client :
  *   @import "tailwindcss";
@@ -103,9 +104,11 @@
   /* ---------- Tailles d'écran (alignées sur les défauts Tailwind) ----------
      < md (768)  : smartphone, barre d'onglets en bas
      md à < xl   : tablette, rail de 88 px
-     >= xl (1280): ordinateur, menu latéral de 248 px ; maquettes de référence à 1440 */
-  --breakpoint-md: 768px;
-  --breakpoint-xl: 1280px;
+     >= xl (1280): ordinateur, menu latéral de 248 px ; maquettes de référence à 1440
+     En rem (48rem = 768 px, 80rem = 1280 px) : Tailwind trie les media queries par unité ;
+     en px, md et xl passaient avant sm, lg et 2xl (en rem) et perdaient la cascade (C35). */
+  --breakpoint-md: 48rem;
+  --breakpoint-xl: 80rem;
 }
 
 /* Espacements : échelle Tailwind par défaut (1 = 4 px). Utiliser uniquement 1, 2, 3, 4, 5, 6, 8, 10, 12, 16. */
