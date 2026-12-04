@@ -14,6 +14,7 @@ use App\Filament\Resources\CashSessions\Pages\ListCashSessions;
 use App\Filament\Resources\Contracts\Pages\ViewContract;
 use App\Filament\Resources\Deposits\Pages\ListDeposits;
 use App\Filament\Resources\Invoices\InvoiceResource;
+use App\Filament\Resources\Invoices\Pages\CreditInvoice;
 use App\Filament\Resources\Invoices\Pages\ListInvoices;
 use App\Filament\Resources\Invoices\Pages\ViewInvoice;
 use App\Filament\Resources\Payments\Pages\ListPayments;
@@ -182,10 +183,17 @@ it('crée un avoir total depuis la facture émise et l\'imprime (E-04)', functio
     $invoice->lines()->whereNull('tax_code_id')->update(['tax_code_id' => TaxCode::query()->where('code', 'EXTRA_RENTAL_PERIOD')->value('id')]);
     $invoice = app(IssueInvoice::class)->handle(app(ValidateInvoice::class)->handle($invoice, $this->agent), $this->agent);
 
+    // C32 : la page « Créer un avoir » remplace l'ancienne fenêtre ; C33 : profil du siège.
+    $this->actingAs(withTwoFactor(userWithProfile(Role::Admin)));
+
     Livewire::test(ViewInvoice::class, ['record' => $invoice->getRouteKey()])
-        ->callAction('creditNote', ['scope' => 'total', 'reason' => 'Facture établie au mauvais client'])
-        ->assertHasNoActionErrors()
-        ->assertRedirect(InvoiceResource::getUrl('view', ['record' => Invoice::query()->where('type', InvoiceType::CreditNote)->sole()]));
+        ->assertActionVisible('creditNotePage')
+        ->assertActionDoesNotExist('creditNote');
+
+    Livewire::test(CreditInvoice::class, ['record' => $invoice->getRouteKey()])
+        ->call('chooseMotive', 'rate_error')
+        ->set('reason', 'Facture établie au mauvais client')
+        ->callAction('validate');
 
     $note = Invoice::query()->where('type', InvoiceType::CreditNote)->sole();
 

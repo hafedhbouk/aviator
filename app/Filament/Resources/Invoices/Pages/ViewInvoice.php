@@ -3,7 +3,6 @@
 namespace App\Filament\Resources\Invoices\Pages;
 
 use App\Domain\Billing\Actions\CancelInvoice;
-use App\Domain\Billing\Actions\CreateCreditNote;
 use App\Domain\Billing\Actions\EditInvoiceDraft;
 use App\Domain\Billing\Actions\IssueInvoice;
 use App\Domain\Billing\Actions\ManageLineJustifications;
@@ -215,34 +214,6 @@ class ViewInvoice extends ViewRecord
             Action::make('creditNotePage')->label('Créer un avoir')->icon(Heroicon::OutlinedReceiptRefund)->color('gray')
                 ->visible(fn (): bool => $this->invoice()->status === InvoiceStatus::Issued && ! $isNote() && $can('creditNote'))
                 ->url(fn (): string => InvoiceResource::getUrl('credit', ['record' => $this->invoice()])),
-            // Fenêtre précédente, conservée (parcours testé) : suppression à décider (C32).
-            Action::make('creditNote')->label('Avoir rapide')->icon(Heroicon::OutlinedReceiptRefund)->color('gray')
-                ->visible(fn (): bool => $this->invoice()->status === InvoiceStatus::Issued && ! $isNote() && $can('creditNote'))
-                ->schema(fn (): array => [
-                    Radio::make('scope')->label('Avoir')->required()->live()->default('total')
-                        ->options(['total' => 'Total (tout le reste de la facture)', 'partial' => 'Partiel (montants HT par ligne)']),
-                    ...$this->invoice()->lines()->get()->map(fn (InvoiceLine $line) => AmountField::make("line_{$line->id}")
-                        ->label("{$line->label} (HT, au plus {$line->total_excl_tax_amount->format()})")
-                        ->visible(fn (Get $get): bool => $get('scope') === 'partial'))->all(),
-                    Textarea::make('reason')->label('Motif (obligatoire)')->required()->minLength(CreateCreditNote::MIN_REASON_LENGTH)->maxLength(500),
-                ])
-                ->modalDescription('Série AV-, aux taux figés de la facture ; le total des avoirs ne dépasse jamais la facture.')
-                ->action(function (array $data): void {
-                    $amounts = null;
-
-                    if ($data['scope'] === 'partial') {
-                        $amounts = [];
-
-                        foreach ($data as $key => $value) {
-                            if (str_starts_with((string) $key, 'line_') && filled($value)) {
-                                $amounts[(int) substr((string) $key, 5)] = $value;
-                            }
-                        }
-                    }
-
-                    $note = BillingScreens::perform(fn (User $actor) => app(CreateCreditNote::class)->handle($this->invoice(), $amounts, (string) $data['reason'], $actor), 'Avoir créé.');
-                    $this->redirect(InvoiceResource::getUrl('view', ['record' => $note]));
-                }),
             Action::make('pay')->label('Encaisser')->icon(Heroicon::OutlinedBanknotes)->color('success')
                 ->visible(fn (): bool => InvoiceBalance::canReceive($this->invoice()) && InvoiceBalance::remaining($this->invoice())->isPositive() && $can('view'))
                 ->schema(fn (): array => [

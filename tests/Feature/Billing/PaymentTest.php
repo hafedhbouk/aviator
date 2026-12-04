@@ -281,7 +281,7 @@ it('n\'annule plus sans avoir une facture qui a reçu un encaissement (Q79)', fu
 
 it('compte les avoirs imputés dans le reste dû et le statut de paiement (E19)', function () {
     $invoice = payableInvoice();
-    $note = app(CreateCreditNote::class)->handle($invoice, [$invoice->lines()->value('id') => '42,017'], 'Geste commercial accordé au client', $this->agent);
+    $note = app(CreateCreditNote::class)->handle($invoice, [$invoice->lines()->value('id') => '42,017'], 'Geste commercial accordé au client', $this->superAdmin); // C33
     pay('100', [$invoice->id => '100']);
 
     // Reste dû 37,850 : l'avoir de 50,000 ne s'y impute pas au-delà.

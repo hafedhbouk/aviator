@@ -125,8 +125,8 @@
     "lg": "0 12px 32px rgba(18, 48, 79, 0.16)"
   },
   "breakpoint": {
-    "md": "768px",
-    "xl": "1280px"
+    "md": "48rem",
+    "xl": "80rem"
   },
   "_meta": {
     "name": "Aviator Rent Car",

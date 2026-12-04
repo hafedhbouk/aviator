@@ -102,7 +102,7 @@ it('clôture au montant attendu : fond, espèces reçues, remboursements, encais
         'label' => 'Location', 'quantity' => '1.000', 'unit_amount_excl_tax' => '100.000', 'total_excl_tax_amount' => '100.000',
     ]);
     $invoice = app(IssueInvoice::class)->handle(app(ValidateInvoice::class)->handle($draft, $this->agent), $this->agent);
-    $note = app(CreateCreditNote::class)->handle($invoice, [$invoice->lines()->value('id') => '10'], 'Geste commercial accordé au client', $this->agent);
+    $note = app(CreateCreditNote::class)->handle($invoice, [$invoice->lines()->value('id') => '10'], 'Geste commercial accordé au client', $this->admin); // C33
     $refund = app(SettleCreditNote::class)->refund($note, '11,900', PaymentMethod::query()->where('code', 'cash')->sole(), null, $this->agent);
 
     expect($refund->cash_session_id)->toBe($session->id)

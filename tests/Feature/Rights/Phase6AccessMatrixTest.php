@@ -112,7 +112,8 @@ function billingDocuments(Agency $agency, User $agent, int $n): array
     $contract->forceFill(['status' => ContractStatus::Returned, 'returned_at' => '2027-03-13 09:30'])->save();
 
     $issued = app(IssueInvoice::class)->handle(app(ValidateInvoice::class)->handle(app(DraftContractInvoice::class)->handle($contract, $agent), $agent), $agent);
-    $note = app(CreateCreditNote::class)->handle($issued, [$issued->lines()->value('id') => '10'], 'Geste commercial accordé au client', $agent);
+    // C33 : l'avoir est créé par un profil du siège.
+    $note = app(CreateCreditNote::class)->handle($issued, [$issued->lines()->value('id') => '10'], 'Geste commercial accordé au client', userWithProfile(Role::Admin));
     $payment = app(RecordPayment::class)->handle([
         'agency_id' => $agency->id, 'customer_id' => $customer->id, 'payment_method_id' => $cash, 'amount' => '200', 'allocations' => [$issued->id => '100'],
     ], $agent);
@@ -145,6 +146,8 @@ function phase6Screens(): array
         'facture de Sfax' => [fn () => InvoiceResource::getUrl('view', ['record' => $sfax('issued')]), 200, 200, 200],
         'facture de Sousse' => [fn () => InvoiceResource::getUrl('view', ['record' => $sousse('issued')]), 200, 200, 404],
         'avoir de Sousse' => [fn () => InvoiceResource::getUrl('view', ['record' => $sousse('note')]), 200, 200, 404],
+        // C33 : avoir réservé au siège, même sur une facture de l'agence de l'utilisateur.
+        'nouvel avoir sur la facture de Sfax' => [fn () => InvoiceResource::getUrl('credit', ['record' => $sfax('issued')]), 200, 200, 403],
         'encaissements' => [fn () => PaymentResource::getUrl('index'), 200, 200, 200],
         'journal de caisse' => [fn () => CashSessionResource::getUrl('index'), 200, 200, 200],
         'cautions' => [fn () => DepositResource::getUrl('index'), 200, 200, 200],
@@ -286,4 +289,14 @@ it('n\'exécute pas une action masquée appelée directement sur une facture ém
 
     expect($issued->refresh()->status)->toBe(InvoiceStatus::Issued)
         ->and(Invoice::query()->whereKey($issued->id)->exists())->toBeTrue();
+});
+
+it('réserve la création d\'un avoir aux profils du siège, même sur une facture de l\'agence (C33)', function () {
+    $issued = $this->sfaxDocs['issued'];
+
+    expect($this->users['agent de Sfax']->can('creditNote', $issued))->toBeFalse()
+        ->and($this->users['admin']->can('creditNote', $issued))->toBeTrue()
+        ->and($this->users['super admin']->can('creditNote', $issued))->toBeTrue()
+        ->and(fn () => app(CreateCreditNote::class)->handle($issued, null, 'Avoir saisi par l\'agence', $this->users['agent de Sfax']))
+        ->toThrow(CreditNoteException::class, 'non autorisée');
 });

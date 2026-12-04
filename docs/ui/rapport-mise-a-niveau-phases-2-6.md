@@ -176,3 +176,15 @@ Détail de C37 :
 - **Fenêtres :** sur tout smartphone, les confirmations s'ouvrent en panneau du bas (pleine largeur, coins hauts arrondis, boutons de 48 px).
 
 Charge : **1,5 j**. Le lot UI passe à 38,5 j réalisés pour 48,75 j estimés.
+
+## 9. Décisions sur C15 et C32 à C35 (04/12/2026, branche `fix/ui-decisions-c15-c35`)
+
+| N° | Décision | Réalisation | Tests |
+| --- | --- | --- | --- |
+| C15 | a) Barre d'étapes conservée | Aucun changement : le contrat naît de la réservation, puis la barre de 7 étapes sur la fiche du brouillon guide la suite | — |
+| C32 | a) Supprimer l'« Avoir rapide » | Fenêtre retirée de la fiche de facture ; « Créer un avoir » ouvre la page BO-Avoir, seule voie restante | `BillingScreensTest` (E-04) : le test passe désormais par la page au lieu de la fenêtre et vérifie que la fenêtre n'existe plus |
+| C33 | b) Avoir réservé au siège | `InvoicePolicy::creditNote` exige la permission « toutes agences », donc le super admin ou l'admin, en plus de l'agence de la facture. Le domaine (`CreateCreditNote`) et la page appliquent la même policy. **Cette restriction s'écarte du cahier des charges (§3.1 : « factures : son agence » pour l'utilisateur d'agence), qui ne traite pas les avoirs à part : elle est à faire confirmer par la direction** | Ajoutés : `Phase6AccessMatrixTest`, 1 test et 1 ligne de la matrice (page « nouvel avoir » : 403 pour l'agent) ; `CreditNoteTest`, refus pour l'agent de l'agence de la facture. Adaptés, l'avoir y est créé par un profil du siège, toutes les autres vérifications sont inchangées : `CreditNoteTest`, `BillingDocumentsTest`, `CashSessionTest`, `PaymentTest`, `CreditNoteConcurrencyTest`, `Phase6AccessMatrixTest` (données de départ) |
+| C34 | a) Formulaire du véhicule en plusieurs saisies | Aucun changement | — |
+| C35 | a) Tokens corrigés | Version 1.1 des tokens du dossier UI : `--breakpoint-md: 48rem` et `--breakpoint-xl: 80rem`, au lieu de 768px et 1280px (`aviator-theme.css` et `aviator-tokens.json`). La copie `resources/css/aviator-theme.css` reste identique au dossier. Dans le CSS produit, les media queries suivent maintenant l'ordre sm < md < lg < xl < 2xl. La consigne « ne combiner que `md` et `xl` » n'est plus nécessaire | `ThemeTest` (copie exacte) ; rendu vérifié à 1 440, 1 024 et 390 px |
+
+Charge : **0,75 j**. Le lot UI passe à 39,25 j réalisés pour 48,75 j estimés.
