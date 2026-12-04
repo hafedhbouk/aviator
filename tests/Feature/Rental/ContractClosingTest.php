@@ -278,7 +278,7 @@ it('ajoute par avenant un conducteur additionnel contrôlé, jamais principal (Q
 
     $blocked = Customer::factory()->create(['origin_agency_id' => $this->sousse->id]);
     Driver::query()->create(['customer_id' => $blocked->id, 'first_name' => 'X', 'last_name' => 'Y', 'license_number' => '77/777777']);
-    app(AddRecommendation::class)->handle($blocked, ['level' => 'blacklist', 'reason_code' => 'fraude'], $this->superAdmin);
+    app(AddRecommendation::class)->handle($blocked, ['level' => 'blacklist', 'reason_code' => 'forged_document'], $this->superAdmin);
 
     expect(fn () => app(AmendContract::class)->handle($contract, clsDriverData(['license_number' => '77/777777']), $this->agent))
         ->toThrow(ContractException::class, 'Contactez le super admin')

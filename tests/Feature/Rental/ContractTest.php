@@ -251,7 +251,7 @@ it('retire du contrat la remise d\'une réservation convertie quand elle est ref
 });
 
 it('n\'ouvre un contrat au comptoir pour un client sur liste noire qu\'avec une demande de dérogation', function () {
-    app(AddRecommendation::class)->handle($this->customer, ['level' => 'blacklist', 'reason_code' => 'fraude'], $this->superAdmin);
+    app(AddRecommendation::class)->handle($this->customer, ['level' => 'blacklist', 'reason_code' => 'forged_document'], $this->superAdmin);
 
     expect(fn () => counterContract())->toThrow(CustomerBlocked::class)
         ->and(Contract::query()->count())->toBe(0);
@@ -270,7 +270,7 @@ it('n\'ouvre un contrat au comptoir pour un client sur liste noire qu\'avec une 
 
 it('refuse la conversion d\'une réservation d\'un client mis sur liste noire après sa confirmation', function () {
     $reservation = contractReservation();
-    app(AddRecommendation::class)->handle($this->customer, ['level' => 'blacklist', 'reason_code' => 'fraude'], $this->superAdmin);
+    app(AddRecommendation::class)->handle($this->customer, ['level' => 'blacklist', 'reason_code' => 'forged_document'], $this->superAdmin);
 
     expect(fn () => app(OpenContract::class)->fromReservation($reservation, null, $this->agent))->toThrow(CustomerBlocked::class);
 });

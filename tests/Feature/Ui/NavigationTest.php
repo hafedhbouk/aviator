@@ -58,7 +58,7 @@ it('montre au super admin le menu normatif, sans les modules pas encore dévelop
             'Planning', 'Réservations', 'Contrats et états des lieux', 'Cautions',
             'Factures et avoirs', 'Encaissements et caisse', 'Impayés et relances',
             'Véhicules', 'Leasing et financements',
-            'Recherche de clients', 'Carnet d’adresses',
+            'Recherche de clients', 'Carnet d’adresses', 'Recommandations',
             'Paramétrage', 'Utilisateurs et droits', 'Journal d’audit',
         ])
         ->and($navigation['tabs'])->toBe(['Accueil', 'Approbations', 'Recherche', 'Plus']);
@@ -72,7 +72,7 @@ it('retire à l’admin du siège les approbations, les utilisateurs et le journ
         'Planning', 'Réservations', 'Contrats et états des lieux', 'Cautions',
         'Factures et avoirs', 'Encaissements et caisse', 'Impayés et relances',
         'Véhicules', 'Leasing et financements',
-        'Recherche de clients',
+        'Recherche de clients', 'Recommandations',
         'Paramétrage',
     ])
         ->and($navigation['tabs'])->toBe(['Accueil', 'Planning', 'Factures', 'Véhicules', 'Plus']);
@@ -92,7 +92,7 @@ it('donne à l’agence « Aujourd’hui » comme accueil et ses libellés court
             'Planning', 'Réservations', 'Contrats et états des lieux', 'Cautions',
             'Factures', 'Encaissements et caisse', 'Impayés',
             'Véhicules',
-            'Recherche de clients',
+            'Recherche de clients', 'Recommandations',
         ])
         ->and($navigation['tabs'])->toBe(['Aujourd’hui', 'Planning', 'Réservations', 'Clients', 'Plus']);
 });
@@ -126,7 +126,7 @@ it('donne au rail de la tablette les libellés courts de la maquette', function 
     preg_match_all('/<span class="av-nav-short">(.*?)<\/span>/', $html, $short);
 
     // « Factures » et « Impayés » sont déjà courts pour l'agence : pas de double libellé.
-    expect($short[1])->toBe(['Contrats', 'Caisse', 'Clients']);
+    expect($short[1])->toBe(['Contrats', 'Caisse', 'Clients', 'Recos']);
 });
 
 it('range les sections du paramétrage dans l’ordre de la maquette, avec leur référence', function (): void {

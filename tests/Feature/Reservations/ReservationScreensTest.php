@@ -101,7 +101,7 @@ it('affiche le devis calculé par le domaine pendant la saisie', function () {
 });
 
 it('n\'enregistre, pour un client sur liste noire, qu\'un brouillon avec une demande de dérogation motivée (D46)', function () {
-    app(AddRecommendation::class)->handle($this->customer, ['level' => 'blacklist', 'reason_code' => 'fraude'], $this->superAdmin);
+    app(AddRecommendation::class)->handle($this->customer, ['level' => 'blacklist', 'reason_code' => 'forged_document'], $this->superAdmin);
     $this->actingAs($this->agent);
 
     // Sans motif : rien n'est enregistré.

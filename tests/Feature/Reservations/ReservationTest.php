@@ -173,7 +173,7 @@ it('refuse un véhicule d\'une autre agence ou d\'une autre catégorie', functio
 // --- Client et droits -----------------------------------------------------------------------
 
 it('refuse un client sur liste noire, sans motif (RG-15)', function () {
-    app(AddRecommendation::class)->handle($this->customer, ['level' => 'blacklist', 'reason_code' => 'fraude'], $this->superAdmin);
+    app(AddRecommendation::class)->handle($this->customer, ['level' => 'blacklist', 'reason_code' => 'forged_document'], $this->superAdmin);
 
     expect(fn () => reserve())->toThrow(CustomerBlocked::class)
         ->and(Reservation::query()->count())->toBe(0);

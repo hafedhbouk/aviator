@@ -350,7 +350,7 @@ it('refuse le départ tant que la remise n\'est pas approuvée, puis l\'accepte 
 
 it('refuse le départ d\'un client sur liste noire tant que la dérogation n\'est pas approuvée', function () {
     app(CancelContract::class)->handle($this->contract, 'Remplacé par un autre contrat', $this->agent);
-    app(AddRecommendation::class)->handle($this->customer, ['level' => 'blacklist', 'reason_code' => 'fraude'], $this->superAdmin);
+    app(AddRecommendation::class)->handle($this->customer, ['level' => 'blacklist', 'reason_code' => 'forged_document'], $this->superAdmin);
     $contract = inspectionContract(['override_reason' => 'Dette réglée, justificatif présenté']);
     primaryDriver($contract);
     completeDeparture($contract);

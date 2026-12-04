@@ -177,7 +177,7 @@ it('refuse un conducteur dont le permis ou la pièce figure chez un client sur l
         'customer_id' => $blocked->id, 'first_name' => 'Nom', 'last_name' => 'Différent',
         'license_number' => '77/777777', 'id_document_number' => '07777777',
     ]);
-    app(AddRecommendation::class)->handle($blocked, ['level' => 'blacklist', 'reason_code' => 'fraude', 'comment' => 'Motif confidentiel'], $this->superAdmin);
+    app(AddRecommendation::class)->handle($blocked, ['level' => 'blacklist', 'reason_code' => 'forged_document', 'comment' => 'Motif confidentiel'], $this->superAdmin);
 
     expect(fn () => addContractDriver(['license_number' => '77/777777']))->toThrow(ContractException::class, 'Contactez le super admin')
         ->and(fn () => addContractDriver(['license_number' => '12/000000', 'id_document_number' => '07777777']))->toThrow(ContractException::class, 'Contactez le super admin')
