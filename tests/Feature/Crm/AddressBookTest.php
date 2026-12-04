@@ -9,6 +9,7 @@ use App\Filament\Resources\Customers\Pages\ListCustomers;
 use App\Models\Agency;
 use App\Models\Customer;
 use App\Models\CustomerRecommendation;
+use App\Models\Driver;
 use App\Support\Authorization\Role;
 use Carbon\CarbonImmutable;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -154,6 +155,9 @@ it('filtre par recherche partielle, agence, type, recommandation et consentement
 });
 
 it('exporte le carnet filtré en Excel et journalise l\'export avec ses filtres, sans la valeur recherchée', function () {
+    $this->karim->forceFill(['id_document_type' => 'cin', 'id_document_number' => '09123456', 'id_document_expires_at' => '2030-12-31'])->save();
+    Driver::query()->create(['customer_id' => $this->karim->id, 'first_name' => 'Karim', 'last_name' => 'Trabelsi', 'license_number' => 'TN 778 990', 'license_expires_on' => '2029-06-30']);
+
     $file = app(AddressBook::class)->export($this->superAdmin, ['agency_id' => $this->djerba->id, 'search' => 'trabelsi']);
 
     $reader = new Reader;
@@ -171,10 +175,16 @@ it('exporte le carnet filtré en Excel et journalise l\'export avec ses filtres,
 
     expect($file['count'])->toBe(1)
         ->and($file['name'])->toBe('carnet-adresses-2027-03-10-090000.xlsx')
-        ->and($rows[0])->toBe(['Client', 'Type', 'Téléphone', 'E-mail', 'Adresse', 'Ville', 'Pays', 'Agence d\'origine', 'Locations', 'CA 12 mois HT (DT)', 'Recommandation', 'Messages commerciaux', 'Client depuis le'])
+        ->and($rows[0])->toBe([
+            'Client', 'Type', 'Téléphone', 'E-mail', 'Adresse', 'Ville', 'Pays', 'Agence d\'origine',
+            'Pièce d\'identité', 'N° de pièce', 'Pièce valide jusqu\'au', 'N° de permis', 'Permis valide jusqu\'au',
+            'Locations', 'CA 12 mois HT (DT)', 'Recommandation', 'Messages commerciaux', 'Client depuis le',
+        ])
         ->and(array_slice($rows[1], 0, 4))->toBe(['Karim Trabelsi', 'Particulier', '50 902 908', ''])
         ->and($rows[1][7])->toBe('Djerba')
-        ->and($rows[1][10])->toBe('Liste noire')
+        // Numéros complets, en clair dans le fichier du super admin (décision du 04/12/2026).
+        ->and(array_slice($rows[1], 8, 5))->toBe(['CIN', '09123456', '31/12/2030', 'TN 778 990', '30/06/2029'])
+        ->and($rows[1][15])->toBe('Liste noire')
         ->and($rows)->toHaveCount(2);
 
     $exported = Activity::query()->where('log_name', 'customer_access')->where('event', 'address_book_exported')->sole();
