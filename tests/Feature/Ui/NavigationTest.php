@@ -57,7 +57,7 @@ it('montre au super admin le menu normatif, sans les modules pas encore dévelop
             'Tableau de bord', 'Approbations',
             'Planning', 'Réservations', 'Contrats et états des lieux', 'Cautions',
             'Factures et avoirs', 'Encaissements et caisse', 'Impayés et relances',
-            'Véhicules', 'Leasing et financements', 'Maintenance et sinistres',
+            'Véhicules', 'Leasing et financements', 'Maintenance et sinistres', 'Dépenses et fournisseurs',
             'Recherche de clients', 'Carnet d’adresses', 'Recommandations', 'Suivi clients',
             'Paramétrage', 'Utilisateurs et droits', 'Journal d’audit', 'Import et sauvegarde',
         ])
@@ -71,7 +71,7 @@ it('retire à l’admin du siège les approbations, les utilisateurs et le journ
         'Tableau de bord',
         'Planning', 'Réservations', 'Contrats et états des lieux', 'Cautions',
         'Factures et avoirs', 'Encaissements et caisse', 'Impayés et relances',
-        'Véhicules', 'Leasing et financements', 'Maintenance et sinistres',
+        'Véhicules', 'Leasing et financements', 'Maintenance et sinistres', 'Dépenses et fournisseurs',
         'Recherche de clients', 'Recommandations', 'Suivi clients',
         'Paramétrage',
     ])
