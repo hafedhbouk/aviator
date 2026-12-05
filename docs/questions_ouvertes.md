@@ -183,7 +183,7 @@ Reprises de la section 9 du cahier des charges, complétées d'une valeur par d�
 | 5 — Contrats | Q14, Q15, Q43, Q44, Q45, Q46, Q47, Q48, Q52, Q72, Q73, Q75 | — |
 | 6 — Facturation | Q16, Q25, Q40 (document), Q50, Q51, Q53, Q54, Q55, Q56 | **Q16** (périmètre, partiellement répondue le 18/11/2026), **Q40** (document fiscal) ; Q79 à Q83 et Q87 (cabinet) ; Q78 et Q84 répondues le 18/11/2026 |
 | 7 — CRM | Q17, Q18, Q63, Q64, Q65, Q66 | — |
-| 8 — Exports | Q1 (format, partiellement répondue le 18/11/2026), Q57, Q58, Q62, Q80 à Q83 | **Q1** (logiciel et codes, acceptation de la phase 8) |
+| 8 — Exports | Q1 (format, partiellement répondue le 18/11/2026), Q57, Q58, Q62, Q80 à Q83, Q100, Q101 | **Q1** (logiciel et codes, acceptation de la phase 8) |
 | 9 — Statistiques | Q9, Q19, Q20, Q59, Q61, Q68, Q76, Q77 | — |
 | 10 — Mise en production | Q21, Q60, Q67 | **Q67** (INPDP) |
 | 11 — Espace client | Q5 (espace client), Q22, Q23 | Q23 |
@@ -218,6 +218,8 @@ Ouvertes le 18/11/2026 par l'analyse d'écarts (`docs/analyse_ecarts_cabinet.md`
 | Q97 | — | **Timbre fiscal d'un avoir** (référentiel §6 : « le timbre applicable », sans autre précision) : un avoir partiel reprend-il une part du timbre de la facture ? L'avoir qui solde la facture reprend-il son timbre ? | Référentiel v1.0 §3, §6 ; plan de la phase 6 (annexe B : avoirs de 50,000 puis 87,850 sur une facture de 137,850), lot L6 | Expert-comptable | 6 | Un avoir partiel ne porte **aucun** timbre ; l'avoir qui solde la facture reprend son timbre (1,000) et le reste exact de sa TVA par taux : la somme des avoirs égale la facture au millime, comme l'exige le test de l'annexe B | Ouverte |
 | Q98 | — | **Avantages des clients recommandés** (K-12, P2) : quels avantages accorder aux clients au niveau « recommandé » (remise en % sur la location, caution réduite, autre) ? Sous quelles conditions (nombre de locations, ancienneté) ? Cumulables avec une remise négociée au comptoir et soumis au même seuil d'approbation (RG-10) ? | K-12, RG-10 ; plan de la phase 7 (D65) | Direction | 9 | Aucun avantage automatique : K-12 n'est pas développé tant que les règles ne sont pas fixées. | Ouverte. **Proposition du développeur (04/12/2026), non appliquée** : voir la proposition ci-dessous |
 | Q99 | — | **Échéance de traitement d'une réclamation** (K-15) : quel délai cible (jours calendaires ou ouvrés) ? Le responsable désigné doit-il être notifié ? | K-15 ; lot L8 de la phase 7 | Direction | 7 | 3 jours calendaires (maquette BO-CRM), réglage `crm.complaint_due_days`, échéance modifiable ; aucune notification | Ouverte |
+| Q100 | — | **Avoirs dans le journal des ventes** : H-01 demande « factures et avoirs » dans le journal des ventes ; le référentiel (§9.5) prévoit un journal des avoirs séparé. Le cabinet veut-il les avoirs seulement dans leur journal, ou aussi en négatif dans les ventes ? | H-01 ; référentiel §9.1, §9.5 ; D71 | Expert-comptable | 8 | Avoirs seulement dans leur journal (D71) | Ouverte |
+| Q101 | — | **Portée de la clôture d'une période exportée** : doit-elle aussi bloquer les mouvements de caution et les dépenses du mois (RG-12 ne cite que factures, avoirs et encaissements) ? | RG-12, H-06 ; D73 | Expert-comptable, direction | 8 | Oui, pour que les journaux d'une période close restent rejouables à l'identique (D73) | Ouverte |
 
 **Proposition pour Q98 (04/12/2026, à valider par la direction ; rien n'est codé).**
 
