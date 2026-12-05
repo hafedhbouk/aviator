@@ -11,6 +11,7 @@ use App\Models\Supplier;
 use App\Models\User;
 use BackedEnum;
 use Filament\Actions\EditAction;
+use Filament\Forms\Components\Field;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -53,7 +54,17 @@ class SupplierResource extends Resource
 
     public static function form(Schema $schema): Schema
     {
-        return $schema->components([
+        return $schema->components(self::formComponents())->columns(2);
+    }
+
+    /**
+     * Champs de la fiche fournisseur, repris par BO-Depenses (« + Fournisseur »).
+     *
+     * @return list<Field>
+     */
+    public static function formComponents(): array
+    {
+        return [
             Select::make('type')->label('Type')->required()->options(Supplier::TYPES),
             TextInput::make('name')->label('Nom')->required()->maxLength(255),
             TextInput::make('tax_id')->label('Matricule fiscal')->maxLength(32),
@@ -61,7 +72,7 @@ class SupplierResource extends Resource
             TextInput::make('email')->label('Adresse e-mail')->email()->maxLength(255),
             TextInput::make('address')->label('Adresse')->maxLength(255),
             Toggle::make('is_active')->label('Actif')->default(true),
-        ])->columns(2);
+        ];
     }
 
     public static function table(Table $table): Table

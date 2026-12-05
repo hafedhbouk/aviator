@@ -10,6 +10,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /**
  * Document daté d'un véhicule (B-05) : assurance, visite technique, vignette,
@@ -72,5 +73,16 @@ class VehicleDocument extends Model
     public function supplier(): BelongsTo
     {
         return $this->belongsTo(Supplier::class);
+    }
+
+    /**
+     * Dépense enregistrée depuis ce document (D67, clé unique) : le montant du document
+     * reste informatif, seule la dépense compte.
+     *
+     * @return HasOne<Expense, $this>
+     */
+    public function expense(): HasOne
+    {
+        return $this->hasOne(Expense::class)->withoutGlobalScopes();
     }
 }

@@ -13,6 +13,7 @@ use App\Http\Controllers\ApprovalFileController;
 use App\Http\Controllers\BillingDocumentController;
 use App\Http\Controllers\ContractDocumentController;
 use App\Http\Controllers\DamageFileDocumentController;
+use App\Http\Controllers\ExpenseFileController;
 use App\Http\Controllers\IncidentReportController;
 use App\Http\Controllers\InspectionFileController;
 use App\Http\Controllers\MaintenanceFileController;
@@ -127,6 +128,10 @@ class AdminPanelProvider extends PanelProvider
                     ->whereNumber('incident')
                     ->middleware(EnsurePrivilegedTwoFactor::class)
                     ->name('private-files.incident-report');
+                Route::get('fichiers/depenses/{expense}/justificatif', ExpenseFileController::class)
+                    ->whereNumber('expense')
+                    ->middleware(EnsurePrivilegedTwoFactor::class)
+                    ->name('private-files.expense');
                 Route::get('fichiers/etats-des-lieux/photos/{photo}', [InspectionFileController::class, 'photo'])
                     ->whereNumber('photo')
                     ->middleware(EnsurePrivilegedTwoFactor::class)
