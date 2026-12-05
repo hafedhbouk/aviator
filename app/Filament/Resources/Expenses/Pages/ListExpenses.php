@@ -4,16 +4,22 @@ declare(strict_types=1);
 
 namespace App\Filament\Resources\Expenses\Pages;
 
+use App\Domain\Expenses\CostReport;
+use App\Domain\Expenses\CostReportExport;
 use App\Domain\Expenses\ExpenseLedger;
 use App\Domain\Expenses\ExpensePeriod;
 use App\Filament\Resources\Expenses\ExpenseForm;
 use App\Filament\Resources\Expenses\ExpenseResource;
 use App\Filament\Resources\Suppliers\SupplierResource;
+use App\Filament\Resources\Vehicles\VehicleResource;
 use App\Models\Agency;
 use App\Models\Expense;
 use App\Models\Supplier;
+use App\Models\User;
 use App\Support\Money\Money;
 use App\Support\Ui\Format;
+use App\Support\Ui\VehicleIllustration;
+use Brick\Math\RoundingMode;
 use Carbon\CarbonImmutable;
 use Filament\Actions\Action;
 use Filament\Notifications\Notification;
@@ -24,15 +30,22 @@ use Livewire\Attributes\Url;
 
 /**
  * Dépenses et fournisseurs (BO-Depenses, docs/ui/ecrans/16) : période (mois, trimestre,
- * année), agence et fournisseur ; total HT de la période ; dépenses de la période avec
- * annulation motivée ; fournisseurs (G-05). Les synthèses par nature et par véhicule (G-08)
- * et l'export du rapport arrivent avec les rapports de coûts (lot L7).
+ * année), agence et fournisseur ; total HT de la période (dépenses et financements) ; dépenses de la période avec
+ * annulation motivée ; fournisseurs (G-05) ; rapports de coûts (G-08) par nature et par
+ * véhicule, financements compris une seule fois, et leur export Excel (CostReport).
+ *
+ * @phpstan-import-type Report from CostReport
  */
 class ListExpenses extends ListRecords
 {
     protected static string $resource = ExpenseResource::class;
 
     protected string $view = 'filament.expenses.index';
+
+    /** @var Report|null */
+    private ?array $report = null;
+
+    private ?string $reportKey = null;
 
     #[Url(as: 'periode')]
     public string $period = 'month';
@@ -112,8 +125,80 @@ class ListExpenses extends ListRecords
                 'quarter' => 'Trimestre',
                 'year' => ExpensePeriod::of('year', $this->month)->label(),
             ],
-            'total' => Format::money(app(ExpenseLedger::class)->total($period, $this->agency, $this->supplier)),
+            'total' => Format::money($this->report()['total']),
         ];
+    }
+
+    /**
+     * Rapport de coûts de la période (G-08), calculé une fois par jeu de filtres.
+     *
+     * @return Report
+     */
+    private function report(): array
+    {
+        $key = implode('|', [$this->period, $this->month, $this->agency, $this->supplier]);
+
+        if ($this->reportKey !== $key || $this->report === null) {
+            $this->report = app(CostReport::class)->build($this->expensePeriod(), $this->agency, $this->supplier);
+            $this->reportKey = $key;
+        }
+
+        return $this->report;
+    }
+
+    /**
+     * Barres « par nature » : largeur relative à la plus forte nature.
+     *
+     * @return list<array{label: string, amount: string, percent: string, width: int}>
+     */
+    public function natureRows(): array
+    {
+        $natures = $this->report()['natures'];
+        $max = array_reduce($natures, fn (Money $max, array $row): Money => $row['amount']->isGreaterThan($max) ? $row['amount'] : $max, Money::zero());
+
+        return array_map(fn (array $row): array => [
+            'label' => $row['label'],
+            'amount' => Format::money($row['amount']),
+            'percent' => $row['percent'].' %',
+            'width' => $max->isZero() ? 0 : $row['amount']->toBigDecimal()->multipliedBy(100)->dividedBy($max->toBigDecimal(), 0, RoundingMode::HalfUp)->toInt(),
+        ], $natures);
+    }
+
+    /**
+     * Coût total par véhicule (G-08), du plus coûteux au moins coûteux.
+     *
+     * @return list<array{label: string, meta: string, image: array{kind: string, color: string, alt: string}, financing: string, maintenance: string, repairs: string, insurance: string, other: string, days: string, total: string, alert: bool, url: string}>
+     */
+    public function vehicleRows(): array
+    {
+        $amount = fn (Money $money): string => $money->isZero() ? '—' : str_replace(' DT', '', Format::money($money));
+
+        return array_map(fn (array $row): array => [
+            'label' => $row['vehicle']->brand.' '.$row['vehicle']->model,
+            'meta' => $row['vehicle']->plate_number.' · '.($row['vehicle']->currentAgency->name ?? '—'),
+            'image' => VehicleIllustration::for($row['vehicle']),
+            'financing' => $amount($row['financing']),
+            'maintenance' => $amount($row['maintenance']),
+            'repairs' => $amount($row['repairs']),
+            'insurance' => $amount($row['insurance']),
+            'other' => $amount($row['other']),
+            'days' => str_replace('.', ',', $row['days']).' j',
+            'total' => Format::money($row['total']),
+            'alert' => $row['alert'],
+            'url' => VehicleResource::getUrl('view', ['record' => $row['vehicle']]),
+        ], $this->report()['vehicles']);
+    }
+
+    public function unassignedTotal(): ?string
+    {
+        $unassigned = $this->report()['unassigned'];
+
+        return $unassigned->isZero() ? null : Format::money($unassigned);
+    }
+
+    public function repairAlertEnabled(): bool
+    {
+        return is_numeric(config('aviator.maintenance.repair_alert_threshold'));
     }
 
     /**
@@ -157,6 +242,15 @@ class ListExpenses extends ListRecords
     protected function getHeaderActions(): array
     {
         return [
+            Action::make('exportReport')->label('Exporter le rapport')->color('gray')
+                ->visible(fn (): bool => auth()->user()?->can('viewAny', Expense::class) ?? false)
+                ->action(function () {
+                    /** @var User $actor */
+                    $actor = auth()->user();
+                    $file = app(CostReportExport::class)->export($actor, $this->expensePeriod(), $this->agency, $this->supplier);
+
+                    return response()->download($file['path'], $file['name'])->deleteFileAfterSend();
+                }),
             Action::make('record')->label('+ Dépense')
                 ->visible(fn (): bool => auth()->user()?->can('create', Expense::class) ?? false)
                 ->modalHeading('Nouvelle dépense')
