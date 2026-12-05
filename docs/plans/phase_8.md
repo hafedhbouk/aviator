@@ -5,7 +5,7 @@
 | Phase | 8. Maintenance, dépenses, exports (lot 1) |
 | Branche | `phase/08-maintenance-exports`, créée le 05/12/2026 depuis `main` (`53803bb`, fusion de la pull request n° 13) |
 | Budget | **20 j** de référence + **2,75 j** de la demande d'évolution du cabinet (part indispensable : E16, E17 pour 0,25 j, E18, E20) = **22,75 j**. **Seuil d'alerte : 24 j** (référence + 20 %). Le plan prévoit **21,25 j** (§4), soit 1,5 j de marge |
-| Statut | **Plan validé le 05/12/2026** (lots L1 à L12, décisions D67 à D77, questions Q100 et Q101, application par défaut de Q57, Q58, Q62, Q81 à Q83, mois de test sur données de développement) ; lot L1 en cours |
+| Statut | **Plan validé le 05/12/2026** (lots L1 à L12, décisions D67 à D77, questions Q100 et Q101, application par défaut de Q57, Q58, Q62, Q81 à Q83, mois de test sur données de développement) ; lot L1 réalisé, lot L2 réalisé |
 | Critère d'acceptation | **Scénario 9** vert : export d'un mois rapproché à l'identique des factures, avoirs et encaissements. **Moitié « période clôturée » du scénario 8** (D53). **Exports acceptés par l'expert-comptable sur un mois de test** (cahier §8, phase 8) |
 | Sources | Cahier, modules G (G-01 à G-08) et H (H-01 à H-08), §3.1, §5.1, RG-12, RG-17 ; référentiel v1.0 §8 et §9 ; `docs/analyse_ecarts_cabinet.md` (E16 à E21) ; D13, D26, D47, D53 ; Q1, Q57, Q58, Q62, Q80 à Q83 ; fiche UI `docs/ui/ecrans/16-maintenance-depenses-exports.md` (BO-Maintenance, BO-Intervention, BO-Sinistre, BO-Depenses, BO-Exports) ; `docs/modele_donnees.md` (tables de la phase 8, `export_periods`, `export_files`) |
 
@@ -137,6 +137,7 @@ Q1, Q57, Q58, Q62, Q80 à Q83 restent ouvertes et sont appliquées avec leur val
 | --- | ---: | ---: | ---: | --- |
 | Plan | — | 0,25 | 0,25 | Inclus dans L12 |
 | L1. Données, droits, navigation | 1,5 | 1,25 | 1,5 | 4 migrations (7 tables), 10 énumérations, 7 modèles, 7 policies, 3 permissions (D70) ; 10 tests. **Écart** : les entrées du menu arrivent avec leur écran (L5, L6, L10), une entrée sans page n'ayant pas de sens (décision C24) |
+| L2. Interventions (BO-Intervention) | 2,5 | 2,5 | 4,0 | Planification, démarrage, report, montant, fin avec dépense unique et justificatif obligatoire, annulation, ordre ouvert depuis un retour en réparation ; occupation prioritaire du planning (`BlockRegistry::occupyOverriding`), réservations touchées listées avec véhicules candidats, réaffectation manuelle (D69) ; fin de maintenance manuelle refusée tant qu'un ordre est en cours ; entrée « Maintenance et sinistres » du menu. 19 tests. **Avance sur L6** : `RecordExpense` (doublons, TVA recopiée, mois d'imputation) livré ici, l'écran des dépenses reste en L6 |
 
 ## Annexe — Éléments reportés de la demande d'évolution du cabinet (18/11/2026)
 
