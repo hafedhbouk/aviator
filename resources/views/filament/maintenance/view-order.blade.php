@@ -34,7 +34,7 @@
                         'Fournisseur' => $order->supplier?->name ?? '—',
                         'Début' => \App\Support\Ui\Format::dateTime($order->started_at ?? $order->planned_start_at),
                         'Fin prévue' => \App\Support\Ui\Format::dateTime($order->planned_end_at),
-                        'Lié à' => $order->contract !== null ? 'Restitution '.$order->contract->number : '—',
+                        'Lié à' => $order->contract !== null ? 'Restitution '.$order->contract->number : ($order->plan !== null ? 'Plan « '.$order->plan->label.' »' : '—'),
                         'Kilométrage' => $order->ended_mileage !== null ? \App\Support\Ui\Format::km($order->ended_mileage).' (fin)' : \App\Support\Ui\Format::km($vehicle->mileage),
                     ] as $label => $value)
                         <div class="flex flex-col gap-1">

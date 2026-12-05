@@ -8,6 +8,7 @@ use App\Filament\Resources\Vehicles\Pages\EditVehicle;
 use App\Filament\Resources\Vehicles\Pages\ListVehicles;
 use App\Filament\Resources\Vehicles\Pages\ViewVehicle;
 use App\Filament\Resources\Vehicles\RelationManagers\DocumentsRelationManager;
+use App\Filament\Resources\Vehicles\RelationManagers\MaintenancePlansRelationManager;
 use App\Filament\Resources\Vehicles\RelationManagers\MileageLogsRelationManager;
 use App\Filament\Resources\Vehicles\RelationManagers\StatusLogsRelationManager;
 use App\Filament\Resources\Vehicles\Schemas\VehicleForm;
@@ -68,6 +69,7 @@ class VehicleResource extends Resource
     {
         return [
             DocumentsRelationManager::class,
+            MaintenancePlansRelationManager::class,
             StatusLogsRelationManager::class,
             MileageLogsRelationManager::class,
         ];

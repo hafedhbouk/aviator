@@ -8,6 +8,7 @@ use App\Domain\Maintenance\Exceptions\MaintenanceException;
 use App\Domain\Maintenance\MaintenanceVehicleState;
 use App\Domain\Maintenance\PlannedOrder;
 use App\Enums\MaintenanceOrderStatus;
+use App\Enums\MaintenanceType;
 use App\Models\MaintenanceOrder;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
@@ -35,6 +36,10 @@ final class RescheduleMaintenanceOrder
         $inProgress = $order->status === MaintenanceOrderStatus::InProgress;
         $data['planned_start_at'] = $inProgress ? $order->planned_start_at->toDateTimeString() : ($data['planned_start_at'] ?? null);
         $values = PlanMaintenanceOrder::validate($data, withVehicle: false);
+
+        if ($order->maintenance_plan_id !== null && $values['type'] !== MaintenanceType::Preventive) {
+            throw MaintenanceException::planNeedsPreventive();
+        }
 
         if ($inProgress && ! $values['planned_end_at']->equalTo($order->planned_end_at)) {
             $reason = trim((string) $reason);

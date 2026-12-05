@@ -65,4 +65,19 @@ final class MaintenanceException extends RuntimeException
     {
         return new self('Saisissez la facture du fournisseur, ou cochez « Intervention sans coût ».');
     }
+
+    public static function planMismatch(): self
+    {
+        return new self('Ce plan d\'entretien n\'est pas celui de ce véhicule, ou il est désactivé.');
+    }
+
+    public static function planNeedsPreventive(): self
+    {
+        return new self('Une intervention liée à un plan d\'entretien est de type « Entretien ».');
+    }
+
+    public static function planAlreadyScheduled(string $number): self
+    {
+        return new self("Une intervention est déjà ouverte pour cet entretien ({$number}).");
+    }
 }

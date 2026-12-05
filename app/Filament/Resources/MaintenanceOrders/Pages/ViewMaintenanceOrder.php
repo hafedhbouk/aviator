@@ -68,7 +68,7 @@ class ViewMaintenanceOrder extends ViewRecord
         /** @var MaintenanceOrder $order */
         $order = $this->getRecord();
 
-        return $order->loadMissing(['vehicle.category', 'supplier', 'agency', 'contract', 'expense']);
+        return $order->loadMissing(['vehicle.category', 'supplier', 'agency', 'contract', 'plan', 'expense']);
     }
 
     /**

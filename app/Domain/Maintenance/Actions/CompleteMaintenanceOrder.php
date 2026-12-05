@@ -14,6 +14,7 @@ use App\Enums\MaintenanceAmountKind;
 use App\Enums\MaintenanceOrderStatus;
 use App\Enums\MaintenanceType;
 use App\Models\MaintenanceOrder;
+use App\Models\MaintenancePlan;
 use App\Models\User;
 use App\Models\Vehicle;
 use App\Support\Money\Money;
@@ -106,11 +107,38 @@ final class CompleteMaintenanceOrder
                 'ended_mileage' => $endedMileage,
             ])->save();
 
+            $this->updatePlan($locked, $now);
             $this->state->leave($locked, $actor, "Fin de l'intervention {$locked->number}");
             $order->setRawAttributes($locked->getAttributes(), true);
 
             return $locked;
         });
+    }
+
+    /**
+     * Entretien préventif lié à un plan (D77) : le dernier entretien devient celui-ci
+     * (date de fin, kilométrage relevé à la fin ou kilométrage courant), ce qui ouvre
+     * le cycle suivant.
+     */
+    private function updatePlan(MaintenanceOrder $order, CarbonImmutable $endedAt): void
+    {
+        if ($order->maintenance_plan_id === null) {
+            return;
+        }
+
+        $plan = MaintenancePlan::query()->lockForUpdate()->find($order->maintenance_plan_id);
+
+        if ($plan === null) {
+            return;
+        }
+
+        $mileage = $order->ended_mileage
+            ?? Vehicle::query()->withoutGlobalScopes()->whereKey($order->vehicle_id)->value('mileage');
+
+        $plan->fill([
+            'last_done_on' => $endedAt->timezone((string) config('app.timezone'))->toDateString(),
+            'last_done_mileage' => $mileage !== null ? (int) $mileage : $plan->last_done_mileage,
+        ])->save();
     }
 
     public static function natureFor(MaintenanceType $type): ExpenseNature

@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace App\Domain\Fleet\Alerts;
 
+use App\Domain\Maintenance\PreventiveSchedule;
 use App\Enums\VehicleDocumentType;
 use App\Enums\VehicleStatus;
 use App\Filament\Resources\VehicleFinancings\VehicleFinancingResource;
 use App\Filament\Resources\Vehicles\VehicleResource;
+use App\Models\MaintenancePlan;
 use App\Models\SentAlert;
 use App\Models\User;
 use App\Models\Vehicle;
@@ -25,7 +27,8 @@ use Illuminate\Database\UniqueConstraintViolationException;
  * Alertes avant échéance (B-07, B-13, A-09), chaque jour à 06:05 :
  * - fin d'assurance et visite technique : dernière échéance connue du document,
  *   dans le délai réglé (un document renouvelé au-delà ne déclenche plus rien) ;
- * - fin de leasing et date de levée d'option d'un leasing en cours.
+ * - fin de leasing et date de levée d'option d'un leasing en cours ;
+ * - entretien préventif en retard (G-01, D77), une fois par échéance du plan.
  *
  * Réglages `notifications.alerts` (A-09) : une alerte ne part que si elle est active
  * **et** si son délai est renseigné (vide = désactivée, Q90). Destinataires : profils
@@ -41,7 +44,10 @@ use Illuminate\Database\UniqueConstraintViolationException;
  */
 final class DueDateAlerts
 {
-    public function __construct(private readonly NotificationSettings $settings) {}
+    public function __construct(
+        private readonly NotificationSettings $settings,
+        private readonly PreventiveSchedule $schedule,
+    ) {}
 
     /**
      * @return int nombre d'alertes envoyées
@@ -96,6 +102,36 @@ final class DueDateAlerts
                     'due_on' => $due,
                     'title' => "{$type->label()} : échéance le {$due->format('d/m/Y')}",
                     'body' => "Véhicule {$vehicle->label()}. Enregistrez le nouveau document avant cette date.",
+                    'url' => VehicleResource::getUrl('view', ['record' => $vehicle], panel: 'admin'),
+                    'agency_id' => $vehicle->current_agency_id,
+                ];
+            }
+        }
+
+        // Entretien préventif en retard (G-01, D77) : échéance en km ou en date dépassée.
+        // TODO(Q62) : l'alerte « bientôt dû » attend ses seuils (vides : désactivée).
+        if ($this->window('maintenance_due') !== null) {
+            $plans = MaintenancePlan::query()->with('vehicle')->where('active', true)->get();
+
+            foreach ($plans as $plan) {
+                $vehicle = $plan->vehicle;
+
+                if ($vehicle === null || $vehicle->status === VehicleStatus::Retired) {
+                    continue;
+                }
+
+                $due = $this->schedule->for($plan, $vehicle, $today);
+
+                if (! $due->isOverdue()) {
+                    continue;
+                }
+
+                $alerts[] = [
+                    'event' => 'maintenance_due',
+                    'subject' => $plan,
+                    'due_on' => $due->cycleKey(),
+                    'title' => "Entretien en retard : {$plan->label}",
+                    'body' => "Véhicule {$vehicle->label()}. Échéance {$due->dueLabel()}, {$due->gapLabel()}.",
                     'url' => VehicleResource::getUrl('view', ['record' => $vehicle], panel: 'admin'),
                     'agency_id' => $vehicle->current_agency_id,
                 ];

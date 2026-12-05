@@ -11,6 +11,7 @@ use App\Enums\MaintenanceOrderStatus;
 use App\Enums\MaintenanceType;
 use App\Enums\VehicleStatus;
 use App\Models\MaintenanceOrder;
+use App\Models\MaintenancePlan;
 use App\Models\Supplier;
 use App\Models\User;
 use App\Models\Vehicle;
@@ -62,6 +63,10 @@ final class PlanMaintenanceOrder
         }
 
         return DB::transaction(function () use ($values, $vehicle, $actor, $contractId): PlannedOrder {
+            if ($values['maintenance_plan_id'] !== null) {
+                $this->checkPlan($values['maintenance_plan_id'], $vehicle, $values['type']);
+            }
+
             $order = MaintenanceOrder::query()->create([
                 'number' => $this->sequences->next(self::sequence()),
                 'vehicle_id' => $vehicle->id,
@@ -79,6 +84,32 @@ final class PlanMaintenanceOrder
 
             return new PlannedOrder($order, $this->state->occupy($order));
         });
+    }
+
+    /**
+     * Intervention depuis une échéance (G-01, D77) : plan actif du même véhicule, type
+     * « Entretien », et une seule intervention ouverte par plan (verrou du plan).
+     */
+    private function checkPlan(int $planId, Vehicle $vehicle, MaintenanceType $type): void
+    {
+        $plan = MaintenancePlan::query()->lockForUpdate()->find($planId);
+
+        if ($plan === null || $plan->vehicle_id !== $vehicle->id || ! $plan->active) {
+            throw MaintenanceException::planMismatch();
+        }
+
+        if ($type !== MaintenanceType::Preventive) {
+            throw MaintenanceException::planNeedsPreventive();
+        }
+
+        $open = MaintenanceOrder::query()->withoutGlobalScopes()
+            ->where('maintenance_plan_id', $plan->id)
+            ->whereIn('status', [MaintenanceOrderStatus::Planned->value, MaintenanceOrderStatus::InProgress->value])
+            ->value('number');
+
+        if ($open !== null) {
+            throw MaintenanceException::planAlreadyScheduled((string) $open);
+        }
     }
 
     /**
