@@ -75,4 +75,14 @@ class DepositMovement extends Model
     {
         return $this->belongsTo(Invoice::class);
     }
+
+    /**
+     * Mode de restitution (journal des cautions, référentiel §9.3).
+     *
+     * @return BelongsTo<PaymentMethod, $this>
+     */
+    public function paymentMethod(): BelongsTo
+    {
+        return $this->belongsTo(PaymentMethod::class);
+    }
 }

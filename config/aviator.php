@@ -79,4 +79,19 @@ return [
         'repair_alert_threshold' => null,
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Journaux comptables (H-01 à H-05, phase 8)
+    |--------------------------------------------------------------------------
+    |
+    | Montants d'une facture annulée dans le journal des ventes : « document »
+    | (montants du document, statut « Annulée ») ou « zero » (ligne à zéro).
+    | TODO(Q103) : à confirmer par le cabinet.
+    |
+    */
+
+    'exports' => [
+        'cancelled_invoice_amounts' => 'document',
+    ],
+
 ];
