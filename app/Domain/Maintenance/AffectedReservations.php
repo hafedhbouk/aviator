@@ -11,6 +11,7 @@ use App\Enums\MaintenanceOrderStatus;
 use App\Enums\ReservationStatus;
 use App\Models\MaintenanceOrder;
 use App\Models\Reservation;
+use Carbon\CarbonImmutable;
 
 /**
  * Réservations touchées par une intervention (BO-Intervention, « Effet sur les
@@ -21,6 +22,8 @@ use App\Models\Reservation;
  */
 final class AffectedReservations
 {
+    private const HORIZON_YEARS = 2;
+
     public function __construct(private readonly AvailabilityQuery $availability) {}
 
     /**
@@ -32,8 +35,28 @@ final class AffectedReservations
             return [];
         }
 
-        $start = $order->started_at ?? $order->planned_start_at;
-        $reservationIds = BlockRegistry::overlapping($order->vehicle_id, $start, $order->planned_end_at)
+        return $this->during($order->vehicle_id, $order->started_at ?? $order->planned_start_at, $order->planned_end_at);
+    }
+
+    /**
+     * Réservations confirmées du véhicule à partir de maintenant, pour un sinistre ou une
+     * mise à l'écart sans fin prévue (le véhicule « Indisponible » n'est plus proposé).
+     *
+     * @return list<array{reservation: Reservation, candidates: list<array{vehicle_id: int, label: string}>}>
+     */
+    public function fromNow(int $vehicleId): array
+    {
+        $now = CarbonImmutable::now();
+
+        return $this->during($vehicleId, $now, $now->addYears(self::HORIZON_YEARS));
+    }
+
+    /**
+     * @return list<array{reservation: Reservation, candidates: list<array{vehicle_id: int, label: string}>}>
+     */
+    private function during(int $vehicleId, CarbonImmutable $start, CarbonImmutable $end): array
+    {
+        $reservationIds = BlockRegistry::overlapping($vehicleId, $start, $end)
             ->where('source_type', (new Reservation)->getMorphClass())
             ->pluck('source_id')
             ->all();
@@ -61,7 +84,7 @@ final class AffectedReservations
                 'reservation' => $reservation,
                 'candidates' => array_values(array_map(
                     fn (array $vehicle): array => ['vehicle_id' => $vehicle['vehicle_id'], 'label' => $vehicle['label']],
-                    array_filter($candidates, fn (array $vehicle): bool => $vehicle['vehicle_id'] !== $order->vehicle_id && $vehicle['missing_documents'] === []),
+                    array_filter($candidates, fn (array $vehicle): bool => $vehicle['vehicle_id'] !== $vehicleId && $vehicle['missing_documents'] === []),
                 )),
             ];
         }

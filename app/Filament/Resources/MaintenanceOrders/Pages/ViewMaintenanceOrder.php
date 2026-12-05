@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Filament\Resources\MaintenanceOrders\Pages;
 
-use App\Domain\Availability\Actions\AssignVehicle;
 use App\Domain\Maintenance\Actions\CancelMaintenanceOrder;
 use App\Domain\Maintenance\Actions\CompleteMaintenanceOrder;
 use App\Domain\Maintenance\Actions\PlanMaintenanceOrder;
@@ -19,6 +18,7 @@ use App\Filament\Concerns\DocumentHeading;
 use App\Filament\Forms\AmountField;
 use App\Filament\Resources\MaintenanceOrders\MaintenanceOrderResource;
 use App\Filament\Resources\MaintenanceOrders\MaintenanceScreens;
+use App\Filament\Resources\MaintenanceOrders\ReassignsReservations;
 use App\Models\MaintenanceOrder;
 use App\Models\PaymentMethod;
 use App\Models\Reservation;
@@ -53,6 +53,7 @@ use Illuminate\Contracts\Support\Htmlable;
 class ViewMaintenanceOrder extends ViewRecord
 {
     use DocumentHeading;
+    use ReassignsReservations;
 
     protected static string $resource = MaintenanceOrderResource::class;
 
@@ -143,22 +144,6 @@ class ViewMaintenanceOrder extends ViewRecord
         }
 
         return $items;
-    }
-
-    /**
-     * Réaffectation d'une réservation touchée (D69), par AssignVehicle et ses contrôles.
-     */
-    public function reassign(int $reservationId, int $vehicleId): void
-    {
-        $reservation = Reservation::query()->find($reservationId);
-        $actor = auth()->user();
-
-        if ($reservation === null || ! $actor instanceof User) {
-            return;
-        }
-
-        MaintenanceScreens::run(fn () => app(AssignVehicle::class)->handle($reservation, $vehicleId, $actor));
-        Notification::make()->success()->title("Réservation {$reservation->number} réaffectée.")->send();
     }
 
     protected function getHeaderActions(): array

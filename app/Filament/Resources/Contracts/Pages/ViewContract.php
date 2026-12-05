@@ -22,12 +22,14 @@ use App\Filament\Concerns\DocumentHeading;
 use App\Filament\Forms\AmountField;
 use App\Filament\Resources\Contracts\ContractBillingActions;
 use App\Filament\Resources\Contracts\ContractResource;
+use App\Filament\Resources\Incidents\IncidentResource;
 use App\Filament\Resources\MaintenanceOrders\MaintenanceOrderResource;
 use App\Filament\Resources\MaintenanceOrders\MaintenanceScreens;
 use App\Filament\Resources\Reservations\ReservationScreens;
 use App\Models\Contract;
 use App\Models\ContractAmendment;
 use App\Models\Driver;
+use App\Models\Incident;
 use App\Models\InspectionDamage;
 use App\Models\MaintenanceOrder;
 use App\Models\Supplier;
@@ -201,6 +203,14 @@ class ViewContract extends ViewRecord
                         'Conducteur retiré.',
                     );
                 }),
+            // Sinistre pendant ou après la location (BO-Sinistre, D69) : formulaire prérempli avec le contrat.
+            Action::make('declareIncident')
+                ->label('Déclarer un sinistre')
+                ->icon(Heroicon::OutlinedExclamationTriangle)
+                ->color('gray')
+                ->visible(fn (Contract $record): bool => in_array($record->status, [ContractStatus::Active, ContractStatus::Returned], true)
+                    && (auth()->user()?->can('create', Incident::class) ?? false))
+                ->url(fn (Contract $record): string => IncidentResource::getUrl('create', ['contract' => $record->id])),
             // Ordre de réparation depuis la restitution (BO-Intervention, D69) : véhicule rentré « à réparer ».
             Action::make('openRepairOrder')
                 ->label('Ordre de réparation')

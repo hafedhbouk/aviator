@@ -43,4 +43,19 @@ return [
         'provider' => 'disabled',
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Jours d'immobilisation (G-07, I-15, Q102)
+    |--------------------------------------------------------------------------
+    |
+    | true : tout jour calendaire entamé en maintenance ou indisponible compte
+    | pour un jour (valeur par défaut, en attente de Q102) ; false : durée
+    | exacte, en jours, arrondie à une décimale.
+    |
+    */
+
+    'immobilisation' => [
+        'count_started_days' => true,
+    ],
+
 ];

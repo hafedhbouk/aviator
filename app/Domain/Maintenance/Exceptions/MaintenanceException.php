@@ -76,6 +76,36 @@ final class MaintenanceException extends RuntimeException
         return new self('Une intervention liée à un plan d\'entretien est de type « Entretien ».');
     }
 
+    public static function invalidIncidentStatus(string $status, string $operation): self
+    {
+        return new self("Sinistre « {$status} » : {$operation} impossible.");
+    }
+
+    public static function contractMismatch(): self
+    {
+        return new self('Ce contrat ne porte pas sur ce véhicule.');
+    }
+
+    public static function damageFileMismatch(): self
+    {
+        return new self('Ce dossier de dommage n\'appartient pas au contrat du sinistre.');
+    }
+
+    public static function occurredInFuture(): self
+    {
+        return new self('La date du sinistre ne peut pas être dans le futur.');
+    }
+
+    public static function asideNotPossible(string $label, string $status): self
+    {
+        return new self("Le véhicule {$label} est « {$status} » : il ne peut pas être mis à l'écart maintenant.");
+    }
+
+    public static function asideAlreadyEnded(): self
+    {
+        return new self('Cette mise à l\'écart est déjà levée.');
+    }
+
     public static function planAlreadyScheduled(string $number): self
     {
         return new self("Une intervention est déjà ouverte pour cet entretien ({$number}).");

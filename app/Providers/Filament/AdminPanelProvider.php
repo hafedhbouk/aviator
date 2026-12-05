@@ -13,6 +13,7 @@ use App\Http\Controllers\ApprovalFileController;
 use App\Http\Controllers\BillingDocumentController;
 use App\Http\Controllers\ContractDocumentController;
 use App\Http\Controllers\DamageFileDocumentController;
+use App\Http\Controllers\IncidentReportController;
 use App\Http\Controllers\InspectionFileController;
 use App\Http\Controllers\MaintenanceFileController;
 use App\Http\Controllers\PrintFiscalConfigurationReport;
@@ -122,6 +123,10 @@ class AdminPanelProvider extends PanelProvider
                     ->whereNumber('order')
                     ->middleware(EnsurePrivilegedTwoFactor::class)
                     ->name('private-files.maintenance-order');
+                Route::get('fichiers/sinistres/{incident}/constat', IncidentReportController::class)
+                    ->whereNumber('incident')
+                    ->middleware(EnsurePrivilegedTwoFactor::class)
+                    ->name('private-files.incident-report');
                 Route::get('fichiers/etats-des-lieux/photos/{photo}', [InspectionFileController::class, 'photo'])
                     ->whereNumber('photo')
                     ->middleware(EnsurePrivilegedTwoFactor::class)
