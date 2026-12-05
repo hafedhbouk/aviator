@@ -35,6 +35,11 @@ enum Permission: string
     // Approbations (RG-10, RG-15, phase 5, D46) : super admin seul, sans délégation (Q52).
     case ApprovalsDecide = 'approvals.decide';
 
+    // Maintenance, dépenses, exports (modules G et H, phase 8, D70).
+    case MaintenanceManage = 'maintenance.manage';
+    case ExpensesManage = 'expenses.manage';
+    case ExportsReopen = 'exports.reopen';
+
     /**
      * Profils qui reçoivent cette permission par défaut.
      *
@@ -51,11 +56,14 @@ enum Permission: string
             self::CustomersNotifyBulk,
             self::FiscalManage,
             self::SettingsManage,
-            self::ApprovalsDecide => [Role::SuperAdmin],
+            self::ApprovalsDecide,
+            self::ExportsReopen => [Role::SuperAdmin],
 
             self::AgenciesAll,
             self::ExportsAccounting,
             self::FleetManage,
+            self::MaintenanceManage,
+            self::ExpensesManage,
             self::ReferenceDataManage => [Role::SuperAdmin, Role::Admin],
 
             self::CustomersViewNames => [Role::SuperAdmin, Role::Admin, Role::AgencyUser],
@@ -93,6 +101,9 @@ enum Permission: string
             self::SettingsManage => 'Modifier les réglages (réservation, tarification, facturation, approbations, notifications, sécurité)',
             self::FleetManage => 'Gérer le parc : véhicules, documents, kilométrage, financements',
             self::ApprovalsDecide => 'Approuver ou refuser les demandes (remises, dérogations)',
+            self::MaintenanceManage => 'Gérer la maintenance de toutes les agences : montants, fin et annulation des interventions, sinistres',
+            self::ExpensesManage => 'Saisir et annuler les dépenses des véhicules',
+            self::ExportsReopen => 'Rouvrir une période d’export clôturée (motif obligatoire)',
         };
     }
 }
