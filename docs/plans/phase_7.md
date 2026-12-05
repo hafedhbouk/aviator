@@ -5,7 +5,7 @@
 | Phase | 7. CRM et recommandations (lot 1) |
 | Branche | `phase/07-crm`, créée le 04/12/2026 depuis `main` (`b1f3fd9`, fusion de la pull request n° 12) |
 | Budget | **21 j** de référence ; projeté **20,75 j**, car la table `customer_recommendations` a été créée en phase 4. **Seuil d'alerte : 25,2 j** (référence + 20 %). Le plan prévoit **20 j** (§4) |
-| Statut | **Plan validé le 04/12/2026** (lots, décisions D60 à D66, application par défaut de Q17, Q48, Q64, Q65, Q66) ; **en cours** : lots L1 à L9 réalisés |
+| Statut | **Plan validé le 04/12/2026** (lots, décisions D60 à D66, application par défaut de Q17, Q48, Q64, Q65, Q66) ; **lots L1 à L10 réalisés** ; rapport `docs/rapports/phase_7.md` remis, en attente de validation |
 | Critère d'acceptation | **Scénario 13** vert : l'admin du siège ou un utilisateur d'agence tente d'ouvrir le carnet d'adresses complet ou d'exporter les clients ; refus, tentative journalisée. **Scénario 14** vert : client mis sur liste noire à Tunis ; alerte à Djerba dès la recherche ; réservation bloquée sans dérogation du super admin. **Import des clients avec rapport des doublons et des anomalies** |
 | Sources | Cahier, module K (K-01 à K-18), §3.1, §6.3, RG-14 à RG-16 ; D11, D13, D15, D17, D24, D40, D46 ; Q17, Q18, Q48, Q64 à Q67, Q77 ; fiches UI `docs/ui/ecrans/15-relation-client.md` (BO-CRM-Recherche, BO-Carnet, BO-Client-Fiche, BO-Recos, BO-CRM) ; `docs/modele_donnees.md` (tables de la phase 7) |
 
@@ -135,7 +135,7 @@ Tables prévues par `docs/modele_donnees.md` pour la phase 7 :
 | L7. Import des clients | 3 j | 2,75 j | 14,25 j | −1,25 j |
 | L8. Interactions et réclamations | 1,75 j | 1,5 j | 15,75 j | −1,5 j |
 | L9. Segments et rappels | 1,5 j | 1,25 j | 17 j | −1,75 j |
-| L10 | 1,25 j | | | |
+| L10. Droits, revue, rapport | 1,25 j | 1 j | 18 j | −2 j |
 
 ### Écarts du lot L1
 
@@ -242,3 +242,10 @@ Validés par le responsable technique : Q48, Q64, Q65, Q66 (répondues) ; Q17 (d
 - Le bouton « + Rappel » s'ajoute à l'en-tête de la fiche, après « + Recommandation » (absent de la maquette, qui ne prévoit pas où créer un rappel).
 - Tuiles d'indicateurs, meilleurs clients et répartition de la maquette (I-18, I-19) : phase 9, statistiques.
 - Rendu comparé à la capture `BO-CRM` à 1 440 et 390 px (compte local `qa.ui.sa`) : segments, réclamations et rappels ; carnet filtré par segment.
+
+### Écarts du lot L10
+
+- **Matrice des droits** (`tests/Feature/Rights/Phase7AccessMatrixTest.php`) : 9 écrans × 3 profils (super admin, admin, agent de Sfax) ; capacités réservées au super admin (carnet, export, segments, import, décision d'approbation, réglages) ; réclamation, interaction et rappel de Sousse refusés à l'agent de Sfax par la policy et par 6 actions du domaine, sans écriture ; refus de fiche journalisé ; page « Suivi clients » sans les documents de l'autre agence.
+- **Parcours au navigateur** des 7 écrans de la phase avec `qa.ui.agence` et `qa.ui.sa` : statuts conformes, aucune erreur de console, aucun débordement à 390 px. L'admin du siège n'a pas de compte local : couvert par la matrice.
+- `docs/modele_donnees.md` : types d'interaction corrigés (`call_in`, `call_out` au lieu de `call`).
+- **Revue de la branche** : aucun défaut bloquant (rapport, §10). Erreur 500 de la page de connexion pour un utilisateur déjà connecté (relevée au lot L7) : antérieure à la phase, non corrigée, signalée.
