@@ -14,6 +14,7 @@ use App\Http\Controllers\BillingDocumentController;
 use App\Http\Controllers\ContractDocumentController;
 use App\Http\Controllers\DamageFileDocumentController;
 use App\Http\Controllers\InspectionFileController;
+use App\Http\Controllers\MaintenanceFileController;
 use App\Http\Controllers\PrintFiscalConfigurationReport;
 use App\Http\Controllers\VehicleDocumentFileController;
 use App\Http\Middleware\EnsurePrivilegedTwoFactor;
@@ -117,6 +118,10 @@ class AdminPanelProvider extends PanelProvider
                     ->whereNumber('document')
                     ->middleware(EnsurePrivilegedTwoFactor::class)
                     ->name('private-files.vehicle-document');
+                Route::get('fichiers/maintenance/{order}/justificatif', MaintenanceFileController::class)
+                    ->whereNumber('order')
+                    ->middleware(EnsurePrivilegedTwoFactor::class)
+                    ->name('private-files.maintenance-order');
                 Route::get('fichiers/etats-des-lieux/photos/{photo}', [InspectionFileController::class, 'photo'])
                     ->whereNumber('photo')
                     ->middleware(EnsurePrivilegedTwoFactor::class)

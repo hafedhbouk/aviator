@@ -92,6 +92,53 @@ final class BlockRegistry
     }
 
     /**
+     * Occupation de maintenance (G-03, D69) : une intervention passe avant les réservations.
+     * Écrite même si elle chevauche d'autres occupations, sous le même verrou du véhicule ;
+     * renvoie les occupations chevauchées (réservations à réaffecter), sans rien déplacer.
+     *
+     * @return list<VehicleBlock> occupations actives d'autres sources qui chevauchent
+     *
+     * @throws VehicleUnavailable véhicule sorti du parc
+     */
+    public function occupyOverriding(int $vehicleId, Period $period, Model $source, int $agencyId): array
+    {
+        return DB::transaction(function () use ($vehicleId, $period, $source, $agencyId): array {
+            $vehicle = $this->lock->vehicle($vehicleId);
+
+            if ($vehicle->status === VehicleStatus::Retired) {
+                throw VehicleUnavailable::retired($vehicle->label());
+            }
+
+            $block = VehicleBlock::query()
+                ->where('source_type', $source->getMorphClass())
+                ->where('source_id', $source->getKey())
+                ->lockForUpdate()
+                ->first() ?? new VehicleBlock([
+                    'source_type' => $source->getMorphClass(),
+                    'source_id' => $source->getKey(),
+                ]);
+
+            $block->fill([
+                'vehicle_id' => $vehicleId,
+                'agency_id' => $agencyId,
+                'starts_at' => $period->startsAt,
+                'ends_at' => $period->endsAt,
+                'buffer_minutes' => 0,
+                'active' => true,
+                'released_at' => null,
+            ]);
+
+            $this->write(fn () => $block->save());
+
+            return self::overlapping($vehicleId, $period->startsAt, $period->endsAt)
+                ->whereKeyNot($block->id)
+                ->orderBy('starts_at')
+                ->get()
+                ->all();
+        });
+    }
+
+    /**
      * Libère l'occupation de la source (annulation, expiration, retour clôturé).
      *
      * @return bool vrai si une occupation active a été libérée
