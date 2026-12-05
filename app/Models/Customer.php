@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
 
 /**
  * Client (K-01). Structure seulement en phase 2 (D18) : écrans et recherche en phase 7.
@@ -35,6 +36,20 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string|null $id_document_number
  * @property string|null $id_document_hash
  * @property int $origin_agency_id
+ * @property bool $needs_completion importé sans pièce ni permis : ne peut pas louer (D63)
+ * @property int|null $import_row_id ligne d'import d'origine (K-06)
+ * @property Carbon|null $birth_date
+ * @property string|null $nationality
+ * @property string|null $address
+ * @property string|null $city
+ * @property string|null $country
+ * @property string|null $id_document_type
+ * @property Carbon|null $id_document_expires_at
+ * @property string|null $acquisition_source
+ * @property int|null $referrer_customer_id
+ * @property Carbon|null $anonymized_at
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
  */
 #[Fillable([
     'type', 'first_name', 'last_name', 'company_name', 'tax_id', 'trade_register', 'birth_date', 'nationality',
@@ -64,6 +79,7 @@ class Customer extends Model
             'id_document_number' => 'encrypted',
             'id_document_expires_at' => 'date',
             'anonymized_at' => 'datetime',
+            'needs_completion' => 'boolean',
         ];
     }
 

@@ -58,7 +58,7 @@ class ApprovalQueue extends Widget implements HasActions, HasSchemas
             ->map(fn (ApprovalRequest $request): array => [
                 'id' => $request->id,
                 'type' => self::typeLabel($request->type),
-                'subject' => trim(($request->payload['document_number'] ?? '').' · '.$request->type->label(), ' ·'),
+                'subject' => trim(($request->type === ApprovalType::Blacklist ? ($request->payload['customer_name'] ?? '') : ($request->payload['document_number'] ?? '')).' · '.$request->type->label(), ' ·'),
                 'agency' => 'Agence de '.($request->agency->name ?? '—'),
                 'requester' => $request->requester->name ?? '—',
                 'at' => Format::shortDay($request->created_at).' à '.Format::time($request->created_at),
@@ -103,7 +103,7 @@ class ApprovalQueue extends Widget implements HasActions, HasSchemas
     /**
      * @param  callable(ApprovalRequest, User): mixed  $decision
      */
-    private function decide(int $id, callable $decision, string $outcome): void
+    protected function decide(int $id, callable $decision, string $outcome): void
     {
         $actor = auth()->user();
         $request = ApprovalRequest::query()->with('agency')->find($id);
@@ -122,11 +122,19 @@ class ApprovalQueue extends Widget implements HasActions, HasSchemas
             return;
         }
 
+        $this->afterDecision($request, $outcome);
+
         Notification::make()->success()
             ->title(self::typeLabel($request->type).' '.$outcome)
             ->body('L’agence de '.($request->agency->name ?? '—').' a été prévenue.')
             ->send();
     }
+
+    /**
+     * Après une décision acceptée par le domaine (file de la page BO-Recos : « Décisions de
+     * cette session »).
+     */
+    protected function afterDecision(ApprovalRequest $request, string $outcome): void {}
 
     private static function typeLabel(ApprovalType $type): string
     {
@@ -134,6 +142,7 @@ class ApprovalQueue extends Widget implements HasActions, HasSchemas
             ApprovalType::Discount => 'Remise',
             ApprovalType::Retention => 'Retenue sur caution',
             ApprovalType::BlacklistOverride => 'Dérogation',
+            ApprovalType::Blacklist => 'Liste noire',
         };
     }
 

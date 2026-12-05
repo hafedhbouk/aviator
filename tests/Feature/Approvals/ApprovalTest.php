@@ -40,6 +40,8 @@ uses(RefreshDatabase::class);
  */
 
 beforeEach(function () {
+    customersFoundByAllUsers();
+
     CarbonImmutable::setTestNow('2027-03-01 08:00');
 
     $this->superAdmin = withTwoFactor(userWithProfile(Role::SuperAdmin));
@@ -84,7 +86,7 @@ function approvalReservation(array $overrides = [], ?User $actor = null, ?Reserv
 
 function blacklistApprovalCustomer(): void
 {
-    app(AddRecommendation::class)->handle(test()->customer, ['level' => 'blacklist', 'reason_code' => 'fraude', 'comment' => 'Motif confidentiel'], test()->superAdmin);
+    app(AddRecommendation::class)->handle(test()->customer, ['level' => 'blacklist', 'reason_code' => 'forged_document', 'comment' => 'Motif confidentiel'], test()->superAdmin);
 }
 
 // --- Remise au-delà du seuil (RG-10) ----------------------------------------------------------

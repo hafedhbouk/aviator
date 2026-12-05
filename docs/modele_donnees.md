@@ -133,6 +133,8 @@ Verrous de sérialisation en base : `App\Support\Locking\DatabaseLock` verrouill
 | `anonymized_at` | DATETIME | N | Anonymisation (L-05, Q20) |
 | `created_at`, `updated_at` | TIMESTAMP | N | |
 
+**Phase 7, lot L1** : `needs_completion` BOOLEAN NN défaut faux (importé sans pièce ni permis, ne peut pas louer, D63) ; `import_row_id` BIGINT UNSIGNED N, FK `customer_import_rows` RESTRICT.
+
 Le permis et les dates d'obtention vont dans `drivers` (phase 5) : le client particulier y figure comme conducteur (Q47). La recherche par permis passe par `drivers.license_hash`.
 
 ---
@@ -354,13 +356,13 @@ Les plafonds (reste dû, part non imputée, reste d'un avoir ou d'une caution) s
 | --- | --- | --- | --- |
 | `approval_requests` | 5 | `agency_id` FK, `type` (`discount`, `retention`, `blacklist`, `blacklist_override`), `subject_type`/`subject_id`, `payload` JSON (données figées), `requested_by` FK, `status` (`pending`, `approved`, `rejected`, `cancelled`), `decided_by` FK N, `decided_at` DATETIME N, `comment` TEXT N | I (`status`, `created_at`) ; décision sous verrou (pas de double décision) |
 | `customer_recommendations` | **4 (v1, lot L8)**, écran en 7 | `customer_id` FK, `author_id` FK, `contract_id` FK N, `level` (`recommended`, `standard`, `watch`, `blacklist`), `reason_code` VARCHAR(32), `comment` TEXT N, `status` (`effective`, `proposed`, `rejected`), `approval_request_id` FK N, `created_at` | **Ajout seul** (RG-16) : ni modification ni suppression (refusées par le modèle) ; `agency_id` FK N ajouté ; `contract_id` et `approval_request_id` sans clé étrangère jusqu'à leurs tables (phase 5) |
-| `customer_interactions` | 7 | `customer_id` FK, `agency_id` FK, `user_id` FK, `type` (`call`, `email`, `visit`, `complaint`, `dispute`), `subject`, `body` TEXT, `follow_up` TEXT N, `occurred_at` DATETIME | I (`customer_id`, `occurred_at`) |
-| `complaints` | 7 | `customer_id` FK, `agency_id` FK, `assigned_to` FK N, `subject`, `body`, `status`, `due_on` DATE N, `resolved_at` N | |
-| `customer_consents` | 7 | `customer_id` FK, `channel` (`push`), `granted` BOOLEAN, `recorded_at` DATETIME, `source` | Ajout seul (K-07) |
-| `customer_segments`, `customer_segment_members` | 7 | Segment : `name`, `rules` JSON N (dynamique), `is_static` ; membres : `customer_segment_id` FK CASCADE, `customer_id` FK | PK composite des membres |
-| `customer_search_grants` | 7 | `user_id` FK CASCADE, `customer_id` FK CASCADE, `expires_at` DATETIME | I (`user_id`, `customer_id`, `expires_at`) ; D11 |
-| `customer_follow_ups` | 7 | `customer_id` FK, `assigned_to` FK, `due_on` DATE, `done_at` N, `note` | |
-| `imports` | 7 | `type`, `file_path` (privé), `status`, `total_rows`, `imported_rows`, `duplicate_rows`, `error_rows` INT, `report_path` N, `created_by` FK | Super admin |
+| `customer_interactions` | **7 (lot L1)** | `customer_id` FK, `agency_id` FK, `user_id` FK, `type` (`call_in`, `call_out`, `email`, `visit`, `complaint`, `dispute`), `subject`, `body` TEXT, `follow_up` TEXT N, `occurred_at` DATETIME, horodatages | I (`customer_id`, `occurred_at`), I (`agency_id`, `occurred_at`) |
+| `complaints` | **7 (lot L1)** | `customer_id` FK, `agency_id` FK, `interaction_id` FK N, `assigned_to` FK N, `subject`, `body`, `status` (défaut `open`), `due_on` DATE N, `resolved_at` N, `created_by` FK N, horodatages | I (`agency_id`, `status`), I (`status`, `due_on`) |
+| `customer_consents` | **7 (lot L1)** | `customer_id` FK, `channel` (`push`), `granted` BOOLEAN, `recorded_at` DATETIME, `source`, `recorded_by` FK N, `created_at` | Ajout seul (K-07, D66) ; I (`customer_id`, `channel`, `recorded_at`) |
+| ~~`customer_segments`, `customer_segment_members`~~ | 7 | **Non créées** (D64) : segments calculés à la demande | — |
+| `customer_search_grants` | **7 (lot L1)** | `user_id` FK CASCADE, `customer_id` FK CASCADE, `expires_at` DATETIME, horodatages | **U (`user_id`, `customer_id`)** (une ligne prolongée à chaque recherche, au lieu de l'index à trois colonnes prévu), I (`expires_at`) ; D11, D60 |
+| `customer_follow_ups` | **7 (lot L1)** | `customer_id` FK N, `segment` N, `assigned_to` FK, `due_on` DATE, `done_at` N, `done_by` FK N, `note` TEXT N, `created_by` FK N, horodatages | I (`assigned_to`, `done_at`, `due_on`) ; K-17 |
+| `customer_imports`, `customer_import_rows` | **7 (lot L1)** | Remplace `imports` (D63). Import : `original_name`, `file_path` (privé), `file_sha256`, `status`, `total_rows`, `imported_count`, `duplicate_count`, `anomaly_count`, `incomplete_count`, `report_path` N, `simulated_at`, `imported_at` N, `created_by` FK ; ligne : `customer_import_id` FK, `row_number`, `outcome`, `message` N (jamais de valeur du fichier), `customer_id` FK N | **U (`customer_import_id`, `row_number`)** : reprise sans double import ; super admin |
 | `push_subscriptions` | 9 | Table du paquet webpush : `subscribable_type`/`subscribable_id`, `endpoint` U, `public_key`, `auth_token`, `content_encoding` | Polymorphe (`User`, puis `Customer`) |
 | `notification_preferences` | 9 | `user_id` FK CASCADE, `type` VARCHAR(64), `enabled` BOOLEAN | U (`user_id`, `type`) |
 | `kpi_monthly_vehicle` | 9 | `vehicle_id` FK, `agency_id` FK, `month` DATE, charges par nature et CA HT net (DECIMAL(15,3)), `rented_days`, `available_days` SMALLINT, `km_driven` INT, `is_dirty` BOOLEAN, `computed_at` DATETIME | **U (`vehicle_id`, `month`)** ; RG-17 |

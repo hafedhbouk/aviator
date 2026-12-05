@@ -7,17 +7,20 @@ use App\Domain\Availability\Actions\SaveReservation;
 use App\Domain\Availability\Exceptions\InvalidPeriod;
 use App\Domain\Availability\Period;
 use App\Domain\Crm\Actions\CreateCounterCustomer;
+use App\Domain\Crm\CustomerCard;
 use App\Domain\Crm\CustomerSearch;
 use App\Domain\Pricing\Exceptions\QuoteUnavailable;
 use App\Domain\Pricing\QuoteCalculator;
 use App\Domain\Rental\Actions\OpenContract;
 use App\Enums\ReservationStatus;
 use App\Filament\Forms\AmountField;
+use App\Filament\Forms\CounterCustomerFields;
 use App\Filament\Resources\Contracts\ContractResource;
 use App\Filament\Resources\Reservations\ReservationResource;
 use App\Filament\Resources\Reservations\ReservationScreens;
 use App\Models\Agency;
 use App\Models\Contract;
+use App\Models\Customer;
 use App\Models\Option;
 use App\Models\User;
 use App\Models\Vehicle;
@@ -43,7 +46,9 @@ use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Gate;
 use InvalidArgumentException;
+use Livewire\Attributes\Locked;
 use Throwable;
 
 /**
@@ -52,6 +57,8 @@ use Throwable;
  * (RG-18) : recherche D24 (CustomerSearch), création D40 (CreateCounterCustomer),
  * disponibilité (AvailabilityQuery), devis (QuoteCalculator) et enregistrement sous
  * verrou (SaveReservation) sont ceux du domaine.
+ *
+ * @phpstan-import-type Card from CustomerCard
  */
 class CreateReservation extends CreateRecord
 {
@@ -91,9 +98,13 @@ class CreateReservation extends CreateRecord
 
     /**
      * Résultats de la dernière recherche de client (D24 : 10 au plus, sans coordonnée).
+     * Verrouillés : remplis par le serveur seulement (recherche exacte, création au comptoir) ;
+     * le navigateur ne peut pas y ajouter un client. SaveReservation et OpenContract
+     * contrôlent aussi l'accès au client choisi (D60).
      *
-     * @var list<array{customer_id: int, name: string, blacklisted: bool, watched: bool, rentals: int}>
+     * @var list<Card>
      */
+    #[Locked]
     public array $customerResults = [];
 
     /**
@@ -137,20 +148,8 @@ class CreateReservation extends CreateRecord
                             Action::make('searchCustomer')->label('Rechercher')->icon('heroicon-o-magnifying-glass')
                                 ->action(fn (Get $get, Set $set) => $this->searchCustomers($get, $set)),
                             Action::make('newCustomer')->label('Nouveau client')->icon('heroicon-o-user-plus')->color('gray')
-                                ->schema([
-                                    Radio::make('type')->label('Type')->options(['individual' => 'Particulier', 'company' => 'Entreprise'])->default('individual')->inline()->live(),
-                                    Grid::make(2)->schema([
-                                        TextInput::make('first_name')->label('Prénom')->visible(fn (Get $get): bool => $get('type') !== 'company'),
-                                        TextInput::make('last_name')->label('Nom')->visible(fn (Get $get): bool => $get('type') !== 'company'),
-                                        TextInput::make('company_name')->label('Raison sociale')->visible(fn (Get $get): bool => $get('type') === 'company'),
-                                        TextInput::make('phone')->label('Téléphone')->tel(),
-                                        Select::make('id_document_type')->label('Type de pièce')
-                                            ->options(['cin' => 'CIN', 'passport' => 'Passeport', 'residence_permit' => 'Titre de séjour'])->default('cin'),
-                                        TextInput::make('id_document_number')->label('Numéro de pièce'),
-                                        TextInput::make('license_number')->label('Numéro de permis'),
-                                    ]),
-                                ])
-                                ->modalDescription('Pièce d\'identité ou permis obligatoire (D40). Un document déjà connu renvoie à la fiche existante.')
+                                ->schema(CounterCustomerFields::schema())
+                                ->modalDescription(CounterCustomerFields::DESCRIPTION)
                                 ->action(fn (array $data, Set $set) => $this->createCustomer($data, $set)),
                         ]),
                         Select::make('customer_id')->label('Client')->required()->live()
@@ -222,6 +221,19 @@ class CreateReservation extends CreateRecord
             $state['starts_at'] = $starts.':00';
         }
 
+        // Depuis « Rechercher un client » (BO-CRM-Recherche) : client repris seulement si
+        // l'utilisateur peut ouvrir sa fiche (D60) ; un numéro deviné est ignoré.
+        $customerId = request()->query('client');
+
+        if (is_numeric($customerId)) {
+            $customer = Customer::query()->find((int) $customerId);
+
+            if ($customer !== null && Gate::inspect('view', $customer)->allowed()) {
+                $this->customerResults = [app(CustomerCard::class)->for($customer)];
+                $state['customer_id'] = $customer->id;
+            }
+        }
+
         if ($state !== []) {
             $this->form->fill(array_merge($this->form->getRawState(), $state));
         }
@@ -282,13 +294,7 @@ class CreateReservation extends CreateRecord
         $result = ReservationScreens::run(fn (): array => app(CreateCounterCustomer::class)->handle($data, $actor));
         $customer = $result['customer'];
 
-        $this->customerResults = [[
-            'customer_id' => $customer->id,
-            'name' => $customer->displayName(),
-            'blacklisted' => $result['blacklisted'],
-            'watched' => $result['watched'],
-            'rentals' => 0,
-        ]];
+        $this->customerResults = [app(CustomerCard::class)->for($customer)];
 
         $set('customer_id', $customer->id);
 

@@ -6,12 +6,17 @@ namespace App\Filament\Navigation;
 
 use App\Filament\Clusters\SettingsCluster;
 use App\Filament\Pages\CashRegisterPage;
+use App\Filament\Pages\CustomerFollowUpPage;
+use App\Filament\Pages\CustomerSearchPage;
 use App\Filament\Pages\DailyMovements;
 use App\Filament\Pages\Dashboard;
 use App\Filament\Pages\Planning;
+use App\Filament\Pages\ToolsPage;
 use App\Filament\Resources\ActivityLogs\ActivityLogResource;
 use App\Filament\Resources\ApprovalRequests\ApprovalRequestResource;
 use App\Filament\Resources\Contracts\ContractResource;
+use App\Filament\Resources\CustomerRecommendations\CustomerRecommendationResource;
+use App\Filament\Resources\Customers\CustomerResource;
 use App\Filament\Resources\Deposits\DepositResource;
 use App\Filament\Resources\Invoices\InvoiceResource;
 use App\Filament\Resources\Payments\PaymentResource;
@@ -20,6 +25,7 @@ use App\Filament\Resources\Users\UserResource;
 use App\Filament\Resources\VehicleFinancings\VehicleFinancingResource;
 use App\Filament\Resources\Vehicles\VehicleResource;
 use App\Models\User;
+use App\Support\Authorization\Permission;
 use App\Support\Authorization\Role;
 use Filament\Navigation\NavigationBuilder;
 use Filament\Navigation\NavigationGroup;
@@ -34,8 +40,8 @@ use Illuminate\Support\HtmlString;
  * (canAccess, policies) : le menu ne donne aucun droit, il les reflète.
  *
  * Entrées des modules pas encore développés (Statistiques, Exports comptables,
- * Maintenance et sinistres, Dépenses et fournisseurs, section Clients, Import et
- * sauvegarde) : absentes jusqu'à leur phase (décision C24, docs/ui/ecarts-phases-2-6.md).
+ * Maintenance et sinistres, Dépenses et fournisseurs) : absentes jusqu'à leur lot (décision C24,
+ * docs/ui/ecarts-phases-2-6.md).
  */
 final class MainNavigation
 {
@@ -81,6 +87,19 @@ final class MainNavigation
                 self::resource(VehicleResource::class, 'Véhicules', Heroicon::OutlinedTruck),
                 self::resource(VehicleFinancingResource::class, 'Leasing et financements', Heroicon::OutlinedBuildingLibrary, 'Leasing'),
             ]),
+            self::group('Clients', [
+                // La fiche d'un client reste rattachée à la recherche (BO-Client-Fiche).
+                self::page(CustomerSearchPage::class, 'Recherche de clients', Heroicon::OutlinedMagnifyingGlass, 'Clients')
+                    ->activeWhen(fn (): bool => request()->routeIs(CustomerSearchPage::getNavigationItemActiveRoutePattern(), CustomerResource::getRouteBaseName().'.view')),
+                // Carnet d'adresses : super admin seul (RG-14) ; absent du menu des autres profils.
+                NavigationItem::make('Carnet d’adresses')->key('address-book')
+                    ->icon(Heroicon::OutlinedBookOpen)
+                    ->url(fn (): string => CustomerResource::getUrl())
+                    ->activeWhen(fn (): bool => request()->routeIs(CustomerResource::getRouteBaseName().'.index'))
+                    ->visible($user?->checkPermissionTo(Permission::CustomersAddressBook->value) ?? false),
+                self::resource(CustomerRecommendationResource::class, 'Recommandations', Heroicon::OutlinedStar, 'Recos'),
+                self::page(CustomerFollowUpPage::class, 'Suivi clients', Heroicon::OutlinedChatBubbleLeftRight, 'Suivi'),
+            ]),
             self::group('Administration', [
                 NavigationItem::make('Paramétrage')->key('settings')
                     ->icon(Heroicon::OutlinedCog6Tooth)
@@ -89,6 +108,7 @@ final class MainNavigation
                     ->visible(SettingsCluster::isVisibleTo($user)),
                 self::resource(UserResource::class, 'Utilisateurs et droits', Heroicon::OutlinedUsers, 'Utilisateurs'),
                 self::resource(ActivityLogResource::class, 'Journal d’audit', Heroicon::OutlinedShieldExclamation, 'Audit'),
+                self::page(ToolsPage::class, 'Import et sauvegarde', Heroicon::OutlinedArrowUpTray, 'Outils'),
             ]),
         ])));
     }

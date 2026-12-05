@@ -4,18 +4,22 @@ declare(strict_types=1);
 
 namespace App\Policies;
 
+use App\Domain\Crm\CustomerRecordAccess;
 use App\Models\Customer;
 use App\Models\User;
 use App\Support\Privacy\CustomerDataAccess;
+use Illuminate\Auth\Access\Response;
 
 /**
- * Clients (RG-14, D13). Toutes les décisions passent par CustomerDataAccess, qui
- * journalise les refus. La fiche d'un client pour l'admin et les agences (accès
- * temporaire après recherche exacte, D11) arrive en phase 7.
+ * Clients (RG-14, D13). Carnet et exports : CustomerDataAccess ; fiche d'un client :
+ * CustomerRecordAccess (D11, D60). Les deux journalisent les refus.
  */
 class CustomerPolicy
 {
-    public function __construct(private readonly CustomerDataAccess $access) {}
+    public function __construct(
+        private readonly CustomerDataAccess $access,
+        private readonly CustomerRecordAccess $records,
+    ) {}
 
     /**
      * Liste des clients = carnet d'adresses : super admin uniquement.
@@ -26,12 +30,15 @@ class CustomerPolicy
     }
 
     /**
-     * Fiche complète d'un client. En phase 2 : profils ayant le carnet d'adresses ;
-     * l'accès temporaire après recherche exacte (D11, Q64) est ajouté en phase 7.
+     * Fiche d'un client (D60) : super admin ; sinon accès ouvert par une recherche exacte
+     * récente ou document actif dans l'agence. Refus en 404, pour ne pas révéler
+     * l'existence d'un numéro deviné dans l'adresse (RG-14) ; refus journalisé.
      */
-    public function view(User $user, Customer $customer): bool
+    public function view(User $user, Customer $customer): Response
     {
-        return $this->access->canViewAddressBook($user);
+        return $this->records->allows($user, $customer)
+            ? Response::allow()
+            : Response::denyAsNotFound();
     }
 
     /**

@@ -20,12 +20,17 @@ use Illuminate\Support\Facades\RateLimiter;
  * - Un critère par recherche : nom complet exact (tout ordre, sans accents ni casse),
  *   numéro de pièce ou de permis (comparés par empreinte HMAC, numéros jamais lus en
  *   clair), téléphone harmonisé au format +216XXXXXXXX. Aucune recherche partielle.
- * - 10 résultats au plus : nom, liste noire oui ou non, nombre de locations. Ni
- *   coordonnées, ni liste complète, ni export (D13).
+ * - 10 résultats au plus, sous forme de carte (CustomerCard) : nom, type, agence
+ *   d'origine, niveau de recommandation, nombre de locations, fin du numéro de permis et
+ *   validité. Ni coordonnées, ni liste complète, ni export (D13).
  * - Chaque recherche est inscrite au journal `customer_access` : utilisateur, critère,
  *   nombre de résultats, **jamais la valeur recherchée**.
+ * - Chaque client trouvé ouvre sa fiche à l'utilisateur pour `crm.search_grant_hours`
+ *   heures (D60, CustomerRecordAccess).
  * - Au-delà de 30 recherches par heure pour un utilisateur, refus ; le super admin est
  *   prévenu une fois par heure, sans donnée client.
+ *
+ * @phpstan-import-type Card from CustomerCard
  */
 final class CustomerSearch
 {
@@ -37,11 +42,12 @@ final class CustomerSearch
 
     public function __construct(
         private readonly BlindIndex $index,
-        private readonly CustomerRiskGate $risk,
+        private readonly CustomerCard $card,
+        private readonly CustomerRecordAccess $records,
     ) {}
 
     /**
-     * @return list<array{customer_id: int, name: string, blacklisted: bool, watched: bool, rentals: int}>
+     * @return list<Card>
      */
     public function search(User $actor, string $criterion, string $value): array
     {
@@ -79,14 +85,10 @@ final class CustomerSearch
             ->withProperties(['criterion' => $criterion, 'results' => $found->count()])
             ->log('Recherche de clients');
 
-        return $found->map(fn (Customer $customer): array => [
-            'customer_id' => $customer->id,
-            'name' => $customer->displayName(),
-            'blacklisted' => $this->risk->isBlacklisted($customer),
-            'watched' => $this->risk->isWatched($customer),
-            // Contrats en phase 5 : aucun à ce jour.
-            'rentals' => 0,
-        ])->values()->all();
+        // Accès temporaire aux fiches trouvées (D60, Q64).
+        $this->records->grant($actor, $found);
+
+        return $found->map(fn (Customer $customer): array => $this->card->for($customer))->values()->all();
     }
 
     private function throttle(User $actor): void

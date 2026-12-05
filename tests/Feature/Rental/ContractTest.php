@@ -50,6 +50,8 @@ uses(RefreshDatabase::class);
  */
 
 beforeEach(function () {
+    customersFoundByAllUsers();
+
     CarbonImmutable::setTestNow('2027-03-01 08:00');
 
     $this->superAdmin = withTwoFactor(userWithProfile(Role::SuperAdmin));
@@ -249,7 +251,7 @@ it('retire du contrat la remise d\'une réservation convertie quand elle est ref
 });
 
 it('n\'ouvre un contrat au comptoir pour un client sur liste noire qu\'avec une demande de dérogation', function () {
-    app(AddRecommendation::class)->handle($this->customer, ['level' => 'blacklist', 'reason_code' => 'fraude'], $this->superAdmin);
+    app(AddRecommendation::class)->handle($this->customer, ['level' => 'blacklist', 'reason_code' => 'forged_document'], $this->superAdmin);
 
     expect(fn () => counterContract())->toThrow(CustomerBlocked::class)
         ->and(Contract::query()->count())->toBe(0);
@@ -268,7 +270,7 @@ it('n\'ouvre un contrat au comptoir pour un client sur liste noire qu\'avec une 
 
 it('refuse la conversion d\'une réservation d\'un client mis sur liste noire après sa confirmation', function () {
     $reservation = contractReservation();
-    app(AddRecommendation::class)->handle($this->customer, ['level' => 'blacklist', 'reason_code' => 'fraude'], $this->superAdmin);
+    app(AddRecommendation::class)->handle($this->customer, ['level' => 'blacklist', 'reason_code' => 'forged_document'], $this->superAdmin);
 
     expect(fn () => app(OpenContract::class)->fromReservation($reservation, null, $this->agent))->toThrow(CustomerBlocked::class);
 });
@@ -338,8 +340,8 @@ it('crée le contrat depuis la fiche de la réservation', function () {
 it('loue maintenant depuis l\'assistant du comptoir, sans réservation', function () {
     $this->actingAs($this->agent);
 
-    Livewire::test(CreateReservation::class)
-        ->set('customerResults', [['customer_id' => $this->customer->id, 'name' => 'Client', 'blacklisted' => false, 'watched' => false, 'rentals' => 0]])
+    // Client repris par « ?client= » : carte construite par le serveur (la liste est verrouillée).
+    Livewire::withQueryParams(['client' => $this->customer->id])->test(CreateReservation::class)
         ->fillForm([
             'customer_id' => $this->customer->id, 'agency_id' => $this->sfax->id, 'vehicle_category_id' => $this->category->id,
             'starts_at' => '2027-03-01 09:00:00', 'ends_at' => '2027-03-04 09:00:00', 'vehicle_id' => $this->vehicle->id,

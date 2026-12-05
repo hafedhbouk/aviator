@@ -11,10 +11,13 @@ use App\Domain\Rental\Actions\RemoveContractDiscount;
 use App\Enums\ApprovalStatus;
 use App\Enums\ApprovalType;
 use App\Enums\ContractStatus;
+use App\Enums\RecommendationLevel;
+use App\Enums\RecommendationStatus;
 use App\Enums\ReservationStatus;
 use App\Models\ApprovalRequest;
 use App\Models\Contract;
 use App\Models\ContractExtension;
+use App\Models\CustomerRecommendation;
 use App\Models\Reservation;
 use App\Models\User;
 use App\Support\Money\Money;
@@ -40,6 +43,36 @@ use Throwable;
 final class ApprovalEffects
 {
     /**
+     * Effet inséparable de la décision, dans sa transaction : une proposition de liste
+     * noire validée (D61, K-11) ajoute la recommandation effective « liste noire »,
+     * reprise de la proposition (ajout seul, RG-16) ; blocage immédiat dans les 4 agences
+     * (RG-15). Refusée, la proposition reste sans effet.
+     */
+    public function withinDecision(ApprovalRequest $request): void
+    {
+        if ($request->type !== ApprovalType::Blacklist || $request->status !== ApprovalStatus::Approved) {
+            return;
+        }
+
+        $proposal = CustomerRecommendation::query()
+            ->where('approval_request_id', $request->id)
+            ->where('status', RecommendationStatus::Proposed->value)
+            ->sole();
+
+        CustomerRecommendation::query()->create([
+            'customer_id' => $proposal->customer_id,
+            'author_id' => $proposal->author_id,
+            'agency_id' => $proposal->agency_id,
+            'contract_id' => $proposal->contract_id,
+            'level' => RecommendationLevel::Blacklist,
+            'reason_code' => $proposal->reason_code,
+            'comment' => $proposal->comment,
+            'status' => RecommendationStatus::Effective,
+            'approval_request_id' => $request->id,
+        ]);
+    }
+
+    /**
      * @return string|null message d'avertissement pour le demandeur
      */
     public function apply(ApprovalRequest $request, User $decider): ?string
@@ -60,7 +93,7 @@ final class ApprovalEffects
                 match ($request->type) {
                     ApprovalType::Discount => $this->removeDiscount($subject, $decider),
                     ApprovalType::BlacklistOverride => $this->cancelDraft($subject, $decider),
-                    ApprovalType::Retention => null,
+                    ApprovalType::Retention, ApprovalType::Blacklist => null,
                 };
             } elseif ($subject instanceof ContractExtension) {
                 if ($request->type === ApprovalType::Discount) {
@@ -70,7 +103,7 @@ final class ApprovalEffects
                 match ($request->type) {
                     ApprovalType::Discount => $this->removeContractDiscount($subject, $decider),
                     ApprovalType::BlacklistOverride => $this->cancelContract($subject, $decider),
-                    ApprovalType::Retention => null,
+                    ApprovalType::Retention, ApprovalType::Blacklist => null,
                 };
             }
         } catch (Throwable $exception) {

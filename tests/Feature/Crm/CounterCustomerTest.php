@@ -70,7 +70,7 @@ it('crée un client avec sa pièce, dans l\'agence de l\'agent, et le particulie
 
 it('retrouve un client sur liste noire recréé avec la même pièce, sans nouvelle fiche, et refuse sa réservation (D40, RG-15)', function (string $retyped) {
     $original = counterCustomer()['customer'];
-    app(AddRecommendation::class)->handle($original, ['level' => 'blacklist', 'reason_code' => 'non_paiement', 'comment' => 'Motif confidentiel'], $this->superAdmin);
+    app(AddRecommendation::class)->handle($original, ['level' => 'blacklist', 'reason_code' => 'unpaid', 'comment' => 'Motif confidentiel'], $this->superAdmin);
 
     // Un autre agent, dans une autre agence, saisit la même pièce autrement, avec un autre nom.
     $result = counterCustomer(['first_name' => 'Mohamed', 'last_name' => 'Bensalah', 'id_document_number' => $retyped], $this->agentSousse);
@@ -91,7 +91,7 @@ it('retrouve un client sur liste noire recréé avec la même pièce, sans nouve
 
 it('retrouve aussi un client sur liste noire par son permis', function () {
     $original = counterCustomer(['license_number' => 'TN 12345'])['customer'];
-    app(AddRecommendation::class)->handle($original, ['level' => 'blacklist', 'reason_code' => 'degats'], $this->superAdmin);
+    app(AddRecommendation::class)->handle($original, ['level' => 'blacklist', 'reason_code' => 'unsettled_damage'], $this->superAdmin);
 
     $result = counterCustomer(['id_document_number' => null, 'license_number' => 'tn-12345'], $this->agentSousse);
 
@@ -126,7 +126,7 @@ it('ne crée qu\'une fiche par document (verrou en base)', function () {
 
 it('bloque à Sousse un client mis sur liste noire depuis Sfax (RG-15)', function () {
     $customer = counterCustomer()['customer'];
-    app(AddRecommendation::class)->handle($customer, ['level' => 'blacklist', 'reason_code' => 'fraude'], $this->superAdmin);
+    app(AddRecommendation::class)->handle($customer, ['level' => 'blacklist', 'reason_code' => 'forged_document'], $this->superAdmin);
 
     $found = app(CustomerSearch::class)->search($this->agentSousse, 'id_document', '0123 4567');
 
@@ -138,8 +138,8 @@ it('bloque à Sousse un client mis sur liste noire depuis Sfax (RG-15)', functio
 it('prend la dernière recommandation effective, en ajout seul (RG-16)', function () {
     $customer = counterCustomer()['customer'];
     $add = app(AddRecommendation::class);
-    $first = $add->handle($customer, ['level' => 'blacklist', 'reason_code' => 'fraude'], $this->superAdmin);
-    $add->handle($customer, ['level' => 'standard', 'reason_code' => 'levee'], $this->superAdmin);
+    $first = $add->handle($customer, ['level' => 'blacklist', 'reason_code' => 'forged_document'], $this->superAdmin);
+    $add->handle($customer, ['level' => 'standard', 'reason_code' => 'other', 'comment' => 'Dette réglée le 05/03/2027'], $this->superAdmin);
 
     expect(app(CustomerRiskGate::class)->isBlacklisted($customer))->toBeFalse()
         ->and(CustomerRecommendation::query()->count())->toBe(2)
@@ -147,10 +147,11 @@ it('prend la dernière recommandation effective, en ajout seul (RG-16)', functio
         ->and(fn () => $first->delete())->toThrow(LogicException::class);
 });
 
-it('réserve les recommandations au super admin en phase 4', function () {
+it('refuse une recommandation à l\'agence qui n\'a pas retrouvé le client (D60, phase 7)', function () {
     $customer = counterCustomer()['customer'];
 
-    expect(fn () => app(AddRecommendation::class)->handle($customer, ['level' => 'blacklist', 'reason_code' => 'x'], $this->agentSfax))
+    // Les règles de saisie (proposition, liste noire, motifs) : RecommendationTest.
+    expect(fn () => app(AddRecommendation::class)->handle($customer, ['level' => 'watch', 'reason_code' => 'serious_delay'], $this->agentSousse))
         ->toThrow(CrmException::class);
 });
 
@@ -188,7 +189,12 @@ it('renvoie 10 résultats au plus, sans aucune coordonnée', function () {
     $found = app(CustomerSearch::class)->search($this->agentSfax, 'name', 'Sami Trabelsi');
 
     expect($found)->toHaveCount(10)
-        ->and(array_keys($found[0]))->toBe(['customer_id', 'name', 'blacklisted', 'watched', 'rentals']);
+        // Carte limitée au contrat (BO-CRM-Recherche) : aucune coordonnée, aucun numéro de pièce.
+        ->and(array_keys($found[0]))->toBe([
+            'customer_id', 'name', 'blacklisted', 'watched', 'rentals', 'initials', 'type', 'origin_agency',
+            'level', 'license_tail', 'license_expires_on', 'alert_agency', 'alert_on', 'alert_reason', 'alert_pending',
+            'needs_completion',
+        ]);
 });
 
 it('journalise chaque recherche sans jamais la valeur recherchée', function () {

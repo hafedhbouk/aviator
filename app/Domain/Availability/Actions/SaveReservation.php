@@ -11,6 +11,7 @@ use App\Domain\Approvals\Exceptions\ApprovalException;
 use App\Domain\Availability\Exceptions\ReservationException;
 use App\Domain\Availability\Period;
 use App\Domain\Availability\ReservationHold;
+use App\Domain\Crm\CustomerRecordAccess;
 use App\Domain\Crm\CustomerRiskGate;
 use App\Domain\Crm\Exceptions\CustomerBlocked;
 use App\Domain\Fleet\ReservedStatusSync;
@@ -75,6 +76,7 @@ final class SaveReservation
         private readonly ApprovalGate $approvals,
         private readonly RequestApproval $requestApproval,
         private readonly CancelPendingApprovals $cancelApprovals,
+        private readonly CustomerRecordAccess $records,
     ) {}
 
     /**
@@ -98,6 +100,16 @@ final class SaveReservation
         }
 
         $customer = Customer::query()->findOrFail($values['customer_id']);
+
+        // D60, RG-14 : un client choisi doit être accessible à l'utilisateur (recherche exacte,
+        // création au comptoir ou document actif dans son agence). Sans ce contrôle, réserver
+        // pour un numéro de client deviné ouvrirait sa fiche par « document actif ».
+        if (($reservation === null || $reservation->customer_id !== $customer->id) && ! $this->records->allows($actor, $customer)) {
+            throw ReservationException::notAllowed('ce client : retrouvez-le d\'abord par la recherche exacte');
+        }
+
+        $this->risk->assertComplete($customer);
+
         $needsOverride = $this->risk->isBlacklisted($customer) && $this->assertOverride($reservation, $values);
 
         $period = new Period($values['starts_at'], $values['ends_at']);

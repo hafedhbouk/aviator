@@ -45,6 +45,8 @@ uses(RefreshDatabase::class);
  */
 
 beforeEach(function () {
+    customersFoundByAllUsers();
+
     CarbonImmutable::setTestNow('2027-03-10 09:00');
     Storage::fake(PrivateFiles::DISK);
 

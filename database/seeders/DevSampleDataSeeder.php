@@ -672,16 +672,16 @@ class DevSampleDataSeeder extends Seeder
     {
         $plan = [
             ['TUN', 1, 'blacklist', 'unpaid', 'Deux factures impayées après relances, dossier transmis au contentieux.'],
-            ['SFX', 4, 'blacklist', 'damage', 'Dommages importants non déclarés, refus de signer l\'état des lieux de retour.'],
-            ['DJE', 9, 'blacklist', 'fraud', 'Permis présenté non conforme lors d\'un précédent contrat.'],
-            ['SOU', 2, 'watch', 'late_return', 'Trois retours en retard de plus de 4 heures.'],
-            ['TUN', 6, 'watch', 'incident', 'Amendes de stationnement répétées.'],
-            ['DJE', 3, 'watch', 'late_payment', 'Paiement du solde avec retard.'],
+            ['SFX', 4, 'blacklist', 'unsettled_damage', 'Dommages importants non déclarés, refus de signer l\'état des lieux de retour.'],
+            ['DJE', 9, 'blacklist', 'forged_document', 'Permis présenté non conforme lors d\'un précédent contrat.'],
+            ['SOU', 2, 'watch', 'serious_delay', 'Trois retours en retard de plus de 4 heures.'],
+            ['TUN', 6, 'watch', 'other', 'Amendes de stationnement répétées.'],
+            ['DJE', 3, 'watch', 'other', 'Paiement du solde avec retard.'],
             ['SFX', 10, 'watch', 'behaviour', 'Comportement agressif au comptoir.'],
-            ['DJE', 0, 'recommended', 'loyal', 'Client fidèle depuis 2019, aucun incident.'],
-            ['SOU', 5, 'recommended', 'loyal', 'Loue chaque été pour sa famille.'],
-            ['TUN', 0, 'recommended', 'corporate', 'Contact principal d\'un client entreprise.'],
-            ['SFX', 1, 'recommended', 'loyal', 'Véhicules toujours rendus propres et à l\'heure.'],
+            ['DJE', 0, 'recommended', 'loyal_customer', 'Client fidèle depuis 2019, aucun incident.'],
+            ['SOU', 5, 'recommended', 'loyal_customer', 'Loue chaque été pour sa famille.'],
+            ['TUN', 0, 'recommended', 'loyal_customer', 'Contact principal d\'un client entreprise.'],
+            ['SFX', 1, 'recommended', 'loyal_customer', 'Véhicules toujours rendus propres et à l\'heure.'],
         ];
 
         foreach ($plan as [$agencyCode, $index, $level, $reason, $comment]) {

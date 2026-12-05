@@ -31,4 +31,21 @@ final class CrmException extends RuntimeException
     {
         return new self('Saisissez une valeur à rechercher.');
     }
+
+    public static function importRefused(string $reason): self
+    {
+        return new self("Fichier refusé : {$reason}.");
+    }
+
+    public static function importNotAllowed(string $reason): self
+    {
+        return new self("Import impossible : {$reason}.");
+    }
+
+    public static function consentUnchanged(bool $granted): self
+    {
+        return new self($granted
+            ? 'Le client a déjà consenti aux messages commerciaux : rien à enregistrer.'
+            : 'Le client n\'a pas consenti aux messages commerciaux : rien à enregistrer.');
+    }
 }
