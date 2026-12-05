@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Expenses\Actions;
 
+use App\Domain\Billing\ClosedPeriodGuard;
 use App\Domain\Expenses\Exceptions\ExpenseException;
 use App\Domain\Expenses\ExpenseAmounts;
 use App\Domain\Expenses\ExpenseFiles;
@@ -50,6 +51,12 @@ final class RecordExpense
         }
 
         $amounts = $this->amounts($values);
+        $chargeMonth = CarbonImmutable::parse($values['charge_month'])->startOfMonth();
+
+        if (app(ClosedPeriodGuard::class)->isClosed($chargeMonth)) {
+            throw ExpenseException::closedPeriod($chargeMonth->format('m/Y'));
+        }
+
         $agencyId = $values['agency_id']
             ?? ($values['vehicle_id'] !== null ? Vehicle::query()->withoutGlobalScopes()->findOrFail($values['vehicle_id'])->current_agency_id : null);
 

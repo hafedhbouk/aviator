@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Domain\Billing\ClosedPeriodGuard;
+use App\Domain\Expenses\Exceptions\ExpenseException;
 use App\Enums\ExpenseNature;
 use App\Enums\ExpenseStatus;
 use App\Support\Agency\BelongsToAgency;
@@ -54,6 +56,24 @@ class Expense extends Model
 {
     use AuditsChanges;
     use BelongsToAgency;
+
+    /**
+     * Filet de sécurité (RG-12, D73) : aucune écriture imputée à un mois clos, ni pour l'y
+     * ajouter, ni pour l'en sortir ou la modifier, même hors des actions du domaine.
+     */
+    protected static function booted(): void
+    {
+        static::saving(function (Expense $expense): void {
+            $guard = app(ClosedPeriodGuard::class);
+            $months = array_filter([$expense->charge_month, $expense->exists ? $expense->getOriginal('charge_month') : null]);
+
+            foreach ($months as $month) {
+                if ($guard->isClosed($month)) {
+                    throw ExpenseException::closedPeriod($month->format('m/Y'));
+                }
+            }
+        });
+    }
 
     /**
      * @return array<string, string>

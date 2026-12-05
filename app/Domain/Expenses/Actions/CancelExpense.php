@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Expenses\Actions;
 
+use App\Domain\Billing\ClosedPeriodGuard;
 use App\Domain\Expenses\Exceptions\ExpenseException;
 use App\Enums\ExpenseStatus;
 use App\Models\Expense;
@@ -16,9 +17,8 @@ use Illuminate\Support\Facades\DB;
  * modification ; l'erreur se corrige par une nouvelle saisie. Une dépense annulée ne compte
  * plus dans les coûts ni dans le contrôle des doublons ; elle garde son lien avec
  * l'intervention ou le document d'origine (clé unique, D67) : la saisie corrigée se fait
- * alors depuis BO-Depenses. Admin et super admin (expenses.manage, D70).
- *
- * TODO(L9) : refuser l'annulation d'une dépense d'un mois clos (ClosedPeriodGuard).
+ * alors depuis BO-Depenses. Admin et super admin (expenses.manage, D70). Refusée quand
+ * le mois d'imputation est clos (RG-12, D73, Q101).
  */
 final class CancelExpense
 {
@@ -41,6 +41,10 @@ final class CancelExpense
 
             if (! $actor->can('cancel', $locked)) {
                 throw ExpenseException::cancellationNotAllowed();
+            }
+
+            if (app(ClosedPeriodGuard::class)->isClosed($locked->charge_month)) {
+                throw ExpenseException::closedPeriod($locked->charge_month->format('m/Y'));
             }
 
             $locked->fill([

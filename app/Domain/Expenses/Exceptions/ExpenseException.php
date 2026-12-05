@@ -50,4 +50,12 @@ final class ExpenseException extends RuntimeException
     {
         return new self('Action non autorisée : annulation d\'une dépense.');
     }
+
+    /**
+     * Mois d'imputation dans une période d'export clôturée (RG-12, D73, Q101).
+     */
+    public static function closedPeriod(string $month): self
+    {
+        return new self("La période {$month} est clôturée : aucune dépense ne peut y être imputée ni annulée (RG-12).");
+    }
 }
