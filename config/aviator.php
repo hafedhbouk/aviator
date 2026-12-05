@@ -58,4 +58,21 @@ return [
         'count_started_days' => true,
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Entretiens bientôt dus (G-01, BO-Maintenance, Q62)
+    |--------------------------------------------------------------------------
+    |
+    | Affichage seulement (tuile et barre orange) : échéance dans ce nombre de
+    | jours, ou kilomètres restants sous ce pourcentage de l'intervalle.
+    | Valeurs de la maquette, en attendant les seuils de Q62 ; aucune alerte
+    | « bientôt dû » n'est envoyée tant que Q62 n'est pas tranchée (D77).
+    |
+    */
+
+    'maintenance' => [
+        'upcoming_days' => 30,
+        'upcoming_km_percent' => 15,
+    ],
+
 ];

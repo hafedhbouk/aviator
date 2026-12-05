@@ -29,6 +29,45 @@ final readonly class PreventiveDue
         return $this->plan->active && (($this->daysLeft !== null && $this->daysLeft < 0) || ($this->kmLeft !== null && $this->kmLeft <= 0));
     }
 
+    /**
+     * Échéance proche (tuile « Entretiens sous 30 jours » et barre orange de BO-Maintenance) :
+     * date dans le délai réglé, ou kilomètres restants sous le pourcentage réglé de
+     * l'intervalle. TODO(Q62) : seuils de la maquette en attendant ceux de la direction.
+     */
+    public function isSoon(): bool
+    {
+        if (! $this->plan->active || $this->isOverdue()) {
+            return false;
+        }
+
+        $days = (int) config('aviator.maintenance.upcoming_days', 30);
+        $percent = (int) config('aviator.maintenance.upcoming_km_percent', 15);
+
+        return ($this->daysLeft !== null && $this->daysLeft <= $days)
+            || ($this->kmLeft !== null && $this->plan->interval_km !== null && $this->kmLeft * 100 <= $this->plan->interval_km * $percent);
+    }
+
+    /**
+     * Part de l'intervalle déjà consommée, en pourcentage entier de 0 à 100 : la plus
+     * avancée des deux échéances (km ou date).
+     */
+    public function progressPercent(CarbonImmutable $today): int
+    {
+        $parts = [];
+
+        if ($this->kmLeft !== null && $this->plan->interval_km !== null && $this->plan->interval_km > 0) {
+            $parts[] = intdiv(($this->plan->interval_km - $this->kmLeft) * 100, $this->plan->interval_km);
+        }
+
+        if ($this->dueOn !== null && $this->plan->last_done_on !== null) {
+            $span = (int) $this->plan->last_done_on->startOfDay()->diffInDays($this->dueOn);
+            $elapsed = (int) $this->plan->last_done_on->startOfDay()->diffInDays($today->startOfDay(), false);
+            $parts[] = $span > 0 ? intdiv(max(0, $elapsed) * 100, $span) : 100;
+        }
+
+        return $parts === [] ? 0 : max(0, min(100, max($parts)));
+    }
+
     public function state(): MaintenancePlanState
     {
         return match (true) {
