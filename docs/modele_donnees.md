@@ -239,6 +239,18 @@ Ils remplacent la table `taxes` prévue en phase 1. Statuts de validation (réf�
 | `vehicle_unavailabilities` | `vehicle_id` FK, `reason` VARCHAR(32), `starts_at`, `ends_at` DATETIME N, `notes` | Crée un `vehicle_block` |
 | `expenses` | `vehicle_id` FK, `agency_id` FK, `supplier_id` FK N, `nature` (liste fermée **sans** loyer de leasing), `amount_excl_tax`, `amount_incl_tax` DECIMAL(15,3), `charge_month` DATE NN (RG-17), `spent_on` DATE, `reference` N, `file_path` N, `created_by` FK | I (`vehicle_id`, `charge_month`) ; contrôle des doublons (fournisseur, référence, montant) |
 
+### Réalisé en phase 8, lot L1 (écarts à la conception ci-dessus)
+
+| Table ou colonne | Contenu |
+| --- | --- |
+| `maintenance_plans` | `last_done_on` (au lieu de `last_done_at`), `active`, `created_by` |
+| `maintenance_orders` | `number` U (`OR-`), `maintenance_plan_id` N, `contract_id` N (création depuis une restitution), `ended_mileage` N, `amount_kind` (`quote`, `invoice`), `charge_month` N, `file_path` N, `description` (au lieu de `notes`), annulation (`cancellation_reason`, `cancelled_at`, `cancelled_by`), `created_by` ; statuts `planned`, `in_progress`, `done`, `cancelled` ; I (`agency_id`, `status`) |
+| `incidents` | `number` U (`SN-`), `agency_id` (document d'agence, RG-13), `damage_file_id` N, `location`, `report_file_path`, `closed_at`, `created_by` ; statuts `open`, `assessed`, `indemnified`, `closed` |
+| `vehicle_unavailabilities` | `agency_id`, `created_by` ; motifs `maintenance`, `incident`, `administrative`, `other` |
+| `expenses` | `vehicle_id` N (frais d'agence), `document_number` (au lieu de `reference`), TVA (E18, D68) : `tax_rate` DECIMAL(7,4), `tax_amount` ; `payment_method_id` N, `description`, `maintenance_order_id` N **U** et `vehicle_document_id` N **U** (D67), annulation et `status` (`recorded`, `cancelled`) ; I (`agency_id`, `charge_month`), (`supplier_id`, `document_number`) |
+| `export_periods` | Réouverture (Q83) : `reopened_at`, `reopened_by`, `reopen_reason` |
+| `export_files` | `journal` (au lieu de `kind` : `sales`, `credit_notes`, `payments`, `deposits`, `expenses`), `agency_id` N (N = consolidé), `version`, `rows_count`, `is_closing_reference` ; modifications refusées par le modèle sauf la marque de référence, aucune suppression |
+
 ---
 
 ## 5. Réservations, contrats et états des lieux (phases 4 et 5)
