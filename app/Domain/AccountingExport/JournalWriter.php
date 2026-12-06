@@ -35,7 +35,7 @@ final class JournalWriter
      */
     public function render(array $columns, array $rows, ExportFormat $format, ExportMonth $month): string
     {
-        usort($rows, fn (JournalRow $a, JournalRow $b): int => [$a->date->getTimestamp(), $a->id] <=> [$b->date->getTimestamp(), $b->id]);
+        usort($rows, JournalRow::compare(...));
 
         $lines = [['Identifiant', ...$columns]];
 

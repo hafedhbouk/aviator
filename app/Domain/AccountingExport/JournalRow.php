@@ -22,4 +22,12 @@ final readonly class JournalRow
         public CarbonImmutable $date,
         public array $cells,
     ) {}
+
+    /**
+     * Ordre des lignes (D74) : date, puis identifiant en ordre naturel (`F-2-…` avant `F-10-…`).
+     */
+    public static function compare(self $a, self $b): int
+    {
+        return $a->date->getTimestamp() <=> $b->date->getTimestamp() ?: strnatcmp($a->id, $b->id);
+    }
 }

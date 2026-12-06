@@ -9,6 +9,7 @@ use App\Support\Audit\AuditsChanges;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
@@ -25,6 +26,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property CarbonImmutable|null $reopened_at
  * @property int|null $reopened_by
  * @property string|null $reopen_reason
+ * @property-read User|null $closedBy
+ * @property-read User|null $reopenedBy
  */
 #[Fillable(['month', 'status', 'closed_at', 'closed_by', 'reopened_at', 'reopened_by', 'reopen_reason'])]
 class ExportPeriod extends Model
@@ -47,6 +50,22 @@ class ExportPeriod extends Model
     public function isClosed(): bool
     {
         return $this->status === ExportPeriodStatus::Closed;
+    }
+
+    /**
+     * @return BelongsTo<User, $this>
+     */
+    public function closedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'closed_by');
+    }
+
+    /**
+     * @return BelongsTo<User, $this>
+     */
+    public function reopenedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'reopened_by');
     }
 
     /**

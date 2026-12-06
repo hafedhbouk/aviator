@@ -14,6 +14,7 @@ use App\Http\Controllers\BillingDocumentController;
 use App\Http\Controllers\ContractDocumentController;
 use App\Http\Controllers\DamageFileDocumentController;
 use App\Http\Controllers\ExpenseFileController;
+use App\Http\Controllers\ExportFileController;
 use App\Http\Controllers\IncidentReportController;
 use App\Http\Controllers\InspectionFileController;
 use App\Http\Controllers\MaintenanceFileController;
@@ -132,6 +133,11 @@ class AdminPanelProvider extends PanelProvider
                     ->whereNumber('expense')
                     ->middleware(EnsurePrivilegedTwoFactor::class)
                     ->name('private-files.expense');
+                // Journaux comptables (D75) : lien signé à durée courte, téléchargement journalisé.
+                Route::get('fichiers/exports/{file}', ExportFileController::class)
+                    ->whereNumber('file')
+                    ->middleware([EnsurePrivilegedTwoFactor::class, 'signed'])
+                    ->name('private-files.export');
                 Route::get('fichiers/etats-des-lieux/photos/{photo}', [InspectionFileController::class, 'photo'])
                     ->whereNumber('photo')
                     ->middleware(EnsurePrivilegedTwoFactor::class)

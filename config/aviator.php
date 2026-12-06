@@ -92,6 +92,12 @@ return [
 
     'exports' => [
         'cancelled_invoice_amounts' => 'document',
+        // BO-Exports : bandeau « Format provisoire » tant que le cabinet n'a pas confirmé
+        // son logiciel, ses colonnes et ses codes (Q1, H-05, H-07). TODO(Q1) : passer à
+        // false à la confirmation écrite du cabinet.
+        'provisional_format' => true,
+        // Durée de validité du lien signé de téléchargement d'un journal (minutes).
+        'download_link_minutes' => 5,
     ],
 
 ];

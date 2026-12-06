@@ -29,6 +29,7 @@ use LogicException;
  * @property bool $is_closing_reference
  * @property int|null $generated_by
  * @property CarbonImmutable $generated_at
+ * @property-read User|null $generatedBy
  */
 #[Fillable(['export_period_id', 'journal', 'agency_id', 'format', 'version', 'path', 'sha256', 'rows_count', 'is_closing_reference', 'generated_by', 'generated_at'])]
 class ExportFile extends Model
@@ -76,5 +77,13 @@ class ExportFile extends Model
     public function agency(): BelongsTo
     {
         return $this->belongsTo(Agency::class);
+    }
+
+    /**
+     * @return BelongsTo<User, $this>
+     */
+    public function generatedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'generated_by');
     }
 }

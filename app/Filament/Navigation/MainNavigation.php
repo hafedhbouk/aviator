@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Filament\Navigation;
 
 use App\Filament\Clusters\SettingsCluster;
+use App\Filament\Pages\AccountingExportPage;
 use App\Filament\Pages\CashRegisterPage;
 use App\Filament\Pages\CustomerFollowUpPage;
 use App\Filament\Pages\CustomerSearchPage;
@@ -83,6 +84,7 @@ final class MainNavigation
                     ->url(fn (): string => InvoiceResource::getUrl('index', ['filters' => ['unpaid' => ['isActive' => true]]]))
                     ->activeWhen(fn (): bool => request()->routeIs(InvoiceResource::getRouteBaseName().'.index') && self::unpaidFilterActive())
                     ->visible(fn (): bool => InvoiceResource::canAccess()),
+                self::page(AccountingExportPage::class, 'Exports comptables', Heroicon::OutlinedDocumentArrowDown, 'Exports'),
             ]),
             self::group('Parc', [
                 self::resource(VehicleResource::class, 'Véhicules', Heroicon::OutlinedTruck),

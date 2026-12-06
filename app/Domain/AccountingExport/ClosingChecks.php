@@ -40,8 +40,8 @@ final class ClosingChecks
         return [
             $this->draftInvoices($month),
             $this->openCashSessions($month),
-            $this->gaps($month, Series::Invoice, self::INVOICE_GAPS, 'Numérotation des factures continue'),
-            $this->gaps($month, Series::CreditNote, self::CREDIT_NOTE_GAPS, 'Numérotation des avoirs continue'),
+            $this->gaps($month, Series::Invoice, self::INVOICE_GAPS, 'factures'),
+            $this->gaps($month, Series::CreditNote, self::CREDIT_NOTE_GAPS, 'avoirs'),
             $this->expensesWithoutMonth($month),
         ];
     }
@@ -61,11 +61,15 @@ final class ClosingChecks
             ->where('created_at', '>=', $month->from)->where('created_at', '<', $month->to)
             ->orderBy('id')->pluck('id');
 
+        $sample = $drafts->take(self::SAMPLE)->values();
+
         return new ClosingCheck(
             self::DRAFT_INVOICES,
-            'Aucune facture en brouillon dans le mois',
+            'Aucune facture en brouillon créée dans le mois',
             $drafts->count(),
-            $drafts->take(self::SAMPLE)->map(fn (int $id): string => 'Brouillon n° '.$id)->values()->all(),
+            $sample->map(fn (int $id): string => 'Brouillon n° '.$id)->all(),
+            self::plural($drafts->count(), 'facture en brouillon créée', 'factures en brouillon créées').' dans le mois',
+            $sample->all(),
         );
     }
 
@@ -76,11 +80,15 @@ final class ClosingChecks
             ->whereBetween('business_date', [$month->from->toDateString(), $month->to->subDay()->toDateString()])
             ->orderBy('business_date')->get();
 
+        $sample = $sessions->take(self::SAMPLE)->values();
+
         return new ClosingCheck(
             self::OPEN_CASH_SESSIONS,
-            'Toutes les caisses du mois clôturées',
+            'Toutes les caisses du mois sont clôturées',
             $sessions->count(),
-            $sessions->take(self::SAMPLE)->map(fn (CashSession $session): string => 'Caisse '.$session->agency->name.' du '.$session->business_date->format('d/m/Y'))->values()->all(),
+            $sample->map(fn (CashSession $session): string => 'Caisse '.$session->agency->name.' du '.$session->business_date->format('d/m/Y'))->all(),
+            self::plural($sessions->count(), 'caisse du mois non clôturée', 'caisses du mois non clôturées'),
+            $sample->map(fn (CashSession $session): int => $session->id)->all(),
         );
     }
 
@@ -88,7 +96,7 @@ final class ClosingChecks
      * Numéros attribués jusqu'à la fin du mois, par compteur : chaque numéro du mois doit
      * suivre un numéro existant (le premier du compteur excepté).
      */
-    private function gaps(ExportMonth $month, Series $series, string $key, string $label): ClosingCheck
+    private function gaps(ExportMonth $month, Series $series, string $key, string $documents): ClosingCheck
     {
         $numbered = Invoice::query()->withoutGlobalScopes()
             ->where('series', $series)->whereNotNull('number')
@@ -96,10 +104,10 @@ final class ClosingChecks
             ->get(['number', 'sequence_key', 'validated_at']);
         $missing = [];
 
-        foreach ($numbered->groupBy('sequence_key') as $documents) {
+        foreach ($numbered->groupBy('sequence_key') as $counter) {
             $sequences = [];
 
-            foreach ($documents as $document) {
+            foreach ($counter as $document) {
                 $sequences[self::sequence((string) $document->number)] = $document;
             }
 
@@ -115,7 +123,13 @@ final class ClosingChecks
             }
         }
 
-        return new ClosingCheck($key, $label, count($missing), array_slice($missing, 0, self::SAMPLE));
+        return new ClosingCheck(
+            $key,
+            "Numérotation des {$documents} continue, sans trou (RG-07)",
+            count($missing),
+            array_slice($missing, 0, self::SAMPLE),
+            "Numérotation des {$documents} interrompue",
+        );
     }
 
     private function expensesWithoutMonth(ExportMonth $month): ClosingCheck
@@ -125,12 +139,21 @@ final class ClosingChecks
             ->whereBetween('spent_on', [$month->from->toDateString(), $month->to->subDay()->toDateString()])
             ->orderBy('id')->get(['id', 'document_number']);
 
+        $sample = $expenses->take(self::SAMPLE)->values();
+
         return new ClosingCheck(
             self::EXPENSES_WITHOUT_MONTH,
-            'Chaque dépense du mois a un mois d\'imputation',
+            'Chaque dépense est imputée à un seul mois (RG-17)',
             $expenses->count(),
-            $expenses->take(self::SAMPLE)->map(fn (Expense $expense): string => 'Dépense '.($expense->document_number ?? 'n° '.$expense->id))->values()->all(),
+            $sample->map(fn (Expense $expense): string => 'Dépense '.($expense->document_number ?? 'n° '.$expense->id))->all(),
+            self::plural($expenses->count(), 'dépense du mois sans mois d\'imputation', 'dépenses du mois sans mois d\'imputation'),
+            $sample->map(fn (Expense $expense): int => $expense->id)->all(),
         );
+    }
+
+    private static function plural(int $count, string $one, string $many): string
+    {
+        return $count.' '.($count > 1 ? $many : $one);
     }
 
     /**

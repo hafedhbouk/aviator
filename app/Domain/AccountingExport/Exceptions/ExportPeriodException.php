@@ -52,7 +52,7 @@ final class ExportPeriodException extends RuntimeException
      */
     public static function checksFailed(array $failures): self
     {
-        $labels = array_map(fn (ClosingCheck $check): string => $check->label.' ('.$check->count.')', $failures);
+        $labels = array_map(fn (ClosingCheck $check): string => $check->problem, $failures);
 
         return new self('Clôture impossible, contrôles en défaut : '.implode(' ; ', $labels).'.');
     }
