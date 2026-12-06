@@ -7,8 +7,10 @@ use App\Domain\Availability\Period;
 use App\Domain\Expenses\Exceptions\ExpenseException;
 use App\Domain\Fleet\Actions\EndMaintenance;
 use App\Domain\Fleet\Exceptions\FleetException;
+use App\Domain\Fleet\VehicleStatusService;
 use App\Domain\Maintenance\Actions\CancelMaintenanceOrder;
 use App\Domain\Maintenance\Actions\CompleteMaintenanceOrder;
+use App\Domain\Maintenance\Actions\DeclareIncident;
 use App\Domain\Maintenance\Actions\OpenOrderFromReturn;
 use App\Domain\Maintenance\Actions\PlanMaintenanceOrder;
 use App\Domain\Maintenance\Actions\RescheduleMaintenanceOrder;
@@ -38,6 +40,7 @@ use App\Support\Files\PrivateFiles;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Storage;
+use Spatie\Activitylog\Models\Activity;
 
 uses(RefreshDatabase::class);
 
@@ -336,4 +339,67 @@ it('opens a repair order from a return that sent the vehicle to repair, once', f
         ->and(fn () => app(OpenOrderFromReturn::class)->handle($contract, $data, $this->agentSfax))->toThrow(MaintenanceException::class)
         // D47 : la fin d'intervention sans ordre est refusée tant que l'ordre est en cours.
         ->and(fn () => app(EndMaintenance::class)->handle($this->vehicleA->refresh(), 'Réparé par le garage', $this->admin))->toThrow(FleetException::class);
+});
+
+it('leaves maintenance to unavailable while an incident declared during the repair is still open (G-06)', function () {
+    $order = planOrder();
+    app(StartMaintenanceOrder::class)->handle($order, $this->agentSfax);
+    $incident = app(DeclareIncident::class)->handle([
+        'vehicle_id' => $this->vehicleA->id, 'occurred_at' => '2027-03-01 07:30', 'location' => 'Atelier du garage',
+        'description' => 'Choc constaté sur le pare-chocs pendant la réparation.',
+    ], $this->agentSfax);
+
+    expect($this->vehicleA->refresh()->status)->toBe(VehicleStatus::Maintenance);
+
+    app(CompleteMaintenanceOrder::class)->handle($order, ['without_cost' => true], $this->admin);
+
+    $log = VehicleStatusLog::query()->where('vehicle_id', $this->vehicleA->id)->latest('id')->first();
+    expect($this->vehicleA->refresh()->status)->toBe(VehicleStatus::Unavailable)
+        ->and($log->cause_id)->toBe($incident->id);
+});
+
+it('ends a maintenance without order to unavailable while the vehicle is set aside or has an open incident (D47)', function () {
+    app(VehicleStatusService::class)->transition($this->vehicleB, VehicleStatus::Maintenance, actor: $this->admin, reason: 'Révision');
+    app(DeclareIncident::class)->handle([
+        'vehicle_id' => $this->vehicleB->id, 'occurred_at' => '2027-03-01 07:30', 'location' => 'Parking de l\'agence',
+        'description' => 'Rétroviseur arraché, constat en attente.',
+    ], $this->agentSfax);
+
+    app(EndMaintenance::class)->handle($this->vehicleB->refresh(), 'Révision terminée', $this->admin);
+
+    expect($this->vehicleB->refresh()->status)->toBe(VehicleStatus::Unavailable);
+});
+
+it('puts the vehicle back to reserved at once when a departure is near after the repair', function () {
+    $order = planOrder(['planned_start_at' => '2027-03-01 08:00', 'planned_end_at' => '2027-03-01 18:00']);
+    app(SaveReservation::class)->handle(null, [
+        'customer_id' => $this->customer->id, 'agency_id' => $this->sfax->id, 'vehicle_category_id' => $this->category->id,
+        'vehicle_id' => $this->vehicleA->id, 'starts_at' => '2027-03-02 09:00', 'ends_at' => '2027-03-04 09:00',
+    ], $this->agentSfax);
+    app(StartMaintenanceOrder::class)->handle($order, $this->agentSfax);
+
+    // Fin à 12 h : départ le lendemain à 9 h, dans la fenêtre de 24 h.
+    CarbonImmutable::setTestNow('2027-03-01 12:00');
+    app(CompleteMaintenanceOrder::class)->handle($order, ['without_cost' => true], $this->admin);
+
+    expect($this->vehicleA->refresh()->status)->toBe(VehicleStatus::Reserved);
+});
+
+it('keeps the reason of an extension in the audit log, and checks the new end against the real start', function () {
+    $order = planOrder();
+    CarbonImmutable::setTestNow('2027-03-06 10:00');
+    app(StartMaintenanceOrder::class)->handle($order, $this->agentSfax);
+    $data = ['type' => 'repair', 'supplier_id' => $this->garage->id, 'description' => $order->description];
+
+    // Après le début prévu mais avant le début réel : refusé.
+    expect(fn () => app(RescheduleMaintenanceOrder::class)->handle($order, $data + ['planned_end_at' => '2027-03-05 20:00'], $this->agentSfax, 'Erreur de saisie'))
+        ->toThrow(MaintenanceException::class);
+
+    app(RescheduleMaintenanceOrder::class)->handle($order, $data + ['planned_end_at' => '2027-03-10 18:00'], $this->agentSfax, 'Pièce en commande');
+
+    $logged = Activity::query()->where('event', 'maintenance_rescheduled')->sole();
+    expect($logged->properties['reason'])->toBe('Pièce en commande')
+        ->and($logged->properties['planned_end_at'])->toBe(['old' => '2027-03-07 18:00:00', 'new' => '2027-03-10 18:00:00'])
+        ->and($logged->causer_id)->toBe($this->agentSfax->id)
+        ->and($logged->subject_id)->toBe($order->id);
 });

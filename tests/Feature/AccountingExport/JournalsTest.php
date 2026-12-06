@@ -278,3 +278,23 @@ it('refuses the agency user and a month to come (D75)', function () {
         ->toThrow(InvalidArgumentException::class)
         ->and(ExportFile::query()->count())->toBe(0);
 });
+
+it('neutralizes free text starting like a formula, never an amount (CSV and XLSX injection)', function () {
+    $month = ExportMonth::of('2027-03');
+    $row = new JournalRow('V-1', CarbonImmutable::parse('2027-03-05'), ['=HYPERLINK("http://x")', '+216 98', '-1+1', '@SUM(A1)', 'Garage Ben Salah', Money::of('-12.500')]);
+    $csv = app(JournalWriter::class)->render(['Client', 'Téléphone', 'Libellé', 'Référence', 'Fournisseur', 'Montant'], [$row], ExportFormat::Csv, $month);
+    $cells = str_getcsv(explode("\r\n", substr($csv, 3))[1], ';', '"', '');
+
+    expect($cells)->toBe(['V-1', '\'=HYPERLINK("http://x")', "'+216 98", "'-1+1", "'@SUM(A1)", 'Garage Ben Salah', '-12,500']);
+
+    // XLSX : la cellule reste du texte, aucune formule dans la feuille.
+    $path = (string) tempnam(sys_get_temp_dir(), 'inj');
+    file_put_contents($path, app(JournalWriter::class)->render(['Client'], [new JournalRow('V-1', CarbonImmutable::parse('2027-03-05'), ['=1+1'])], ExportFormat::Xlsx, $month));
+    $zip = new ZipArchive;
+    $zip->open($path);
+    $sheet = (string) $zip->getFromName('xl/worksheets/sheet1.xml');
+    $zip->close();
+    @unlink($path);
+
+    expect($sheet)->not->toContain('<f>')->toContain('&#039;=1+1');
+});

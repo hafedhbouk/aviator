@@ -33,6 +33,7 @@ use App\Models\InvoiceLine;
 use App\Models\Payment;
 use App\Models\PaymentMethod;
 use App\Models\TaxCode;
+use App\Settings\ExportSettings;
 use App\Support\Authorization\Role;
 use App\Support\Files\PrivateFiles;
 use Carbon\CarbonImmutable;
@@ -199,4 +200,21 @@ it('lets only the super admin reopen, with a reason; the next closing names new 
 
     expect($first)->toBeNull()
         ->and(ExportFile::query()->where('is_closing_reference', true)->pluck('id')->sort()->values()->all())->toBe([$this->sales->id, $expenses->id]);
+});
+
+it('refuses to freeze a journal that no longer matches the month, until it is regenerated', function () {
+    // Réglage modifié après la génération : le fichier ne correspond plus au mois.
+    $settings = app(ExportSettings::class);
+    $settings->decimal_separator = '.';
+    $settings->save();
+
+    expect(fn () => app(ClosePeriod::class)->handle('2027-03', true, $this->admin))
+        ->toThrow(ExportPeriodException::class, 'journaux à régénérer')
+        ->and(ExportPeriod::query()->sole()->status)->toBe(ExportPeriodStatus::Exported);
+
+    $fresh = app(GenerateJournal::class)->handle('2027-03', AccountingJournal::Sales, null, ExportFormat::Csv, $this->admin);
+    app(ClosePeriod::class)->handle('2027-03', true, $this->admin);
+
+    expect($fresh->version)->toBe(2)
+        ->and(ExportFile::query()->where('is_closing_reference', true)->pluck('id')->all())->toBe([$fresh->id]);
 });

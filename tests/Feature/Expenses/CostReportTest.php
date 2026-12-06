@@ -16,6 +16,7 @@ use App\Models\Supplier;
 use App\Models\Vehicle;
 use App\Models\VehicleCategory;
 use App\Support\Authorization\Role;
+use App\Support\Money\Money;
 use Carbon\CarbonImmutable;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -163,4 +164,17 @@ it('shows the nature bars, the vehicle table and the export on the expenses page
         ->assertDontSee('au-dessus du seuil de 12 mois')
         ->callAction('exportReport')
         ->assertFileDownloaded();
+});
+
+it('keeps a transferred vehicle in the agency report for that agency expenses, its financing staying with its new agency', function () {
+    $this->leased->forceFill(['current_agency_id' => $this->sousse->id])->save();
+
+    $sfax = app(CostReport::class)->build(ExpensePeriod::of('month', '2027-03'), $this->sfax->id);
+    $tucson = collect($sfax['vehicles'])->first(fn (array $row): bool => $row['vehicle']->brand === 'Tucson');
+    $perVehicle = collect($sfax['vehicles'])->reduce(fn (Money $sum, array $row): Money => $sum->plus($row['total']), Money::zero());
+
+    expect($tucson)->not->toBeNull()
+        ->and($tucson['repairs']->toDecimalString())->toBe('300.000')
+        ->and($tucson['financing']->toDecimalString())->toBe('0.000')
+        ->and($perVehicle->plus($sfax['unassigned'])->toDecimalString())->toBe($sfax['total']->toDecimalString());
 });

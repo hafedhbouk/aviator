@@ -99,7 +99,7 @@ it('computes the due mileage and date from the last service, with the gap to eac
         ->and($due->gapLabel())->toBe("dans 5\u{202F}000 km · dans 106 j");
 });
 
-it('marks the plan overdue as soon as either the mileage or the date is passed', function () {
+it('marks the plan overdue as soon as either the mileage or the date is passed, not on the due point itself', function () {
     $plan = preventivePlan();
     $schedule = app(PreventiveSchedule::class);
 
@@ -111,6 +111,14 @@ it('marks the plan overdue as soon as either the mileage or the date is passed',
     $byDate = $schedule->for($plan, $this->vehicle, CarbonImmutable::parse('2027-06-20'));
     expect($byDate->isOverdue())->toBeTrue()->and($byDate->state())->toBe(MaintenancePlanState::Overdue)
         ->and($byDate->gapLabel())->toBe("dans 4\u{202F}000 km · dépassée de 5 j");
+
+    // À l'échéance exacte (kilomètre ou jour), le plan est à faire, pas encore en retard.
+    $onDay = $schedule->for($plan, $this->vehicle, CarbonImmutable::parse('2027-06-15'));
+    expect($onDay->isOverdue())->toBeFalse()->and($onDay->gapLabel())->toBe("dans 4\u{202F}000 km · aujourd'hui");
+
+    setMileage($this->vehicle, 55_000);
+    $atKm = $schedule->for($plan, $this->vehicle);
+    expect($atKm->isOverdue())->toBeFalse()->and($atKm->gapLabel())->toBe('kilométrage atteint · dans 106 j');
 
     $plan->update(['active' => false]);
     expect($schedule->for($plan, $this->vehicle, CarbonImmutable::parse('2027-06-20'))->state())->toBe(MaintenancePlanState::Inactive);
