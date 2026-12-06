@@ -19,6 +19,7 @@ use App\Http\Controllers\IncidentReportController;
 use App\Http\Controllers\InspectionFileController;
 use App\Http\Controllers\MaintenanceFileController;
 use App\Http\Controllers\PrintFiscalConfigurationReport;
+use App\Http\Controllers\PushSubscriptionController;
 use App\Http\Controllers\VehicleDocumentFileController;
 use App\Http\Middleware\EnsurePrivilegedTwoFactor;
 use App\Models\User;
@@ -78,6 +79,9 @@ class AdminPanelProvider extends PanelProvider
             ->navigation(fn (NavigationBuilder $builder): NavigationBuilder => MainNavigation::build($builder))
             ->renderHook(PanelsRenderHook::GLOBAL_SEARCH_BEFORE, fn (): View => view('filament.hooks.topbar-actions'))
             ->renderHook(PanelsRenderHook::BODY_END, fn (): View => view('filament.hooks.tabbar'))
+            // Application installable et notifications push (J-11, J-12, D85, D86).
+            ->renderHook(PanelsRenderHook::HEAD_END, fn (): View => view('filament.hooks.pwa-head'))
+            ->renderHook(PanelsRenderHook::CONTENT_END, fn (): View => view('filament.hooks.push-device'), scopes: EditProfile::class)
             ->homeUrl(fn (): ?string => auth()->user() instanceof User && auth()->user()->profile() === Role::AgencyUser && DailyMovements::canAccess()
                 ? DailyMovements::getUrl()
                 : null)
@@ -113,6 +117,14 @@ class AdminPanelProvider extends PanelProvider
             ])
             // Routes hors pages Filament : la 2FA y est imposée explicitement (D9).
             ->authenticatedRoutes(function (): void {
+                // Notifications push (J-12, J-13, D86, D87) : appareils de l'utilisateur connecté.
+                Route::middleware([EnsurePrivilegedTwoFactor::class, 'throttle:20,1'])->group(function (): void {
+                    Route::post('push/abonnements', [PushSubscriptionController::class, 'store'])->name('push.subscribe');
+                    Route::delete('push/abonnements', [PushSubscriptionController::class, 'destroy'])->name('push.unsubscribe');
+                });
+                Route::post('push/essai', [PushSubscriptionController::class, 'test'])
+                    ->middleware([EnsurePrivilegedTwoFactor::class, 'throttle:5,1'])
+                    ->name('push.test');
                 Route::get('fiscal/rapport/imprimer', PrintFiscalConfigurationReport::class)
                     ->middleware(EnsurePrivilegedTwoFactor::class)
                     ->name('fiscal-report.print');

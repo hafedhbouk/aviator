@@ -10,6 +10,7 @@ export default defineConfig({
                 'resources/css/filament/admin/theme.css',
                 'resources/js/app.js',
                 'resources/js/inspection.js',
+                'resources/js/push.js',
             ],
             refresh: true,
         }),

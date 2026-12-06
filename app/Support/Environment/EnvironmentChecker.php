@@ -229,9 +229,38 @@ final class EnvironmentChecker
             default => CheckResult::error('Clé AVIATOR_BLIND_INDEX_KEY', 'Trop courte (valeur non affichée)', 'Restaurer la clé conservée chez Aviator, ou suivre la procédure de changement (docs/gestion_des_cles.md §3.2).'),
         };
 
-        $results[] = CheckResult::ok('Clés VAPID (notifications push)', 'Non requises avant la phase 9');
+        $results[] = $this->vapidKeys();
 
         return $results;
+    }
+
+    /**
+     * Clés VAPID (J-12, D86) : clé publique de 65 octets et clé privée de 32 octets, en
+     * base64url. Sans elles, aucune notification push : ERREUR en production.
+     */
+    private function vapidKeys(): CheckResult
+    {
+        $label = 'Clés VAPID (notifications push)';
+        $public = (string) config('webpush.vapid.public_key');
+        $private = (string) config('webpush.vapid.private_key');
+        $decode = static fn (string $key): string|false => base64_decode(strtr($key, '-_', '+/'), true);
+
+        if ($public === '' || $private === '') {
+            $advice = 'php artisan aviator:push:keys, puis ajout à shared/.env (docs/gestion_des_cles.md §3.3).';
+
+            return app()->isProduction()
+                ? CheckResult::error($label, 'Absentes ou vides', $advice)
+                : CheckResult::warning($label, 'Absentes ou vides : aucune notification push', $advice);
+        }
+
+        $publicBytes = $decode($public);
+        $privateBytes = $decode($private);
+
+        if ($publicBytes === false || strlen($publicBytes) !== 65 || $privateBytes === false || strlen($privateBytes) !== 32) {
+            return CheckResult::error($label, 'Présentes mais format invalide (valeurs non affichées)', 'Restaurer les clés conservées, ou en créer de nouvelles (les appareils se réabonnent) : docs/gestion_des_cles.md §3.3.');
+        }
+
+        return CheckResult::ok($label, 'Présentes, format valide (valeurs non affichées)');
     }
 
     /**
