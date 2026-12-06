@@ -29,16 +29,30 @@ final class CustomerRevenue
      */
     public function lastTwelveMonths(array $customerIds, ?array $agencyIds = null): array
     {
-        $revenue = array_fill_keys($customerIds, Money::zero());
-
         if ($customerIds === []) {
-            return $revenue;
+            return [];
         }
 
+        return $this->between(CarbonImmutable::now()->subMonths(self::MONTHS), null, $customerIds, $agencyIds);
+    }
+
+    /**
+     * Même règle sur une période quelconque (statistiques I-19, phase 9) : validation à
+     * partir de `$from` et avant `$to` (null : sans borne de fin).
+     *
+     * @param  list<int>|null  $customerIds  null : tous les clients qui ont un document
+     * @param  list<int>|null  $agencyIds  agences retenues ; null = les 4 agences
+     * @return array<int, Money> chiffre d'affaires par client (zéro si aucun document)
+     */
+    public function between(CarbonImmutable $from, ?CarbonImmutable $to, ?array $customerIds = null, ?array $agencyIds = null): array
+    {
+        $revenue = $customerIds !== null ? array_fill_keys($customerIds, Money::zero()) : [];
+
         $invoices = Invoice::query()->withoutGlobalScopes()
-            ->whereIn('customer_id', $customerIds)
+            ->when($customerIds !== null, fn ($query) => $query->whereIn('customer_id', $customerIds))
             ->whereIn('status', [InvoiceStatus::Validated, InvoiceStatus::Issued, InvoiceStatus::Credited])
-            ->where('validated_at', '>=', CarbonImmutable::now()->subMonths(self::MONTHS))
+            ->where('validated_at', '>=', $from)
+            ->when($to !== null, fn ($query) => $query->where('validated_at', '<', $to))
             ->when($agencyIds !== null, fn ($query) => $query->whereIn('agency_id', $agencyIds))
             ->get(['id', 'customer_id', 'type', 'total_excl_tax_amount']);
 
