@@ -148,15 +148,15 @@ it('calcule le coût au km et les entretiens par catégorie, « — » sans km (
     chargesKpi($this->a, '2027-03-01', ['charge_leasing' => '1000.000', 'charge_maintenance' => '300.000', 'km_driven' => 2600]);
     chargesKpi($this->b, '2027-03-01', ['charge_credit_interest' => '500.000']);
 
-    $order = fn (Vehicle $vehicle, string $endedAt, MaintenanceType $type = MaintenanceType::Preventive) => MaintenanceOrder::query()->create([
+    $order = fn (Vehicle $vehicle, string $endedAt, int $mileage, MaintenanceType $type = MaintenanceType::Preventive) => MaintenanceOrder::query()->create([
         'number' => 'OI-'.str_replace([' ', ':', '-'], '', $endedAt), 'vehicle_id' => $vehicle->id, 'agency_id' => $vehicle->agency_id, 'type' => $type,
-        'planned_start_at' => $endedAt, 'planned_end_at' => $endedAt, 'started_at' => $endedAt, 'ended_at' => $endedAt,
+        'planned_start_at' => $endedAt, 'planned_end_at' => $endedAt, 'started_at' => $endedAt, 'ended_at' => $endedAt, 'ended_mileage' => $mileage,
         'status' => MaintenanceOrderStatus::Done, 'description' => 'Vidange',
     ]);
-    $order($this->a, '2026-11-01 10:00');
-    $order($this->a, '2027-01-30 10:00');
-    $order($this->a, '2027-03-05 10:00');
-    $order($this->a, '2027-02-10 10:00', MaintenanceType::Repair); // réparation : pas un entretien
+    $order($this->a, '2026-11-01 10:00', 20000);
+    $order($this->a, '2027-01-30 10:00', 35000);
+    $order($this->a, '2027-03-05 10:00', 44000);
+    $order($this->a, '2027-02-10 10:00', 39000, MaintenanceType::Repair); // réparation : pas un entretien
     MaintenancePlan::query()->create(['vehicle_id' => $this->b->id, 'label' => 'Vidange', 'interval_months' => 6, 'last_done_on' => '2026-08-01', 'last_done_mileage' => 1000, 'active' => true]);
     MaintenancePlan::query()->create(['vehicle_id' => $this->a->id, 'label' => 'Vidange', 'interval_months' => 6, 'last_done_on' => '2027-03-05', 'last_done_mileage' => 1000, 'active' => true]);
 
@@ -167,10 +167,10 @@ it('calcule le coût au km et les entretiens par catégorie, « — » sans km (
         ->and($rows['Citadine']['cost_per_km']?->toDecimalString())->toBe('0.500')
         ->and($rows['Citadine']['maintenances'])->toBe(2)                // janvier et mars ; novembre hors période
         ->and($rows['Citadine']['maintenance_cost']->toDecimalString())->toBe('300.000')
-        ->and($rows['Citadine']['average_interval_days'])->toBe(62)      // (90 + 34) ÷ 2
+        ->and($rows['Citadine']['average_interval_km'])->toBe(12000)     // (15 000 + 9 000) ÷ 2
         ->and($rows['Citadine']['overdue'])->toBe(0)
         ->and($rows['SUV']['cost_per_km'])->toBeNull()
-        ->and($rows['SUV']['average_interval_days'])->toBeNull()
+        ->and($rows['SUV']['average_interval_km'])->toBeNull()
         ->and($rows['SUV']['overdue'])->toBe(1);
 });
 

@@ -182,9 +182,9 @@ final class ChargesReport
     /**
      * Coût au kilomètre (I-05) et entretiens (I-04), par catégorie : charges ÷ km de la
      * période (« — » sous 1 km), entretiens préventifs terminés dans la période et leur coût,
-     * intervalle moyen entre deux entretiens d'un même véhicule (jours), plans en retard.
+     * intervalle moyen entre deux entretiens d'un même véhicule, en km (relevés de fin d'intervention ; maquette BO-Stats-Charges), plans en retard.
      *
-     * @return list<array{category_id: int, category: string, charges: Money, km: int, cost_per_km: Money|null, maintenances: int, maintenance_cost: Money, average_interval_days: int|null, overdue: int}>
+     * @return list<array{category_id: int, category: string, charges: Money, km: int, cost_per_km: Money|null, maintenances: int, maintenance_cost: Money, average_interval_km: int|null, overdue: int}>
      */
     public function costPerKmAndMaintenance(StatisticsFilter $filter, ?CarbonImmutable $today = null): array
     {
@@ -197,7 +197,7 @@ final class ChargesReport
                 'category_id' => $vehicle->vehicle_category_id,
                 'category' => (string) $vehicle->category->name,
                 'charges' => Money::zero(), 'km' => 0, 'cost_per_km' => null, 'maintenances' => 0, 'maintenance_cost' => Money::zero(),
-                'average_interval_days' => null, 'overdue' => 0, 'intervals' => [],
+                'average_interval_km' => null, 'overdue' => 0, 'intervals' => [],
             ];
 
             return $vehicle->vehicle_category_id;
@@ -221,7 +221,7 @@ final class ChargesReport
             ->where('status', MaintenanceOrderStatus::Done->value)
             ->whereNotNull('ended_at')->where('ended_at', '<', $periodEnd)
             ->orderBy('vehicle_id')->orderBy('ended_at')
-            ->get(['id', 'vehicle_id', 'ended_at'])
+            ->get(['id', 'vehicle_id', 'ended_at', 'ended_mileage'])
             ->groupBy('vehicle_id');
 
         foreach ($orders as $vehicleId => $vehicleOrders) {
@@ -232,10 +232,10 @@ final class ChargesReport
                 if ($order->ended_at->greaterThanOrEqualTo($filter->from)) {
                     $rows[$key]['maintenances']++;
                 }
-                if ($previous !== null) {
-                    $rows[$key]['intervals'][] = (int) $previous->startOfDay()->diffInDays($order->ended_at->startOfDay());
+                if ($previous !== null && $order->ended_mileage !== null && $order->ended_mileage >= $previous) {
+                    $rows[$key]['intervals'][] = $order->ended_mileage - $previous;
                 }
-                $previous = $order->ended_at;
+                $previous = $order->ended_mileage ?? $previous;
             }
         }
 
@@ -248,7 +248,7 @@ final class ChargesReport
 
         foreach ($rows as &$current) {
             $current['cost_per_km'] = $current['km'] >= 1 ? Ratios::amountPer($current['charges'], $current['km']) : null;
-            $current['average_interval_days'] = $current['intervals'] !== []
+            $current['average_interval_km'] = $current['intervals'] !== []
                 ? BigDecimal::of(array_sum($current['intervals']))->dividedBy(count($current['intervals']), 0, RoundingMode::HalfUp)->toInt()
                 : null;
             unset($current['intervals']);
