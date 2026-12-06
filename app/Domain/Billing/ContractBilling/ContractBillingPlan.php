@@ -215,8 +215,9 @@ final class ContractBillingPlan
 
             foreach ($lines as $index => $line) {
                 if ($index !== $largest) {
-                    $shares[$index] = $discount->multipliedBy($line['gross']->toBigDecimal(), RoundingMode::Unnecessary)
-                        ->dividedBy($total->toBigDecimal(), RoundingMode::HalfUp);
+                    // Un seul arrondi au millime, à la fin : le produit intermédiaire a six décimales.
+                    $shares[$index] = Money::of($discount->toBigDecimal()->multipliedBy($line['gross']->toBigDecimal())
+                        ->dividedBy($total->toBigDecimal(), 3, RoundingMode::HalfUp));
                     $allocated = $allocated->plus($shares[$index]);
                 }
             }

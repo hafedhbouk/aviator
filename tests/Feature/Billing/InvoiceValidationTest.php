@@ -157,6 +157,15 @@ it('calcule l\'exemple chiffré du référentiel et l\'imprime à l\'identique :
         ->toContain('Règles fiscales non confirmées');
 });
 
+it('répartit la TVA d\'un taux entre des codes aux montants non ronds, sans perte (régression, phase 9)', function () {
+    // 588,235 + 35,294 à 19 % : TVA du taux 118,471 ; le GPS reçoit 118,471 × 35,294 ÷ 623,529 = 6,706.
+    $invoice = validateDraft(draftWith([['RENTAL', '588.235', 'Location'], ['GPS', '35.294', 'GPS']]));
+
+    expect($invoice->total_tax_amount->toDecimalString())->toBe('118.471')
+        ->and($invoice->taxes()->orderBy('code')->get()->map(fn ($tax) => [$tax->code, $tax->tax_amount->toDecimalString()])->all())
+        ->toBe([['GPS', '6.706'], ['RENTAL', '111.765']]);
+});
+
 it('ne déduit jamais le traitement d\'un libellé « assurance » (référentiel §2.2, annexe B)', function (string $label) {
     // Sans code fiscal choisi : refus, aucun numéro consommé.
     expect(fn () => validateDraft(draftWith([[null, '50.000', $label]])))->toThrow(InvoiceValidationException::class, 'Choisissez le code fiscal')
