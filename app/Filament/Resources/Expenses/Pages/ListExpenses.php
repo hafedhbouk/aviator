@@ -16,6 +16,7 @@ use App\Models\Agency;
 use App\Models\Expense;
 use App\Models\Supplier;
 use App\Models\User;
+use App\Settings\StatisticsSettings;
 use App\Support\Money\Money;
 use App\Support\Ui\Format;
 use App\Support\Ui\VehicleIllustration;
@@ -198,7 +199,7 @@ class ListExpenses extends ListRecords
 
     public function repairAlertEnabled(): bool
     {
-        return is_numeric(config('aviator.maintenance.repair_alert_threshold'));
+        return is_numeric(app(StatisticsSettings::class)->repair_alert_threshold);
     }
 
     /**

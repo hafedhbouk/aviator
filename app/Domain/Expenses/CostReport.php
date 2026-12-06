@@ -10,6 +10,7 @@ use App\Enums\ExpenseNature;
 use App\Enums\ExpenseStatus;
 use App\Models\Expense;
 use App\Models\Vehicle;
+use App\Settings\StatisticsSettings;
 use App\Support\Money\Money;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
@@ -143,7 +144,7 @@ final class CostReport
      */
     private function vehicleRows(array $vehicles, array $perVehicle, array $days, ExpensePeriod $period): array
     {
-        $threshold = config('aviator.maintenance.repair_alert_threshold');
+        $threshold = app(StatisticsSettings::class)->repair_alert_threshold;
         $repairsOverYear = is_numeric($threshold) ? $this->repairsOverTwelveMonths($period) : [];
         $rows = [];
 

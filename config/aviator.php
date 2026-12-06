@@ -73,10 +73,7 @@ return [
     'maintenance' => [
         'upcoming_days' => 30,
         'upcoming_km_percent' => 15,
-        // I-10 : réparations HT sur 12 mois au-delà desquelles le véhicule est signalé
-        // (▲ dans le coût par véhicule, G-08). Vide tant que Q62 n'est pas tranchée :
-        // alerte désactivée. TODO(Q62) : saisie dans le paramétrage (phase 9).
-        'repair_alert_threshold' => null,
+        // Seuil I-10 des réparations sur 12 mois : réglage stats.repair_alert_threshold (phase 9).
     ],
 
     /*

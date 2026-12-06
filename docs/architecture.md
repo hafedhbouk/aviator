@@ -503,6 +503,8 @@ Trois rôles fixes, créés par seeder : `super_admin`, `admin`, `agency_user` ;
 
 Permissions du paramétrage (phase 3) : `reference_data.manage` (super admin et admin : société, agences et lieux, catégories, saisons, grilles, options, modes de paiement, fournisseurs) ; `fiscal.manage` (super admin : paramètres fiscaux et mentions des factures ; l'admin les lit) ; `settings.manage` (super admin : groupes de réglages `reservations`, `pricing`, `billing`, `approvals`, `notifications`, `security`, modifiés par `UpdateSettings`, journal `settings_updated`).
 
+Permissions de la phase 9 (D83) : `statistics.view` (super admin et admin : toutes les statistiques) ; `statistics.agency` (les trois profils : activité de son agence, toutes pour SA et AS) ; `statistics.export` (super admin et admin : exports en agrégats, sans colonne client) ; `statistics.export_customers` (super admin seul : classement nominatif des meilleurs clients, journalisé).
+
 Permissions de la phase 8 (D70) : `maintenance.manage` (super admin et admin : montants, fin et annulation des interventions, suite des sinistres, plans d'entretien, mises à l'écart) ; `expenses.manage` (super admin et admin : dépenses) ; `exports.accounting` (existante : journaux et clôture des périodes) ; `exports.reopen` (super admin : réouverture d'une période close, motif obligatoire). L'utilisateur d'agence crée, démarre et suit les interventions et déclare les sinistres des véhicules de son agence, sans permission dédiée (portée de l'agence).
 
 | Domaine | super_admin | admin | agency_user |
