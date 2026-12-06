@@ -13,7 +13,11 @@ use App\Http\Controllers\ApprovalFileController;
 use App\Http\Controllers\BillingDocumentController;
 use App\Http\Controllers\ContractDocumentController;
 use App\Http\Controllers\DamageFileDocumentController;
+use App\Http\Controllers\ExpenseFileController;
+use App\Http\Controllers\ExportFileController;
+use App\Http\Controllers\IncidentReportController;
 use App\Http\Controllers\InspectionFileController;
+use App\Http\Controllers\MaintenanceFileController;
 use App\Http\Controllers\PrintFiscalConfigurationReport;
 use App\Http\Controllers\VehicleDocumentFileController;
 use App\Http\Middleware\EnsurePrivilegedTwoFactor;
@@ -117,6 +121,23 @@ class AdminPanelProvider extends PanelProvider
                     ->whereNumber('document')
                     ->middleware(EnsurePrivilegedTwoFactor::class)
                     ->name('private-files.vehicle-document');
+                Route::get('fichiers/maintenance/{order}/justificatif', MaintenanceFileController::class)
+                    ->whereNumber('order')
+                    ->middleware(EnsurePrivilegedTwoFactor::class)
+                    ->name('private-files.maintenance-order');
+                Route::get('fichiers/sinistres/{incident}/constat', IncidentReportController::class)
+                    ->whereNumber('incident')
+                    ->middleware(EnsurePrivilegedTwoFactor::class)
+                    ->name('private-files.incident-report');
+                Route::get('fichiers/depenses/{expense}/justificatif', ExpenseFileController::class)
+                    ->whereNumber('expense')
+                    ->middleware(EnsurePrivilegedTwoFactor::class)
+                    ->name('private-files.expense');
+                // Journaux comptables (D75) : lien signé à durée courte, téléchargement journalisé.
+                Route::get('fichiers/exports/{file}', ExportFileController::class)
+                    ->whereNumber('file')
+                    ->middleware([EnsurePrivilegedTwoFactor::class, 'signed'])
+                    ->name('private-files.export');
                 Route::get('fichiers/etats-des-lieux/photos/{photo}', [InspectionFileController::class, 'photo'])
                     ->whereNumber('photo')
                     ->middleware(EnsurePrivilegedTwoFactor::class)

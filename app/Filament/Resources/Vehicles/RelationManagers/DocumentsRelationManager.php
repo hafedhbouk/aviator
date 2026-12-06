@@ -2,10 +2,14 @@
 
 namespace App\Filament\Resources\Vehicles\RelationManagers;
 
+use App\Domain\Expenses\ExpenseFromDocument;
 use App\Domain\Fleet\Actions\SaveVehicleDocument;
 use App\Domain\Fleet\Exceptions\FleetException;
+use App\Enums\ExpenseStatus;
 use App\Enums\VehicleDocumentType;
 use App\Filament\Forms\AmountField;
+use App\Filament\Resources\Expenses\ExpenseForm;
+use App\Models\Expense;
 use App\Models\Supplier;
 use App\Models\User;
 use App\Models\Vehicle;
@@ -13,6 +17,7 @@ use App\Models\VehicleDocument;
 use App\Support\Files\PrivateFiles;
 use App\Support\Money\Money;
 use Carbon\CarbonImmutable;
+use Filament\Actions\Action;
 use Filament\Actions\CreateAction;
 use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
@@ -24,6 +29,7 @@ use Filament\Notifications\Notification;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Schemas\Schema;
 use Filament\Support\Exceptions\Halt;
+use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
@@ -83,7 +89,7 @@ class DocumentsRelationManager extends RelationManager
         $today = CarbonImmutable::today();
 
         return $table
-            ->modifyQueryUsing(fn ($query) => $query->with('supplier'))
+            ->modifyQueryUsing(fn ($query) => $query->with(['supplier', 'expense']))
             ->defaultSort('valid_until', 'desc')
             ->columns([
                 TextColumn::make('type')->label('Type')
@@ -95,7 +101,12 @@ class DocumentsRelationManager extends RelationManager
                     ->color(fn (VehicleDocument $record): ?string => $record->valid_until !== null && $record->valid_until->lessThan($today) ? 'danger' : null)
                     ->description(fn (VehicleDocument $record): ?string => $record->valid_until !== null && $record->valid_until->lessThan($today) ? 'Expiré' : null),
                 TextColumn::make('amount')->label('Montant')
-                    ->formatStateUsing(fn (?Money $state): string => $state?->format() ?? '—')->placeholder('—'),
+                    ->formatStateUsing(fn (?Money $state): string => $state?->format() ?? '—')->placeholder('—')
+                    ->description(fn (VehicleDocument $record): ?string => match (true) {
+                        $record->expense === null => null,
+                        $record->expense->status === ExpenseStatus::Cancelled => 'Dépense annulée',
+                        default => 'Dépense enregistrée ('.$record->expense->charge_month->format('m/Y').')',
+                    }),
                 TextColumn::make('file_path')->label('Pièce jointe')
                     ->state(fn (VehicleDocument $record): ?string => $record->file_path !== null ? 'Ouvrir' : null)
                     ->url(fn (VehicleDocument $record): ?string => $record->file_path !== null
@@ -116,6 +127,17 @@ class DocumentsRelationManager extends RelationManager
                 ViewAction::make(),
                 EditAction::make()
                     ->using(fn (VehicleDocument $record, array $data): VehicleDocument => $this->save($record, $data)),
+                // D67 : une seule dépense par document, pré-remplie ; le montant du document reste informatif.
+                Action::make('recordExpense')->label('Enregistrer la dépense')->icon(Heroicon::OutlinedReceiptPercent)->color('gray')
+                    ->visible(fn (VehicleDocument $record): bool => $record->expense === null && (auth()->user()?->can('create', Expense::class) ?? false))
+                    ->modalHeading(fn (VehicleDocument $record): string => 'Dépense · '.$record->type->label())
+                    ->modalDescription('Reprise du document, à compléter avec la pièce (taux et TVA). Une seule dépense par document (D67).')
+                    ->fillForm(fn (VehicleDocument $record): array => ExpenseFromDocument::defaults($record))
+                    ->schema(ExpenseForm::components(fromDocument: true))->modalWidth('3xl')
+                    ->action(function (VehicleDocument $record, array $data): void {
+                        ExpenseForm::record($data, $record);
+                        Notification::make()->success()->title('Dépense enregistrée et liée au document.')->send();
+                    }),
             ])
             ->toolbarActions([]);
     }

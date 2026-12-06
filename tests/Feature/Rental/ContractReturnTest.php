@@ -3,6 +3,8 @@
 use App\Domain\Availability\Actions\SaveReservation;
 use App\Domain\Fleet\Actions\EndMaintenance;
 use App\Domain\Fleet\Exceptions\FleetException;
+use App\Domain\Maintenance\Actions\DeclareIncident;
+use App\Domain\Maintenance\Actions\SettleIncident;
 use App\Domain\Rental\Actions\OpenContract;
 use App\Domain\Rental\Actions\RecordInspection;
 use App\Domain\Rental\Actions\RegisterReturn;
@@ -26,6 +28,7 @@ use App\Models\Inspection;
 use App\Models\Vehicle;
 use App\Models\VehicleCategory;
 use App\Models\VehicleDocument;
+use App\Models\VehicleStatusLog;
 use App\Settings\PricingSettings;
 use App\Support\Authorization\Role;
 use App\Support\Files\PrivateFiles;
@@ -313,4 +316,26 @@ it('valide le retour depuis la tablette, avec l\'aperçu des frais', function ()
 
     expect($contract->fresh()?->status)->toBe(ContractStatus::Returned)
         ->and(chargesOf($contract))->toBe(['late_return' => '100.000']);
+});
+
+it('keeps a rented vehicle rented after an incident, then sets it unavailable at the return (D69)', function () {
+    $contract = rentedContract();
+    CarbonImmutable::setTestNow('2027-03-11 18:00');
+
+    $incident = app(DeclareIncident::class)->handle([
+        'vehicle_id' => $this->vehicle->id, 'occurred_at' => '2027-03-11 17:30', 'location' => 'Sfax, route de Tunis',
+        'description' => 'Accrochage à faible vitesse, aile avant gauche.',
+    ], $this->agent);
+
+    expect($this->vehicle->refresh()->status)->toBe(VehicleStatus::Rented)
+        ->and($incident->contract_id)->toBe($contract->id);
+
+    returnAt($contract, '2027-03-13 08:30');
+
+    expect($this->vehicle->refresh()->status)->toBe(VehicleStatus::Unavailable)
+        ->and(VehicleStatusLog::query()->latest('id')->first()?->cause_id)->toBe($incident->id);
+
+    // Expertise par le siège : le véhicule redevient disponible.
+    app(SettleIncident::class)->assess($incident, ['estimated_amount' => '450.000'], $this->admin);
+    expect($this->vehicle->refresh()->status)->toBe(VehicleStatus::Available);
 });

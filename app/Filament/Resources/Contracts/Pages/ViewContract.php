@@ -2,6 +2,8 @@
 
 namespace App\Filament\Resources\Contracts\Pages;
 
+use App\Domain\Maintenance\Actions\OpenOrderFromReturn;
+use App\Domain\Maintenance\Actions\PlanMaintenanceOrder;
 use App\Domain\Rental\Actions\AmendContract;
 use App\Domain\Rental\Actions\CancelContract;
 use App\Domain\Rental\Actions\CloseContract;
@@ -14,19 +16,28 @@ use App\Domain\Rental\Exceptions\ContractException;
 use App\Enums\ContractStatus;
 use App\Enums\DamageDocumentKind;
 use App\Enums\InspectionType;
+use App\Enums\MaintenanceType;
+use App\Enums\VehicleStatus;
 use App\Filament\Concerns\DocumentHeading;
 use App\Filament\Forms\AmountField;
 use App\Filament\Resources\Contracts\ContractBillingActions;
 use App\Filament\Resources\Contracts\ContractResource;
+use App\Filament\Resources\Incidents\IncidentResource;
+use App\Filament\Resources\MaintenanceOrders\MaintenanceOrderResource;
+use App\Filament\Resources\MaintenanceOrders\MaintenanceScreens;
 use App\Filament\Resources\Reservations\ReservationScreens;
 use App\Models\Contract;
 use App\Models\ContractAmendment;
 use App\Models\Driver;
+use App\Models\Incident;
 use App\Models\InspectionDamage;
+use App\Models\MaintenanceOrder;
+use App\Models\Supplier;
 use App\Models\User;
 use App\Support\Files\PrivateFiles;
 use App\Support\Ui\Format;
 use App\Support\Ui\StatusPresenter;
+use Carbon\CarbonImmutable;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
 use Filament\Forms\Components\DatePicker;
@@ -191,6 +202,43 @@ class ViewContract extends ViewRecord
                         fn (User $actor) => app(RemoveContractDriver::class)->handle($record, Driver::query()->findOrFail((int) $data['driver_id']), $actor),
                         'Conducteur retiré.',
                     );
+                }),
+            // Sinistre pendant ou après la location (BO-Sinistre, D69) : formulaire prérempli avec le contrat.
+            Action::make('declareIncident')
+                ->label('Déclarer un sinistre')
+                ->icon(Heroicon::OutlinedExclamationTriangle)
+                ->color('gray')
+                ->visible(fn (Contract $record): bool => in_array($record->status, [ContractStatus::Active, ContractStatus::Returned], true)
+                    && (auth()->user()?->can('create', Incident::class) ?? false))
+                ->url(fn (Contract $record): string => IncidentResource::getUrl('create', ['contract' => $record->id])),
+            // Ordre de réparation depuis la restitution (BO-Intervention, D69) : véhicule rentré « à réparer ».
+            Action::make('openRepairOrder')
+                ->label('Ordre de réparation')
+                ->icon(Heroicon::OutlinedWrenchScrewdriver)
+                ->color('gray')
+                ->visible(fn (Contract $record): bool => in_array($record->status, [ContractStatus::Returned, ContractStatus::Closed], true)
+                    && $record->vehicle?->status === VehicleStatus::Maintenance
+                    && ! MaintenanceOrder::query()->withoutGlobalScopes()->where('contract_id', $record->id)->exists()
+                    && (auth()->user()?->can('create', MaintenanceOrder::class) ?? false))
+                ->fillForm(fn (Contract $record): array => [
+                    'type' => MaintenanceType::Repair->value,
+                    'planned_end_at' => CarbonImmutable::now()->timezone((string) config('app.timezone'))->addDay()->startOfHour()->toDateTimeString(),
+                ])
+                ->schema([
+                    Select::make('type')->label('Type')->required()
+                        ->options(collect(MaintenanceType::cases())->mapWithKeys(fn (MaintenanceType $type): array => [$type->value => $type->label()])->all()),
+                    Select::make('supplier_id')->label('Fournisseur')->searchable()
+                        ->options(fn (): array => Supplier::query()->where('is_active', true)->orderBy('name')->pluck('name', 'id')->all()),
+                    DateTimePicker::make('planned_end_at')->label('Fin prévue')->seconds(false)->required(),
+                    Textarea::make('description')->label('Description')->required()->minLength(PlanMaintenanceOrder::MIN_DESCRIPTION_LENGTH)->rows(3),
+                ])
+                ->modalDescription('L\'ordre reprend l\'état « En maintenance » du véhicule depuis son retour (G-03).')
+                ->action(function (Contract $record, array $data): void {
+                    /** @var User $actor */
+                    $actor = auth()->user();
+                    $order = MaintenanceScreens::run(fn () => app(OpenOrderFromReturn::class)->handle($record, $data, $actor))->order;
+
+                    $this->redirect(MaintenanceOrderResource::getUrl('view', ['record' => $order]));
                 }),
             Action::make('openDamageFile')
                 ->label('Dossier de dommage')

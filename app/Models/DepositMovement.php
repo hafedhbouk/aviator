@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Domain\Billing\ClosedPeriodGuard;
 use App\Support\Audit\AuditsChanges;
 use App\Support\Money\Money;
 use App\Support\Money\MoneyCast;
@@ -48,6 +49,8 @@ class DepositMovement extends Model
 
     protected static function booted(): void
     {
+        // Filet de sécurité (RG-12, D73, Q101) : aucun mouvement de caution dans un mois clos.
+        static::creating(fn () => app(ClosedPeriodGuard::class)->assertOpen(now(), 'le mouvement de caution'));
         static::updating(fn () => throw new LogicException('Un mouvement de caution ne se modifie pas.'));
         static::deleting(fn () => throw new LogicException('Un mouvement de caution ne se supprime pas.'));
     }
@@ -74,5 +77,15 @@ class DepositMovement extends Model
     public function invoice(): BelongsTo
     {
         return $this->belongsTo(Invoice::class);
+    }
+
+    /**
+     * Mode de restitution (journal des cautions, référentiel §9.3).
+     *
+     * @return BelongsTo<PaymentMethod, $this>
+     */
+    public function paymentMethod(): BelongsTo
+    {
+        return $this->belongsTo(PaymentMethod::class);
     }
 }

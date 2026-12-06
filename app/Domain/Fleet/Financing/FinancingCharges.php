@@ -26,6 +26,38 @@ final class FinancingCharges
     }
 
     /**
+     * Charges d'une suite de mois d'échéance (bornes incluses), par véhicule et par type :
+     * mêmes règles que forMonth (leasing HT, crédit : intérêts). Rapports de coûts (G-08).
+     *
+     * @param  int|null  $supplierId  société de leasing ou banque
+     * @return array<int, array{leasing: Money, credit: Money}>
+     */
+    public function forMonths(CarbonImmutable $fromMonth, CarbonImmutable $toMonth, ?int $supplierId = null): array
+    {
+        $installments = FinancingInstallment::query()
+            ->with('financing')
+            ->whereBetween('charge_month', [$fromMonth->startOfMonth()->toDateString(), $toMonth->startOfMonth()->toDateString()])
+            ->when($supplierId !== null, fn ($query) => $query->whereHas('financing', fn ($financing) => $financing->where('supplier_id', $supplierId)))
+            ->get();
+
+        $charges = [];
+
+        foreach ($installments as $installment) {
+            $financing = $installment->financing;
+            $vehicle = $financing->vehicle_id;
+            $charges[$vehicle] ??= ['leasing' => Money::zero(), 'credit' => Money::zero()];
+
+            if ($financing->type === FinancingType::Credit) {
+                $charges[$vehicle]['credit'] = $charges[$vehicle]['credit']->plus($installment->interest_amount ?? Money::zero());
+            } else {
+                $charges[$vehicle]['leasing'] = $charges[$vehicle]['leasing']->plus($installment->amount_excl_tax);
+            }
+        }
+
+        return $charges;
+    }
+
+    /**
      * @return array<int, Money> charges par véhicule
      */
     public function forMonth(CarbonImmutable $month): array

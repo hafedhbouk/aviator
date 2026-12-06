@@ -13,10 +13,12 @@ use App\Domain\Rental\Exceptions\ContractException;
 use App\Domain\Rental\ReturnCharges;
 use App\Enums\ChargeNature;
 use App\Enums\ContractStatus;
+use App\Enums\IncidentStatus;
 use App\Enums\InspectionType;
 use App\Enums\VehicleStatus;
 use App\Models\Contract;
 use App\Models\ContractCharge;
+use App\Models\Incident;
 use App\Models\Inspection;
 use App\Models\User;
 use App\Models\Vehicle;
@@ -38,7 +40,8 @@ use InvalidArgumentException;
  *    avant le départ ni dans le futur ;
  * 4. frais calculés (ReturnCharges) et **figés** dans `contract_charges` avec leur
  *    calcul ; restitution anticipée sans remboursement (D-08, Q14) ;
- * 5. kilométrage relevé ; véhicule « Disponible », ou « En maintenance » si l'agent le
+ * 5. kilométrage relevé ; véhicule « Indisponible » si un sinistre ouvert le vise (D69) ;
+ *    sinon « Disponible », ou « En maintenance » si l'agent le
  *    signale à réparer (D47) ; occupation libérée ; contrat « Restitué » ; état des
  *    lieux validé, donc figé.
  *
@@ -100,8 +103,17 @@ final class RegisterReturn
             $this->mileage->handle($vehicle, (int) $return->mileage, $actor, $return, CarbonImmutable::now(), "Retour du contrat {$locked->number}");
 
             $toRepair = (bool) ($data['vehicle_to_repair'] ?? false);
-            $this->statuses->transition($vehicle->refresh(), $toRepair ? VehicleStatus::Maintenance : VehicleStatus::Available,
-                cause: $locked, actor: $actor, reason: $toRepair ? "Retour du contrat {$locked->number} : véhicule à réparer" : "Retour du contrat {$locked->number}");
+            // Sinistre déclaré pendant la location (D69) : « Indisponible » au retour, jusqu'à l'expertise.
+            $incident = $toRepair ? null : Incident::query()->withoutGlobalScopes()
+                ->where('vehicle_id', $vehicle->id)->where('status', IncidentStatus::Open->value)->oldest('occurred_at')->first();
+
+            if ($incident !== null) {
+                $this->statuses->transition($vehicle->refresh(), VehicleStatus::Unavailable,
+                    cause: $incident, actor: $actor, reason: "Retour du contrat {$locked->number} : sinistre {$incident->number}");
+            } else {
+                $this->statuses->transition($vehicle->refresh(), $toRepair ? VehicleStatus::Maintenance : VehicleStatus::Available,
+                    cause: $locked, actor: $actor, reason: $toRepair ? "Retour du contrat {$locked->number} : véhicule à réparer" : "Retour du contrat {$locked->number}");
+            }
             $this->blocks->release($locked);
 
             $locked->fill(['status' => ContractStatus::Returned, 'returned_at' => $returnedAt])->save();

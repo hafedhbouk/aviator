@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Domain\Billing\ClosedPeriodGuard;
 use App\Support\Agency\BelongsToAgency;
 use App\Support\Audit\AuditsChanges;
 use App\Support\Money\Money;
@@ -64,6 +65,8 @@ class Payment extends Model
     protected static function booted(): void
     {
         static::saving(fn (Payment $payment) => UnsupportedCurrencyException::assertTnd($payment->currency));
+        // Filet de sécurité (RG-12, D73) : aucun encaissement daté d'un mois clos.
+        static::creating(fn (Payment $payment) => app(ClosedPeriodGuard::class)->assertOpen($payment->received_at ?? now(), 'l\'encaissement'));
 
         static::updating(function (Payment $payment): void {
             if ($payment->getOriginal('status') === self::CANCELLED

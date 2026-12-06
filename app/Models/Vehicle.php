@@ -169,4 +169,14 @@ class Vehicle extends Model
     {
         return $this->hasMany(VehicleMileageLog::class);
     }
+
+    /**
+     * Plans d'entretien préventif (G-01, D77).
+     *
+     * @return HasMany<MaintenancePlan, $this>
+     */
+    public function maintenancePlans(): HasMany
+    {
+        return $this->hasMany(MaintenancePlan::class);
+    }
 }

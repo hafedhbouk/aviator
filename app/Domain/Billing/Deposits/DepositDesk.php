@@ -72,6 +72,7 @@ final class DepositDesk
         $amount = $this->amount($data['amount'] ?? null);
         [$method, $reference, $bank] = $this->method($data);
         $at = CarbonImmutable::now();
+        $this->periods->assertOpen($at, 'la réception de la caution');
         $this->sequences->prepareSeries(Series::DepositReceipt, $at);
 
         return DB::transaction(function () use ($contract, $data, $actor, $amount, $method, $reference, $bank, $at): Deposit {
@@ -127,6 +128,7 @@ final class DepositDesk
 
         [$method, $reference] = $this->method($data);
         $at = CarbonImmutable::now();
+        $this->periods->assertOpen($at, 'la restitution de la caution');
         $this->sequences->prepareSeries(Series::DepositReceipt, $at);
 
         return DB::transaction(function () use ($deposit, $amount, $method, $reference, $actor, $at): DepositMovement {

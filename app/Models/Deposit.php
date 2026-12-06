@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Domain\Billing\ClosedPeriodGuard;
 use App\Enums\ContractStatus;
 use App\Enums\DepositStatus;
 use App\Support\Agency\BelongsToAgency;
@@ -64,6 +65,8 @@ class Deposit extends Model
     protected static function booted(): void
     {
         static::saving(fn (Deposit $deposit) => UnsupportedCurrencyException::assertTnd($deposit->currency));
+        // Filet de sécurité (RG-12, D73, Q101) : aucune caution reçue dans un mois clos.
+        static::creating(fn (Deposit $deposit) => app(ClosedPeriodGuard::class)->assertOpen($deposit->received_at ?? now(), 'la réception de la caution'));
 
         static::updating(function (Deposit $deposit): void {
             if (array_diff(array_keys($deposit->getDirty()), self::MUTABLE) !== []) {

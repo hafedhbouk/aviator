@@ -26,6 +26,11 @@ final class FleetException extends RuntimeException
         return new self("Le véhicule {$label} n'est pas en maintenance.");
     }
 
+    public static function maintenanceOrderInProgress(string $number): self
+    {
+        return new self("L'intervention {$number} est en cours : terminez-la depuis sa fiche.");
+    }
+
     public static function vehicleRetired(string $label): self
     {
         return new self("Le véhicule {$label} est sorti du parc : il ne peut plus être modifié.");

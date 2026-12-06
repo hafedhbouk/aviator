@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Filament\Navigation;
 
 use App\Filament\Clusters\SettingsCluster;
+use App\Filament\Pages\AccountingExportPage;
 use App\Filament\Pages\CashRegisterPage;
 use App\Filament\Pages\CustomerFollowUpPage;
 use App\Filament\Pages\CustomerSearchPage;
@@ -18,7 +19,9 @@ use App\Filament\Resources\Contracts\ContractResource;
 use App\Filament\Resources\CustomerRecommendations\CustomerRecommendationResource;
 use App\Filament\Resources\Customers\CustomerResource;
 use App\Filament\Resources\Deposits\DepositResource;
+use App\Filament\Resources\Expenses\ExpenseResource;
 use App\Filament\Resources\Invoices\InvoiceResource;
+use App\Filament\Resources\MaintenanceOrders\MaintenanceOrderResource;
 use App\Filament\Resources\Payments\PaymentResource;
 use App\Filament\Resources\Reservations\ReservationResource;
 use App\Filament\Resources\Users\UserResource;
@@ -39,9 +42,8 @@ use Illuminate\Support\HtmlString;
  * docs/ui/03-navigation.md §2. Une entrée n'apparaît que si sa page est accessible
  * (canAccess, policies) : le menu ne donne aucun droit, il les reflète.
  *
- * Entrées des modules pas encore développés (Statistiques, Exports comptables,
- * Maintenance et sinistres, Dépenses et fournisseurs) : absentes jusqu'à leur lot (décision C24,
- * docs/ui/ecarts-phases-2-6.md).
+ * Entrées des modules pas encore développés (Statistiques, Exports comptables) :
+ * absentes jusqu'à leur lot (décision C24, docs/ui/ecarts-phases-2-6.md).
  */
 final class MainNavigation
 {
@@ -82,10 +84,13 @@ final class MainNavigation
                     ->url(fn (): string => InvoiceResource::getUrl('index', ['filters' => ['unpaid' => ['isActive' => true]]]))
                     ->activeWhen(fn (): bool => request()->routeIs(InvoiceResource::getRouteBaseName().'.index') && self::unpaidFilterActive())
                     ->visible(fn (): bool => InvoiceResource::canAccess()),
+                self::page(AccountingExportPage::class, 'Exports comptables', Heroicon::OutlinedDocumentArrowDown, 'Exports'),
             ]),
             self::group('Parc', [
                 self::resource(VehicleResource::class, 'Véhicules', Heroicon::OutlinedTruck),
                 self::resource(VehicleFinancingResource::class, 'Leasing et financements', Heroicon::OutlinedBuildingLibrary, 'Leasing'),
+                self::resource(MaintenanceOrderResource::class, 'Maintenance et sinistres', Heroicon::OutlinedWrenchScrewdriver, 'Maintenance'),
+                self::resource(ExpenseResource::class, 'Dépenses et fournisseurs', Heroicon::OutlinedReceiptPercent, 'Dépenses'),
             ]),
             self::group('Clients', [
                 // La fiche d'un client reste rattachée à la recherche (BO-Client-Fiche).

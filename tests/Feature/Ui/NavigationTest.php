@@ -56,8 +56,8 @@ it('montre au super admin le menu normatif, sans les modules pas encore dévelop
         ->and($navigation['items'])->toBe([
             'Tableau de bord', 'Approbations',
             'Planning', 'Réservations', 'Contrats et états des lieux', 'Cautions',
-            'Factures et avoirs', 'Encaissements et caisse', 'Impayés et relances',
-            'Véhicules', 'Leasing et financements',
+            'Factures et avoirs', 'Encaissements et caisse', 'Impayés et relances', 'Exports comptables',
+            'Véhicules', 'Leasing et financements', 'Maintenance et sinistres', 'Dépenses et fournisseurs',
             'Recherche de clients', 'Carnet d’adresses', 'Recommandations', 'Suivi clients',
             'Paramétrage', 'Utilisateurs et droits', 'Journal d’audit', 'Import et sauvegarde',
         ])
@@ -70,8 +70,8 @@ it('retire à l’admin du siège les approbations, les utilisateurs et le journ
     expect($navigation['items'])->toBe([
         'Tableau de bord',
         'Planning', 'Réservations', 'Contrats et états des lieux', 'Cautions',
-        'Factures et avoirs', 'Encaissements et caisse', 'Impayés et relances',
-        'Véhicules', 'Leasing et financements',
+        'Factures et avoirs', 'Encaissements et caisse', 'Impayés et relances', 'Exports comptables',
+        'Véhicules', 'Leasing et financements', 'Maintenance et sinistres', 'Dépenses et fournisseurs',
         'Recherche de clients', 'Recommandations', 'Suivi clients',
         'Paramétrage',
     ])
@@ -91,7 +91,7 @@ it('donne à l’agence « Aujourd’hui » comme accueil et ses libellés court
             'Aujourd’hui',
             'Planning', 'Réservations', 'Contrats et états des lieux', 'Cautions',
             'Factures', 'Encaissements et caisse', 'Impayés',
-            'Véhicules',
+            'Véhicules', 'Maintenance et sinistres',
             'Recherche de clients', 'Recommandations', 'Suivi clients',
         ])
         ->and($navigation['tabs'])->toBe(['Aujourd’hui', 'Planning', 'Réservations', 'Clients', 'Plus']);
@@ -126,7 +126,8 @@ it('donne au rail de la tablette les libellés courts de la maquette', function 
     preg_match_all('/<span class="av-nav-short">(.*?)<\/span>/', $html, $short);
 
     // « Factures » et « Impayés » sont déjà courts pour l'agence : pas de double libellé.
-    expect($short[1])->toBe(['Contrats', 'Caisse', 'Clients', 'Recos', 'Suivi']);
+    // « Maintenance et sinistres » (phase 8) est abrégé comme « Contrats et états des lieux ».
+    expect($short[1])->toBe(['Contrats', 'Caisse', 'Maintenance', 'Clients', 'Recos', 'Suivi']);
 });
 
 it('range les sections du paramétrage dans l’ordre de la maquette, avec leur référence', function (): void {
