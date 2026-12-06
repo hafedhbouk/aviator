@@ -24,9 +24,13 @@ final readonly class PreventiveDue
         public ?int $kmLeft,
     ) {}
 
+    /**
+     * Échéance dépassée : kilométrage ou date strictement passés. Le jour même de l'échéance,
+     * comme au kilomètre exact, le plan est « à faire », pas encore « en retard ».
+     */
     public function isOverdue(): bool
     {
-        return $this->plan->active && (($this->daysLeft !== null && $this->daysLeft < 0) || ($this->kmLeft !== null && $this->kmLeft <= 0));
+        return $this->plan->active && (($this->daysLeft !== null && $this->daysLeft < 0) || ($this->kmLeft !== null && $this->kmLeft < 0));
     }
 
     /**
@@ -110,11 +114,19 @@ final readonly class PreventiveDue
         $parts = [];
 
         if ($this->kmLeft !== null) {
-            $parts[] = $this->kmLeft > 0 ? 'dans '.Format::km($this->kmLeft) : 'dépassée de '.Format::km(-$this->kmLeft);
+            $parts[] = match (true) {
+                $this->kmLeft > 0 => 'dans '.Format::km($this->kmLeft),
+                $this->kmLeft === 0 => 'kilométrage atteint',
+                default => 'dépassée de '.Format::km(-$this->kmLeft),
+            };
         }
 
         if ($this->daysLeft !== null) {
-            $parts[] = $this->daysLeft >= 0 ? "dans {$this->daysLeft} j" : 'dépassée de '.(-$this->daysLeft).' j';
+            $parts[] = match (true) {
+                $this->daysLeft > 0 => "dans {$this->daysLeft} j",
+                $this->daysLeft === 0 => "aujourd'hui",
+                default => 'dépassée de '.(-$this->daysLeft).' j',
+            };
         }
 
         return $parts === [] ? '—' : implode(' · ', $parts);

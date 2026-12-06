@@ -58,16 +58,19 @@ class ExpenseResource extends Resource
                 TextColumn::make('spent_on')->label('Date')->formatStateUsing(fn ($state): string => Format::date($state))->sortable(),
                 TextColumn::make('vehicle')->label('Véhicule')
                     ->state(fn (Expense $record): string => $record->vehicle?->label() ?? 'Frais de l\'agence')
-                    ->description(fn (Expense $record): ?string => $record->agency->name ?? null),
+                    ->description(fn (Expense $record): ?string => $record->agency->name ?? null)->wrap(),
                 TextColumn::make('nature')->label('Nature')->formatStateUsing(fn (ExpenseNature $state): string => $state->label())
                     ->description(fn (Expense $record): ?string => self::origin($record)),
                 TextColumn::make('supplier.name')->label('Fournisseur')->placeholder('—')
-                    ->description(fn (Expense $record): ?string => $record->document_number),
+                    ->description(fn (Expense $record): ?string => $record->document_number)->wrap(),
                 TextColumn::make('amount_excl_tax')->label('HT')->formatStateUsing(fn (Money $state): string => Format::money($state))->alignEnd(),
                 TextColumn::make('tax_amount')->label('TVA')->formatStateUsing(fn (Money $state): string => Format::money($state))->alignEnd()
                     ->description(fn (Expense $record): string => self::rate($record->tax_rate)),
                 TextColumn::make('amount_incl_tax')->label('TTC')->formatStateUsing(fn (Money $state): string => Format::money($state))->alignEnd(),
-                TextColumn::make('charge_month')->label('Imputation')->formatStateUsing(fn ($state): string => $state->format('m/Y')),
+                // Liste déjà filtrée sur le mois d'imputation : colonne masquée par défaut, pour
+                // garder le statut et les actions dans la largeur de la carte (1 440 px).
+                TextColumn::make('charge_month')->label('Imputation')->formatStateUsing(fn ($state): string => $state->format('m/Y'))
+                    ->toggleable(isToggledHiddenByDefault: true),
                 StatusColumn::make('status', 'Statut', fn (Expense $record): PresentsStatus => $record->status),
             ])
             ->filters([
@@ -77,10 +80,10 @@ class ExpenseResource extends Resource
                     ->options(collect(ExpenseStatus::cases())->mapWithKeys(fn (ExpenseStatus $status): array => [$status->value => $status->label()])->all()),
             ])
             ->recordActions([
-                Action::make('file')->label('Justificatif')->icon(Heroicon::OutlinedPaperClip)->color('gray')
+                Action::make('file')->label('Justificatif')->icon(Heroicon::OutlinedPaperClip)->color('gray')->iconButton()
                     ->visible(fn (Expense $record): bool => $record->file_path !== null)
                     ->url(fn (Expense $record): string => route('filament.admin.private-files.expense', ['expense' => $record->id]), shouldOpenInNewTab: true),
-                Action::make('cancel')->label('Annuler')->color('danger')->icon(Heroicon::OutlinedXCircle)
+                Action::make('cancel')->label('Annuler la dépense')->color('danger')->icon(Heroicon::OutlinedXCircle)->iconButton()
                     ->visible(fn (Expense $record): bool => auth()->user()?->can('cancel', $record) ?? false)
                     ->modalHeading('Annuler la dépense')
                     ->modalDescription('La dépense reste visible mais ne compte plus. Une erreur se corrige par une nouvelle saisie.')

@@ -95,6 +95,16 @@ final class CostReport
             $perVehicle[$vehicleId]['financing'] = $charges['leasing']->plus($charges['credit']);
         }
 
+        // Filtre agence : la dépense suit l'agence qui l'a saisie, le véhicule son agence
+        // actuelle. Un véhicule transféré garde sa ligne pour les dépenses de l'agence
+        // filtrée, pour que les lignes par véhicule restent égales aux dépenses par nature ; son
+        // financement reste compté dans son agence actuelle (ajout après la boucle ci-dessus).
+        $missing = array_diff(array_keys($perVehicle), array_keys($vehicles));
+
+        if ($missing !== []) {
+            $vehicles += Vehicle::query()->with('currentAgency')->whereKey($missing)->get()->keyBy('id')->all();
+        }
+
         $total = array_reduce($natures, fn (Money $sum, Money $amount): Money => $sum->plus($amount), Money::zero());
         $days = $this->days($period, array_keys($vehicles));
 

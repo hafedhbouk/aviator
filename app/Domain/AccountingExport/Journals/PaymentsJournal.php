@@ -16,7 +16,8 @@ use App\Support\Money\Money;
  * dans le mois. Une ligne par imputation sur une facture, plus une ligne pour la part non
  * imputée (acompte) : paiements partiels et multiples, sans double compte. Seules les
  * imputations faites avant la fin du mois comptent : un mois déjà exporté ne change pas
- * quand un acompte est imputé plus tard. Devise toujours TND (D26). Les cautions sont dans
+ * quand un acompte est imputé plus tard (cette imputation tardive n'est dans aucun journal,
+ * TODO(Q104) : lettrage par le cabinet par défaut). Devise toujours TND (D26). Les cautions sont dans
  * leur journal, jamais ici (F-07).
  *
  * Identifiants (D74) : `E-<id encaissement>-<id imputation>` et `E-<id>-NI`.

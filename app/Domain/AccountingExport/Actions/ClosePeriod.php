@@ -7,6 +7,7 @@ namespace App\Domain\AccountingExport\Actions;
 use App\Domain\AccountingExport\ClosingChecks;
 use App\Domain\AccountingExport\Exceptions\ExportPeriodException;
 use App\Domain\AccountingExport\ExportMonth;
+use App\Domain\AccountingExport\JournalWriter;
 use App\Enums\ExportPeriodStatus;
 use App\Models\ExportFile;
 use App\Models\ExportPeriod;
@@ -18,12 +19,16 @@ use Illuminate\Support\Facades\DB;
  * Clôture d'une période exportée (H-06, RG-12, D73) : mois terminé, au moins un journal
  * généré, case de confirmation cochée, tous les contrôles avant clôture réussis. La
  * clôture fige les journaux générés à cet instant : la dernière version de chaque journal
- * (par agence et par format) devient la version de référence. Dès lors, ClosedPeriodGuard
+ * (par agence et par format) devient la version de référence, à condition d'être encore à
+ * jour : un journal dont les données ont changé depuis sa génération bloque la clôture. Dès lors, ClosedPeriodGuard
  * refuse toute écriture datée du mois. Journalisée (AuditsChanges). Admin et super admin.
  */
 final class ClosePeriod
 {
-    public function __construct(private readonly ClosingChecks $checks) {}
+    public function __construct(
+        private readonly ClosingChecks $checks,
+        private readonly JournalWriter $writer,
+    ) {}
 
     public function handle(CarbonImmutable|string $month, bool $confirmed, User $actor): ExportPeriod
     {
@@ -59,6 +64,12 @@ final class ClosePeriod
                 throw ExportPeriodException::checksFailed($failures);
             }
 
+            $stale = $this->staleFiles($locked, $period);
+
+            if ($stale !== []) {
+                throw ExportPeriodException::staleJournals($stale);
+            }
+
             $this->markReferences($locked);
 
             $locked->forceFill([
@@ -72,6 +83,45 @@ final class ClosePeriod
     }
 
     /**
+     * Dernière version de chaque journal, agence et format.
+     *
+     * @return array<string, ExportFile>
+     */
+    private function latestFiles(ExportPeriod $period): array
+    {
+        $latest = [];
+
+        foreach ($period->files()->orderBy('version')->get() as $file) {
+            $latest[$file->journal->value.'|'.$file->agency_id.'|'.$file->format->value] = $file;
+        }
+
+        return $latest;
+    }
+
+    /**
+     * Journaux dont le contenu ne correspond plus aux données du mois (écriture postérieure
+     * à la génération, réglage d'export modifié) : le fichier figé à la clôture doit être
+     * celui que produirait le mois clôturé. Le journal est recalculé et son SHA-256 comparé.
+     *
+     * @return list<string> noms des fichiers périmés
+     */
+    private function staleFiles(ExportPeriod $period, ExportMonth $month): array
+    {
+        $stale = [];
+
+        foreach ($this->latestFiles($period) as $file) {
+            $source = GenerateJournal::source($file->journal);
+            $bytes = $this->writer->render($source->columns(), $source->rows($month, $file->agency_id), $file->format, $month);
+
+            if (! hash_equals($file->sha256, hash('sha256', $bytes))) {
+                $stale[] = basename($file->path);
+            }
+        }
+
+        return $stale;
+    }
+
+    /**
      * Version de référence : la dernière de chaque journal, agence et format ; les
      * références d'une clôture précédente (avant réouverture) cèdent la place.
      */
@@ -81,14 +131,7 @@ final class ClosePeriod
             $file->forceFill(['is_closing_reference' => false])->save();
         }
 
-        $latest = [];
-
-        foreach ($period->files()->orderBy('version')->get() as $file) {
-            $latest[$file->journal->value.'|'.$file->agency_id.'|'.$file->format->value] = $file;
-        }
-
-        foreach ($latest as $file) {
-            /** @var ExportFile $file */
+        foreach ($this->latestFiles($period) as $file) {
             $file->forceFill(['is_closing_reference' => true])->save();
         }
     }

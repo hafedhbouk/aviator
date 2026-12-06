@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Maintenance;
 
 use App\Domain\Fleet\DocumentStatusSync;
+use App\Domain\Fleet\ReservedStatusSync;
 use App\Domain\Fleet\VehicleStatusService;
 use App\Enums\IncidentStatus;
 use App\Enums\VehicleStatus;
@@ -24,7 +25,8 @@ use Illuminate\Database\Eloquent\Model;
  *   maintenance ou déjà indisponible → rien ;
  * - **release** : le véhicule redevient « Disponible » s'il est indisponible pour un
  *   sinistre ou une mise à l'écart et qu'aucune autre cause n'est encore ouverte ; les
- *   documents sont ensuite contrôlés (DocumentStatusSync) ;
+ *   documents sont ensuite contrôlés (DocumentStatusSync), puis le statut « Réservé »
+ *   recalculé (ReservedStatusSync) ;
  * - un indisponible **pour ses documents** n'est jamais remis en service ici.
  */
 final class ImmobilisationState
@@ -32,6 +34,7 @@ final class ImmobilisationState
     public function __construct(
         private readonly VehicleStatusService $statuses,
         private readonly DocumentStatusSync $documents,
+        private readonly ReservedStatusSync $reserved,
     ) {}
 
     /**
@@ -58,6 +61,8 @@ final class ImmobilisationState
 
         $this->statuses->transition($vehicle, VehicleStatus::Available, actor: $actor, reason: $reason);
         $this->documents->sync($vehicle->refresh(), $actor);
+        // Départ proche : « Réservé » tout de suite, sans attendre la synchronisation horaire.
+        $this->reserved->sync($vehicle);
     }
 
     /**

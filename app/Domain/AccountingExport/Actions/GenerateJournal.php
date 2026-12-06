@@ -90,10 +90,10 @@ final class GenerateJournal
         $sha256 = hash('sha256', $bytes);
 
         return DB::transaction(function () use ($period, $journal, $agency, $format, $actor, $bytes, $sha256, $rows): ExportFile {
-            $exportPeriod = ExportPeriod::query()->lockForUpdate()->firstOrCreate(
-                ['month' => $period->from->toDateString()],
-                ['status' => ExportPeriodStatus::Open],
-            );
+            // Deux premiers exports simultanés du mois : createOrFirst absorbe le doublon sur
+            // la clé unique, puis la période est relue sous verrou.
+            ExportPeriod::query()->createOrFirst(['month' => $period->from->toDateString()], ['status' => ExportPeriodStatus::Open]);
+            $exportPeriod = ExportPeriod::query()->lockForUpdate()->where('month', $period->from->toDateString())->firstOrFail();
 
             $latest = $exportPeriod->files()
                 ->where('journal', $journal->value)->where('format', $format->value)

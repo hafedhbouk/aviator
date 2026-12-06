@@ -21,6 +21,8 @@ use ZipArchive;
  * `exports.*` ; montants à 3 décimales, en texte (jamais de flottant). Lignes triées par
  * date puis identifiant (D74).
  *
+ * Texte libre neutralisé contre l'injection de formules (voir `neutralized`).
+ *
  * Fichier **déterministe** : mêmes lignes et mêmes réglages → mêmes octets, donc même
  * SHA-256 (E20). Pour le XLSX, la date de création du classeur et l'horodatage des
  * entrées de l'archive sont fixés au premier jour du mois exporté.
@@ -53,8 +55,19 @@ final class JournalWriter
             $cell instanceof Money => str_replace('.', $this->settings->decimal_separator, $cell->toDecimalString()),
             $cell instanceof Percent => $cell->format($this->settings->decimal_separator),
             $cell instanceof CarbonImmutable => $cell->setTimezone((string) config('app.timezone'))->format($this->settings->date_format),
-            default => (string) $cell,
+            default => self::neutralized((string) $cell),
         };
+    }
+
+    /**
+     * Texte saisi (nom, libellé, référence) commençant par `=`, `+`, `-`, `@`, une tabulation
+     * ou un retour : préfixé d'une apostrophe, pour qu'Excel ou LibreOffice ne l'évaluent pas
+     * comme une formule (injection CSV/XLSX). Les montants, taux et dates ne passent pas ici :
+     * un montant négatif reste un nombre.
+     */
+    public static function neutralized(string $value): string
+    {
+        return $value !== '' && str_contains("=+-@\t\r", $value[0]) ? "'".$value : $value;
     }
 
     /**

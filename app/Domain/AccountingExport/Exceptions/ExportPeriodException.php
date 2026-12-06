@@ -57,6 +57,14 @@ final class ExportPeriodException extends RuntimeException
         return new self('Clôture impossible, contrôles en défaut : '.implode(' ; ', $labels).'.');
     }
 
+    /**
+     * @param  list<string>  $files
+     */
+    public static function staleJournals(array $files): self
+    {
+        return new self('Clôture impossible, journaux à régénérer (les données ou les réglages ont changé depuis leur génération) : '.implode(', ', $files).'.');
+    }
+
     public static function reasonRequired(int $length): self
     {
         return new self("Motif de réouverture obligatoire ({$length} caractères au moins).");

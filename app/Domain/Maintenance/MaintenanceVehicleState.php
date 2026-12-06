@@ -6,6 +6,7 @@ namespace App\Domain\Maintenance;
 
 use App\Domain\Availability\BlockRegistry;
 use App\Domain\Availability\Period;
+use App\Domain\Fleet\ReservedStatusSync;
 use App\Domain\Fleet\VehicleStatusService;
 use App\Enums\MaintenanceOrderStatus;
 use App\Enums\VehicleStatus;
@@ -17,13 +18,15 @@ use App\Models\VehicleBlock;
 /**
  * Effet d'une intervention sur le véhicule (G-03, D69) : occupation dans le planning du
  * début à la fin prévue, statut « En maintenance » pendant l'intervention, retour à
- * « Disponible » quand plus aucune intervention n'est en cours sur le véhicule.
+ * « Disponible » quand plus aucune intervention n'est en cours sur le véhicule, ou à
+ * « Indisponible » si un sinistre ou une mise à l'écart reste ouvert.
  */
 final class MaintenanceVehicleState
 {
     public function __construct(
         private readonly BlockRegistry $blocks,
         private readonly VehicleStatusService $statuses,
+        private readonly ReservedStatusSync $reserved,
     ) {}
 
     /**
@@ -59,7 +62,26 @@ final class MaintenanceVehicleState
             ->exists();
 
         if ($vehicle->status === VehicleStatus::Maintenance && ! $otherInProgress) {
-            $this->statuses->transition($vehicle, VehicleStatus::Available, cause: $order, actor: $actor, reason: $reason);
+            $this->leaveMaintenance($vehicle, $actor, $reason, $order);
         }
+    }
+
+    /**
+     * Sortie de maintenance : « Indisponible » si un sinistre ou une mise à l'écart reste
+     * ouvert (G-06, G-07), sinon « Disponible ».
+     */
+    public function leaveMaintenance(Vehicle $vehicle, User $actor, string $reason, ?MaintenanceOrder $order = null): Vehicle
+    {
+        $cause = ImmobilisationState::openCause($vehicle->id);
+
+        if ($cause !== null) {
+            return $this->statuses->transition($vehicle, VehicleStatus::Unavailable, cause: $cause, actor: $actor, reason: $reason);
+        }
+
+        $vehicle = $this->statuses->transition($vehicle, VehicleStatus::Available, cause: $order, actor: $actor, reason: $reason);
+        // Départ proche : « Réservé » tout de suite, sans attendre la synchronisation horaire.
+        $this->reserved->sync($vehicle);
+
+        return $vehicle->refresh();
     }
 }
