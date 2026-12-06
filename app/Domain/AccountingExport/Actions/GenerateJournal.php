@@ -61,6 +61,14 @@ final class GenerateJournal
     }
 
     /**
+     * Nom du fichier, sans extension (D72) : `aviator_ventes_2026-11_djerba_v1`.
+     */
+    public static function fileName(AccountingJournal $journal, ExportMonth $month, ?Agency $agency, int $version): string
+    {
+        return implode('_', ['aviator', self::FILE_NAMES[$journal->value], $month->key(), $agency !== null ? Str::slug($agency->name) : 'consolide', 'v'.$version]);
+    }
+
+    /**
      * @throws AuthorizationException
      */
     public function handle(CarbonImmutable|string $month, AccountingJournal $journal, ?int $agencyId, ExportFormat $format, User $actor): ExportFile
@@ -97,8 +105,7 @@ final class GenerateJournal
             }
 
             $version = ($latest->version ?? 0) + 1;
-            $name = implode('_', ['aviator', self::FILE_NAMES[$journal->value], $period->key(), $agency !== null ? Str::slug($agency->name) : 'consolide', 'v'.$version]);
-            $path = 'exports/'.$period->key().'/'.$name.'.'.$format->value;
+            $path = 'exports/'.$period->key().'/'.self::fileName($journal, $period, $agency, $version).'.'.$format->value;
 
             Storage::disk(PrivateFiles::DISK)->put($path, $bytes);
 
