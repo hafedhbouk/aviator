@@ -3,7 +3,7 @@
 > Lue par Claude Code au début de chaque session. Mettez-la à jour à chaque validation de phase.
 > Les valeurs `[À COMPLÉTER]` sont demandées au moment de la phase qui en a besoin.
 
-Dernière mise à jour : 06/12/2026 (rapport de la phase 8 soumis)
+Dernière mise à jour : 06/12/2026 (phase 8 validée avec réserves)
 
 ## 1. Projet
 
@@ -126,6 +126,7 @@ Statuts : À démarrer · En cours · En attente de validation · Validée · Va
 | 05/12/2026 | **Phase 7 validée avec réserves** (pull request n° 13 fusionnée, CI verte sur `main`) ; réserves du rapport §9 maintenues ; Q98, Q99 à la direction, Q17, Q67 au conseil juridique. Phase 8 démarrée sur `phase/08-maintenance-exports` ; plan soumis (`docs/plans/phase_8.md`), à valider avant le code | Hafedh (responsable technique) |
 | 05/12/2026 | **Plan de la phase 8 validé** (`docs/plans/phase_8.md`) : lots L1 à L12 (21,25 j pour 22,75 j, seuil 24 j), décisions D67 à D77, Q100 et Q101 au cabinet, application par défaut de Q57, Q58, Q62, Q81 à Q83 ; acceptation des exports par le cabinet sur un mois de test de développement, puis sur un mois réel en recette | Hafedh (responsable technique) |
 | 06/12/2026 | **Rapport de la phase 8** (`docs/rapports/phase_8.md`) : statut proposé « Validée avec réserves » ; scénario 9 et moitié « période clôturée » du scénario 8 verts ; mois de test produit pour le cabinet, acceptation des exports en attente (Q1, Q82) ; revue de la branche : 8 corrections testées, Q104 au cabinet ; charge estimée 21,75 j pour 22,75 j. En attente de validation | Claude Code (proposé) |
+| 06/12/2026 | **Phase 8 validée avec réserves** : écarts du rapport §5 et dépassement de L12 validés ; Q102 répondue par la direction (D78) ; Q57, Q58, Q62, Q81, Q83 validées par défaut jusqu'à la vérification finale. Réserve : acceptation des exports par le cabinet (mois de test à transmettre ; Q1, Q82, Q100, Q101, Q103, Q104). Réserves héritées maintenues. Fusion de `phase/08-maintenance-exports` dans `main` par Hafedh ; phase 9 ensuite, plan à valider avant le code | Hafedh (responsable technique) |
 
 ## 7. Points à confirmer avec Oxahost avant commande
 

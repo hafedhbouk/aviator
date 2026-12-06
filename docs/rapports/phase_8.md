@@ -5,7 +5,7 @@
 | Phase | 8. Maintenance, dépenses, exports (lot 1) |
 | Branche | `phase/08-maintenance-exports`, créée le 05/12/2026 depuis `main` (`53803bb`, fusion de la pull request n° 13) |
 | Dates | 05/12/2026 au 06/12/2026 |
-| Statut proposé | **Validée avec réserves** : acceptation des exports par l'expert-comptable en attente (mois de test à transmettre, Q1, Q82), réserves héritées (recette, paramétrage, atelier, tablette, mentions des factures) (§9) |
+| Statut | **Validée avec réserves le 06/12/2026** par le responsable technique : acceptation des exports par l'expert-comptable en attente (mois de test à transmettre, Q1, Q82), réserves héritées (recette, paramétrage, atelier, tablette, mentions des factures) (§9) |
 | Critère d'acceptation (plan, en-tête) | **Scénario 9** : **atteint**. **Moitié « période clôturée » du scénario 8** : **atteinte**. **Exports acceptés par l'expert-comptable sur un mois de test** : **non atteint à ce jour** ; le mois de test est produit, il reste à le transmettre et à recevoir la réponse du cabinet |
 | Valideur | Responsable technique ; expert-comptable pour le format des journaux |
 | Plan | `docs/plans/phase_8.md` (validé le 05/12/2026 ; écarts par lot et suivi de la charge au §8) |
@@ -222,3 +222,16 @@ Revue de `phase/08-maintenance-exports` (`53803bb..HEAD`) par Claude Code, sur l
 3. La neutralisation ne s'applique pas aux identifiants (`F-12`, `E-3-NI`) : ils sont produits par l'application.
 
 **Conclusion** : aucun défaut bloquant restant. La branche peut être fusionnée dans `main` après validation de ce rapport ; l'acceptation de la phase reste suspendue à la réponse du cabinet sur le mois de test.
+
+## 11. Validation (06/12/2026)
+
+Phase **validée avec réserves** par Hafedh (responsable technique).
+
+| Point | Décision |
+| --- | --- |
+| Écarts du §5 marqués « À valider » (mise à l'écart, liste des dépenses, clôture, page des exports, mois de test) | Validés |
+| Dépassement de 0,5 j du lot L12 | Validé |
+| Q102 (jours d'immobilisation) | Répondue par la direction : jour entamé = un jour (D78) |
+| Q57, Q58, Q62, Q81, Q83 | Valeurs par défaut validées par la direction jusqu'à la vérification finale |
+| Réserve propre à la phase | Acceptation des exports par l'expert-comptable : mois de test à transmettre ; Q1, Q82, Q100, Q101, Q103, Q104 ; apostrophe devant un texte commençant par `=`, `+`, `-` ou `@` à lui signaler |
+| Réserves héritées | Maintenues (§9) |
