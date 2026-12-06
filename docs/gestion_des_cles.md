@@ -17,7 +17,7 @@ Version du 18/11/2026. Ce document s'adresse au responsable technique et à la d
 | --- | --- | --- | --- |
 | `APP_KEY` | Chiffre les données sensibles en base : numéros de pièce d'identité et de permis, secrets et codes de récupération de la 2FA. Signe aussi les sessions, les cookies et les liens signés | **Perte définitive** des numéros de pièce et de permis chiffrés, et des secrets 2FA : chaque utilisateur doit réactiver sa 2FA, et les pièces doivent être ressaisies. Toutes les sessions sont fermées | `php -r 'echo "base64:", base64_encode(random_bytes(32)), PHP_EOL;'` **à l'installation seulement** (§5) |
 | `AVIATOR_BLIND_INDEX_KEY` | Clé HMAC des empreintes de recherche exacte (D8) : recherche par pièce ou permis, doublons (K-05), **contrôle de la liste noire** (RG-15) | Les empreintes ne correspondent plus : la recherche exacte et les contrôles de liste noire ne retrouvent plus les clients. **Réparable** : nouvelle clé, puis recalcul (§3.2), tant que `APP_KEY` est intacte | `php -r "echo bin2hex(random_bytes(32)), PHP_EOL;"` (64 caractères hexadécimaux) |
-| `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` (phase 9) | Signent les notifications push envoyées aux navigateurs | Les abonnements existants deviennent invalides : chaque appareil doit se réabonner (nouvelle autorisation de notification) | Commande fournie en phase 9 |
+| `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` (phase 9) | Signent les notifications push envoyées aux navigateurs (D86) ; `VAPID_SUBJECT` : adresse de l'application, transmise aux services de push | Les abonnements existants deviennent invalides : chaque appareil doit se réabonner (nouvelle autorisation de notification). Aucune donnée perdue | `php artisan aviator:push:keys` (affiche les lignes à copier ; clés propres à chaque environnement) |
 
 Les autres secrets du `.env` (mot de passe de la base, du compte e-mail) sont des **identifiants**, pas des clés de chiffrement : ils peuvent être changés à tout moment depuis cPanel, puis reportés dans `.env`.
 
@@ -64,7 +64,14 @@ Tant que le recalcul n'est pas terminé, la recherche exacte et les contrôles d
 
 ### 3.3 Clés VAPID (phase 9)
 
-La procédure sera ajoutée en phase 9. Principe : nouvelles clés, puis les appareils se réabonnent à leur prochaine connexion.
+Une paire par environnement (poste, recette, production) ; jamais la même paire sur deux environnements.
+
+1. Sur le poste : `php artisan aviator:push:keys`. La commande affiche `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` et `VAPID_SUBJECT` (créées en PHP, sans `exec`).
+2. Copier ces trois lignes dans `shared/.env` de l'environnement visé (gestionnaire de fichiers de cPanel), sans les transmettre par message ni les écrire dans Git ; conserver la paire chez Aviator avec les autres clés (§1).
+3. Dans le terminal de cPanel : `php artisan config:cache`, puis `php artisan aviator:check-environment` : la ligne « Clés VAPID » doit être OK.
+4. **Changement de clés** (fuite de la clé privée, par exemple) : mêmes étapes avec une nouvelle paire. Les abonnements existants deviennent invalides : le service de push les refuse au premier envoi et l'application les supprime (code 404 ou 410). Chaque utilisateur réactive les notifications depuis son profil (« Notifications sur cet appareil »).
+
+Sur le poste de développement seulement : `php artisan aviator:push:keys --write-local` écrit la paire dans `.env` (refusé hors `APP_ENV=local`).
 
 ## 4. Restauration trimestrielle de la production sur la recette
 

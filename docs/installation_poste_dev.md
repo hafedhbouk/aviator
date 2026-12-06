@@ -18,7 +18,8 @@ Durée : environ 1 heure.
 2. Menu Laragon → **PHP** → **Extensions** : cochez au minimum `bcmath`, `fileinfo`, `gd`, `gmp`, `intl`, `mbstring`, `openssl`, `pdo_mysql`, `sodium`, `zip`.
 3. Menu Laragon → **PHP** → **php.ini** : `memory_limit = 512M`, `upload_max_filesize = 16M`, `post_max_size = 20M`.
 4. Menu Laragon → **Tools** → **Path** → **Add Laragon to Path**, pour que `php`, `composer` et `mysql` (le client de MariaDB) soient disponibles dans tous les terminaux (PowerShell, Git Bash, Claude Code).
-5. Redémarrez Laragon (**Stop**, puis **Start All**).
+5. **OpenSSL (phase 9, notifications push)** : sous Windows, PHP cherche `openssl.cnf` dans `C:\Program Files\Common Files\SSL\`, absent ; sans lui, il ne peut créer aucune clé de courbe elliptique (clés VAPID, chiffrement de chaque notification push). Désignez le fichier livré avec PHP, une fois, dans PowerShell : `setx OPENSSL_CONF "C:\laragon\bin\php\php-8.3.16-Win32-vs16-x64\extras\ssl\openssl.cnf"`, puis redémarrez Laragon et les terminaux. `scripts/clean-env.sh` (donc `composer check` et les tests) le fait de lui-même si la variable manque ; Apache (le site `https://aviator.test`) a besoin de la variable. Sans objet sous Linux (CI, serveur).
+6. Redémarrez Laragon (**Stop**, puis **Start All**).
 
 Vérifiez dans un **nouveau** terminal :
 
