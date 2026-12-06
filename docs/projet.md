@@ -3,7 +3,7 @@
 > Lue par Claude Code au début de chaque session. Mettez-la à jour à chaque validation de phase.
 > Les valeurs `[À COMPLÉTER]` sont demandées au moment de la phase qui en a besoin.
 
-Dernière mise à jour : 05/12/2026 (plan de la phase 8 validé)
+Dernière mise à jour : 06/12/2026 (rapport de la phase 8 soumis)
 
 ## 1. Projet
 
@@ -125,6 +125,7 @@ Statuts : À démarrer · En cours · En attente de validation · Validée · Va
 | 05/12/2026 | **Rapport de la phase 7** (`docs/rapports/phase_7.md`) : statut proposé « Validée avec réserves » ; scénarios 13 et 14 verts, import testé sur un fichier de 1 000 lignes (fichier réel attendu, Q18) ; matrice des droits de la phase ; charge estimée 18 j pour 21 j ; revue sans défaut bloquant ; Q99 pour la direction. En attente de validation | Claude Code (proposé) |
 | 05/12/2026 | **Phase 7 validée avec réserves** (pull request n° 13 fusionnée, CI verte sur `main`) ; réserves du rapport §9 maintenues ; Q98, Q99 à la direction, Q17, Q67 au conseil juridique. Phase 8 démarrée sur `phase/08-maintenance-exports` ; plan soumis (`docs/plans/phase_8.md`), à valider avant le code | Hafedh (responsable technique) |
 | 05/12/2026 | **Plan de la phase 8 validé** (`docs/plans/phase_8.md`) : lots L1 à L12 (21,25 j pour 22,75 j, seuil 24 j), décisions D67 à D77, Q100 et Q101 au cabinet, application par défaut de Q57, Q58, Q62, Q81 à Q83 ; acceptation des exports par le cabinet sur un mois de test de développement, puis sur un mois réel en recette | Hafedh (responsable technique) |
+| 06/12/2026 | **Rapport de la phase 8** (`docs/rapports/phase_8.md`) : statut proposé « Validée avec réserves » ; scénario 9 et moitié « période clôturée » du scénario 8 verts ; mois de test produit pour le cabinet, acceptation des exports en attente (Q1, Q82) ; revue de la branche : 8 corrections testées, Q104 au cabinet ; charge estimée 21,75 j pour 22,75 j. En attente de validation | Claude Code (proposé) |
 
 ## 7. Points à confirmer avec Oxahost avant commande
 
