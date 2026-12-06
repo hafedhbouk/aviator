@@ -12,6 +12,7 @@ use App\Filament\Pages\CustomerSearchPage;
 use App\Filament\Pages\DailyMovements;
 use App\Filament\Pages\Dashboard;
 use App\Filament\Pages\Planning;
+use App\Filament\Pages\StatisticsPage;
 use App\Filament\Pages\ToolsPage;
 use App\Filament\Resources\ActivityLogs\ActivityLogResource;
 use App\Filament\Resources\ApprovalRequests\ApprovalRequestResource;
@@ -42,8 +43,8 @@ use Illuminate\Support\HtmlString;
  * docs/ui/03-navigation.md §2. Une entrée n'apparaît que si sa page est accessible
  * (canAccess, policies) : le menu ne donne aucun droit, il les reflète.
  *
- * Entrées des modules pas encore développés (Statistiques, Exports comptables) :
- * absentes jusqu'à leur lot (décision C24, docs/ui/ecarts-phases-2-6.md).
+ * Une entrée de module arrive avec ses écrans (décision C24, docs/ui/ecarts-phases-2-6.md) ;
+ * « Statistiques » : phase 9, lot L7 (l'utilisateur d'agence n'y a que son activité, D83).
  */
 final class MainNavigation
 {
@@ -66,6 +67,7 @@ final class MainNavigation
                     ->visible($isAgency && DailyMovements::canAccess()),
                 self::resource(ApprovalRequestResource::class, 'Approbations', Heroicon::OutlinedCheckBadge)
                     ->badge(fn (): ?string => ApprovalRequestResource::getNavigationBadge(), 'approval'),
+                self::page(StatisticsPage::class, 'Statistiques', Heroicon::OutlinedChartBar, 'Stats'),
             ]),
             self::group('Opérations', [
                 self::page(Planning::class, 'Planning', Heroicon::OutlinedCalendarDays),

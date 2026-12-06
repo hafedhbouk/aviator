@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Support\Ui;
 
 use App\Models\Vehicle;
+use App\Models\VehicleCategory;
 use Illuminate\Support\Str;
 
 /**
@@ -62,6 +63,16 @@ final class VehicleIllustration
         }
 
         return self::DEFAULT_COLOR;
+    }
+
+    /**
+     * Illustration d'une catégorie (statistiques I-13), dans la teinte neutre.
+     *
+     * @return array{kind: string, color: string, alt: string}
+     */
+    public static function forCategory(VehicleCategory $category): array
+    {
+        return ['kind' => self::kind($category->name), 'color' => self::DEFAULT_COLOR, 'alt' => 'Catégorie '.$category->name];
     }
 
     /**

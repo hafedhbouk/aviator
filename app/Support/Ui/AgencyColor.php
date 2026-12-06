@@ -22,8 +22,21 @@ final class AgencyColor
         'TUN' => 'bg-agency-tunis',
     ];
 
+    private const FILL = [
+        'DJE' => 'fill-agency-djerba',
+        'SFX' => 'fill-agency-sfax',
+        'SOU' => 'fill-agency-sousse',
+        'TUN' => 'fill-agency-tunis',
+    ];
+
     public static function dotClass(?string $agencyCode): string
     {
         return self::DOT[$agencyCode] ?? 'bg-neutral';
+    }
+
+    /** Remplissage SVG des graphiques d'agence (x-av.chart, D84). */
+    public static function fillClass(?string $agencyCode): string
+    {
+        return self::FILL[$agencyCode] ?? 'fill-neutral';
     }
 }

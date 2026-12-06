@@ -49,12 +49,12 @@ function renderedNavigation(User $user, string $url): array
     ];
 }
 
-it('montre au super admin le menu normatif, sans les modules pas encore développés', function (): void {
+it('montre au super admin le menu normatif complet', function (): void {
     $navigation = renderedNavigation($this->users['super admin'], '/admin');
 
     expect($navigation['groups'])->toBe(['Pilotage', 'Opérations', 'Finances', 'Parc', 'Clients', 'Administration'])
         ->and($navigation['items'])->toBe([
-            'Tableau de bord', 'Approbations',
+            'Tableau de bord', 'Approbations', 'Statistiques',
             'Planning', 'Réservations', 'Contrats et états des lieux', 'Cautions',
             'Factures et avoirs', 'Encaissements et caisse', 'Impayés et relances', 'Exports comptables',
             'Véhicules', 'Leasing et financements', 'Maintenance et sinistres', 'Dépenses et fournisseurs',
@@ -68,7 +68,7 @@ it('retire à l’admin du siège les approbations, les utilisateurs et le journ
     $navigation = renderedNavigation($this->users['admin'], '/admin');
 
     expect($navigation['items'])->toBe([
-        'Tableau de bord',
+        'Tableau de bord', 'Statistiques',
         'Planning', 'Réservations', 'Contrats et états des lieux', 'Cautions',
         'Factures et avoirs', 'Encaissements et caisse', 'Impayés et relances', 'Exports comptables',
         'Véhicules', 'Leasing et financements', 'Maintenance et sinistres', 'Dépenses et fournisseurs',
@@ -88,7 +88,7 @@ it('donne à l’agence « Aujourd’hui » comme accueil et ses libellés court
 
     expect($navigation['groups'])->toBe(['Pilotage', 'Opérations', 'Finances', 'Parc', 'Clients'])
         ->and($navigation['items'])->toBe([
-            'Aujourd’hui',
+            'Aujourd’hui', 'Statistiques',
             'Planning', 'Réservations', 'Contrats et états des lieux', 'Cautions',
             'Factures', 'Encaissements et caisse', 'Impayés',
             'Véhicules', 'Maintenance et sinistres',
@@ -127,7 +127,7 @@ it('donne au rail de la tablette les libellés courts de la maquette', function 
 
     // « Factures » et « Impayés » sont déjà courts pour l'agence : pas de double libellé.
     // « Maintenance et sinistres » (phase 8) est abrégé comme « Contrats et états des lieux ».
-    expect($short[1])->toBe(['Contrats', 'Caisse', 'Maintenance', 'Clients', 'Recos', 'Suivi']);
+    expect($short[1])->toBe(['Stats', 'Contrats', 'Caisse', 'Maintenance', 'Clients', 'Recos', 'Suivi']);
 });
 
 it('range les sections du paramétrage dans l’ordre de la maquette, avec leur référence', function (): void {

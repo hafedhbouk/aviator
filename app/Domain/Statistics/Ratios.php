@@ -39,6 +39,35 @@ final class Ratios
         return Money::of($amount->toBigDecimal()->dividedBy($quantity, 3, RoundingMode::HalfUp));
     }
 
+    /**
+     * Variation par rapport à N-1, en % à une décimale : `(N − N-1) ÷ |N-1| × 100` ; null
+     * sans valeur N-1 (pas d'historique) ou quand N-1 est nul.
+     */
+    public static function variation(BigDecimal|Money|int|null $current, BigDecimal|Money|int|null $previous): ?string
+    {
+        if ($current === null || $previous === null) {
+            return null;
+        }
+
+        $previous = self::decimal($previous);
+
+        if ($previous->isZero()) {
+            return null;
+        }
+
+        return (string) self::decimal($current)->minus($previous)->multipliedBy(100)->dividedBy($previous->abs(), 1, RoundingMode::HalfUp);
+    }
+
+    /** Écart en points entre deux pourcentages (« +4 pts ») ; null si l'un manque. */
+    public static function pointsDifference(?string $current, ?string $previous): ?string
+    {
+        if ($current === null || $previous === null) {
+            return null;
+        }
+
+        return (string) BigDecimal::of($current)->minus(BigDecimal::of($previous))->toScale(1, RoundingMode::HalfUp);
+    }
+
     private static function decimal(BigDecimal|Money|int $value): BigDecimal
     {
         return $value instanceof Money ? $value->toBigDecimal() : BigDecimal::of($value);
