@@ -37,6 +37,9 @@ beforeEach(function () {
     $category = VehicleCategory::factory()->create();
     $this->sfaxVehicle = Vehicle::factory()->create(['agency_id' => $this->sfax->id, 'current_agency_id' => $this->sfax->id, 'vehicle_category_id' => $category->id]);
     $this->sousseVehicle = Vehicle::factory()->create(['agency_id' => $this->sousse->id, 'current_agency_id' => $this->sousse->id, 'vehicle_category_id' => $category->id]);
+
+    // La création d'un véhicule marque son mois en cours à calculer (lot L2) : table vide ici.
+    KpiMonthlyVehicle::query()->withoutGlobalScopes()->delete();
 });
 
 function p9Kpi(Vehicle $vehicle, string $month, array $values = []): KpiMonthlyVehicle

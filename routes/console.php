@@ -5,6 +5,7 @@ use App\Domain\Fleet\Alerts\DueDateAlerts;
 use App\Domain\Fleet\ReservedStatusSync;
 use App\Domain\Fleet\StatusConsistencyCheck;
 use App\Domain\Rental\Alerts\LateReturnAlerts;
+use App\Domain\Statistics\MonthlyVehicleKpis;
 use App\Support\Scheduling\QueueDrainer;
 use App\Support\Scheduling\SchedulerHeartbeat;
 use Illuminate\Support\Facades\Schedule;
@@ -51,6 +52,11 @@ Schedule::call(fn (ReservedStatusSync $reserved) => $reserved->syncAll())
 Schedule::call(fn (LateReturnAlerts $alerts) => $alerts->run())
     ->name('contracts-late-returns')
     ->everyFifteenMinutes();
+
+// Agrégat des statistiques (phase 9, D79) : mois marqués, mois en cours et précédent.
+Schedule::call(fn (MonthlyVehicleKpis $kpis) => $kpis->recomputeDirty())
+    ->name('stats-kpis')
+    ->dailyAt('02:30');
 
 Schedule::call(fn (QueueDrainer $drainer) => $drainer->drain())
     ->name('queue-worker')

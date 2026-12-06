@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Domain\Billing\ElectronicInvoicing\DisabledProvider;
 use App\Domain\Billing\ElectronicInvoicing\ElectronicInvoicingProvider;
+use App\Domain\Statistics\KpiDirtyMarker;
 use App\Models\User;
 use App\Policies\ActivityPolicy;
 use App\Support\Audit\RecordAuthenticationEvents;
@@ -47,6 +48,9 @@ class AppServiceProvider extends ServiceProvider
         // Toasts en bas au centre (docs/ui/02-composants.md §2, x-av.toast).
         Notifications::alignment(Alignment::Center);
         Notifications::verticalAlignment(VerticalAlignment::End);
+
+        // D79 : chaque écriture qui alimente un indicateur marque les mois de l'agrégat à recalculer.
+        KpiDirtyMarker::register();
 
         // D19 : règles locales de mot de passe, sans vérification en ligne (pas d'uncompromised()).
         Password::defaults(fn (): Password => Password::min(12)
