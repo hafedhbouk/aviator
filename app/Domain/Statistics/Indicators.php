@@ -27,6 +27,7 @@ final class Indicators
         'customers_new' => 'Nouveaux clients : fiches créées dans la période. Clients actifs : au moins un contrat parti dans la période (I-18).',
         'returning_rate' => 'Taux de fidélité = clients actifs ayant déjà loué avant la période ÷ clients actifs (I-18).',
         'unpaid' => 'Impayés = reste dû des factures validées non soldées, au jour du calcul, par ancienneté depuis l\'échéance (I-20).',
+        'deposits' => 'Cautions en cours = reçu − restitué − retenu des cautions non soldées, au jour du calcul. Une caution n\'est pas du chiffre d\'affaires (F-07).',
         'retentions' => 'Retenues sur caution enregistrées et sinistres survenus dans la période ; part non couverte = coût estimé − indemnisation (I-21).',
     ];
 

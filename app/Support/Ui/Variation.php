@@ -28,7 +28,7 @@ final class Variation
     public static function of(?string $difference, bool $higherIsBetter = true, string $unit = self::PERCENT, string $suffix = 'vs N-1'): array
     {
         if ($difference === null) {
-            return ['text' => '— '.$suffix, 'tone' => null];
+            return ['text' => rtrim('— '.$suffix), 'tone' => null];
         }
 
         $value = BigDecimal::of($difference);
@@ -46,7 +46,7 @@ final class Variation
         };
 
         return [
-            'text' => ($up ? '▲ ' : '▼ ').$number.$unitText.' '.$suffix,
+            'text' => rtrim(($up ? '▲ ' : '▼ ').$number.$unitText.' '.$suffix),
             'tone' => $up === $higherIsBetter ? Tone::Success : Tone::Danger,
         ];
     }

@@ -7,8 +7,11 @@ namespace App\Domain\AccountingExport;
 use App\Domain\AccountingExport\Actions\GenerateJournal;
 use App\Enums\AccountingJournal;
 use App\Enums\ExportPeriodStatus;
+use App\Enums\InvoiceType;
 use App\Models\ExportFile;
 use App\Models\ExportPeriod;
+use App\Models\Invoice;
+use App\Models\Payment;
 use App\Support\Money\Money;
 use App\Support\Ui\Format;
 use Carbon\CarbonImmutable;
@@ -61,6 +64,34 @@ final class ExportOverview
         $last = CarbonImmutable::now((string) config('app.timezone'))->startOfMonth()->subMonth();
 
         return [$last->subMonths(2), $last->subMonth(), $last];
+    }
+
+    /**
+     * Carte « Exports pour l'expert-comptable » du tableau de bord de l'admin du siège
+     * (BO-Dashboard-Admin) : dernier mois terminé à exporter, état du mois d'avant, nombre de
+     * factures et avoirs validés et d'encaissements du mois (mêmes critères que les journaux).
+     *
+     * @return array{month: CarbonImmutable, status: ExportPeriodStatus, previous: CarbonImmutable, previous_status: ExportPeriodStatus, documents: int, payments: int}
+     */
+    public function dashboard(): array
+    {
+        [, $previous, $last] = $this->recentMonths();
+        $month = ExportMonth::of($last);
+
+        return [
+            'month' => $last,
+            'status' => $this->status($month),
+            'previous' => $previous,
+            'previous_status' => $this->status(ExportMonth::of($previous)),
+            'documents' => Invoice::query()
+                ->whereIn('type', [InvoiceType::Invoice->value, InvoiceType::Supplementary->value, InvoiceType::CreditNote->value])
+                ->whereNotNull('number')
+                ->where('validated_at', '>=', $month->from)->where('validated_at', '<', $month->to)
+                ->count(),
+            'payments' => Payment::query()->where('status', 'recorded')
+                ->where('received_at', '>=', $month->from)->where('received_at', '<', $month->to)
+                ->count(),
+        ];
     }
 
     public function period(ExportMonth $month): ?ExportPeriod

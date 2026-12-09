@@ -50,6 +50,58 @@ final class ChartScale
         return $bars;
     }
 
+    /** Nombre d'intervalles de l'axe d'une courbe (5 graduations, 0 compris). */
+    public const AXIS_STEPS = 4;
+
+    /**
+     * Haut de l'axe d'une courbe : 4 pas ronds (1 ; 2 ; 2,5 ou 5 × 10ⁿ) qui couvrent la plus
+     * grande valeur (« 48 250 » → pas de 20 000 → « 80 000 ») ; 4 si tout est nul.
+     *
+     * @param  array<array-key, BigDecimal|Money|int|string|null>  $values
+     */
+    public static function niceMax(array $values): BigDecimal
+    {
+        $top = array_reduce(array_map(self::decimal(...), $values), fn (BigDecimal $carry, BigDecimal $value): BigDecimal => BigDecimal::max($carry, $value->abs()), BigDecimal::zero());
+        $raw = $top->dividedBy(self::AXIS_STEPS, 3, RoundingMode::Up);
+
+        if (! $raw->isPositive()) {
+            return BigDecimal::of(self::AXIS_STEPS);
+        }
+
+        // 10ⁿ⁻¹ pour une partie entière de n chiffres (12 063 → 10 000) ; 1 sous 10.
+        $digits = strlen((string) $raw->toScale(0, RoundingMode::Down));
+        $power = BigDecimal::of('1'.str_repeat('0', max(0, $digits - 1)));
+
+        foreach (['1', '2', '2.5', '5', '10'] as $factor) {
+            $step = $power->multipliedBy($factor);
+            if ($step->isGreaterThanOrEqualTo($raw)) {
+                return $step->multipliedBy(self::AXIS_STEPS)->strippedOfTrailingZeros();
+            }
+        }
+
+        return $power->multipliedBy(10 * self::AXIS_STEPS);
+    }
+
+    /**
+     * Points d'une courbe dans un repère 0–100 × 0–100 (y vers le bas) : « 0.0,62.5 9.1,58.0 … ».
+     *
+     * @param  list<BigDecimal|Money|int|string|null>  $values
+     */
+    public static function polyline(array $values, BigDecimal $max): string
+    {
+        $count = count($values);
+        $points = [];
+
+        foreach ($values as $index => $value) {
+            // Point au milieu de sa colonne : les zones de survol (une par point) tombent juste.
+            $x = BigDecimal::of($index)->multipliedBy(2)->plus(1)->multipliedBy(50)->dividedBy($count, 1, RoundingMode::HalfUp);
+            $ratio = $max->isZero() ? BigDecimal::zero() : self::decimal($value)->multipliedBy(100)->dividedBy($max, 1, RoundingMode::HalfUp);
+            $points[] = $x->toScale(1).','.BigDecimal::of(100)->minus(BigDecimal::min(BigDecimal::of(100), $ratio))->toScale(1);
+        }
+
+        return implode(' ', $points);
+    }
+
     /** Complément à 100 (ordonnée du haut d'une colonne) : « 100 − 62.5 » = « 37.5 ». */
     public static function complement(string $percent): string
     {

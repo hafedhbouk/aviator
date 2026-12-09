@@ -9,7 +9,7 @@
        - split   : barre de répartition empilée 12 px ; item {label, value, width, fill, swatch}.
      « Voir en tableau » : `head` (en-têtes) et `cells` de chaque item (sinon libellé + valeur).
      Smartphone (J-09) : libellé et valeur au-dessus de la barre, une colonne. --}}
-@props(['type' => 'bars', 'items' => [], 'label', 'head' => null, 'caption' => null])
+@props(['type' => 'bars', 'items' => [], 'label', 'head' => null, 'caption' => null, 'series' => null])
 @php
     $head ??= ['', 'Valeur'];
     $currentIndex = 0;
@@ -68,6 +68,53 @@
             <p class="rounded-md bg-bg px-3 py-2 text-label text-ink tabular" aria-live="polite">
                 @foreach ($items as $index => $item)
                     <span x-show="selected === {{ $index }}" @if ($index !== $currentIndex) x-cloak @endif>{{ $item['detail'] }}</span>
+                @endforeach
+            </p>
+        </div>
+    @elseif ($type === 'line')
+        {{-- Courbe N (plein 2 px) et N-1 (pointillé, même couleur) ; une zone de survol par mois
+             affiche le détail (mois, N, N-1, variation). `series` : DashboardView::revenueLine(). --}}
+        <div x-data="{ selected: {{ max(0, count($items) - 1) }} }" class="flex flex-col gap-2">
+            <div class="flex items-center justify-end gap-4 text-caption text-ink-700" aria-hidden="true">
+                <span class="flex items-center gap-1.5"><svg class="h-2 w-5" viewBox="0 0 20 2"><line x1="0" x2="20" y1="1" y2="1" class="stroke-lagon" stroke-width="2" /></svg>{{ $series['legend']['current'] }}</span>
+                @if ($series['previous'] !== null)
+                    <span class="flex items-center gap-1.5"><svg class="h-2 w-5" viewBox="0 0 20 2"><line x1="0" x2="20" y1="1" y2="1" class="stroke-lagon" stroke-width="2" stroke-dasharray="4 3" /></svg>{{ $series['legend']['previous'] }}</span>
+                @endif
+            </div>
+            <div class="flex gap-2">
+                <div class="flex h-48 w-10 shrink-0 flex-col-reverse justify-between text-right text-caption text-muted tabular" aria-hidden="true">
+                    @foreach ($series['ticks'] as $tick)
+                        <span class="-my-2">{{ $tick }}</span>
+                    @endforeach
+                </div>
+                <div class="relative h-48 min-w-0 flex-1">
+                    <svg class="absolute inset-0 h-full w-full overflow-visible" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+                        @foreach ([0, 25, 50, 75, 100] as $y)
+                            <line x1="0" x2="100" y1="{{ $y }}" y2="{{ $y }}" class="stroke-chart-grid" stroke-width="1" vector-effect="non-scaling-stroke" />
+                        @endforeach
+                        @if ($series['previous'] !== null)
+                            <polyline points="{{ $series['previous'] }}" fill="none" class="stroke-lagon" stroke-width="2" stroke-dasharray="5 4" vector-effect="non-scaling-stroke" />
+                        @endif
+                        <polyline points="{{ $series['current'] }}" fill="none" class="stroke-lagon" stroke-width="2" vector-effect="non-scaling-stroke" />
+                    </svg>
+                    <div class="absolute inset-0 flex">
+                        @foreach ($items as $index => $item)
+                            <button type="button" class="flex-1 border-ink/40 focus-visible:outline-2 focus-visible:outline-lagon"
+                                x-bind:class="selected === {{ $index }} ? 'border-r border-dashed' : ''"
+                                x-on:click="selected = {{ $index }}" x-on:mouseenter="selected = {{ $index }}" x-on:focus="selected = {{ $index }}"
+                                aria-label="{{ $item['detail'] }}"></button>
+                        @endforeach
+                    </div>
+                </div>
+            </div>
+            <div class="ml-12 flex" aria-hidden="true">
+                @foreach ($items as $item)
+                    <span class="min-w-0 flex-1 truncate text-center text-caption text-muted">{{ $item['label'] }}</span>
+                @endforeach
+            </div>
+            <p class="rounded-md bg-bg px-3 py-2 text-label text-ink tabular" aria-live="polite">
+                @foreach ($items as $index => $item)
+                    <span x-show="selected === {{ $index }}" @if ($index !== count($items) - 1) x-cloak @endif>{{ $item['detail'] }}</span>
                 @endforeach
             </p>
         </div>

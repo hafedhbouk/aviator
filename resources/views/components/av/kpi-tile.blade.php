@@ -10,7 +10,7 @@
 <{{ $tag }} @if ($href !== null) href="{{ $href }}" @endif
     @if ($active !== null) role="tab" aria-selected="{{ $active ? 'true' : 'false' }}" @endif
     {{ $attributes->class([
-        'av-kpi-tile flex min-w-0 flex-col gap-1 rounded-lg bg-surface px-5 py-4',
+        'av-kpi-tile flex min-w-0 flex-col gap-1 rounded-lg bg-surface px-4 py-3 sm:px-5 sm:py-4',
         'border-2 border-lagon bg-row-selected' => $active === true,
         'border border-line' => $active !== true,
         'transition duration-150 ease-out hover:shadow-md' => $href !== null,
@@ -21,7 +21,7 @@
             <span title="{{ $info }}" aria-label="{{ $info }}" class="text-muted">ⓘ</span>
         @endif
     </span>
-    <span @class(['text-kpi font-bold tabular', $valueTone?->textClass() ?? 'text-marine'])>{{ $value }}</span>
+    <span @class(['text-title-2 font-bold tabular sm:text-kpi', $valueTone?->textClass() ?? 'text-marine'])>{{ $value }}</span>
     @if (filled($variation))
         <span @class(['text-caption font-semibold', $variationTone?->textClass() ?? 'text-muted'])>{{ $variation }}</span>
     @endif
