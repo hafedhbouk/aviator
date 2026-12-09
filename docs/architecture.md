@@ -665,7 +665,7 @@ Un seul panneau, `admin` (`/admin`) : `->spa()`, barre latérale repliable, thè
 
 ### 10.1 Paramètres (`settings`)
 
-Toutes les valeurs par défaut viennent de `docs/questions_ouvertes.md`. Groupes : `reservations` (durée minimale, préavis, délai de préparation, expiration, non-présentation, restitution dans une autre agence), `pricing` (mode de calcul des jours, tolérance et unité de retard, carburant), `billing` (conditions de paiement, facturation des longues durées, envoi par e-mail désactivé), `approvals` (seuils de remise par profil, délégation), `crm` (nombre de résultats de recherche, durée de l'accès temporaire, limite de recherches, téléphone sur un contrat actif), `fleet` (fenêtre du statut « Réservé », durée de détention, délais d'alerte), `notifications` (délais des alertes A-09), `stats` (répartition des coûts annuels, seuils I-10 et I-16), `storage` (seuil d'alerte disque : 80 %).
+Toutes les valeurs par défaut viennent de `docs/questions_ouvertes.md`. Groupes : `reservations` (durée minimale, préavis, délai de préparation, expiration, non-présentation, restitution dans une autre agence), `pricing` (mode de calcul des jours, tolérance et unité de retard, carburant), `billing` (conditions de paiement, facturation des longues durées, envoi par e-mail désactivé), `approvals` (seuils de remise par profil, délégation), `crm` (nombre de résultats de recherche, durée de l'accès temporaire, limite de recherches, téléphone sur un contrat actif), `fleet` (fenêtre du statut « Réservé », durée de détention, délais d'alerte), `notifications` (délais des alertes A-09), `stats` (répartition des coûts annuels, seuils I-10 et I-16), `storage` (quota de l'hébergement en Mo, vide = aucune alerte, Q108 ; seuil d'alerte : 80 %, Q68), `log_retention` (durées de conservation par journal, en mois ; vides = aucune purge, Q77).
 
 ### 10.2 Notifications (push et `database`, sans donnée sensible : RG-20, J-14)
 
@@ -680,10 +680,11 @@ Une classe par événement dans `app/Notifications` (base `AviatorNotification`,
 | Limite de recherches de clients (`CustomerSearchLimitNotification`) | super_admin | « Recherches de clients : limite atteinte » · « Un utilisateur a atteint la limite horaire de recherches. » |
 | Départs et retours du jour, 07:00 (`DailyReservationsNotification`, D88) | Profils réglés (A-09, par défaut utilisateurs d'agence), leurs agences | « Départs et retours du jour à préparer » · « Mouvements prévus aujourd'hui : N. » |
 | Client d'une réservation à venir en vigilance ou sur liste noire, ou proposé (`RecommendationAlertNotification`, D88) | Profils réglés (A-09, par défaut utilisateurs d'agence) de l'agence de la réservation, sauf l'auteur | « Alerte sur une réservation à venir » · « Un client d'une réservation à venir demande votre attention. » |
+| Espace de stockage au-delà du seuil, 03:20 (`StorageSpaceNotification`, D94) | super_admin actifs, au plus une fois tous les 7 jours | « Espace de stockage » · « L'espace utilisé approche du quota de l'hébergement. » |
 
 Préférences (J-13, D87) : bloc « Mes notifications » (`App\Livewire\MyNotificationsPanel`, règles dans `Domain\Notifications\MyNotifications`), dans le profil et dans BO-Outils ; interrupteurs par groupe limités aux notifications que l'utilisateur reçoit, appareils abonnés et leur retrait.
 
-L'alerte « espace de stockage au-delà du seuil » (Q68, D94) arrive au lot L15 : espace utilisé par l'application comparé au quota de l'hébergement saisi par le super admin (Q108), push aux super admins.
+L'alerte d'espace de stockage (`Domain\Administration\StorageSpaceAlert`) compare l'espace utilisé par l'application (`StorageUsage` : fichiers du disque privé et taille de la base, lue par `EnvironmentProbe::databaseSizeBytes`) au quota saisi par le super admin (Paramétrage › Espace de stockage) ; `disk_free_space` n'est pas utilisé (serveur mutualisé entier). Elle n'a pas d'interrupteur dans « Mes notifications » (validé le 09/12/2026) : toujours envoyée.
 
 ### 10.3 Tâches planifiées (un seul cron : `* * * * * php artisan schedule:run`)
 
@@ -695,8 +696,9 @@ L'alerte « espace de stockage au-delà du seuil » (Q68, D94) arrive au lot L15
 | `fleet:check-documents`, `fleet:maintenance-due`, `financing:due-alerts` | Chaque jour à 06:00 | Alertes B-07, B-13, G-01 |
 | `contracts:late-returns` | Toutes les 15 min | Alerte de retard |
 | `fleet:check-status` | Chaque jour à 03:00 | Signale les écarts entre statut et documents (§7) |
-| `stats:aggregate` | Chaque nuit à 02:00 | Mois en cours, plus les mois marqués « à recalculer » |
-| `storage:check-usage` | Chaque jour | Alerte au-delà de 80 % |
+| `stats-kpis` | Chaque jour à 02:30 | Mois en cours et précédent, plus les mois marqués « à recalculer » |
+| `logs-purge` (Q77, D91) | Chaque jour à 03:15 | `Domain\Administration\LogPurge` : entrées des journaux `audit`, `security` et `customer_access` plus anciennes que leur durée (à la date près, heure de Tunis), par lots de 1 000 ; synthèse sans contenu dans `security`. Durée vide = aucune purge ; autre journal jamais purgé |
+| `storage-alert` (Q68, D94) | Chaque jour à 03:20 | Quota vide = aucune alerte ; au-delà du seuil, push aux super admins, au plus une fois tous les 7 jours |
 | Sauvegarde de la base | Chaque nuit, et avant chaque installation | Pas de tâche dans l'application : `exec` est désactivée chez Oxahost (D14), `spatie/laravel-backup` est retiré. Sauvegardes JetBackup d'Oxahost (quotidiennes) et `mysqldump` par `install-release.sh` avant chaque installation (D25). **Stockage en Tunisie uniquement** |
 
 ---
