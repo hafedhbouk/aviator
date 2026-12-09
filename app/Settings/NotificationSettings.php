@@ -26,6 +26,8 @@ class NotificationSettings extends Settings
         'leasing_end' => 'Fin de leasing',
         'late_return' => 'Retard de restitution',
         'approval_request' => 'Demande d\'approbation',
+        'daily_reservations' => 'Départs et retours du jour (07:00)',
+        'recommendation_alert' => 'Alerte sur un client d\'une réservation à venir',
     ];
 
     /** Alertes datées : le délai (jours avant l'échéance) est exigé pour les activer. */

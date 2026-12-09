@@ -28,8 +28,9 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
  * de la page (aucun traitement long dans une requête, hébergement mutualisé), reprise
  * sans double import. Règles : App\Domain\Crm\Import\CustomerImporter.
  *
- * Les blocs « Sauvegardes » (J-08) et « Mes notifications » (J-13) de la maquette
- * relèvent d'autres phases et ne sont pas affichés.
+ * Puis « Mes notifications » (J-13, D87, phase 9) : App\Livewire\MyNotificationsPanel,
+ * le même bloc que dans le profil. Le bloc « Sauvegardes » (J-08) de la maquette n'est
+ * pas affiché.
  */
 class ToolsPage extends Page
 {

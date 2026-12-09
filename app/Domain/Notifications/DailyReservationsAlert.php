@@ -6,19 +6,19 @@ namespace App\Domain\Notifications;
 
 use App\Enums\ContractStatus;
 use App\Enums\ReservationStatus;
+use App\Models\Agency;
 use App\Models\Contract;
 use App\Models\Reservation;
 use App\Models\SentAlert;
 use App\Models\User;
 use App\Notifications\DailyReservationsNotification;
 use App\Settings\NotificationSettings;
-use App\Support\Authorization\Role;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\UniqueConstraintViolationException;
 
 /**
  * « Départs et retours du jour à préparer » (D88), chaque jour à 07:00 : à chaque
- * utilisateur d'agence actif, le nombre de départs (réservations confirmées qui partent
+ * destinataire actif (réglage A-09, par défaut les utilisateurs d'agence), le nombre de départs (réservations confirmées qui partent
  * aujourd'hui) et de retours (contrats en cours à rendre aujourd'hui) de ses agences, comme
  * la page « Aujourd'hui ». Rien sans mouvement. Une fois par jour et par utilisateur
  * (sent_alerts), même si la tâche repasse.
@@ -32,7 +32,9 @@ final class DailyReservationsAlert
     /** @return int nombre d'utilisateurs prévenus */
     public function run(?CarbonImmutable $now = null): int
     {
-        if (! ($this->settings->alerts[self::EVENT]['enabled'] ?? true)) {
+        $setting = $this->settings->alerts[self::EVENT] ?? null;
+
+        if ($setting === null || ! $setting['enabled'] || $setting['recipients'] === []) {
             return 0;
         }
 
@@ -41,8 +43,8 @@ final class DailyReservationsAlert
         [$start, $end] = [$today->startOfDay(), $today->endOfDay()];
         $sent = 0;
 
-        foreach (User::query()->role(Role::AgencyUser->value)->where('is_active', true)->orderBy('id')->get() as $user) {
-            $agencies = $user->authorizedAgencyIds();
+        foreach (User::query()->role($setting['recipients'])->where('is_active', true)->orderBy('id')->get() as $user) {
+            $agencies = $user->canActOnAllAgencies() ? Agency::query()->pluck('id')->all() : $user->authorizedAgencyIds();
 
             if ($agencies === []) {
                 continue;

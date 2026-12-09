@@ -1,7 +1,7 @@
 {{-- « Import et sauvegarde » : BO-Outils (docs/ui/ecrans/17-statistiques-administration.md).
      Bloc « Import des clients depuis Excel » seul : étapes en pastilles, fichier contrôlé, rapport en 4 tuiles,
-     tableau des anomalies, import par paquets (un paquet par rafraîchissement). Sauvegardes (J-08) et
-     notifications (J-13) : autres phases, non affichées. --}}
+     tableau des anomalies, import par paquets (un paquet par rafraîchissement). Puis « Mes notifications »
+     (J-13, phase 9). Sauvegardes (J-08) : non affiché. --}}
 @use('App\Enums\CustomerImportOutcome')
 @use('App\Enums\CustomerImportStatus')
 @use('App\Support\Ui\Tone')
@@ -150,4 +150,6 @@
             @endif
         </div>
     </x-av.card>
+
+    @livewire(\App\Livewire\MyNotificationsPanel::class)
 </x-filament-panels::page>

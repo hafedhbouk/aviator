@@ -12,13 +12,12 @@ use App\Models\Reservation;
 use App\Models\User;
 use App\Notifications\RecommendationAlertNotification;
 use App\Settings\NotificationSettings;
-use App\Support\Authorization\Role;
 use Carbon\CarbonImmutable;
 
 /**
  * Alerte de recommandation (D88, RG-20) : un client passe en vigilance ou sur liste noire,
  * ou y est proposé, alors qu'il a une réservation à venir (en attente ou confirmée) ; les
- * utilisateurs d'agence actifs de l'agence de cette réservation sont prévenus, sauf
+ * destinataires actifs (réglage A-09, par défaut les utilisateurs d'agence) de l'agence de cette réservation sont prévenus, sauf
  * l'auteur. Une notification par utilisateur et par agence, vers la plus proche réservation.
  * Appelée à la création de la recommandation (ajout seul, RG-16) ; envoyée après validation
  * de la transaction (file).
@@ -34,9 +33,11 @@ final class RecommendationAlerts
     /** @return int nombre d'utilisateurs prévenus */
     public function created(CustomerRecommendation $recommendation): int
     {
+        $setting = $this->settings->alerts[self::EVENT] ?? null;
+
         if (! in_array($recommendation->level, self::LEVELS, true)
             || ! in_array($recommendation->status, [RecommendationStatus::Effective, RecommendationStatus::Proposed], true)
-            || ! ($this->settings->alerts[self::EVENT]['enabled'] ?? true)) {
+            || $setting === null || ! $setting['enabled'] || $setting['recipients'] === []) {
             return 0;
         }
 
@@ -54,7 +55,7 @@ final class RecommendationAlerts
             return 0;
         }
 
-        $users = User::query()->role(Role::AgencyUser->value)->where('is_active', true)
+        $users = User::query()->role($setting['recipients'])->where('is_active', true)
             ->whereKeyNot($recommendation->author_id)->orderBy('id')->get();
         $sent = 0;
 
