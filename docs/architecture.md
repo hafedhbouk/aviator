@@ -669,15 +669,19 @@ Toutes les valeurs par défaut viennent de `docs/questions_ouvertes.md`. Groupes
 
 ### 10.2 Notifications (push et `database`, sans donnée sensible : RG-20, J-14)
 
-| Événement | Destinataire | Texte (générique) |
+Une classe par événement dans `app/Notifications` (base `AviatorNotification`, phase 9, L10) : centre de notifications (`database`) toujours, push (`webpush`) selon `Domain\Notifications\PushPreferences` (push coupé globalement par `aviator.push.enabled`, compte désactivé, aucun appareil ou préférence coupée : pas de push ; la demande d'approbation ne se coupe pas pour qui décide). Envoi par la file `database` après validation de la transaction ; approbations par `UrgentNotificationDispatcher` (D20). Texte du push dans la classe (`PUSH_TITLE`, `PUSH_BODY`), contrôlé par `tests/Arch/PushTextTest.php` ; lien relatif vers la page ; le détail (véhicule, date, utilisateur) reste dans le centre, lu après connexion.
+
+| Événement (classe) | Destinataire | Texte du push |
 | --- | --- | --- |
-| Demande d'approbation (remise, retenue, liste noire, dérogation) | super_admin | « Nouvelle demande d'approbation à traiter » |
-| Décision rendue | Demandeur | « Votre demande a reçu une réponse » |
-| Assurance, visite, entretien, fin de leasing ou levée d'option à échéance | admin, agence de rattachement | « Une échéance de véhicule approche » |
-| Retard de restitution | Agence du contrat, admin | « Une restitution est en retard » |
-| Réservations du jour | Agence | « Départs prévus aujourd'hui : consultez le planning » |
-| Alerte de recommandation à la recherche ou à la réservation | Utilisateur concerné (dans la page), super_admin | « Un client signalé a été consulté » |
-| Espace disque au-delà du seuil | super_admin | « Espace de stockage : seuil atteint » |
+| Demande d'approbation (`ApprovalRequestedNotification`) | Utilisateurs qui décident les approbations | « Demande d'approbation » · « Une nouvelle demande attend votre décision. » |
+| Décision rendue (`ApprovalDecidedNotification`) | Demandeur | « Demande d'approbation traitée » · « Le super admin a répondu à votre demande. » |
+| Assurance, visite, entretien, fin de leasing ou levée d'option (`VehicleDueNotification`) | Profils réglés (A-09), portée par agence | « Échéance d'un véhicule » · « Une échéance approche : ouvrez l'application pour la voir. » |
+| Retard de restitution (`LateReturnNotification`) | Profils réglés, agence du contrat | « Retour en retard » · « Un véhicule n'est pas revenu à l'heure prévue. » |
+| Limite de recherches de clients (`CustomerSearchLimitNotification`) | super_admin | « Recherches de clients : limite atteinte » · « Un utilisateur a atteint la limite horaire de recherches. » |
+| Départs et retours du jour, 07:00 (`DailyReservationsNotification`, D88) | Utilisateurs d'agence | « Départs et retours du jour à préparer » · « Mouvements prévus aujourd'hui : N. » |
+| Client d'une réservation à venir en vigilance ou sur liste noire, ou proposé (`RecommendationAlertNotification`, D88) | Utilisateurs d'agence de la réservation, sauf l'auteur | « Alerte sur une réservation à venir » · « Un client d'une réservation à venir demande votre attention. » |
+
+L'alerte « espace de stockage au-delà du seuil » (valeur par défaut de Q68 : 80 %), prévue à l'origine dans ce tableau, n'est pas développée et ne figure dans aucun lot de la phase 9 : signalée au rapport de phase.
 
 ### 10.3 Tâches planifiées (un seul cron : `* * * * * php artisan schedule:run`)
 
