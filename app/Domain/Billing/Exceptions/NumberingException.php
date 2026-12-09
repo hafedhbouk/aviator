@@ -17,6 +17,11 @@ final class NumberingException extends RuntimeException
         return new self('Le nom de la personne qui a décidé du changement est obligatoire.');
     }
 
+    public static function notAllowed(): self
+    {
+        return new self('Le réglage de la numérotation est réservé au super admin.');
+    }
+
     public static function invalidFormat(string $reason): self
     {
         return new self("Format refusé : {$reason}");
@@ -24,12 +29,12 @@ final class NumberingException extends RuntimeException
 
     public static function yearFormatLocked(Series $series): self
     {
-        return new self("Format avec l'année refusé pour la série « {$series->label()} » : il exige une confirmation écrite du cabinet, enregistrée comme nouvelle version du référentiel fiscal (option --confirmation=<version>). Le référentiel v1.0 retient une numérotation continue sans l'année (§4.1).");
+        return new self("Format avec l'année refusé pour la série « {$series->label()} » : il exige une confirmation écrite du cabinet, enregistrée comme nouvelle version du référentiel fiscal (champ « Confirmation écrite du cabinet » de l’écran, ou option --confirmation=<version> de la commande). Le référentiel v1.0 retient une numérotation continue sans l'année (§4.1).");
     }
 
     public static function yearlyResetLocked(Series $series): self
     {
-        return new self("Remise à zéro annuelle refusée pour la série « {$series->label()} » : elle n'est pas CONFIRMED par le référentiel v1.0 (§4.1, compteur jamais remis à zéro) ; il faut une version ultérieure du référentiel, confirmée par écrit par le cabinet (option --confirmation=<version>).");
+        return new self("Remise à zéro annuelle refusée pour la série « {$series->label()} » : elle n'est pas CONFIRMED par le référentiel v1.0 (§4.1, compteur jamais remis à zéro) ; il faut une version ultérieure du référentiel, confirmée par écrit par le cabinet (champ « Confirmation écrite du cabinet » de l’écran, ou option --confirmation=<version> de la commande).");
     }
 
     public static function unknownConfirmation(string $version): self

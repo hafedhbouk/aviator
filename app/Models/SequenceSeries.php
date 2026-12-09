@@ -14,8 +14,8 @@ use LogicException;
 
 /**
  * Réglage d'une série de numérotation (D27) : format et verrous. Ne se modifie que
- * par App\Domain\Billing\Numbering\ChangeSeriesFormat (commande aviator:numbering),
- * qui journalise chaque changement ; ne se supprime jamais.
+ * par App\Domain\Billing\Numbering\ChangeSeriesFormat (commande aviator:numbering ou
+ * écran Paramétrage › Numérotation des factures), qui journalise chaque changement ; ne se supprime jamais.
  *
  * @property int $id
  * @property Series $code
