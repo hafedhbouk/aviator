@@ -8,10 +8,10 @@ use App\Domain\Crm\Exceptions\CrmException;
 use App\Models\Customer;
 use App\Models\Driver;
 use App\Models\User;
+use App\Notifications\CustomerSearchLimitNotification;
 use App\Support\Authorization\Role;
 use App\Support\Privacy\BlindIndex;
 use App\Support\Text\SearchNormalizer;
-use Filament\Notifications\Notification;
 use Illuminate\Support\Facades\RateLimiter;
 
 /**
@@ -119,11 +119,7 @@ final class CustomerSearch
         $recipients = User::query()->role(Role::SuperAdmin->value)->get();
 
         foreach ($recipients as $recipient) {
-            Notification::make()
-                ->title('Recherches de clients : limite atteinte')
-                ->body("{$actor->name} a dépassé ".self::MAX_PER_HOUR.' recherches de clients en une heure. Les suivantes sont refusées pendant une heure.')
-                ->warning()
-                ->sendToDatabase($recipient);
+            $recipient->notify(new CustomerSearchLimitNotification($actor->name, self::MAX_PER_HOUR));
         }
     }
 }

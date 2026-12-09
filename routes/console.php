@@ -4,6 +4,7 @@ use App\Domain\Availability\Actions\CloseReservation;
 use App\Domain\Fleet\Alerts\DueDateAlerts;
 use App\Domain\Fleet\ReservedStatusSync;
 use App\Domain\Fleet\StatusConsistencyCheck;
+use App\Domain\Notifications\DailyReservationsAlert;
 use App\Domain\Rental\Alerts\LateReturnAlerts;
 use App\Domain\Statistics\MonthlyVehicleKpis;
 use App\Support\Scheduling\QueueDrainer;
@@ -52,6 +53,11 @@ Schedule::call(fn (ReservedStatusSync $reserved) => $reserved->syncAll())
 Schedule::call(fn (LateReturnAlerts $alerts) => $alerts->run())
     ->name('contracts-late-returns')
     ->everyFifteenMinutes();
+
+// « Départs et retours du jour à préparer » aux agences (phase 9, D88).
+Schedule::call(fn (DailyReservationsAlert $alert) => $alert->run())
+    ->name('daily-reservations')
+    ->dailyAt('07:00');
 
 // Agrégat des statistiques (phase 9, D79) : mois marqués, mois en cours et précédent.
 Schedule::call(fn (MonthlyVehicleKpis $kpis) => $kpis->recomputeDirty())

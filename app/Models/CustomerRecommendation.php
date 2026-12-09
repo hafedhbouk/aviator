@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Domain\Notifications\RecommendationAlerts;
 use App\Enums\RecommendationLevel;
 use App\Enums\RecommendationStatus;
 use Carbon\CarbonImmutable;
@@ -35,6 +36,8 @@ class CustomerRecommendation extends Model
 
     protected static function booted(): void
     {
+        // Alerte aux agences des réservations à venir du client (D88).
+        static::created(fn (self $recommendation) => app(RecommendationAlerts::class)->created($recommendation));
         static::updating(fn () => throw new LogicException('Recommandations en ajout seul (RG-16) : aucune modification.'));
         static::deleting(fn () => throw new LogicException('Recommandations en ajout seul (RG-16) : aucune suppression.'));
     }

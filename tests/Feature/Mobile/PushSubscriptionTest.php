@@ -20,23 +20,6 @@ uses(RefreshDatabase::class);
 
 const FCM = 'https://fcm.googleapis.com/fcm/send/appareil-de-test';
 
-/**
- * Clés d'un navigateur fictif : clé publique P-256 non compressée et secret d'authentification.
- *
- * @return array{p256dh: string, auth: string}
- */
-function browserKeys(): array
-{
-    $key = openssl_pkey_new(['curve_name' => 'prime256v1', 'private_key_type' => OPENSSL_KEYTYPE_EC]);
-    $details = openssl_pkey_get_details($key);
-    $encode = fn (string $bytes): string => rtrim(strtr(base64_encode($bytes), '+/', '-_'), '=');
-
-    return [
-        'p256dh' => $encode("\x04".str_pad($details['ec']['x'], 32, "\0", STR_PAD_LEFT).str_pad($details['ec']['y'], 32, "\0", STR_PAD_LEFT)),
-        'auth' => $encode(random_bytes(16)),
-    ];
-}
-
 function subscribe(string $endpoint = FCM): array
 {
     return ['endpoint' => $endpoint, 'keys' => browserKeys(), 'contentEncoding' => 'aes128gcm'];

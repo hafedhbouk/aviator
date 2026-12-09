@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Domain\Approvals;
 
 use App\Enums\ApprovalStatus;
-use App\Filament\Resources\ApprovalRequests\ApprovalRequestResource;
 use App\Filament\Resources\Contracts\ContractResource;
 use App\Filament\Resources\Customers\CustomerResource;
 use App\Filament\Resources\Reservations\ReservationResource;
@@ -15,32 +14,28 @@ use App\Models\ContractExtension;
 use App\Models\Customer;
 use App\Models\Reservation;
 use App\Models\User;
+use App\Notifications\ApprovalDecidedNotification;
+use App\Notifications\ApprovalRequestedNotification;
 use App\Support\Authorization\Permission;
-use Filament\Actions\Action;
-use Filament\Notifications\Notification;
+use App\Support\Notifications\UrgentNotificationDispatcher;
 
 /**
- * Notifications des approbations (P5), canal `database` en phase 5 ; le push arrive en
- * phase 9 (scénario 19). Textes génériques : **aucun montant, nom, motif ni
+ * Notifications des approbations (P5, scénario 19) : centre de notifications et push
+ * (phase 9, D86), envoi urgent (D20). Textes génériques : **aucun montant, nom, motif ni
  * immatriculation** (RG-20, J-14) ; le détail se lit après connexion.
  */
 final class ApprovalNotifier
 {
-    public const REQUESTED_TITLE = 'Nouvelle demande d\'approbation à traiter';
+    public const REQUESTED_TITLE = ApprovalRequestedNotification::TITLE;
+
+    public function __construct(private readonly UrgentNotificationDispatcher $dispatcher) {}
 
     public function requested(ApprovalRequest $request): void
     {
         $deciders = User::query()->permission(Permission::ApprovalsDecide->value)->where('is_active', true)->get();
 
-        foreach ($deciders as $decider) {
-            Notification::make()
-                ->title(self::REQUESTED_TITLE)
-                ->icon('heroicon-o-check-badge')
-                ->warning()
-                ->actions([
-                    Action::make('open')->label('Ouvrir')->url(ApprovalRequestResource::getUrl('view', ['record' => $request->id])),
-                ])
-                ->sendToDatabase($decider);
+        if ($deciders->isNotEmpty()) {
+            $this->dispatcher->send($deciders, new ApprovalRequestedNotification($request->id));
         }
     }
 
@@ -52,33 +47,27 @@ final class ApprovalNotifier
             return;
         }
 
-        $approved = $request->status === ApprovalStatus::Approved;
-        $notification = Notification::make()
-            ->title($approved ? 'Votre demande d\'approbation est approuvée' : 'Votre demande d\'approbation est refusée')
-            ->body($warning)
-            ->icon('heroicon-o-check-badge');
+        [$url, $label] = $this->document($request);
 
-        $approved ? $notification->success() : $notification->danger();
+        $this->dispatcher->send($requester, new ApprovalDecidedNotification($request->status === ApprovalStatus::Approved, $warning, $url, $label));
+    }
 
-        if ($request->subject_type === (new Reservation)->getMorphClass()) {
-            $notification->actions([
-                Action::make('open')->label('Ouvrir la réservation')->url(ReservationResource::getUrl('view', ['record' => $request->subject_id])),
-            ]);
-        } elseif ($request->subject_type === (new Contract)->getMorphClass()) {
-            $notification->actions([
-                Action::make('open')->label('Ouvrir le contrat')->url(ContractResource::getUrl('view', ['record' => $request->subject_id])),
-            ]);
-        } elseif ($request->subject_type === (new Customer)->getMorphClass()) {
-            $notification->actions([
-                Action::make('open')->label('Ouvrir la fiche')->url(CustomerResource::getUrl('view', ['record' => $request->subject_id])),
-            ]);
-        } elseif ($request->subject_type === (new ContractExtension)->getMorphClass()) {
-            $contractId = ContractExtension::query()->whereKey($request->subject_id)->value('contract_id');
-            $notification->actions([
-                Action::make('open')->label('Ouvrir le contrat')->url(ContractResource::getUrl('view', ['record' => $contractId])),
-            ]);
-        }
-
-        $notification->sendToDatabase($requester);
+    /**
+     * Document concerné par la demande et libellé du bouton.
+     *
+     * @return array{0: ?string, 1: string}
+     */
+    private function document(ApprovalRequest $request): array
+    {
+        return match ($request->subject_type) {
+            (new Reservation)->getMorphClass() => [ReservationResource::getUrl('view', ['record' => $request->subject_id]), 'Ouvrir la réservation'],
+            (new Contract)->getMorphClass() => [ContractResource::getUrl('view', ['record' => $request->subject_id]), 'Ouvrir le contrat'],
+            (new Customer)->getMorphClass() => [CustomerResource::getUrl('view', ['record' => $request->subject_id]), 'Ouvrir la fiche'],
+            (new ContractExtension)->getMorphClass() => [
+                ContractResource::getUrl('view', ['record' => ContractExtension::query()->whereKey($request->subject_id)->value('contract_id')]),
+                'Ouvrir le contrat',
+            ],
+            default => [null, 'Ouvrir'],
+        };
     }
 }
