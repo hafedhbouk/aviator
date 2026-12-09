@@ -2,6 +2,7 @@
 
 use App\Filament\Clusters\SettingsCluster;
 use App\Filament\Pages\DailyMovements;
+use App\Filament\Pages\StatisticsPage;
 use App\Filament\Resources\Invoices\InvoiceResource;
 use App\Models\Agency;
 use App\Models\User;
@@ -61,7 +62,21 @@ it('montre au super admin le menu normatif complet', function (): void {
             'Recherche de clients', 'Carnet d’adresses', 'Recommandations', 'Suivi clients',
             'Paramétrage', 'Utilisateurs et droits', 'Journal d’audit', 'Import et sauvegarde',
         ])
-        ->and($navigation['tabs'])->toBe(['Accueil', 'Approbations', 'Recherche', 'Plus']);
+        ->and($navigation['tabs'])->toBe(['Accueil', 'Approbations', 'Recherche', 'Rentabilité', 'Plus']);
+});
+
+it('allume l’onglet « Rentabilité » du super admin sur l’onglet du même nom des statistiques seulement', function (): void {
+    $current = function (string $url): ?string {
+        $html = test()->actingAs($this->users['super admin'])->get($url)->assertOk()->getContent();
+        preg_match('/<nav aria-label="Navigation principale".*?<\/nav>/s', $html, $tabbar);
+
+        return preg_match('/aria-current="page"[^>]*>.*?<span>([^<]+)<\/span>/s', $tabbar[0] ?? '', $match) === 1 ? html_entity_decode($match[1]) : null;
+    };
+
+    expect($current(StatisticsPage::getUrl(['tab' => 'rentabilite'])))->toBe('Rentabilité')
+        ->and($current(StatisticsPage::getUrl()))->toBe('Rentabilité')
+        ->and($current(StatisticsPage::getUrl(['tab' => 'activite'])))->toBeNull()
+        ->and($current('/admin'))->toBe('Accueil');
 });
 
 it('retire à l’admin du siège les approbations, les utilisateurs et le journal d’audit', function (): void {

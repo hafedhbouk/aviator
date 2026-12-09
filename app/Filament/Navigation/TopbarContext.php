@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace App\Filament\Navigation;
 
+use App\Domain\Statistics\StatisticsTab;
 use App\Filament\Pages\CustomerSearchPage;
 use App\Filament\Pages\DailyMovements;
 use App\Filament\Pages\Dashboard;
 use App\Filament\Pages\Planning;
+use App\Filament\Pages\StatisticsPage;
 use App\Filament\Pages\SwitchAgency;
 use App\Filament\Resources\ApprovalRequests\ApprovalRequestResource;
 use App\Filament\Resources\Invoices\InvoiceResource;
@@ -58,8 +60,8 @@ final class TopbarContext
     }
 
     /**
-     * Onglets du smartphone (03-navigation §1) ; les entrées des modules pas encore développés
-     * (Rentabilité) sont absentes (C24). « Plus » ouvre le menu complet.
+     * Onglets du smartphone (03-navigation §1). « Rentabilité » ouvre l'onglet du même nom des
+     * statistiques (phase 9, L9). « Plus » ouvre le menu complet.
      *
      * @return list<array{label: string, url: string, icon: Heroicon, active: bool}>
      */
@@ -76,6 +78,7 @@ final class TopbarContext
                 ['Accueil', Dashboard::class, Heroicon::OutlinedHome],
                 ['Approbations', ApprovalRequestResource::class, Heroicon::OutlinedCheckBadge],
                 ['Recherche', CustomerSearchPage::class, Heroicon::OutlinedMagnifyingGlass],
+                ['Rentabilité', StatisticsPage::class, Heroicon::OutlinedChartBar, ['tab' => StatisticsTab::Profitability->value]],
             ],
             // Proposition P6 (non maquettée) : Accueil · Planning · Factures · Véhicules · Plus.
             Role::Admin => [
@@ -88,16 +91,23 @@ final class TopbarContext
         };
 
         $items = [];
-        foreach ($tabs as [$label, $target, $icon]) {
+        foreach ($tabs as $tab) {
+            [$label, $target, $icon] = $tab;
+            $query = $tab[3] ?? [];
+
             if (! $target::canAccess()) {
                 continue;
             }
 
+            // Onglet d'une page à onglets : actif sur cet onglet seulement (ou sans onglet choisi).
+            $active = request()->routeIs($target::getNavigationItemActiveRoutePattern())
+                && collect($query)->every(fn (string $value, string $key): bool => in_array(request()->query($key), [null, $value], true));
+
             $items[] = [
                 'label' => $label,
-                'url' => $target::getUrl(),
+                'url' => $query === [] ? $target::getUrl() : $target::getUrl($query),
                 'icon' => $icon,
-                'active' => request()->routeIs($target::getNavigationItemActiveRoutePattern()),
+                'active' => $active,
             ];
         }
 

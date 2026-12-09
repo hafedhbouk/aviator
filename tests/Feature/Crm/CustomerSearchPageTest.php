@@ -199,7 +199,7 @@ it('prépare la nouvelle réservation avec le client trouvé, jamais avec un num
 it('ajoute l\'onglet « Recherche » du super admin et « Clients » de l\'agence sur smartphone, avec des cibles tactiles de 48 px', function () {
     $this->actingAs($this->superAdmin)->get(CustomerSearchPage::getUrl())
         ->assertOk()
-        ->assertSeeInOrder(['av-tabbar', 'Accueil', 'Approbations', 'Recherche', 'Plus'], false)
+        ->assertSeeInOrder(['av-tabbar', 'Accueil', 'Approbations', 'Recherche', 'Rentabilité', 'Plus'], false)
         // Smartphone (390 px) : champ et boutons de 48 px, formulaire en colonne, pastilles défilantes.
         ->assertSee('h-12 w-full', false)
         ->assertSee('flex flex-col gap-3 md:flex-row', false)
