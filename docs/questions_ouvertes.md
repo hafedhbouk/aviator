@@ -184,7 +184,7 @@ Reprises de la section 9 du cahier des charges, complétées d'une valeur par d�
 | 6 — Facturation | Q16, Q25, Q40 (document), Q50, Q51, Q53, Q54, Q55, Q56 | **Q16** (périmètre, partiellement répondue le 18/11/2026), **Q40** (document fiscal) ; Q79 à Q83 et Q87 (cabinet) ; Q78 et Q84 répondues le 18/11/2026 |
 | 7 — CRM | Q17, Q18, Q63, Q64, Q65, Q66 | — |
 | 8 — Exports | Q1 (format, partiellement répondue le 18/11/2026), Q57, Q58, Q62, Q80 à Q83, Q100 à Q104 | **Q1** (logiciel et codes, acceptation de la phase 8) |
-| 9 — Statistiques | Q9, Q19, Q20, Q59, Q61, Q68, Q76, Q77 | — |
+| 9 — Statistiques | Q9, Q19, Q20, Q59, Q61, Q68, Q76, Q77, Q108 | — |
 | 10 — Mise en production | Q21, Q60, Q67 | **Q67** (INPDP) |
 | 11 — Espace client | Q5 (espace client), Q22, Q23 | Q23 |
 
@@ -226,6 +226,7 @@ Ouvertes le 18/11/2026 par l'analyse d'écarts (`docs/analyse_ecarts_cabinet.md`
 | Q105 | — | **Mois du chiffre d'affaires dans les statistiques** : une location à cheval sur deux mois est-elle comptée au mois de la facture, ou répartie sur les jours de location de chaque mois ? | I-06, I-07, I-11 ; plan de la phase 9 (D80) | Direction | 9 | Mois de la date d'émission de la facture, cohérent avec le journal des ventes (D80) | Ouverte (plan de la phase 9 soumis) |
 | Q106 | — | **Notifications push et données hors de Tunisie** : les notifications transitent par les services de Google, Apple ou Mozilla, à l'étranger. Le contenu est chiffré et ne porte aucune donnée personnelle (texte générique, lien vers l'application). Est-ce acceptable au regard de la loi 2004-63 (art. 52) et de la déclaration à l'INPDP ? | J-12, J-14 ; cahier §6.3 ; plan de la phase 9 (D86) | Direction, conseil juridique | 9 | Oui, sous ces conditions ; push désactivable globalement par un réglage | Ouverte (plan de la phase 9 soumis) |
 | Q107 | — | **Journal d'audit pour l'admin du siège** : l'admin doit-il consulter le journal d'audit (fiche UI BO-Audit : « AS : à valider ») ? | J-04, J-05 ; plan de la phase 9 (D92) | Direction | 9 | Non : super admin seul | Ouverte (plan de la phase 9 soumis) |
+| Q108 | — | **Quota d'espace de l'hébergement** : quelle est la taille de l'espace disque du compte Oxahost Ultimate (fichiers et bases, recette et production comprises) ? L'alerte d'espace de stockage (Q68, D94) la compare à l'espace utilisé par l'application. | Q68 ; plan de la phase 9 (D94) | Responsable technique (contrat Oxahost) | 9 | Vide (`storage.quota_mb`) : alerte inactive jusqu'à la saisie du quota par le super admin | Ouverte |
 
 **Proposition pour Q98 (04/12/2026, à valider par la direction ; rien n'est codé).**
 

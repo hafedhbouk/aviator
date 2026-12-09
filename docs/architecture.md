@@ -678,10 +678,12 @@ Une classe par événement dans `app/Notifications` (base `AviatorNotification`,
 | Assurance, visite, entretien, fin de leasing ou levée d'option (`VehicleDueNotification`) | Profils réglés (A-09), portée par agence | « Échéance d'un véhicule » · « Une échéance approche : ouvrez l'application pour la voir. » |
 | Retard de restitution (`LateReturnNotification`) | Profils réglés, agence du contrat | « Retour en retard » · « Un véhicule n'est pas revenu à l'heure prévue. » |
 | Limite de recherches de clients (`CustomerSearchLimitNotification`) | super_admin | « Recherches de clients : limite atteinte » · « Un utilisateur a atteint la limite horaire de recherches. » |
-| Départs et retours du jour, 07:00 (`DailyReservationsNotification`, D88) | Utilisateurs d'agence | « Départs et retours du jour à préparer » · « Mouvements prévus aujourd'hui : N. » |
-| Client d'une réservation à venir en vigilance ou sur liste noire, ou proposé (`RecommendationAlertNotification`, D88) | Utilisateurs d'agence de la réservation, sauf l'auteur | « Alerte sur une réservation à venir » · « Un client d'une réservation à venir demande votre attention. » |
+| Départs et retours du jour, 07:00 (`DailyReservationsNotification`, D88) | Profils réglés (A-09, par défaut utilisateurs d'agence), leurs agences | « Départs et retours du jour à préparer » · « Mouvements prévus aujourd'hui : N. » |
+| Client d'une réservation à venir en vigilance ou sur liste noire, ou proposé (`RecommendationAlertNotification`, D88) | Profils réglés (A-09, par défaut utilisateurs d'agence) de l'agence de la réservation, sauf l'auteur | « Alerte sur une réservation à venir » · « Un client d'une réservation à venir demande votre attention. » |
 
-L'alerte « espace de stockage au-delà du seuil » (valeur par défaut de Q68 : 80 %), prévue à l'origine dans ce tableau, n'est pas développée et ne figure dans aucun lot de la phase 9 : signalée au rapport de phase.
+Préférences (J-13, D87) : bloc « Mes notifications » (`App\Livewire\MyNotificationsPanel`, règles dans `Domain\Notifications\MyNotifications`), dans le profil et dans BO-Outils ; interrupteurs par groupe limités aux notifications que l'utilisateur reçoit, appareils abonnés et leur retrait.
+
+L'alerte « espace de stockage au-delà du seuil » (Q68, D94) arrive au lot L15 : espace utilisé par l'application comparé au quota de l'hébergement saisi par le super admin (Q108), push aux super admins.
 
 ### 10.3 Tâches planifiées (un seul cron : `* * * * * php artisan schedule:run`)
 
