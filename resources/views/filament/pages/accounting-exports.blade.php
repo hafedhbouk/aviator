@@ -24,14 +24,32 @@
     @endif
 
     <section aria-labelledby="checks" class="av-card min-w-0 rounded-lg border border-line bg-surface px-5 py-4">
-        <h2 id="checks" class="mb-2 text-title-3 font-semibold text-ink">1. Contrôles avant export</h2>
+        <h2 id="checks" class="text-title-3 font-semibold text-ink">1. Contrôles de clôture</h2>
+        <p class="mb-2 mt-1 text-caption text-muted">Les 12 points du cabinet (référentiel fiscal, §11). « Bloquant » interdit la clôture ; « À vérifier » demande la case « Vérifié », inscrite au journal avec son auteur.</p>
         @foreach ($checks as $check)
-            <div class="flex flex-wrap items-center gap-3 border-t border-line py-2.5">
-                <span aria-hidden="true" @class(['w-4 font-bold', 'text-success-700' => $check['passed'], 'text-warning-700' => ! $check['passed']])>{{ $check['passed'] ? '●' : '▲' }}</span>
-                <span class="sr-only">{{ $check['passed'] ? 'Conforme :' : 'À corriger :' }}</span>
-                <span class="min-w-0 flex-1 basis-72 text-label text-ink">{{ $check['text'] }}</span>
+            <div class="flex flex-wrap items-center gap-3 border-t border-line py-2.5" wire:key="check-{{ $check['key'] }}">
+                <x-av.badge :status="$check['state']" class="w-28 justify-center" />
+                <div class="min-w-0 flex-1 basis-72">
+                    <p class="text-caption text-muted">{{ $check['topic'] }}</p>
+                    <p class="text-label text-ink">{{ $check['text'] }}</p>
+                    @if ($check['verified_by'] !== null)
+                        <p class="text-caption text-muted">{{ $check['verified_by'] }}</p>
+                    @endif
+                </div>
                 @if ($check['fix'] !== null)
                     <x-av.button variant="secondary" size="sm" :href="$check['fix']['url']">{{ $check['fix']['label'] }}</x-av.button>
+                @endif
+                @if ($check['reviewable'] && ! $closed && $period !== null)
+                    <label class="inline-flex items-center gap-2 text-label font-semibold text-ink-700">
+                        <input
+                            type="checkbox"
+                            @checked($check['verified_by'] !== null)
+                            wire:click="verify('{{ $check['key'] }}', $event.target.checked)"
+                            wire:loading.attr="disabled"
+                            class="size-4 rounded border-line-strong text-lagon"
+                        >
+                        Vérifié
+                    </label>
                 @endif
             </div>
         @endforeach

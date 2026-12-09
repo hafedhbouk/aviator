@@ -16,8 +16,9 @@ use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Clôture d'une période exportée (H-06, RG-12, D73) : mois terminé, au moins un journal
- * généré, case de confirmation cochée, tous les contrôles avant clôture réussis. La
+ * Clôture d'une période exportée (H-06, RG-12, D73, E26, D89) : mois terminé, au moins un
+ * journal généré, case de confirmation cochée, aucun contrôle bloquant en défaut, chaque
+ * contrôle « à vérifier » en défaut coché « Vérifié ». La
  * clôture fige les journaux générés à cet instant : la dernière version de chaque journal
  * (par agence et par format) devient la version de référence, à condition d'être encore à
  * jour : un journal dont les données ont changé depuis sa génération bloque la clôture. Dès lors, ClosedPeriodGuard
@@ -62,6 +63,12 @@ final class ClosePeriod
 
             if ($failures !== []) {
                 throw ExportPeriodException::checksFailed($failures);
+            }
+
+            $reviews = $this->checks->pendingReviews($period, $locked);
+
+            if ($reviews !== []) {
+                throw ExportPeriodException::reviewsPending($reviews);
             }
 
             $stale = $this->staleFiles($locked, $period);

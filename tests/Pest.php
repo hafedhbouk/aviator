@@ -1,8 +1,12 @@
 <?php
 
+use App\Domain\AccountingExport\Actions\AcknowledgeClosingCheck;
+use App\Domain\AccountingExport\ClosingChecks;
+use App\Domain\AccountingExport\ExportMonth;
 use App\Domain\Crm\CustomerRecordAccess;
 use App\Models\Customer;
 use App\Models\CustomerSearchGrant;
+use App\Models\ExportPeriod;
 use App\Models\User;
 use App\Support\Authorization\Role;
 use Carbon\CarbonImmutable;
@@ -105,6 +109,21 @@ function customersFoundByAllUsers(): void
 
     Customer::created(fn (Customer $customer) => User::query()->each(fn (User $user) => $grant($user, $customer)));
     User::created(fn (User $user) => Customer::query()->each(fn (Customer $customer) => $grant($user, $customer)));
+}
+
+/**
+ * Coche « Vérifié » sur chaque contrôle « à vérifier » en défaut du mois (D89), comme le
+ * ferait l'admin avant la clôture : pour les suites qui testent autre chose que ces
+ * contrôles. Les contrôles eux-mêmes sont testés dans tests/Feature/AccountingExport/
+ * MonthlyClosingChecksTest.php, sans cet assistant.
+ */
+function verifyClosingReviews(string $month, User $actor): void
+{
+    $period = ExportPeriod::query()->where('month', ExportMonth::of($month)->from->toDateString())->sole();
+
+    foreach (app(ClosingChecks::class)->pendingReviews(ExportMonth::of($month), $period) as $check) {
+        app(AcknowledgeClosingCheck::class)->handle($month, $check->key, true, $actor);
+    }
 }
 
 /**

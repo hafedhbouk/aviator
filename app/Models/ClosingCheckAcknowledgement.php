@@ -4,13 +4,14 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Support\Audit\AuditsChanges;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * Contrôle « À vérifier » de la clôture mensuelle coché par un utilisateur (E26, D89) ;
- * effacé à la réouverture de la période.
+ * effacé à la réouverture de la période. Cochage et effacement journalisés (audit).
  *
  * @property int $id
  * @property int $export_period_id
@@ -21,6 +22,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  */
 class ClosingCheckAcknowledgement extends Model
 {
+    use AuditsChanges;
+
     public $timestamps = false;
 
     protected $fillable = ['export_period_id', 'check', 'acknowledged_by', 'acknowledged_at', 'note'];
