@@ -22,6 +22,7 @@ enum NotificationType: string
     case CustomerSearchLimit = 'customer_search_limit';
     case DailyReservations = 'daily_reservations';
     case RecommendationAlert = 'recommendation_alert';
+    case StorageSpace = 'storage_space';
 
     public function label(): string
     {
@@ -36,6 +37,7 @@ enum NotificationType: string
             self::CustomerSearchLimit => 'Limite de recherches de clients',
             self::DailyReservations => 'Départs et retours du jour',
             self::RecommendationAlert => 'Alerte sur un client d\'une réservation à venir',
+            self::StorageSpace => 'Espace de stockage',
         };
     }
 }

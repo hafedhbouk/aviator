@@ -31,7 +31,7 @@ const RAW_BUILDER_METHODS = ['selectraw', 'whereraw', 'orwhereraw', 'orderbyraw'
  */
 const RAW_SQL_ALLOWED = [
     'Domain/Statistics/' => 'Statistiques : la portée par agence y est appliquée explicitement (CLAUDE.md)',
-    'Support/Environment/EnvironmentProbe.php' => 'Contrôle de l\'environnement : lit des variables techniques de MariaDB (@@collation_database, @@max_connections…) et teste la connexion des séquences ; aucune donnée d\'agence',
+    'Support/Environment/EnvironmentProbe.php' => 'Contrôle de l\'environnement : lit des variables techniques de MariaDB (@@collation_database, @@max_connections…), la taille de la base (information_schema, alerte d\'espace de stockage D94) et teste la connexion des séquences ; aucune donnée d\'agence',
 ];
 
 /**

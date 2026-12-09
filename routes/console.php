@@ -1,5 +1,7 @@
 <?php
 
+use App\Domain\Administration\LogPurge;
+use App\Domain\Administration\StorageSpaceAlert;
 use App\Domain\Availability\Actions\CloseReservation;
 use App\Domain\Fleet\Alerts\DueDateAlerts;
 use App\Domain\Fleet\ReservedStatusSync;
@@ -63,6 +65,16 @@ Schedule::call(fn (DailyReservationsAlert $alert) => $alert->run())
 Schedule::call(fn (MonthlyVehicleKpis $kpis) => $kpis->recomputeDirty())
     ->name('stats-kpis')
     ->dailyAt('02:30');
+
+// Purge des journaux (Q77, D91) : sans effet tant que les durées sont vides.
+Schedule::call(fn (LogPurge $purge) => $purge->run())
+    ->name('logs-purge')
+    ->dailyAt('03:15');
+
+// Alerte d'espace de stockage (Q68, D94) : sans effet tant que le quota est vide (Q108).
+Schedule::call(fn (StorageSpaceAlert $alert) => $alert->run())
+    ->name('storage-alert')
+    ->dailyAt('03:20');
 
 Schedule::call(fn (QueueDrainer $drainer) => $drainer->drain())
     ->name('queue-worker')
