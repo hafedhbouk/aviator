@@ -26,6 +26,7 @@ use App\Enums\InvoiceType;
 use App\Filament\Resources\CashSessions\CashSessionResource;
 use App\Filament\Resources\CashSessions\Pages\ListCashSessions;
 use App\Filament\Resources\Deposits\DepositResource;
+use App\Filament\Resources\Deposits\Pages\ViewDeposit;
 use App\Filament\Resources\Invoices\InvoiceResource;
 use App\Filament\Resources\Invoices\Pages\ListInvoices;
 use App\Filament\Resources\Invoices\Pages\ViewInvoice;
@@ -151,6 +152,9 @@ function phase6Screens(): array
         'encaissements' => [fn () => PaymentResource::getUrl('index'), 200, 200, 200],
         'journal de caisse' => [fn () => CashSessionResource::getUrl('index'), 200, 200, 200],
         'cautions' => [fn () => DepositResource::getUrl('index'), 200, 200, 200],
+        // Scénario 12, ajouté en phase 9 (L17) : fiche de la caution elle-même.
+        'caution de Sfax' => [fn () => DepositResource::getUrl('view', ['record' => $sfax('deposit')]), 200, 200, 200],
+        'caution de Sousse' => [fn () => DepositResource::getUrl('view', ['record' => $sousse('deposit')]), 200, 200, 404],
         'PDF de la facture de Sfax' => [fn () => route('filament.admin.documents.invoice', ['invoice' => $sfax('issued')->id]), 200, 200, 200],
         'PDF de la facture de Sousse' => [fn () => route('filament.admin.documents.invoice', ['invoice' => $sousse('issued')->id]), 200, 200, 404],
         'PDF de l\'avoir de Sousse' => [fn () => route('filament.admin.documents.invoice', ['invoice' => $sousse('note')->id]), 200, 200, 404],
@@ -260,6 +264,7 @@ it('refuse à l\'agent de Sfax les pages et les actions Livewire des documents d
 
     Livewire::test(ViewInvoice::class, ['record' => $this->sousseDocs['issued']->getRouteKey()])->assertNotFound();
     Livewire::test(ViewInvoice::class, ['record' => $this->sousseDocs['draft']->getRouteKey()])->assertNotFound();
+    Livewire::test(ViewDeposit::class, ['record' => $this->sousseDocs['deposit']->getRouteKey()])->assertNotFound();
 
     // Action de ligne falsifiée sur la caisse de Sousse : hors de la portée de la liste.
     try {

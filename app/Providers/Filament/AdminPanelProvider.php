@@ -8,6 +8,7 @@ use App\Filament\Auth\ResetPassword;
 use App\Filament\Navigation\MainNavigation;
 use App\Filament\Pages\DailyMovements;
 use App\Filament\Pages\SwitchAgency;
+use App\Filament\Support\InitialsAvatarProvider;
 use App\Filament\Support\LocalFontProvider;
 use App\Http\Controllers\ApprovalFileController;
 use App\Http\Controllers\BillingDocumentController;
@@ -72,6 +73,8 @@ class AdminPanelProvider extends PanelProvider
             ->viteTheme('resources/css/filament/admin/theme.css')
             ->colors(DesignTokens::filamentColors())
             ->font('Inter', provider: LocalFontProvider::class)
+            // Avatar dessiné sur place, jamais demandé à un service étranger (D93).
+            ->defaultAvatarProvider(InitialsAvatarProvider::class)
             ->brandLogo(fn (): Htmlable => new HtmlString('<img src="'.e(asset('images/aviator/logo-transparent.svg')).'" alt="Aviator Rent Car" class="av-brand-logo">'))
             ->brandLogoHeight('auto')
             ->darkMode(false)

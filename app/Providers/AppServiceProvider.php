@@ -62,8 +62,10 @@ class AppServiceProvider extends ServiceProvider
             ->symbols());
 
         // HTTPS obligatoire en recette et en production (§6.2 du cahier).
+        // Cookie de session marqué Secure sans dépendre d'une variable d'environnement (D93).
         if (! $this->app->environment(['local', 'testing'])) {
             URL::forceScheme('https');
+            config(['session.secure' => true]);
         }
 
         Event::subscribe(RecordAuthenticationEvents::class);
