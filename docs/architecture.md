@@ -150,7 +150,7 @@ Colonne « Agence » : ✔ = la table porte `agency_id` et est soumise à `Agenc
 | `users` | `User` | Les 6 comptes (J-01) | — | `agency_id` (agence par défaut), `is_active`, champs 2FA de Filament |
 | `agency_assignments` **[Ajout]** | `AgencyAssignment` | Remplacements à durée limitée dans une autre agence [Q69] | — | Dates de début et de fin incluses (Africa/Tunis) ; créées par le super admin, journalisées |
 | `roles`, `permissions`, `model_has_*` | (Spatie) | 3 rôles fixes (J-02) | — | Créés par seeder ; pas d'éditeur de rôles dans l'interface (§9.3) |
-| `activity_log` | (Spatie) | Audit et historique avant/après (J-04, J-05), consultations du carnet (RG-14) | — | Journaux nommés : `audit`, `customer_access`, `security` |
+| `activity_log` | (Spatie) | Audit et historique avant/après (J-04, J-05), consultations du carnet (RG-14) | — | Journaux nommés : `audit`, `customer_access`, `security` ; `ip_address` et `device` **[Ajout phase 9, D92]** remplis par `Support\Audit\RecordActivityOrigin` pour les entrées écrites pendant une requête (vides pour la console et la file). Lecture et classement par type (BO-Audit) : `Domain\Administration\AuditTrail` |
 | `approval_requests` **[Ajout]** | `ApprovalRequest` | Demandes au super admin : remise (RG-10), retenue (F-05), liste noire (K-11), dérogation (RG-15) | ✔ | `type`, sujet polymorphe, demandeur, `status` (`pending`, `approved`, `rejected`, `cancelled`), décideur, décision le, commentaire ; données de la demande figées |
 | `notifications` | (Laravel) | Centre de notifications (J-13) | — | Canal `database` |
 | `push_subscriptions` | (webpush) | Appareils abonnés (J-12, RG-20) | — | Polymorphe : `User` puis `Customer` au lot 2 |
