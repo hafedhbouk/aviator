@@ -574,6 +574,7 @@ Test (scénario 13) : l'admin et l'utilisateur d'agence reçoivent un refus sur 
 
 - 2FA obligatoire pour `super_admin` et `admin` (J-03) : authentification multifacteur intégrée à Filament v5 (application TOTP), plus des codes de récupération.
 - Limitation des tentatives de connexion, sessions en base, HTTPS forcé, en-têtes de sécurité (middleware).
+- En-têtes (`SecurityHeaders`, phase 9) : politique de sécurité du contenu limitée à l'application (`default-src 'self'`, `object-src 'none'`, `frame-ancestors 'none'` ; scripts avec `'unsafe-inline'` et `'unsafe-eval'` pour Livewire et Alpine, limite documentée), `X-Frame-Options: DENY`, appareil photo sur l'écran des états des lieux seulement ; cookie de session `Secure` forcé hors du poste ; avatar dessiné sur place (`InitialsAvatarProvider`), aucune ressource d'un autre site. Revue complète : `docs/securite/revue_phase_9.md`.
 
 ---
 
