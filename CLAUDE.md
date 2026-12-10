@@ -66,7 +66,7 @@ Le détail complet est dans la skill **`aviator-laravel`** : charge-la pour tout
 ## Commandes
 
 ```bash
-composer check   # contrôles de la CI, sans aucun cache : Pint (test), Larastan, Pest sur MariaDB, composer audit, npm run build
+composer check   # contrôles de la CI, sans aucun cache : Pint (test), Larastan, Pest sur MariaDB, composer audit, npm audit, npm run build
 ```
 
 - `composer check` est **la** commande de contrôle : la CI GitHub l'exécute telle quelle, le poste et la CI ne peuvent donc pas diverger. Elle supprime le cache de Pint, vide celui de Larastan et celui de la configuration avant de lancer les contrôles.

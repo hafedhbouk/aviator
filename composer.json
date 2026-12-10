@@ -95,6 +95,7 @@
             "@php artisan config:clear --ansi",
             "@php artisan test",
             "@composer audit",
+            "npm audit",
             "npm run build"
         ]
     },
@@ -118,6 +119,6 @@
     "minimum-stability": "stable",
     "prefer-stable": true,
     "scripts-descriptions": {
-        "check": "Contrôles de la CI, sans cache : Pint, Larastan, Pest (MariaDB), composer audit, npm run build"
+        "check": "Contrôles de la CI, sans cache : Pint, Larastan, Pest (MariaDB), composer audit, npm audit, npm run build"
     }
 }

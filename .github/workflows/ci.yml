@@ -76,6 +76,6 @@ jobs:
         run: npm ci
 
       # Exactement les contrôles du poste de développement (composer check), sans cache :
-      # Pint, Larastan, Pest sur MariaDB, composer audit, npm run build.
+      # Pint, Larastan, Pest sur MariaDB, composer audit, npm audit, npm run build.
       - name: Contrôles (composer check)
         run: composer check
