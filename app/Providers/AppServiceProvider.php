@@ -7,6 +7,7 @@ use App\Domain\Billing\ElectronicInvoicing\ElectronicInvoicingProvider;
 use App\Domain\Statistics\KpiDirtyMarker;
 use App\Models\User;
 use App\Policies\ActivityPolicy;
+use App\Support\Audit\RecordActivityOrigin;
 use App\Support\Audit\RecordAuthenticationEvents;
 use App\Support\Privacy\BlindIndex;
 use Filament\Notifications\Livewire\Notifications;
@@ -69,6 +70,8 @@ class AppServiceProvider extends ServiceProvider
 
         // Journal d'audit : consultation réservée au super admin, aucune modification.
         Gate::policy(Activity::class, ActivityPolicy::class);
+        // Adresse IP et appareil des entrées écrites depuis l'application (BO-Audit, D92).
+        Activity::creating(fn (Activity $activity) => app(RecordActivityOrigin::class)($activity));
 
         Event::listen(Login::class, function (Login $event): void {
             if ($event->user instanceof User) {

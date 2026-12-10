@@ -6,7 +6,6 @@ use App\Models\User;
 use App\Support\Auth\PasswordResetLinkSender;
 use Filament\Actions\Action;
 use Filament\Notifications\Notification;
-use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Facades\Password;
 
 /**
@@ -17,8 +16,11 @@ class SendPasswordResetLinkAction
     public static function make(): Action
     {
         return Action::make('sendPasswordResetLink')
-            ->label('Envoyer un lien de réinitialisation')
-            ->icon(Heroicon::OutlinedKey)
+            ->label('Réinitialiser')
+            ->button()
+            ->color('gray')
+            ->outlined()
+            ->modalHeading('Envoyer un lien de réinitialisation')
             ->requiresConfirmation()
             ->modalDescription('Le titulaire recevra par e-mail un lien pour choisir un nouveau mot de passe.')
             ->authorize(fn (User $record): bool => auth()->user()?->can('sendPasswordResetLink', $record) ?? false)

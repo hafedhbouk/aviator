@@ -6,12 +6,10 @@ use App\Filament\Concerns\FrenchTitles;
 use App\Filament\Resources\ActivityLogs\Pages\ListActivityLogs;
 use App\Filament\Resources\ActivityLogs\Pages\ViewActivityLog;
 use App\Filament\Resources\ActivityLogs\Schemas\ActivityLogInfolist;
-use App\Filament\Resources\ActivityLogs\Tables\ActivityLogsTable;
 use BackedEnum;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
-use Filament\Tables\Table;
 use Spatie\Activitylog\Models\Activity;
 use UnitEnum;
 
@@ -48,11 +46,6 @@ class ActivityLogResource extends Resource
     public static function infolist(Schema $schema): Schema
     {
         return ActivityLogInfolist::configure($schema);
-    }
-
-    public static function table(Table $table): Table
-    {
-        return ActivityLogsTable::configure($table);
     }
 
     public static function getPages(): array

@@ -1,12 +1,12 @@
 <?php
 
 use App\Domain\Administration\Actions\SaveUser;
+use App\Domain\Administration\AuditTrail;
 use App\Filament\Resources\ActivityLogs\Pages\ListActivityLogs;
 use App\Models\Agency;
 use App\Models\Customer;
 use App\Models\User;
 use App\Support\Authorization\Role;
-use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
@@ -142,7 +142,10 @@ it('affiche le détail d\'une entrée au super admin', function () {
         ->assertSee('+216 75 222 222');
 });
 
-it('ne propose ni modification, ni suppression, ni export du journal', function () {
+// Phase 9, lot L16 (D92) : la liste devient BO-Audit (liste et détail, export journalisé,
+// testé dans tests/Feature/Admin/UsersAndAuditScreensTest.php) ; toujours ni modification
+// ni suppression.
+it('ne propose ni modification, ni suppression du journal', function () {
     $superAdmin = withTwoFactor(userWithProfile(Role::SuperAdmin));
     Agency::factory()->create();
     Filament::setCurrentPanel(Filament::getPanel('admin'));
@@ -151,10 +154,10 @@ it('ne propose ni modification, ni suppression, ni export du journal', function 
     $activity = Activity::query()->firstOrFail();
 
     Livewire::test(ListActivityLogs::class)
-        ->assertCanSeeTableRecords([$activity])
-        ->assertActionDoesNotExist(TestAction::make('edit')->table($activity))
-        ->assertActionDoesNotExist(TestAction::make('delete')->table($activity))
-        ->assertActionDoesNotExist(TestAction::make('export')->table());
+        ->assertSee(app(AuditTrail::class)->operation($activity))
+        ->assertActionDoesNotExist('edit')
+        ->assertActionDoesNotExist('delete')
+        ->assertActionExists('export');
 
     expect($superAdmin->can('update', $activity))->toBeFalse()
         ->and($superAdmin->can('delete', $activity))->toBeFalse()
