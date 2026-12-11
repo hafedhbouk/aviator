@@ -505,6 +505,8 @@ Permissions du paramétrage (phase 3) : `reference_data.manage` (super admin et 
 
 Permissions de la phase 9 (D83) : `statistics.view` (super admin et admin : toutes les statistiques) ; `statistics.agency` (les trois profils : activité de son agence, toutes pour SA et AS) ; `statistics.export` (super admin et admin : exports en agrégats, sans colonne client) ; `statistics.export_customers` (super admin seul : classement nominatif des meilleurs clients, journalisé).
 
+Permission de la phase 10 (D95) : `data.migrate` (super admin seul : reprise des données de l'ancien système, écran « Import et sauvegarde » et commande `aviator:migrate`).
+
 **Agrégat des statistiques (phase 9, lot L2, D79 à D82).** `App\Domain\Statistics\MonthlyVehicleKpis` reconstruit une ligne de `kpi_monthly_vehicle` par véhicule et par mois (heure de Tunis) depuis les documents ; les écrans lisent ces lignes et ne calculent rien.
 - CA HT : factures et factures complémentaires numérotées et non annulées, au mois de leur validation, véhicule du contrat ; moins les avoirs au mois de leur validation. Facture sans contrat : hors véhicule.
 - Charges : dépenses HT non annulées au mois d'imputation ; assurance et vignette liées à un document daté réparties au prorata des jours de couverture (`stats.spread_annual_costs`, arrondi par cumul : la somme des parts redonne le montant) ; leasing HT et intérêts de crédit par `FinancingCharges` ; apport du leasing réparti sur ses mensualités ; prix d'achat (comptant ou crédit) réparti sur `planned_holding_months`, sinon `stats.default_holding_months`. Ces deux dernières sont l'estimation de gestion (`KpiMonthlyVehicle::ESTIMATED_CHARGES`).
