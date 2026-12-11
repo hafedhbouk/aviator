@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Domain\Billing\ElectronicInvoicing\DisabledProvider;
 use App\Domain\Billing\ElectronicInvoicing\ElectronicInvoicingProvider;
+use App\Domain\Migration\MigrationHandlers;
 use App\Domain\Statistics\KpiDirtyMarker;
 use App\Models\User;
 use App\Policies\ActivityPolicy;
@@ -39,6 +40,9 @@ class AppServiceProvider extends ServiceProvider
             DisabledProvider::KEY => new DisabledProvider,
             default => throw new InvalidArgumentException('Fournisseur de facturation électronique inconnu : seul « disabled » existe (E13).'),
         });
+
+        // Reprise des données (phase 10, D95) : un traitement par type, ajouté lot par lot.
+        $this->app->singleton(MigrationHandlers::class, fn (): MigrationHandlers => new MigrationHandlers([]));
     }
 
     /**
