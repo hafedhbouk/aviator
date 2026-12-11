@@ -5,6 +5,8 @@ namespace App\Providers;
 use App\Domain\Billing\ElectronicInvoicing\DisabledProvider;
 use App\Domain\Billing\ElectronicInvoicing\ElectronicInvoicingProvider;
 use App\Domain\Migration\MigrationHandlers;
+use App\Domain\Migration\Types\ActiveContractMigration;
+use App\Domain\Migration\Types\DepositMigration;
 use App\Domain\Migration\Types\FinancingMigration;
 use App\Domain\Migration\Types\VehicleMigration;
 use App\Domain\Statistics\KpiDirtyMarker;
@@ -50,6 +52,8 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(MigrationHandlers::class, fn (Application $app): MigrationHandlers => new MigrationHandlers([
             $app->make(VehicleMigration::class),
             $app->make(FinancingMigration::class),
+            $app->make(ActiveContractMigration::class),
+            $app->make(DepositMigration::class),
         ]));
     }
 

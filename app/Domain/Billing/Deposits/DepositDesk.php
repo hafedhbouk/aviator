@@ -116,6 +116,64 @@ final class DepositDesk
     }
 
     /**
+     * Caution détenue à la bascule, reprise de l'ancien système (phase 10, D99) : mêmes
+     * contrôles du mode (aucune donnée de carte, Q54 ; référence, banque), sur un contrat
+     * en cours repris. Date de réception d'origine ; reçu `CAU-` numéroté à la reprise.
+     * Espèces : hors caisse, sauf réglage `migration.cash_deposits_in_float` (Q111), qui la
+     * compte dans la caisse ouverte de l'agence ce jour-là.
+     *
+     * @param  array<string, mixed>  $data  amount, payment_method_id, reference, bank_name, legacy_reference
+     */
+    public function receiveLegacy(Contract $contract, array $data, CarbonImmutable $receivedAt, bool $inFloat, User $actor): Deposit
+    {
+        if (! $actor->can('create', [Deposit::class, $contract])) {
+            throw DepositException::notAllowed();
+        }
+
+        $amount = $this->amount($data['amount'] ?? null);
+        [$method, $reference, $bank] = $this->method($data);
+        $at = CarbonImmutable::now();
+        $this->sequences->prepareSeries(Series::DepositReceipt, $at);
+
+        return DB::transaction(function () use ($contract, $data, $actor, $amount, $method, $reference, $bank, $at, $receivedAt, $inFloat): Deposit {
+            $locked = Contract::query()->withoutGlobalScopes()->lockForUpdate()->findOrFail($contract->id);
+
+            if ($locked->status !== ContractStatus::Active || $locked->legacy_reference === null) {
+                throw DepositException::contractStatus($locked->status->label());
+            }
+
+            if (Deposit::query()->withoutGlobalScopes()->where('contract_id', $locked->id)->exists()) {
+                throw DepositException::alreadyRecorded();
+            }
+
+            $session = $inFloat && $method->code === CashRegister::CASH_METHOD ? $this->cash->openFor($locked->agency_id) : null;
+            [$number, $key] = $this->receiptNumber($at);
+            $expected = $locked->deposit_expected_amount;
+
+            $deposit = new Deposit;
+            $deposit->forceFill([
+                'legacy_reference' => $data['legacy_reference'] ?? null,
+                'agency_id' => $locked->agency_id,
+                'contract_id' => $locked->id,
+                'customer_id' => $locked->customer_id,
+                'expected_amount' => $expected,
+                'amount_received' => $amount,
+                'difference_reason' => $expected !== null && ! $expected->equals($amount) ? 'Caution reprise de l\'ancien système' : null,
+                'payment_method_id' => $method->id,
+                'reference' => $reference,
+                'bank_name' => $bank,
+                'received_at' => $receivedAt,
+                'cash_session_id' => $session?->id,
+                'receipt_number' => $number,
+                'receipt_sequence_key' => $key,
+                'created_by' => $actor->id,
+            ])->save();
+
+            return $deposit;
+        });
+    }
+
+    /**
      * Restitution totale (montant null : tout le reste) ou partielle, au retour.
      *
      * @param  array<string, mixed>  $data  payment_method_id, reference, bank_name
