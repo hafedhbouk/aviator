@@ -5,7 +5,7 @@
 | Phase | 9. Statistiques, mobile et sécurité (lot 1) |
 | Branche | `phase/09-stats-mobile-securite`, créée le 06/12/2026 depuis `main` (`3308758`, fusion de la pull request n° 14) |
 | Dates | 06/12/2026 au 11/12/2026 |
-| Statut | **En attente de validation** par le responsable technique |
+| Statut | **Validée avec réserves** par le responsable technique le 11/12/2026 (réserves du §9) |
 | Critère d'acceptation (plan, en-tête) | **Scénarios 11, 12, 16, 19 et 21** : **verts en test automatisé** ; 19 et 21 vérifiés au navigateur à 390 px. **PWA installable** : manifeste, service worker et page hors connexion testés, worker actif au navigateur. **Push sur Android et sur iPhone** : **non démontré sur appareil** ; envoi testé jusqu'au message chiffré remis au canal webpush, montage prêt, essai à faire (§9). **Revue de sécurité** : écrite (`docs/securite/revue_phase_9.md`), aucun défaut bloquant ouvert |
 | Valideur | Responsable technique |
 | Plan | `docs/plans/phase_9.md` (validé le 06/12/2026 ; écarts par lot et suivi de la charge au §8) |
