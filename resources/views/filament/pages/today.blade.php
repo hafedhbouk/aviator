@@ -1,6 +1,6 @@
 {{-- « Aujourd'hui » : BO-Dashboard-Agence (ordinateur) et R-Agence-Tablette (tablette, smartphone).
      docs/ui/ecrans/10-tableaux-de-bord.md. Données : App\Filament\Pages\Today\TodayBoard (lecture seule).
-     Carte « Activité de l'agence » : statistiques de la phase 9, absente (décision C5). --}}
+     Carte « Activité de l'agence » du mois (phase 9, L8) : DailyMovements::agencyActivity(). --}}
 @php
     /** @var \App\Filament\Pages\DailyMovements $this */
     $board = $this->board();
@@ -12,6 +12,8 @@
     $requests = $board->myRequests();
     $deposits = $board->depositsToRefund();
     $elsewhere = $board->availableElsewhere();
+    $activity = $this->agencyActivity();
+    $activityTitle = 'Activité de l’agence · '.now()->locale('fr')->monthName;
 @endphp
 
 <x-filament-panels::page>
@@ -107,6 +109,31 @@
                     <p class="text-body text-muted">Aucune caution à restituer.</p>
                 @endforelse
             </x-av.card>
+
+            @if ($activity === null)
+                @include('filament.pages.dashboard-error', ['title' => $activityTitle])
+            @elseif ($activity !== false)
+                <x-av.card :title="$activityTitle" class="av-agency-activity">
+                    <dl class="flex flex-col text-body">
+                        @foreach ([
+                            ['CA HT', \App\Support\Ui\Format::money($activity['revenue']), false],
+                            ['Contrats', (string) $activity['contracts'], false],
+                            ['Taux d’utilisation', \App\Support\Ui\Format::percent($activity['utilisation']), false],
+                            ['Impayés', \App\Support\Ui\Format::money($activity['unpaid']), $activity['unpaid']->isPositive()],
+                        ] as [$label, $value, $alert])
+                            <div class="flex justify-between gap-3 border-b border-line-soft py-2 last:border-0">
+                                <dt class="text-ink-700">{{ $label }}</dt>
+                                <dd @class(['font-semibold whitespace-nowrap tabular', 'text-danger-700' => $alert, 'text-ink' => ! $alert])>{{ $value }}</dd>
+                            </div>
+                        @endforeach
+                    </dl>
+                    @if ($this->statisticsUrl() !== null)
+                        <x-slot:footer>
+                            <a href="{{ $this->statisticsUrl() }}" class="font-semibold text-lagon-700 hover:underline">Statistiques</a>
+                        </x-slot:footer>
+                    @endif
+                </x-av.card>
+            @endif
 
             @if ($elsewhere['agencies'] !== [])
                 <x-av.card title="Disponible ailleurs aujourd’hui">

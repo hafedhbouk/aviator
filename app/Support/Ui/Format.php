@@ -61,6 +61,36 @@ final class Format
         return self::local($date)->locale('fr')->isoFormat('dddd D MMMM');
     }
 
+    /**
+     * Nombre décimal reçu en texte (« 5.4 », « -12000 ») : « 5,4 », « −12 000 » ; espace
+     * fine insécable des milliers, signe moins typographique, jamais de float.
+     */
+    public static function number(?string $value, string $empty = '—', bool $signed = false): string
+    {
+        if ($value === null || $value === '') {
+            return $empty;
+        }
+
+        $negative = str_starts_with($value, '-');
+        [$integer, $decimals] = array_pad(explode('.', ltrim($value, '-+')), 2, null);
+        $groups = array_map('strrev', array_reverse(str_split(strrev($integer), 3)));
+        $sign = $negative ? "\u{2212}" : ($signed && trim($value, '0.-+') !== '' ? '+' : '');
+
+        return $sign.implode("\u{202F}", $groups).($decimals !== null ? ','.$decimals : '');
+    }
+
+    /** Pourcentage à une décimale : « 71,3 % » ; `signed` : « +38,0 % ». */
+    public static function percent(?string $value, string $empty = '—', bool $signed = false): string
+    {
+        return $value === null || $value === '' ? $empty : self::number($value, $empty, $signed)."\u{202F}%";
+    }
+
+    /** Durée en jours : « 5,4 j », ou « 5,4 jours » (`long`). */
+    public static function days(?string $value, string $empty = '—', bool $long = false): string
+    {
+        return $value === null || $value === '' ? $empty : self::number($value).($long ? ' jours' : ' j');
+    }
+
     public static function km(?int $km, string $empty = '—'): string
     {
         return $km === null ? $empty : number_format($km, 0, ',', "\u{202F}").' km';

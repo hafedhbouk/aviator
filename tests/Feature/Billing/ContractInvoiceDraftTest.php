@@ -172,6 +172,18 @@ it('reprend du contrat la location, les options, la prolongation et les frais, s
         ->and($invoice->total_tax_amount->isZero())->toBeTrue();
 });
 
+it('répartit une remise entre des lignes aux montants non ronds, sans perte (régression, phase 9)', function () {
+    // Remise 13,579 sur 400,000 + 33,333 : le GPS reçoit 13,579 × 33,333 ÷ 433,333 = 1,045, la location le reste.
+    $contract = billedContract('2027-03-10 09:00', '2027-03-13 09:00', ['133.333', '133.333', '133.334'], [
+        'options_amount' => '33.333', 'discount_amount' => '13.579', 'total_amount' => '419.754',
+    ]);
+    contractOption($contract, test()->gps, 1, '11.111', '33.333');
+
+    $discounts = collect(linesOf(draftFor($contract)))->mapWithKeys(fn (array $line) => [$line['source'] => $line['discount']])->all();
+
+    expect($discounts)->toBe(['contract/rental' => '12.534', 'contract_option' => '1.045']);
+});
+
 it('ne propose aucun code fiscal pour les frais du retour : l\'agent le choisit (D54, N2)', function () {
     $contract = billedContract('2027-03-10 09:00', '2027-03-13 09:00', ['100.000', '100.000', '100.000']);
     foreach (ChargeNature::cases() as $nature) {

@@ -23,6 +23,11 @@ final class UserManagementException extends DomainException
         return new self('Vous ne pouvez pas désactiver votre propre compte.');
     }
 
+    public static function notAllowed(): self
+    {
+        return new self('Seul le super admin gère les comptes.');
+    }
+
     public static function agencyRequired(): self
     {
         return new self('Un utilisateur d\'agence doit être rattaché à une agence.');

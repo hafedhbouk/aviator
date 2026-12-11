@@ -83,6 +83,24 @@ class EnvironmentProbe
         ];
     }
 
+    /**
+     * Taille de la base de l'application (données et index de ses tables), en octets, pour
+     * l'alerte d'espace de stockage (D94) ; null si la lecture échoue.
+     */
+    public function databaseSizeBytes(): ?int
+    {
+        try {
+            $row = DB::connection()->selectOne(
+                'SELECT COALESCE(SUM(data_length + index_length), 0) AS size
+                   FROM information_schema.tables WHERE table_schema = DATABASE()'
+            );
+        } catch (Throwable) {
+            return null;
+        }
+
+        return is_object($row) ? (int) $row->size : null;
+    }
+
     public function autocommitConnectionWorks(): bool
     {
         try {

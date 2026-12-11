@@ -5,15 +5,13 @@ declare(strict_types=1);
 namespace App\Domain\Rental\Alerts;
 
 use App\Enums\ContractStatus;
-use App\Filament\Resources\Contracts\ContractResource;
 use App\Models\Contract;
 use App\Models\SentAlert;
 use App\Models\User;
+use App\Notifications\LateReturnNotification;
 use App\Settings\NotificationSettings;
 use App\Settings\PricingSettings;
 use Carbon\CarbonImmutable;
-use Filament\Actions\Action;
-use Filament\Notifications\Notification;
 use Illuminate\Database\UniqueConstraintViolationException;
 
 /**
@@ -21,7 +19,7 @@ use Illuminate\Database\UniqueConstraintViolationException;
  * retour prévu, tolérance comprise (Q14), est dépassé. Envoyée **une seule fois** par
  * échéance (`sent_alerts`, unique ; une prolongation crée une nouvelle échéance), aux
  * profils choisis au paramétrage (`notifications.alerts.late_return`) **qui agissent sur
- * l'agence du contrat** (RG-13). Canal `database` ; le push arrive en phase 9.
+ * l'agence du contrat** (RG-13). Centre de notifications et push (LateReturnNotification, D86).
  *
  * Texte générique : ni nom du client, ni immatriculation, ni montant (RG-20, J-14) ; le
  * détail se lit après connexion, en ouvrant le contrat.
@@ -89,12 +87,7 @@ final class LateReturnAlerts
         }
 
         foreach ($recipients as $recipient) {
-            Notification::make()
-                ->title(self::TITLE)
-                ->body(self::BODY)
-                ->danger()
-                ->actions([Action::make('open')->label('Ouvrir le contrat')->url(ContractResource::getUrl('view', ['record' => $contract->id]))])
-                ->sendToDatabase($recipient);
+            $recipient->notify(new LateReturnNotification($contract->id));
         }
 
         return true;

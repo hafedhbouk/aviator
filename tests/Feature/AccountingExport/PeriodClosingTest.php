@@ -23,6 +23,7 @@ use App\Enums\InvoiceLineNature;
 use App\Enums\InvoiceType;
 use App\Filament\Resources\Expenses\Pages\ListExpenses;
 use App\Models\Agency;
+use App\Models\ClosingCheckAcknowledgement;
 use App\Models\Company;
 use App\Models\Customer;
 use App\Models\Expense;
@@ -76,6 +77,8 @@ beforeEach(function () {
 
     CarbonImmutable::setTestNow('2027-04-02 10:00');
     $this->sales = app(GenerateJournal::class)->handle('2027-03', AccountingJournal::Sales, null, ExportFormat::Csv, $this->admin);
+    // Facture payée à moitié, dépense sans justificatif : points « à vérifier » cochés (D89).
+    verifyClosingReviews('2027-03', $this->admin);
 });
 
 afterEach(fn () => CarbonImmutable::setTestNow());
@@ -190,12 +193,16 @@ it('lets only the super admin reopen, with a reason; the next closing names new 
 
     expect($period->status)->toBe(ExportPeriodStatus::Exported)
         ->and($period->reopened_by)->toBe($this->superAdmin->id)
-        ->and($period->reopen_reason)->toBe('Dépense de mars oubliée par le garage');
+        ->and($period->reopen_reason)->toBe('Dépense de mars oubliée par le garage')
+        // Vérifications effacées à la réouverture : à refaire avant la prochaine clôture (D89).
+        ->and(ClosingCheckAcknowledgement::query()->count())->toBe(0);
 
     // Mois rouvert : la dépense oubliée est acceptée, le journal change de version.
     app(RecordExpense::class)->handle(['agency_id' => $this->sfax->id, 'nature' => 'other', 'spent_on' => '2027-03-28', 'amount_excl_tax' => '7', 'tax_rate' => '0', 'charge_month' => '2027-03-01'], $this->admin);
     $first = ExportFile::query()->where('journal', 'expenses')->first();
     $expenses = app(GenerateJournal::class)->handle('2027-03', AccountingJournal::Expenses, null, ExportFormat::Csv, $this->admin);
+    expect(fn () => app(ClosePeriod::class)->handle('2027-03', true, $this->admin))->toThrow(ExportPeriodException::class, 'points à vérifier non cochés');
+    verifyClosingReviews('2027-03', $this->admin);
     app(ClosePeriod::class)->handle('2027-03', true, $this->admin);
 
     expect($first)->toBeNull()

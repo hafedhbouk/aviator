@@ -16,6 +16,9 @@ uses(RefreshDatabase::class);
 
 const TEST_APP_KEY = 'base64:AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=';
 const TEST_INDEX_KEY = 'aa11bb22cc33dd44ee55ff66aa11bb22cc33dd44ee55ff66aa11bb22cc33dd44';
+// Paire VAPID réservée aux tests (phase 9, D86) : aucun environnement ne l'utilise.
+const TEST_VAPID_PUBLIC = 'BCoLFMN40v8MGbRxd-sfzU6Nwv3AyNHhRQ5NTdx7URMQgX1IOfAucZkU4qmc6hSZQuhRmKFoljLSnAeuJHVSasU';
+const TEST_VAPID_PRIVATE = 'TaassROOy0LxPOnQoNL8wPpGKcmtrizcOBuYbKQU9Zs';
 
 /**
  * Serveur de recette conforme : production, HTTPS, clés valides, e-mail SMTP, cron
@@ -32,6 +35,8 @@ beforeEach(function () {
         'app.url' => 'https://recette.aviator.example',
         'app.key' => TEST_APP_KEY,
         'aviator.blind_index_key' => TEST_INDEX_KEY,
+        'webpush.vapid.public_key' => TEST_VAPID_PUBLIC,
+        'webpush.vapid.private_key' => TEST_VAPID_PRIVATE,
         'queue.default' => 'database',
         'cache.default' => 'database',
         'session.driver' => 'database',
@@ -88,6 +93,8 @@ it('n\'affiche jamais la valeur des clés', function () {
         ->doesntExpectOutputToContain(substr(TEST_APP_KEY, 7, 20))
         ->doesntExpectOutputToContain(TEST_INDEX_KEY)
         ->doesntExpectOutputToContain(substr(TEST_INDEX_KEY, 0, 16))
+        ->doesntExpectOutputToContain(TEST_VAPID_PRIVATE)
+        ->doesntExpectOutputToContain(substr(TEST_VAPID_PRIVATE, 0, 16))
         ->assertSuccessful();
 });
 
@@ -327,4 +334,15 @@ it('fonctionne aussi avec la vraie sonde, sans rien modifier ni planter', functi
 
     expect($results)->not->toBeEmpty()
         ->and(collect($results)->pluck('check'))->toContain('Version de PHP', 'Version de la base', 'Planificateur (cron)');
+});
+
+it('exige les clés VAPID en production, sans les afficher', function () {
+    config(['webpush.vapid.public_key' => null, 'webpush.vapid.private_key' => null]);
+    expect(checkResult('Clés VAPID (notifications push)')->status)->toBe(CheckStatus::Error);
+
+    config(['webpush.vapid.public_key' => TEST_VAPID_PUBLIC, 'webpush.vapid.private_key' => 'trop-courte']);
+    expect(checkResult('Clés VAPID (notifications push)')->status)->toBe(CheckStatus::Error);
+
+    config(['webpush.vapid.private_key' => TEST_VAPID_PRIVATE]);
+    expect(checkResult('Clés VAPID (notifications push)')->status)->toBe(CheckStatus::Ok);
 });

@@ -14,7 +14,7 @@ use Filament\Schemas\Components\Section;
 
 /**
  * Alertes (A-09) : événements, destinataires et délais. Push seulement, sans SMS ;
- * l'envoi arrive en phase 9. Les alertes datées restent désactivées tant que leur
+ * envoi par push et centre de notifications (phase 9, D86). Les alertes datées restent désactivées tant que leur
  * délai n'est pas saisi (Q90).
  */
 class NotificationSettingsPage extends SettingsPage

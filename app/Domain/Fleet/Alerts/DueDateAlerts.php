@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Fleet\Alerts;
 
 use App\Domain\Maintenance\PreventiveSchedule;
+use App\Enums\NotificationType;
 use App\Enums\VehicleDocumentType;
 use App\Enums\VehicleStatus;
 use App\Filament\Resources\VehicleFinancings\VehicleFinancingResource;
@@ -15,11 +16,10 @@ use App\Models\User;
 use App\Models\Vehicle;
 use App\Models\VehicleDocument;
 use App\Models\VehicleFinancing;
+use App\Notifications\VehicleDueNotification;
 use App\Settings\NotificationSettings;
 use App\Support\Authorization\Role;
 use Carbon\CarbonImmutable;
-use Filament\Actions\Action;
-use Filament\Notifications\Notification;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\UniqueConstraintViolationException;
 
@@ -208,12 +208,9 @@ final class DueDateAlerts
         }
 
         foreach ($recipients as $recipient) {
-            Notification::make()
-                ->title($alert['title'])
-                ->body($alert['body'])
-                ->warning()
-                ->actions([Action::make('open')->label('Ouvrir')->url($alert['url'])])
-                ->sendToDatabase($recipient);
+            // Levée d'option : réglée et coupée avec la fin de leasing.
+            $type = NotificationType::from($alert['event'] === 'leasing_option' ? 'leasing_end' : $alert['event']);
+            $recipient->notify(new VehicleDueNotification($type, $alert['title'], $alert['body'], $alert['url']));
         }
 
         return true;

@@ -147,10 +147,18 @@ it('n\'utilise aucun export générique de Filament : seul le carnet exporte des
     // Les journaux comptables (phase 8, L10) ne portent du client que son code, son nom, son
     // matricule fiscal et son type, jamais ses coordonnées (D71, D13) : lien signé, admin et
     // super admin (policy download), chaque téléchargement journalisé (ExportFileController).
+    // Les statistiques (phase 9, L7) : export par onglet en agrégats, sans client (StatisticsExport,
+    // statistics.export) ; classement nominatif des meilleurs clients, nom seul, super admin seul
+    // et journalisé (CustomersReport::exportTopCustomers, D83).
+    // Le journal d'audit (phase 9, L16) : date, auteur, type, opération, objet (« Customer #12 »),
+    // adresse IP et appareil, sans les propriétés, donc sans donnée de fiche client ; super admin
+    // seul (audit.view) et journalisé (AuditTrail::export, audit_exported).
     expect(appFilesMatching('/Filament\\\\Actions\\\\Export|ExportBulkAction|Exports\\\\Exporter/'))->toBe([])
         ->and(appFilesMatching('/->download\(|streamDownload\(/'))->toBe([
             'Filament/Pages/FiscalConfigurationReportPage.php',
+            'Filament/Pages/StatisticsPage.php',
             'Filament/Pages/ToolsPage.php',
+            'Filament/Resources/ActivityLogs/Pages/ListActivityLogs.php',
             'Filament/Resources/Customers/Pages/ListCustomers.php',
             'Filament/Resources/Expenses/Pages/ListExpenses.php',
             'Http/Controllers/ExportFileController.php',

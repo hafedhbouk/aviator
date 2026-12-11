@@ -1,10 +1,14 @@
 <?php
 
+use App\Domain\Administration\LogPurge;
+use App\Domain\Administration\StorageSpaceAlert;
 use App\Domain\Availability\Actions\CloseReservation;
 use App\Domain\Fleet\Alerts\DueDateAlerts;
 use App\Domain\Fleet\ReservedStatusSync;
 use App\Domain\Fleet\StatusConsistencyCheck;
+use App\Domain\Notifications\DailyReservationsAlert;
 use App\Domain\Rental\Alerts\LateReturnAlerts;
+use App\Domain\Statistics\MonthlyVehicleKpis;
 use App\Support\Scheduling\QueueDrainer;
 use App\Support\Scheduling\SchedulerHeartbeat;
 use Illuminate\Support\Facades\Schedule;
@@ -51,6 +55,26 @@ Schedule::call(fn (ReservedStatusSync $reserved) => $reserved->syncAll())
 Schedule::call(fn (LateReturnAlerts $alerts) => $alerts->run())
     ->name('contracts-late-returns')
     ->everyFifteenMinutes();
+
+// « Départs et retours du jour à préparer » aux agences (phase 9, D88).
+Schedule::call(fn (DailyReservationsAlert $alert) => $alert->run())
+    ->name('daily-reservations')
+    ->dailyAt('07:00');
+
+// Agrégat des statistiques (phase 9, D79) : mois marqués, mois en cours et précédent.
+Schedule::call(fn (MonthlyVehicleKpis $kpis) => $kpis->recomputeDirty())
+    ->name('stats-kpis')
+    ->dailyAt('02:30');
+
+// Purge des journaux (Q77, D91) : sans effet tant que les durées sont vides.
+Schedule::call(fn (LogPurge $purge) => $purge->run())
+    ->name('logs-purge')
+    ->dailyAt('03:15');
+
+// Alerte d'espace de stockage (Q68, D94) : sans effet tant que le quota est vide (Q108).
+Schedule::call(fn (StorageSpaceAlert $alert) => $alert->run())
+    ->name('storage-alert')
+    ->dailyAt('03:20');
 
 Schedule::call(fn (QueueDrainer $drainer) => $drainer->drain())
     ->name('queue-worker')

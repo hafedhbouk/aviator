@@ -116,7 +116,7 @@ it('keeps the closing disabled while a check fails, with the direct action (D73)
     Livewire::test(AccountingExportPage::class)
         ->assertSee('1 facture en brouillon créée dans le mois : Brouillon n° '.$draft->id)
         ->assertSee('Valider la facture')
-        ->assertSee('Corrigez d\'abord les points signalés ci-dessus.')
+        ->assertSee('Corrigez d\'abord les points bloquants signalés ci-dessus.')
         ->set('confirmed', true)
         ->call('close')
         ->assertNotified('Clôture impossible, contrôles en défaut : 1 facture en brouillon créée dans le mois.');
@@ -129,6 +129,11 @@ it('closes the month once confirmed; only the super admin reopens it, with a rea
 
     $this->actingAs($this->admin);
     Livewire::test(AccountingExportPage::class)
+        // Facture du mois non soldée : point « à vérifier », coché par l'admin (D89).
+        ->assertSee('1 facture du mois non soldée')
+        ->assertSee('Cochez « Vérifié » sur chaque point à vérifier ci-dessus.')
+        ->call('verify', 'unpaid_invoices', true)
+        ->assertSee('Vérifié par '.$this->admin->name)
         ->assertSee('Cochez la confirmation pour clôturer.')
         ->set('confirmed', true)
         ->call('close')

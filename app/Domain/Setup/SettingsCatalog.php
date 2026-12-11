@@ -9,10 +9,13 @@ use App\Settings\BillingSettings;
 use App\Settings\ContractSettings;
 use App\Settings\CrmSettings;
 use App\Settings\InspectionSettings;
+use App\Settings\LogRetentionSettings;
 use App\Settings\NotificationSettings;
 use App\Settings\PricingSettings;
 use App\Settings\ReservationSettings;
 use App\Settings\SecuritySettings;
+use App\Settings\StatisticsSettings;
+use App\Settings\StorageSettings;
 use App\Support\Authorization\Role;
 use Spatie\LaravelSettings\Settings;
 
@@ -77,6 +80,22 @@ final class SettingsCatalog
             ],
             SecuritySettings::class => [
                 'require_2fa_for_agency_users' => ['rules' => ['boolean'], 'cast' => 'bool'],
+            ],
+            StatisticsSettings::class => [
+                'spread_annual_costs' => ['rules' => ['boolean'], 'cast' => 'bool'],
+                'default_holding_months' => ['rules' => ['required', 'integer', 'between:6,240'], 'cast' => 'int'],
+                'repair_alert_threshold' => ['rules' => ['nullable', 'string', 'max:32'], 'cast' => '?money'],
+                'renewal_age_months' => ['rules' => ['nullable', 'integer', 'between:6,240'], 'cast' => '?int'],
+                'renewal_mileage' => ['rules' => ['nullable', 'integer', 'between:1000,2000000'], 'cast' => '?int'],
+            ],
+            LogRetentionSettings::class => [
+                'audit_months' => ['rules' => ['nullable', 'integer', 'between:12,240'], 'cast' => '?int'],
+                'security_months' => ['rules' => ['nullable', 'integer', 'between:1,240'], 'cast' => '?int'],
+                'customer_access_months' => ['rules' => ['nullable', 'integer', 'between:1,240'], 'cast' => '?int'],
+            ],
+            StorageSettings::class => [
+                'quota_mb' => ['rules' => ['nullable', 'integer', 'between:1,10000000'], 'cast' => '?int'],
+                'alert_percent' => ['rules' => ['required', 'integer', 'between:50,99'], 'cast' => 'int'],
             ],
             default => [],
         };

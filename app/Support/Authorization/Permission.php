@@ -40,6 +40,12 @@ enum Permission: string
     case ExpensesManage = 'expenses.manage';
     case ExportsReopen = 'exports.reopen';
 
+    // Statistiques (module I, phase 9, D83).
+    case StatisticsView = 'statistics.view';
+    case StatisticsAgency = 'statistics.agency';
+    case StatisticsExport = 'statistics.export';
+    case StatisticsExportCustomers = 'statistics.export_customers';
+
     /**
      * Profils qui reçoivent cette permission par défaut.
      *
@@ -57,16 +63,20 @@ enum Permission: string
             self::FiscalManage,
             self::SettingsManage,
             self::ApprovalsDecide,
-            self::ExportsReopen => [Role::SuperAdmin],
+            self::ExportsReopen,
+            self::StatisticsExportCustomers => [Role::SuperAdmin],
 
             self::AgenciesAll,
             self::ExportsAccounting,
             self::FleetManage,
             self::MaintenanceManage,
             self::ExpensesManage,
+            self::StatisticsView,
+            self::StatisticsExport,
             self::ReferenceDataManage => [Role::SuperAdmin, Role::Admin],
 
-            self::CustomersViewNames => [Role::SuperAdmin, Role::Admin, Role::AgencyUser],
+            self::CustomersViewNames,
+            self::StatisticsAgency => [Role::SuperAdmin, Role::Admin, Role::AgencyUser],
         };
     }
 
@@ -104,6 +114,10 @@ enum Permission: string
             self::MaintenanceManage => 'Gérer la maintenance de toutes les agences : montants, fin et annulation des interventions, sinistres',
             self::ExpensesManage => 'Saisir et annuler les dépenses des véhicules',
             self::ExportsReopen => 'Rouvrir une période d’export clôturée (motif obligatoire)',
+            self::StatisticsView => 'Consulter toutes les statistiques (rentabilité, charges, clients, 4 agences)',
+            self::StatisticsAgency => 'Consulter l’activité de son agence (statistiques)',
+            self::StatisticsExport => 'Exporter les statistiques en agrégats, sans colonne client',
+            self::StatisticsExportCustomers => 'Exporter le classement nominatif des meilleurs clients (journalisé)',
         };
     }
 }

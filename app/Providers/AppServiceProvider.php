@@ -4,8 +4,10 @@ namespace App\Providers;
 
 use App\Domain\Billing\ElectronicInvoicing\DisabledProvider;
 use App\Domain\Billing\ElectronicInvoicing\ElectronicInvoicingProvider;
+use App\Domain\Statistics\KpiDirtyMarker;
 use App\Models\User;
 use App\Policies\ActivityPolicy;
+use App\Support\Audit\RecordActivityOrigin;
 use App\Support\Audit\RecordAuthenticationEvents;
 use App\Support\Privacy\BlindIndex;
 use Filament\Notifications\Livewire\Notifications;
@@ -48,6 +50,9 @@ class AppServiceProvider extends ServiceProvider
         Notifications::alignment(Alignment::Center);
         Notifications::verticalAlignment(VerticalAlignment::End);
 
+        // D79 : chaque écriture qui alimente un indicateur marque les mois de l'agrégat à recalculer.
+        KpiDirtyMarker::register();
+
         // D19 : règles locales de mot de passe, sans vérification en ligne (pas d'uncompromised()).
         Password::defaults(fn (): Password => Password::min(12)
             ->max(128)
@@ -57,14 +62,18 @@ class AppServiceProvider extends ServiceProvider
             ->symbols());
 
         // HTTPS obligatoire en recette et en production (§6.2 du cahier).
+        // Cookie de session marqué Secure sans dépendre d'une variable d'environnement (D93).
         if (! $this->app->environment(['local', 'testing'])) {
             URL::forceScheme('https');
+            config(['session.secure' => true]);
         }
 
         Event::subscribe(RecordAuthenticationEvents::class);
 
         // Journal d'audit : consultation réservée au super admin, aucune modification.
         Gate::policy(Activity::class, ActivityPolicy::class);
+        // Adresse IP et appareil des entrées écrites depuis l'application (BO-Audit, D92).
+        Activity::creating(fn (Activity $activity) => app(RecordActivityOrigin::class)($activity));
 
         Event::listen(Login::class, function (Login $event): void {
             if ($event->user instanceof User) {

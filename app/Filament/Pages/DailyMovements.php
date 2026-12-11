@@ -4,15 +4,22 @@ declare(strict_types=1);
 
 namespace App\Filament\Pages;
 
+use App\Domain\Statistics\DashboardIndicators;
+use App\Domain\Statistics\StatisticsFilter;
+use App\Domain\Statistics\StatisticsTab;
 use App\Filament\Pages\Today\TodayBoard;
 use App\Filament\Resources\Reservations\ReservationResource;
 use App\Models\Contract;
 use App\Models\User;
+use App\Support\Agency\CurrentAgency;
+use App\Support\Money\Money;
 use BackedEnum;
+use Carbon\CarbonImmutable;
 use Filament\Actions\Action;
 use Filament\Pages\Page;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Contracts\Support\Htmlable;
+use Throwable;
 
 /**
  * « Aujourd'hui » (BO-Dashboard-Agence, R-Agence-Tablette ; écrans E4 et E5, parcours P3 et
@@ -50,6 +57,41 @@ class DailyMovements extends Page
 
         return $this->board ??= new TodayBoard($user);
     }
+
+    /**
+     * Carte « Activité de l'agence » du mois en cours (BO-Dashboard-Agence, zone 5) : CA HT,
+     * contrats, utilisation, impayés de l'agence de l'utilisateur (toutes les agences pour le
+     * siège). false : carte absente (aucun droit sur les statistiques) ; null : lecture en
+     * échec, la carte affiche son erreur et le reste de la page reste utilisable.
+     *
+     * @return array{revenue: Money, contracts: int, utilisation: ?string, unpaid: Money}|false|null
+     */
+    public function agencyActivity(): array|false|null
+    {
+        $user = auth()->user();
+
+        if (! $user instanceof User || StatisticsTab::available($user) === []) {
+            return false;
+        }
+
+        try {
+            $month = CarbonImmutable::now((string) config('app.timezone'));
+
+            return app(DashboardIndicators::class)->agencyActivity(new StatisticsFilter($month, $month, app(CurrentAgency::class)->id($user)));
+        } catch (Throwable $exception) {
+            report($exception);
+
+            return null;
+        }
+    }
+
+    public function statisticsUrl(): ?string
+    {
+        return StatisticsPage::canAccess() ? StatisticsPage::getUrl(['tab' => StatisticsTab::Activity->value]) : null;
+    }
+
+    /** « Réessayer » d'une carte en erreur : la page est simplement relue. */
+    public function retry(): void {}
 
     public function getTitle(): string|Htmlable
     {

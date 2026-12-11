@@ -58,6 +58,21 @@ final class ExportPeriodException extends RuntimeException
     }
 
     /**
+     * @param  list<ClosingCheck>  $checks
+     */
+    public static function reviewsPending(array $checks): self
+    {
+        $labels = array_map(fn (ClosingCheck $check): string => $check->problem, $checks);
+
+        return new self('Clôture impossible, points à vérifier non cochés : '.implode(' ; ', $labels).'.');
+    }
+
+    public static function nothingToVerify(): self
+    {
+        return new self('Ce contrôle ne demande aucune vérification pour ce mois.');
+    }
+
+    /**
      * @param  list<string>  $files
      */
     public static function staleJournals(array $files): self

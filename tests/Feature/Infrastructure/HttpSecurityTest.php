@@ -1,7 +1,10 @@
 <?php
 
+use App\Http\Middleware\SecurityHeaders;
 use App\Providers\AppServiceProvider;
 use Filament\Facades\Filament;
+use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\URL;
 
@@ -10,10 +13,56 @@ it('envoie les en-têtes de sécurité sur toutes les pages', function () {
 
     $response->assertOk()
         ->assertHeader('X-Content-Type-Options', 'nosniff')
-        ->assertHeader('X-Frame-Options', 'SAMEORIGIN')
+        ->assertHeader('X-Frame-Options', 'DENY')
         ->assertHeader('Referrer-Policy', 'strict-origin-when-cross-origin')
-        ->assertHeader('Permissions-Policy')
+        ->assertHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=(), usb=()')
         ->assertHeaderMissing('X-Powered-By');
+});
+
+it('envoie une politique de sécurité du contenu limitée à l\'application (D93)', function () {
+    $policy = (string) $this->get((string) Filament::getPanel('admin')->getLoginUrl())->headers->get('Content-Security-Policy');
+    $directives = collect(explode(';', $policy))->map(fn (string $d): string => trim($d))
+        ->mapWithKeys(fn (string $d): array => [strtok($d, ' ') => trim(substr($d, strlen((string) strtok($d, ' '))))]);
+
+    expect($directives->all())->toMatchArray([
+        'default-src' => "'self'",
+        'object-src' => "'none'",
+        'base-uri' => "'self'",
+        'form-action' => "'self'",
+        'frame-ancestors' => "'none'",
+        'frame-src' => "'none'",
+        'connect-src' => "'self'",
+        'img-src' => "'self' data: blob:",
+        // Limite documentée : exigés par Livewire et Alpine.
+        'script-src' => "'self' 'unsafe-inline' 'unsafe-eval'",
+    ])
+        // Aucune origine étrangère (données en Tunisie, aucune ressource tierce).
+        ->and($policy)->not->toContain('http')
+        ->and($policy)->not->toContain('*');
+});
+
+it('garde la politique plus stricte d\'un fichier servi', function () {
+    $response = (new SecurityHeaders)->handle(Request::create('/fichier'), fn () => new Response('x', 200, [
+        'Content-Security-Policy' => "default-src 'none'; sandbox",
+    ]));
+
+    expect($response->headers->get('Content-Security-Policy'))->toBe("default-src 'none'; sandbox");
+});
+
+it('n\'ouvre l\'appareil photo qu\'à l\'écran des états des lieux', function () {
+    $middleware = new SecurityHeaders;
+    $policyFor = function (?string $routeName) use ($middleware): string {
+        $request = Request::create('/admin/test');
+        $route = $routeName === null ? null : Route::getRoutes()->getByName($routeName);
+        $request->setRouteResolver(fn () => $route);
+
+        return (string) $middleware->handle($request, fn () => new Response('ok'))->headers->get('Permissions-Policy');
+    };
+
+    expect(collect(SecurityHeaders::CAMERA_ROUTES)->every(fn (string $name): bool => Route::has($name)))->toBeTrue()
+        ->and($policyFor('filament.admin.resources.comptoir.contrats.inspect'))->toStartWith('camera=(self),')
+        ->and($policyFor('filament.admin.resources.comptoir.contrats.view'))->toStartWith('camera=(),')
+        ->and($policyFor(null))->toStartWith('camera=(),');
 });
 
 it('redirige la racine du site vers le back-office, sans page d\'accueil de Laravel', function () {
@@ -34,6 +83,25 @@ it('génère des adresses en https en production', function () {
     (new AppServiceProvider(app()))->boot();
 
     expect(url('/admin'))->toStartWith('https://');
+
+    URL::forceScheme(null);
+});
+
+it('marque le cookie de session Secure, HttpOnly et SameSite=Lax en production (D93)', function () {
+    config(['session.secure' => null]);
+    app()->detectEnvironment(fn (): string => 'production');
+    (new AppServiceProvider(app()))->boot();
+
+    // Requête arrivée en http (proxy de l'hébergeur qui termine le HTTPS, par exemple) : le
+    // cookie reste Secure quand même.
+    $cookie = collect($this->get('http://localhost/admin/login')->headers->getCookies())
+        ->first(fn ($cookie): bool => $cookie->getName() === config('session.cookie'));
+
+    expect($cookie)->not->toBeNull()
+        ->and($cookie->isSecure())->toBeTrue()
+        ->and($cookie->isHttpOnly())->toBeTrue()
+        ->and($cookie->getSameSite())->toBe('lax')
+        ->and(config('session.lifetime'))->toBe(120);
 
     URL::forceScheme(null);
 });

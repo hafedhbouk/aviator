@@ -125,8 +125,11 @@ it('exports a full month that reconciles exactly with invoices, credit notes and
     expect(scenario9Sum($expenses, 'Montant HT'))->toBe('808.000')
         ->and(scenario9Sum($expenses, 'Montant TTC'))->toBe('839.920');
 
-    // Mois complet et cohérent : aucun contrôle en défaut, la clôture passe.
-    expect(app(ClosingChecks::class)->failures(ExportMonth::of('2027-03')))->toBe([])
-        ->and(app(ClosePeriod::class)->handle('2027-03', true, $this->superAdmin)->status)->toBe(ExportPeriodStatus::Closed)
+    // Mois complet et cohérent : aucun contrôle bloquant en défaut ; les points
+    // d'appréciation du mois (caution encore détenue, dépenses sans justificatif) sont
+    // cochés « Vérifié » (D89), puis la clôture passe.
+    expect(app(ClosingChecks::class)->failures(ExportMonth::of('2027-03')))->toBe([]);
+    verifyClosingReviews('2027-03', $this->superAdmin);
+    expect(app(ClosePeriod::class)->handle('2027-03', true, $this->superAdmin)->status)->toBe(ExportPeriodStatus::Closed)
         ->and(ExportPeriod::query()->sole()->files()->where('is_closing_reference', true)->count())->toBe(5);
 });

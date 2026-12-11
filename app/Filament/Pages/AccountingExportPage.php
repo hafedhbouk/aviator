@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Filament\Pages;
 
+use App\Domain\AccountingExport\Actions\AcknowledgeClosingCheck;
 use App\Domain\AccountingExport\Actions\ClosePeriod;
 use App\Domain\AccountingExport\Actions\GenerateJournal;
 use App\Domain\AccountingExport\Actions\ReopenPeriod;
@@ -13,8 +14,11 @@ use App\Domain\AccountingExport\Exceptions\ExportPeriodException;
 use App\Domain\AccountingExport\ExportMonth;
 use App\Domain\AccountingExport\ExportOverview;
 use App\Enums\AccountingJournal;
+use App\Enums\ClosingCheckState;
 use App\Enums\ExportFormat;
 use App\Enums\ExportPeriodStatus;
+use App\Filament\Resources\ApprovalRequests\ApprovalRequestResource;
+use App\Filament\Resources\Deposits\DepositResource;
 use App\Filament\Resources\Expenses\ExpenseResource;
 use App\Filament\Resources\Invoices\InvoiceResource;
 use App\Models\Agency;
@@ -162,17 +166,46 @@ class AccountingExportPage extends Page
     }
 
     /**
-     * Contrôles avant clôture et action directe (lien vers l'écran qui corrige).
+     * Contrôles de la clôture mensuelle (E26, D89), rangés par point du référentiel (§11),
+     * avec leur état, l'action directe (lien vers l'écran qui corrige) et, pour un contrôle
+     * « à vérifier » en défaut, la case « Vérifié » (auteur et date une fois cochée).
      *
-     * @return list<array{passed: bool, text: string, fix: array{label: string, url: string}|null}>
+     * @return list<array{key: string, topic: string, state: ClosingCheckState, text: string, fix: array{label: string, url: string}|null, reviewable: bool, verified_by: string|null}>
      */
     public function checks(): array
     {
-        return array_map(fn (ClosingCheck $check): array => [
-            'passed' => $check->passed(),
-            'text' => $check->text(),
-            'fix' => $check->passed() ? null : $this->fix($check),
-        ], app(ClosingChecks::class)->run($this->exportMonth()));
+        $period = $this->period();
+        $acknowledged = $period === null ? [] : ClosingChecks::acknowledgements($period);
+
+        return array_map(function (ClosingCheck $check) use ($acknowledged): array {
+            $ack = $check->needsReview() ? ($acknowledged[$check->key] ?? null) : null;
+
+            return [
+                'key' => $check->key,
+                'topic' => ClosingChecks::TOPICS[$check->topic] ?? '',
+                'state' => $check->state($ack !== null),
+                'text' => $check->text(),
+                'fix' => $check->passed() ? null : $this->fix($check),
+                'reviewable' => $check->needsReview(),
+                'verified_by' => $ack === null ? null : 'Vérifié par '.($ack->acknowledger->name ?? '—').' le '.Format::dateTime($ack->acknowledged_at),
+            ];
+        }, app(ClosingChecks::class)->run($this->exportMonth()));
+    }
+
+    /**
+     * Coche ou décoche « Vérifié » sur un contrôle « à vérifier » (D89). Le domaine contrôle
+     * le droit, l'état de la période et le contrôle.
+     */
+    public function verify(string $check, bool $verified): void
+    {
+        /** @var User $actor */
+        $actor = auth()->user();
+
+        try {
+            app(AcknowledgeClosingCheck::class)->handle($this->exportMonth()->key(), $check, $verified, $actor);
+        } catch (ExportPeriodException $exception) {
+            Notification::make()->danger()->title($exception->getMessage())->send();
+        }
     }
 
     /**
@@ -248,7 +281,8 @@ class AccountingExportPage extends Page
         return match (true) {
             $month->to->greaterThan(CarbonImmutable::now((string) config('app.timezone'))) => 'Le mois se clôture à partir du '.Format::date($month->to).'.',
             $this->status() === ExportPeriodStatus::Open => 'Générez au moins un journal avant de clôturer.',
-            app(ClosingChecks::class)->failures($month) !== [] => 'Corrigez d\'abord les points signalés ci-dessus.',
+            app(ClosingChecks::class)->failures($month) !== [] => 'Corrigez d\'abord les points bloquants signalés ci-dessus.',
+            app(ClosingChecks::class)->pendingReviews($month, $this->period()) !== [] => 'Cochez « Vérifié » sur chaque point à vérifier ci-dessus.',
             ! $this->confirmed => 'Cochez la confirmation pour clôturer.',
             default => null,
         };
@@ -367,7 +401,14 @@ class AccountingExportPage extends Page
                 ? ['label' => 'Valider la facture', 'url' => InvoiceResource::getUrl('view', ['record' => $check->ids[0]])]
                 : ['label' => 'Voir les factures', 'url' => InvoiceResource::getUrl('index')],
             ClosingChecks::OPEN_CASH_SESSIONS => ['label' => 'Voir la caisse', 'url' => CashRegisterPage::getUrl()],
-            ClosingChecks::EXPENSES_WITHOUT_MONTH => ['label' => 'Voir les dépenses', 'url' => ExpenseResource::getUrl('index', ['mois' => $this->exportMonth()->key()])],
+            ClosingChecks::EXPENSES_WITHOUT_MONTH, ClosingChecks::EXPENSES_WITHOUT_DOCUMENT => ['label' => 'Voir les dépenses', 'url' => ExpenseResource::getUrl('index', ['mois' => $this->exportMonth()->key()])],
+            ClosingChecks::CASH_DIFFERENCES => ['label' => 'Voir la caisse', 'url' => CashRegisterPage::getUrl()],
+            ClosingChecks::UNPAID_INVOICES, ClosingChecks::OVER_ALLOCATION => ['label' => 'Voir les factures', 'url' => InvoiceResource::getUrl('index')],
+            ClosingChecks::CONDITIONAL_WITHOUT_JUSTIFICATION => count($check->ids) === 1
+                ? ['label' => 'Voir la facture', 'url' => InvoiceResource::getUrl('view', ['record' => $check->ids[0]])]
+                : ['label' => 'Voir les factures', 'url' => InvoiceResource::getUrl('index')],
+            ClosingChecks::DEPOSITS_TO_REFUND => ['label' => 'Voir les cautions', 'url' => DepositResource::getUrl('index')],
+            ClosingChecks::PENDING_REGULARISATIONS => ['label' => 'Voir les approbations', 'url' => ApprovalRequestResource::getUrl('index')],
             default => null,
         };
     }

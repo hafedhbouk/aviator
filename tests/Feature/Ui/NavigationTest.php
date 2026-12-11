@@ -2,6 +2,7 @@
 
 use App\Filament\Clusters\SettingsCluster;
 use App\Filament\Pages\DailyMovements;
+use App\Filament\Pages\StatisticsPage;
 use App\Filament\Resources\Invoices\InvoiceResource;
 use App\Models\Agency;
 use App\Models\User;
@@ -49,26 +50,40 @@ function renderedNavigation(User $user, string $url): array
     ];
 }
 
-it('montre au super admin le menu normatif, sans les modules pas encore développés', function (): void {
+it('montre au super admin le menu normatif complet', function (): void {
     $navigation = renderedNavigation($this->users['super admin'], '/admin');
 
     expect($navigation['groups'])->toBe(['Pilotage', 'Opérations', 'Finances', 'Parc', 'Clients', 'Administration'])
         ->and($navigation['items'])->toBe([
-            'Tableau de bord', 'Approbations',
+            'Tableau de bord', 'Approbations', 'Statistiques',
             'Planning', 'Réservations', 'Contrats et états des lieux', 'Cautions',
             'Factures et avoirs', 'Encaissements et caisse', 'Impayés et relances', 'Exports comptables',
             'Véhicules', 'Leasing et financements', 'Maintenance et sinistres', 'Dépenses et fournisseurs',
             'Recherche de clients', 'Carnet d’adresses', 'Recommandations', 'Suivi clients',
             'Paramétrage', 'Utilisateurs et droits', 'Journal d’audit', 'Import et sauvegarde',
         ])
-        ->and($navigation['tabs'])->toBe(['Accueil', 'Approbations', 'Recherche', 'Plus']);
+        ->and($navigation['tabs'])->toBe(['Accueil', 'Approbations', 'Recherche', 'Rentabilité', 'Plus']);
+});
+
+it('allume l’onglet « Rentabilité » du super admin sur l’onglet du même nom des statistiques seulement', function (): void {
+    $current = function (string $url): ?string {
+        $html = test()->actingAs($this->users['super admin'])->get($url)->assertOk()->getContent();
+        preg_match('/<nav aria-label="Navigation principale".*?<\/nav>/s', $html, $tabbar);
+
+        return preg_match('/aria-current="page"[^>]*>.*?<span>([^<]+)<\/span>/s', $tabbar[0] ?? '', $match) === 1 ? html_entity_decode($match[1]) : null;
+    };
+
+    expect($current(StatisticsPage::getUrl(['tab' => 'rentabilite'])))->toBe('Rentabilité')
+        ->and($current(StatisticsPage::getUrl()))->toBe('Rentabilité')
+        ->and($current(StatisticsPage::getUrl(['tab' => 'activite'])))->toBeNull()
+        ->and($current('/admin'))->toBe('Accueil');
 });
 
 it('retire à l’admin du siège les approbations, les utilisateurs et le journal d’audit', function (): void {
     $navigation = renderedNavigation($this->users['admin'], '/admin');
 
     expect($navigation['items'])->toBe([
-        'Tableau de bord',
+        'Tableau de bord', 'Statistiques',
         'Planning', 'Réservations', 'Contrats et états des lieux', 'Cautions',
         'Factures et avoirs', 'Encaissements et caisse', 'Impayés et relances', 'Exports comptables',
         'Véhicules', 'Leasing et financements', 'Maintenance et sinistres', 'Dépenses et fournisseurs',
@@ -88,7 +103,7 @@ it('donne à l’agence « Aujourd’hui » comme accueil et ses libellés court
 
     expect($navigation['groups'])->toBe(['Pilotage', 'Opérations', 'Finances', 'Parc', 'Clients'])
         ->and($navigation['items'])->toBe([
-            'Aujourd’hui',
+            'Aujourd’hui', 'Statistiques',
             'Planning', 'Réservations', 'Contrats et états des lieux', 'Cautions',
             'Factures', 'Encaissements et caisse', 'Impayés',
             'Véhicules', 'Maintenance et sinistres',
@@ -127,7 +142,7 @@ it('donne au rail de la tablette les libellés courts de la maquette', function 
 
     // « Factures » et « Impayés » sont déjà courts pour l'agence : pas de double libellé.
     // « Maintenance et sinistres » (phase 8) est abrégé comme « Contrats et états des lieux ».
-    expect($short[1])->toBe(['Contrats', 'Caisse', 'Maintenance', 'Clients', 'Recos', 'Suivi']);
+    expect($short[1])->toBe(['Stats', 'Contrats', 'Caisse', 'Maintenance', 'Clients', 'Recos', 'Suivi']);
 });
 
 it('range les sections du paramétrage dans l’ordre de la maquette, avec leur référence', function (): void {

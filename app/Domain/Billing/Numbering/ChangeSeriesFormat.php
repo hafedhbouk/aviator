@@ -9,6 +9,8 @@ use App\Models\FiscalReference;
 use App\Models\Sequence;
 use App\Models\SequenceSeries;
 use App\Models\SequenceSeriesChange;
+use App\Models\User;
+use App\Support\Authorization\Permission;
 use App\Support\Sequences\SequenceAllocator;
 use App\Support\Sequences\SequencePeriod;
 use App\Support\Sequences\Series;
@@ -32,7 +34,8 @@ use InvalidArgumentException;
  *   ancien), ou un numéro de la même série produit par un ancien format d'un autre
  *   squelette (un changement de longueur seule ne peut rien reproduire : le compteur
  *   ne fait qu'avancer) ;
- * - une longueur trop courte pour le prochain numéro.
+ * - une longueur trop courte pour le prochain numéro ;
+ * - depuis l'écran (D90), un utilisateur sans le droit fiscal (super admin seul).
  *
  * Le compteur suit la série : changer le préfixe ne le remet pas à zéro. Quand la
  * remise à zéro annuelle s'active, le compteur de l'année en cours reprend la valeur
@@ -57,7 +60,13 @@ final class ChangeSeriesFormat
         ?string $operator = null,
         ?string $host = null,
         ?CarbonInterface $at = null,
+        ?User $actor = null,
+        string $via = 'console',
     ): ?SequenceSeriesChange {
+        if ($actor !== null && ! $actor->can(Permission::FiscalManage->value)) {
+            throw NumberingException::notAllowed();
+        }
+
         $decidedBy = trim($decidedBy);
 
         if ($decidedBy === '') {
@@ -94,7 +103,7 @@ final class ChangeSeriesFormat
         $this->sequences->ensureCounterExists($currentKey);
         $this->sequences->ensureCounterExists($nextKey);
 
-        return DB::transaction(function () use ($series, $current, $next, $currentKey, $nextKey, $unlocks, $confirmation, $decidedBy, $operator, $host, $date): SequenceSeriesChange {
+        return DB::transaction(function () use ($series, $current, $next, $currentKey, $nextKey, $unlocks, $confirmation, $decidedBy, $operator, $host, $date, $actor, $via): SequenceSeriesChange {
             /** @var SequenceSeries $config */
             $config = SequenceSeries::query()->where('code', $series->value)->lockForUpdate()->firstOrFail();
 
@@ -134,23 +143,56 @@ final class ChangeSeriesFormat
                 'host' => $host,
             ]);
 
-            activity('audit')
+            $log = activity('audit')
                 ->event('numbering_format_changed')
-                ->performedOn($config)
-                ->withProperties([
-                    'series' => $series->value,
-                    'before' => $current->toArray($date),
-                    'after' => $next->toArray($date),
-                    'decided_by' => $decidedBy,
-                    'confirmation' => $unlocks === [] ? null : $confirmation?->version,
-                    'operator' => $operator,
-                    'host' => $host,
-                    'via' => 'console',
-                ])
+                ->performedOn($config);
+
+            if ($actor !== null) {
+                $log->causedBy($actor);
+            }
+
+            $log->withProperties([
+                'series' => $series->value,
+                'before' => $current->toArray($date),
+                'after' => $next->toArray($date),
+                'decided_by' => $decidedBy,
+                'confirmation' => $unlocks === [] ? null : $confirmation?->version,
+                'operator' => $operator,
+                'host' => $host,
+                'via' => $via,
+            ])
                 ->log("Format de numérotation changé : {$series->label()}, {$current->template} → {$next->template}");
 
             return $change;
         });
+    }
+
+    /**
+     * Dernière valeur du compteur que le format utiliserait, sans rien écrire : celle de
+     * son compteur, ou celle du compteur actuel s'il est plus avancé (comme au changement).
+     */
+    public function lastValue(Series $series, SeriesFormat $format, ?CarbonInterface $at = null): int
+    {
+        $date = $at ?? CarbonImmutable::now();
+        $currentKey = SequenceSeries::ensure($series)->format()->counterKey($series, $date);
+        $key = $format->counterKey($series, $date);
+        $current = (int) Sequence::query()->where('key', $currentKey)->value('last_value');
+
+        if ($key === $currentKey) {
+            return $current;
+        }
+
+        return max($current, (int) Sequence::query()->where('key', $key)->value('last_value'));
+    }
+
+    /**
+     * Prochain numéro avec ce format, sans rien écrire (aperçu de l'écran, D90).
+     */
+    public function preview(Series $series, SeriesFormat $format, ?CarbonInterface $at = null): string
+    {
+        $date = $at ?? CarbonImmutable::now();
+
+        return $format->format($this->lastValue($series, $format, $date) + 1, $date);
     }
 
     /**

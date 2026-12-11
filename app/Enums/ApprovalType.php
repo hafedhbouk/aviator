@@ -26,4 +26,15 @@ enum ApprovalType: string
             self::Blacklist => 'Proposition de liste noire',
         };
     }
+
+    /** Libellé court du message de décision : « Remise approuvée » (BO-Dashboard-SA, état « Succès »). */
+    public function shortLabel(): string
+    {
+        return match ($this) {
+            self::Discount => 'Remise',
+            self::Retention => 'Retenue sur caution',
+            self::BlacklistOverride => 'Dérogation',
+            self::Blacklist => 'Liste noire',
+        };
+    }
 }

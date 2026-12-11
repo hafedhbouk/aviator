@@ -2,8 +2,8 @@
 
 namespace App\Filament\Resources\ActivityLogs\Schemas;
 
+use App\Domain\Administration\AuditTrail;
 use App\Filament\Resources\ActivityLogs\ActivityLogResource;
-use App\Filament\Resources\ActivityLogs\Tables\ActivityLogsTable;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
@@ -32,7 +32,7 @@ class ActivityLogInfolist
                         TextEntry::make('causer.name')->label('Par')->placeholder('Système ou console'),
                         TextEntry::make('subject')
                             ->label('Objet')
-                            ->state(fn (Activity $record): ?string => ActivityLogsTable::subjectLabel($record))
+                            ->state(fn (Activity $record): ?string => app(AuditTrail::class)->subjectLabel($record))
                             ->placeholder('—'),
                     ]),
                 Section::make('Détail (avant, après, contexte)')

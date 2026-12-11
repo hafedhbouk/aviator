@@ -40,6 +40,9 @@ class ApprovalQueue extends Widget implements HasActions, HasSchemas
     /** Requête légère : la file s'affiche dès l'arrivée sur la page, sans chargement différé. */
     protected static bool $isLazy = false;
 
+    /** Demande tranchée ailleurs entre-temps (état « Conflit » de BO-Dashboard-SA). */
+    public const ALREADY_DECIDED = 'Cette demande a déjà été traitée';
+
     public static function canView(): bool
     {
         $user = auth()->user();
@@ -57,7 +60,7 @@ class ApprovalQueue extends Widget implements HasActions, HasSchemas
             ->oldest('created_at')->limit(10)->get()
             ->map(fn (ApprovalRequest $request): array => [
                 'id' => $request->id,
-                'type' => self::typeLabel($request->type),
+                'type' => $request->type->shortLabel(),
                 'subject' => trim(($request->type === ApprovalType::Blacklist ? ($request->payload['customer_name'] ?? '') : ($request->payload['document_number'] ?? '')).' · '.$request->type->label(), ' ·'),
                 'agency' => 'Agence de '.($request->agency->name ?? '—'),
                 'requester' => $request->requester->name ?? '—',
@@ -117,7 +120,13 @@ class ApprovalQueue extends Widget implements HasActions, HasSchemas
         try {
             $decision($request, $actor);
         } catch (ApprovalException $exception) {
-            Notification::make()->danger()->title($exception->getMessage())->send();
+            // Conflit (BO-Dashboard-SA, état « Conflit ») : tranchée ailleurs entre-temps ; la
+            // file se recalcule au rendu suivant et ne la montre plus.
+            $conflict = ! $request->refresh()->isPending();
+            Notification::make()->danger()
+                ->title($conflict ? self::ALREADY_DECIDED : $exception->getMessage())
+                ->body($conflict ? $exception->getMessage() : null)
+                ->send();
 
             return;
         }
@@ -125,7 +134,7 @@ class ApprovalQueue extends Widget implements HasActions, HasSchemas
         $this->afterDecision($request, $outcome);
 
         Notification::make()->success()
-            ->title(self::typeLabel($request->type).' '.$outcome)
+            ->title($request->type->shortLabel().' '.$outcome)
             ->body('L’agence de '.($request->agency->name ?? '—').' a été prévenue.')
             ->send();
     }
@@ -135,16 +144,6 @@ class ApprovalQueue extends Widget implements HasActions, HasSchemas
      * cette session »).
      */
     protected function afterDecision(ApprovalRequest $request, string $outcome): void {}
-
-    private static function typeLabel(ApprovalType $type): string
-    {
-        return match ($type) {
-            ApprovalType::Discount => 'Remise',
-            ApprovalType::Retention => 'Retenue sur caution',
-            ApprovalType::BlacklistOverride => 'Dérogation',
-            ApprovalType::Blacklist => 'Liste noire',
-        };
-    }
 
     private static function amount(ApprovalRequest $request): ?string
     {

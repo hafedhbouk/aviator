@@ -73,10 +73,7 @@ return [
     'maintenance' => [
         'upcoming_days' => 30,
         'upcoming_km_percent' => 15,
-        // I-10 : réparations HT sur 12 mois au-delà desquelles le véhicule est signalé
-        // (▲ dans le coût par véhicule, G-08). Vide tant que Q62 n'est pas tranchée :
-        // alerte désactivée. TODO(Q62) : saisie dans le paramétrage (phase 9).
-        'repair_alert_threshold' => null,
+        // Seuil I-10 des réparations sur 12 mois : réglage stats.repair_alert_threshold (phase 9).
     ],
 
     /*
@@ -98,6 +95,30 @@ return [
         'provisional_format' => true,
         // Durée de validité du lien signé de téléchargement d'un journal (minutes).
         'download_link_minutes' => 5,
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Notifications push (J-12, D86)
+    |--------------------------------------------------------------------------
+    |
+    | Services de push acceptés pour un abonnement : le serveur n'envoie jamais
+    | de requête vers une autre adresse (un abonnement falsifié ne peut pas lui
+    | faire appeler un service interne). Chrome et Android : Google ; Safari et
+    | iPhone : Apple ; Firefox : Mozilla ; Edge : Microsoft. Un nom commençant
+    | par « . » accepte ses sous-domaines.
+    |
+    */
+
+    'push' => [
+        'enabled' => (bool) env('AVIATOR_PUSH_ENABLED', true),
+        'allowed_hosts' => [
+            'fcm.googleapis.com',
+            'android.googleapis.com',
+            '.push.apple.com',
+            'updates.push.services.mozilla.com',
+            '.notify.windows.com',
+        ],
     ],
 
 ];

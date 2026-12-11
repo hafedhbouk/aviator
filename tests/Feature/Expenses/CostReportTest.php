@@ -15,6 +15,7 @@ use App\Models\Agency;
 use App\Models\Supplier;
 use App\Models\Vehicle;
 use App\Models\VehicleCategory;
+use App\Settings\StatisticsSettings;
 use App\Support\Authorization\Role;
 use App\Support\Money\Money;
 use Carbon\CarbonImmutable;
@@ -118,7 +119,9 @@ it('filters by agency and by supplier, and flags repairs above the I-10 threshol
         ->and(array_map(fn (array $row): string => $row['vehicle']->brand, $sousse['vehicles']))->toBe(['Logan'])
         ->and($garage['total']->toDecimalString())->toBe('670.000');
 
-    config(['aviator.maintenance.repair_alert_threshold' => '250']);
+    $settings = app(StatisticsSettings::class);
+    $settings->repair_alert_threshold = '250';
+    $settings->save();
     $flagged = app(CostReport::class)->build(ExpensePeriod::of('month', '2027-03'));
 
     expect(array_map(fn (array $row): bool => $row['alert'], $flagged['vehicles']))->toBe([true, false, false]);

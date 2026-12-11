@@ -7,6 +7,7 @@ namespace App\Domain\AccountingExport\Actions;
 use App\Domain\AccountingExport\Exceptions\ExportPeriodException;
 use App\Domain\AccountingExport\ExportMonth;
 use App\Enums\ExportPeriodStatus;
+use App\Models\ClosingCheckAcknowledgement;
 use App\Models\ExportPeriod;
 use App\Models\User;
 use Carbon\CarbonImmutable;
@@ -43,6 +44,10 @@ final class ReopenPeriod
             if (mb_strlen($reason) < self::MIN_REASON_LENGTH) {
                 throw ExportPeriodException::reasonRequired(self::MIN_REASON_LENGTH);
             }
+
+            // Vérifications « À vérifier » effacées : elles seront refaites avant la
+            // prochaine clôture (D89). Chaque suppression est journalisée.
+            ClosingCheckAcknowledgement::query()->where('export_period_id', $locked->id)->get()->each->delete();
 
             $locked->forceFill([
                 'status' => ExportPeriodStatus::Exported,

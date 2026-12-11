@@ -38,6 +38,7 @@ class VehiclesTable
             ->defaultPaginationPageOption(25)
             ->columns([
                 VehicleColumn::make('vehicle')
+                    ->viewData(['mobileStatus' => true])
                     ->searchable(['plate_number', 'internal_code', 'brand', 'model', 'vin'])
                     ->sortable(['plate_number']),
                 TextColumn::make('category.name')->label('Catégorie')->visibleFrom('xl'),
@@ -47,7 +48,7 @@ class VehiclesTable
                 TextColumn::make('mileage')->label('Kilométrage')->alignEnd()->sortable()->visibleFrom('xl')
                     ->formatStateUsing(fn (?int $state): string => Format::km($state))
                     ->extraAttributes(['class' => 'av-tabular']),
-                StatusColumn::make('status'),
+                StatusColumn::make('status')->visibleFrom('md'),
                 StatusColumn::make('insurance', 'Assurance', fn (Vehicle $record): PresentsStatus => self::due($record, VehicleDocumentType::Insurance))->visibleFrom('md'),
                 StatusColumn::make('technical_inspection', 'Visite technique', fn (Vehicle $record): PresentsStatus => self::due($record, VehicleDocumentType::TechnicalInspection))->visibleFrom('md'),
             ])
@@ -59,9 +60,11 @@ class VehiclesTable
                 SelectFilter::make('status')->label('Statut')
                     ->options(collect(VehicleStatus::cases())->mapWithKeys(fn (VehicleStatus $s): array => [$s->value => $s->label()])->all()),
             ])
+            // Smartphone (J-09) : la ligne ouvre la fiche ; les boutons d'icône masqués laissent
+            // la place au statut, sans défilement horizontal.
             ->recordActions([
-                ViewAction::make()->iconButton(),
-                EditAction::make()->iconButton(),
+                ViewAction::make()->iconButton()->extraAttributes(['class' => 'max-md:hidden']),
+                EditAction::make()->iconButton()->extraAttributes(['class' => 'max-md:hidden']),
             ])
             ->toolbarActions([]);
     }

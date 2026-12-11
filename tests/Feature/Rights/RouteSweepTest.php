@@ -1,0 +1,238 @@
+<?php
+
+use App\Models\Agency;
+use App\Support\Authorization\Role;
+use Filament\Actions\Http\Middleware\AuthenticateDownload;
+use Filament\Http\Middleware\Authenticate;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Routing\Route as RoutingRoute;
+use Illuminate\Support\Facades\Route;
+
+uses(RefreshDatabase::class);
+
+/*
+ * Scénario 11 (phase 9, lot L17, D93) : parcours automatique de toutes les routes de
+ * l'application, sans liste écrite à la main des écrans à essayer.
+ *
+ * 1. Toute route sans authentification figure dans la liste publique ci-dessous, chacune
+ *    avec sa raison ; une nouvelle route publique fait échouer le test.
+ * 2. Un visiteur non connecté est renvoyé vers la connexion sur chaque route protégée en
+ *    lecture, avec ou sans paramètre.
+ * 3. Chaque écran sans paramètre du back-office répond à chaque profil le code attendu par la
+ *    table sweepScreens() ; la table doit nommer tous ces écrans : un écran ajouté sans être
+ *    classé fait échouer le test. Les écrans d'un enregistrement (fiche, modification) et les
+ *    actions sur un enregistrement sont couverts par les matrices des phases 4 à 7 et par le
+ *    scénario 12 (documents d'une autre agence).
+ */
+
+/**
+ * Routes sans authentification, préfixe Livewire normalisé (« livewire-… » → « livewire »).
+ *
+ * @return array<string, string>
+ */
+function sweepPublicRoutes(): array
+{
+    return [
+        'GET|HEAD|POST|PUT|PATCH|DELETE|OPTIONS|QUERY /' => 'redirection vers le back-office (Route::redirect), toute méthode',
+        'GET|HEAD up' => 'état de santé de Laravel, sans donnée',
+        'GET|HEAD admin/login' => 'connexion',
+        'GET|HEAD admin/password-reset/request' => 'demande de lien de réinitialisation',
+        'GET|HEAD admin/password-reset/reset' => 'réinitialisation : lien signé (ValidateSignature)',
+        'GET|HEAD admin/hors-connexion' => 'page hors connexion de l\'application installée, sans donnée',
+        'GET|HEAD admin/manifest.webmanifest' => 'manifeste de l\'application installée',
+        'GET|HEAD admin/sw.js' => 'service worker, sans donnée',
+        'GET|HEAD fichiers/public/{path}' => 'disque public (logo) seulement, jamais le disque privé (PublicFileRouteTest)',
+        'GET|HEAD livewire/livewire.js' => 'script de Livewire',
+        'GET|HEAD livewire/livewire.min.js.map' => 'script de Livewire',
+        'GET|HEAD livewire/livewire.csp.min.js.map' => 'script de Livewire',
+        'GET|HEAD livewire/js/{component}.js' => 'script d\'un composant',
+        'GET|HEAD livewire/css/{component}.css' => 'style d\'un composant',
+        'GET|HEAD livewire/css/{component}.global.css' => 'style d\'un composant',
+        'GET|HEAD livewire/preview-file/{filename}' => 'aperçu d\'un dépôt temporaire : lien signé par Livewire',
+        'POST livewire/update' => 'requêtes Livewire : chaque composant rejoue l\'authentification de sa page',
+        'POST livewire/upload-file' => 'dépôt temporaire : lien signé par Livewire, limité à 60 par minute',
+    ];
+}
+
+function sweepUri(RoutingRoute $route): string
+{
+    return (string) preg_replace('/^livewire-[a-z0-9]+/', 'livewire', $route->uri());
+}
+
+function sweepIsAuthenticated(RoutingRoute $route): bool
+{
+    return collect($route->gatherMiddleware())->contains(fn (mixed $middleware): bool => is_string($middleware) && (
+        $middleware === 'auth' || str_starts_with($middleware, 'auth:')
+        || $middleware === Authenticate::class || $middleware === AuthenticateDownload::class
+    ));
+}
+
+/**
+ * @return list<RoutingRoute>
+ */
+function sweepRoutes(): array
+{
+    return array_values(Route::getRoutes()->getRoutes());
+}
+
+/**
+ * Code HTTP attendu sur chaque écran sans paramètre : super admin, admin, agent de Sfax.
+ * 302 : redirection prévue (connexion déjà faite, 2FA déjà activée, groupe de menus).
+ *
+ * @return array<string, array{int, int, int}>
+ */
+function sweepScreens(): array
+{
+    return [
+        // Compte
+        'filament.admin.auth.login' => [302, 302, 302],
+        'filament.admin.auth.password-reset.request' => [302, 302, 302],
+        'filament.admin.auth.password-reset.reset' => [403, 403, 403], // sans signature
+        'filament.admin.auth.profile' => [200, 200, 200],
+        'filament.admin.auth.multi-factor-authentication.set-up-required' => [302, 302, 200],
+        'filament.admin.pages.agence-active' => [403, 403, 403], // plusieurs agences seulement
+        // Tableau de bord et comptoir
+        'filament.admin.pages.dashboard' => [200, 200, 200],
+        'filament.admin.pages.comptoir.jour' => [200, 200, 200],
+        'filament.admin.pages.comptoir.planning' => [200, 200, 200],
+        'filament.admin.resources.comptoir.reservations.index' => [200, 200, 200],
+        'filament.admin.resources.comptoir.reservations.create' => [200, 200, 200],
+        'filament.admin.resources.comptoir.contrats.index' => [200, 200, 200],
+        'filament.admin.documents.terms' => [200, 200, 200],
+        // Clients
+        'filament.admin.pages.recherche-clients' => [200, 200, 200],
+        'filament.admin.resources.clients.index' => [200, 200, 200], // état « accès refusé » hors super admin
+        'filament.admin.resources.recommandations.index' => [200, 200, 200],
+        'filament.admin.pages.suivi-clients' => [200, 200, 200],
+        // Facturation
+        'filament.admin.resources.facturation.factures.index' => [200, 200, 200],
+        'filament.admin.resources.facturation.encaissements.index' => [200, 200, 200],
+        'filament.admin.resources.facturation.caisses.index' => [200, 200, 200],
+        'filament.admin.pages.facturation.caisse-du-jour' => [200, 200, 200],
+        'filament.admin.resources.facturation.cautions.index' => [200, 200, 200],
+        'filament.admin.pages.facturation.exports' => [200, 200, 403],
+        // Parc
+        'filament.admin.resources.parc.vehicules.index' => [200, 200, 200],
+        'filament.admin.resources.parc.vehicules.create' => [200, 200, 403],
+        'filament.admin.resources.parc.maintenance.index' => [200, 200, 200],
+        'filament.admin.resources.parc.maintenance.create' => [200, 200, 200],
+        'filament.admin.resources.parc.sinistres.index' => [200, 200, 200],
+        'filament.admin.resources.parc.sinistres.create' => [200, 200, 200],
+        'filament.admin.resources.parc.depenses.index' => [200, 200, 403],
+        'filament.admin.resources.parc.financements.index' => [200, 200, 403],
+        'filament.admin.resources.parc.financements.create' => [200, 200, 403],
+        // Statistiques (agence de l'utilisateur seulement, phase 9)
+        'filament.admin.pages.statistiques' => [200, 200, 200],
+        // Paramétrage : référentiels lisibles par tous, modifiables par le siège
+        'filament.admin.parametrage' => [302, 302, 302],
+        'filament.admin.parametrage.resources.agences.index' => [200, 200, 200],
+        'filament.admin.parametrage.resources.agences.create' => [200, 200, 403],
+        'filament.admin.parametrage.resources.categories.index' => [200, 200, 200],
+        'filament.admin.parametrage.resources.categories.create' => [200, 200, 403],
+        'filament.admin.parametrage.resources.options.index' => [200, 200, 200],
+        'filament.admin.parametrage.resources.options.create' => [200, 200, 403],
+        'filament.admin.parametrage.resources.moyens-de-paiement.index' => [200, 200, 200],
+        'filament.admin.parametrage.resources.grilles-tarifaires.index' => [200, 200, 403],
+        'filament.admin.parametrage.resources.grilles-tarifaires.create' => [200, 200, 403],
+        'filament.admin.parametrage.resources.saisons.index' => [200, 200, 403],
+        'filament.admin.parametrage.resources.fournisseurs.index' => [200, 200, 403],
+        'filament.admin.parametrage.resources.taxes.index' => [200, 200, 403],
+        'filament.admin.parametrage.resources.timbre-fiscal.index' => [200, 200, 403],
+        'filament.admin.parametrage.pages.societe' => [200, 200, 403],
+        'filament.admin.parametrage.pages.rapport-fiscal' => [200, 200, 403],
+        'filament.admin.fiscal-report.print' => [200, 200, 403],
+        // Réglages : super admin seul
+        'filament.admin.parametrage.pages.reglages.approbations' => [200, 403, 403],
+        'filament.admin.parametrage.pages.reglages.facturation' => [200, 403, 403],
+        'filament.admin.parametrage.pages.reglages.contrats' => [200, 403, 403],
+        'filament.admin.parametrage.pages.reglages.relation-client' => [200, 403, 403],
+        'filament.admin.parametrage.pages.reglages.etats-des-lieux' => [200, 403, 403],
+        'filament.admin.parametrage.pages.reglages.conservation-des-journaux' => [200, 403, 403],
+        'filament.admin.parametrage.pages.reglages.notifications' => [200, 403, 403],
+        'filament.admin.parametrage.pages.reglages.numerotation-des-factures' => [200, 403, 403],
+        'filament.admin.parametrage.pages.reglages.tarification' => [200, 403, 403],
+        'filament.admin.parametrage.pages.reglages.reservation' => [200, 403, 403],
+        'filament.admin.parametrage.pages.reglages.securite' => [200, 403, 403],
+        'filament.admin.parametrage.pages.reglages.statistiques' => [200, 403, 403],
+        'filament.admin.parametrage.pages.reglages.espace-de-stockage' => [200, 403, 403],
+        // Administration : super admin seul
+        'filament.admin.resources.approbations.index' => [200, 403, 403],
+        'filament.admin.resources.users.index' => [200, 403, 403],
+        'filament.admin.resources.users.create' => [200, 403, 403],
+        'filament.admin.resources.journal-audit.index' => [200, 403, 403],
+        'filament.admin.pages.import-et-sauvegarde' => [200, 403, 403],
+    ];
+}
+
+/**
+ * Écrans à parcourir : routes nommées du back-office, en lecture, sans paramètre.
+ *
+ * @return list<string>
+ */
+function sweepScreenRoutes(): array
+{
+    return collect(sweepRoutes())
+        ->filter(fn (RoutingRoute $route): bool => in_array('GET', $route->methods(), true)
+            && str_starts_with((string) $route->getName(), 'filament.admin.')
+            && ! str_contains($route->uri(), '{'))
+        ->map(fn (RoutingRoute $route): string => (string) $route->getName())
+        ->sort()->values()->all();
+}
+
+it('ne laisse sans authentification que les routes publiques déclarées', function () {
+    $public = collect(sweepRoutes())
+        ->reject(fn (RoutingRoute $route): bool => sweepIsAuthenticated($route))
+        ->map(fn (RoutingRoute $route): string => implode('|', $route->methods()).' '.sweepUri($route))
+        ->sort()->values()->all();
+
+    expect($public)->toBe(collect(array_keys(sweepPublicRoutes()))->sort()->values()->all());
+});
+
+it('renvoie le visiteur non connecté vers la connexion sur chaque route protégée en lecture', function () {
+    $routes = collect(sweepRoutes())
+        ->filter(fn (RoutingRoute $route): bool => in_array('GET', $route->methods(), true) && sweepIsAuthenticated($route));
+    $failures = [];
+
+    foreach ($routes as $route) {
+        // Paramètres remplis d'un identifiant quelconque : l'authentification passe avant la recherche de l'enregistrement.
+        $uri = '/'.ltrim((string) preg_replace('/\{[^}]+\}/', '1', $route->uri()), '/');
+        $response = $this->get($uri)->baseResponse;
+        $login = $response->isRedirect() && parse_url((string) $response->headers->get('Location'), PHP_URL_PATH) === '/admin/login';
+
+        if (! $login && ! in_array($response->getStatusCode(), [401, 403], true)) {
+            $failures[] = "{$uri} : {$response->getStatusCode()}";
+        }
+    }
+
+    expect($routes)->not->toBeEmpty()
+        ->and($failures)->toBe([]);
+});
+
+it('classe chaque écran sans paramètre du back-office dans la table des droits', function () {
+    expect(sweepScreenRoutes())->toBe(collect(array_keys(sweepScreens()))->sort()->values()->all());
+});
+
+it('répond à chaque profil, sur chaque écran sans paramètre, le code de la table des droits', function (string $profile, int $column) {
+    $sfax = Agency::factory()->create(['code' => 'SFX', 'name' => 'Sfax']);
+    $user = match ($profile) {
+        'super admin' => withTwoFactor(userWithProfile(Role::SuperAdmin)),
+        'admin' => withTwoFactor(userWithProfile(Role::Admin)),
+        default => userWithProfile(Role::AgencyUser, ['agency_id' => $sfax->id]),
+    };
+    $this->actingAs($user);
+    $failures = [];
+
+    foreach (sweepScreens() as $name => $codes) {
+        $status = $this->get(route($name))->baseResponse->getStatusCode();
+
+        if ($status !== $codes[$column]) {
+            $failures[] = "{$name} : {$status} au lieu de {$codes[$column]}";
+        }
+    }
+
+    expect($failures)->toBe([]);
+})->with([
+    'super admin' => ['super admin', 0],
+    'admin' => ['admin', 1],
+    'agent de Sfax' => ['agent de Sfax', 2],
+]);

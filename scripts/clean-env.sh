@@ -48,5 +48,16 @@ done < <(env_names "$ROOT/.env.example" "$ROOT/.env")
 
 echo "clean-env : ${removed} variable(s) de .env.example ou .env retirée(s) de l'environnement." >&2
 
+# Poste Windows (phase 9, lot L0) : PHP y cherche openssl.cnf dans « C:\Program Files\Common
+# Files\SSL », absent ; sans lui, aucune clé de courbe elliptique (chiffrement des notifications
+# push, clés VAPID). On désigne le fichier livré avec PHP, si OPENSSL_CONF n'est pas déjà défini.
+# Sans effet sous Linux (CI, serveur). Pour Apache, voir docs/installation_poste_dev.md.
+if [ -z "${OPENSSL_CONF:-}" ] && command -v php >/dev/null 2>&1; then
+  php_conf="$(php -r 'if (PHP_OS_FAMILY === "Windows") { $f = dirname(PHP_BINARY)."\\extras\\ssl\\openssl.cnf"; if (is_file($f)) echo $f; }' 2>/dev/null || true)"
+  if [ -n "$php_conf" ]; then
+    export OPENSSL_CONF="$php_conf"
+  fi
+fi
+
 export AVIATOR_CLEAN_ENV=1
 exec "$@"

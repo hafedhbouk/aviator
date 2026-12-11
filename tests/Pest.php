@@ -1,12 +1,17 @@
 <?php
 
+use App\Domain\AccountingExport\Actions\AcknowledgeClosingCheck;
+use App\Domain\AccountingExport\ClosingChecks;
+use App\Domain\AccountingExport\ExportMonth;
 use App\Domain\Crm\CustomerRecordAccess;
 use App\Models\Customer;
 use App\Models\CustomerSearchGrant;
+use App\Models\ExportPeriod;
 use App\Models\User;
 use App\Support\Authorization\Role;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Artisan;
+use Minishlink\WebPush\VAPID;
 use Spatie\Permission\Models\Role as RoleModel;
 use Tests\TestCase;
 
@@ -37,6 +42,38 @@ function userWithProfile(Role $role, array $attributes = []): User
     $user->assignRole($role->value);
 
     return $user;
+}
+
+/**
+ * Clés d'un navigateur fictif : clé publique P-256 non compressée et secret d'authentification.
+ *
+ * @return array{p256dh: string, auth: string}
+ */
+function browserKeys(): array
+{
+    $key = openssl_pkey_new(['curve_name' => 'prime256v1', 'private_key_type' => OPENSSL_KEYTYPE_EC]);
+    $details = openssl_pkey_get_details($key);
+    $encode = fn (string $bytes): string => rtrim(strtr(base64_encode($bytes), '+/', '-_'), '=');
+
+    return [
+        'p256dh' => $encode("\x04".str_pad($details['ec']['x'], 32, "\0", STR_PAD_LEFT).str_pad($details['ec']['y'], 32, "\0", STR_PAD_LEFT)),
+        'auth' => $encode(random_bytes(16)),
+    ];
+}
+
+/**
+ * Clés VAPID de test, et un appareil abonné pour l'utilisateur (service de push simulé par
+ * Http::fake dans le test).
+ */
+function pushDevice(User $user, string $endpoint): void
+{
+    if (config('webpush.vapid.private_key') === null || config('webpush.vapid.private_key') === '') {
+        $keys = VAPID::createVapidKeys();
+        config(['webpush.vapid.public_key' => $keys['publicKey'], 'webpush.vapid.private_key' => $keys['privateKey'], 'webpush.vapid.subject' => 'https://aviator.test']);
+    }
+
+    $keys = browserKeys();
+    $user->updatePushSubscription($endpoint, $keys['p256dh'], $keys['auth'], 'aes128gcm');
 }
 
 /**
@@ -72,6 +109,21 @@ function customersFoundByAllUsers(): void
 
     Customer::created(fn (Customer $customer) => User::query()->each(fn (User $user) => $grant($user, $customer)));
     User::created(fn (User $user) => Customer::query()->each(fn (Customer $customer) => $grant($user, $customer)));
+}
+
+/**
+ * Coche « Vérifié » sur chaque contrôle « à vérifier » en défaut du mois (D89), comme le
+ * ferait l'admin avant la clôture : pour les suites qui testent autre chose que ces
+ * contrôles. Les contrôles eux-mêmes sont testés dans tests/Feature/AccountingExport/
+ * MonthlyClosingChecksTest.php, sans cet assistant.
+ */
+function verifyClosingReviews(string $month, User $actor): void
+{
+    $period = ExportPeriod::query()->where('month', ExportMonth::of($month)->from->toDateString())->sole();
+
+    foreach (app(ClosingChecks::class)->pendingReviews(ExportMonth::of($month), $period) as $check) {
+        app(AcknowledgeClosingCheck::class)->handle($month, $check->key, true, $actor);
+    }
 }
 
 /**

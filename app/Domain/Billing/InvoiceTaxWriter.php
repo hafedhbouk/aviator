@@ -70,9 +70,11 @@ final class InvoiceTaxWriter
             $allocated = Money::zero();
 
             foreach (array_slice($codes, 1) as $code) {
+                // TVA × base du code ÷ base du taux, un seul arrondi au millime à la fin (le produit
+                // intermédiaire a six décimales : l'arrondir au millime échouait, phase 9, lot L3).
                 $vat[$code] = $group['base']->isZero() ? Money::zero()
-                    : $group['vat']->multipliedBy($bases[$code]->toBigDecimal(), RoundingMode::Unnecessary)
-                        ->dividedBy($group['base']->toBigDecimal(), RoundingMode::HalfUp);
+                    : Money::of($group['vat']->toBigDecimal()->multipliedBy($bases[$code]->toBigDecimal())
+                        ->dividedBy($group['base']->toBigDecimal(), 3, RoundingMode::HalfUp));
                 $allocated = $allocated->plus($vat[$code]);
             }
 
