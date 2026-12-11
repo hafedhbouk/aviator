@@ -185,7 +185,7 @@ Reprises de la section 9 du cahier des charges, complétées d'une valeur par d�
 | 7 — CRM | Q17, Q18, Q63, Q64, Q65, Q66 | — |
 | 8 — Exports | Q1 (format, partiellement répondue le 18/11/2026), Q57, Q58, Q62, Q80 à Q83, Q100 à Q104 | **Q1** (logiciel et codes, acceptation de la phase 8) |
 | 9 — Statistiques | Q9, Q19, Q20, Q59, Q61, Q68, Q76, Q77, Q108 | — |
-| 10 — Mise en production | Q21, Q60, Q67 | **Q67** (INPDP) |
+| 10 — Mise en production | Q21, Q60, Q67, Q109 à Q114 | **Q67** (INPDP), **Q21** (fichiers de reprise), Q112 à Q114 |
 | 11 — Espace client | Q5 (espace client), Q22, Q23 | Q23 |
 
 ---
@@ -227,6 +227,12 @@ Ouvertes le 18/11/2026 par l'analyse d'écarts (`docs/analyse_ecarts_cabinet.md`
 | Q106 | — | **Notifications push et données hors de Tunisie** : les notifications transitent par les services de Google, Apple ou Mozilla, à l'étranger. Le contenu est chiffré et ne porte aucune donnée personnelle (texte générique, lien vers l'application). Est-ce acceptable au regard de la loi 2004-63 (art. 52) et de la déclaration à l'INPDP ? | J-12, J-14 ; cahier §6.3 ; plan de la phase 9 (D86) | Direction, conseil juridique | 9 | Oui, sous ces conditions ; push désactivable globalement par un réglage | Ouverte (plan de la phase 9 soumis) |
 | Q107 | — | **Journal d'audit pour l'admin du siège** : l'admin doit-il consulter le journal d'audit (fiche UI BO-Audit : « AS : à valider ») ? | J-04, J-05 ; plan de la phase 9 (D92) | Direction | 9 | Non : super admin seul | Ouverte (plan de la phase 9 soumis) |
 | Q108 | — | **Quota d'espace de l'hébergement** : quelle est la taille de l'espace disque du compte Oxahost Ultimate (fichiers et bases, recette et production comprises) ? L'alerte d'espace de stockage (Q68, D94) la compare à l'espace utilisé par l'application. | Q68 ; plan de la phase 9 (D94) | Responsable technique (contrat Oxahost) | 9 | Vide (`storage.quota_mb`) : alerte inactive jusqu'à la saisie du quota par le super admin | Ouverte |
+| Q109 | — | **Sommes déjà reçues sur un contrat en cours à la bascule** (acompte, location payée d'avance dans l'ancien système) : comment les traiter pour qu'elles ne soient comptées qu'une fois ? | J-07, Q21 ; plan de la phase 10 (D98) | Expert-comptable | 10 | « Encaissement repris » imputable sur la facture de retour, hors caisse du jour de la bascule, signalé à part dans l'export des encaissements (`migration.legacy_payments_mode`) | Ouverte |
+| Q110 | — | **Impayés de l'ancien système** : peuvent-ils rester des **créances reprises** (numéro d'origine), hors des séries `AVI-` / `AV-` et du journal des ventes, leurs encaissements figurant dans l'export des encaissements avec le numéro d'origine ? | J-07, Q21, D27 ; plan de la phase 10 (D100) | Expert-comptable | 10 | Oui | Ouverte |
+| Q111 | — | **Cautions en espèces détenues à la bascule** : sont-elles comptées dans le fond de caisse de départ de chaque agence ? | F-01, E-09 ; plan de la phase 10 (D99) | Expert-comptable, direction | 10 | Non : suivies comme cautions détenues, hors fond de caisse (`migration.cash_deposits_in_float = false`) | Ouverte |
+| Q112 | — | **Bascule** : date et heure ; gel de l'ancien système ; réservations à venir saisies à la main ou importées ; personne qui conserve la copie mensuelle des sauvegardes et support utilisé (en Tunisie) ? | J-07, J-08, §6.5 ; plan de la phase 10 (D100, D101) | Direction | 10 | Bascule un lundi matin, ancien système en lecture seule dès la veille ; réservations à venir saisies à la main par les agences ; copie mensuelle par le super admin sur un disque chiffré, en Tunisie | Ouverte |
+| Q113 | — | **Modèle de contrat non validé à la bascule** (Q15) : la production peut-elle démarrer avec le PDF marqué « Modèle non validé » ? | Q15 ; plan de la phase 10 (D103) | Direction, conseil juridique | 10 | Non : bloquant au contrôle `aviator:check-environment --go-live` | Ouverte |
+| Q114 | — | **Sous-domaine de production** du back-office ? | `docs/projet.md` §2 ; plan de la phase 10 | Direction | 10 | `gestion.aviator.tn` | Ouverte |
 
 **Proposition pour Q98 (04/12/2026, à valider par la direction ; rien n'est codé).**
 
