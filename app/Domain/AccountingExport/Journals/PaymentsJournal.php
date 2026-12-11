@@ -7,6 +7,7 @@ namespace App\Domain\AccountingExport\Journals;
 use App\Domain\AccountingExport\ExportMonth;
 use App\Domain\AccountingExport\JournalRow;
 use App\Enums\AccountingJournal;
+use App\Models\LegacyReceivableAllocation;
 use App\Models\Payment;
 use App\Models\PaymentAllocation;
 use App\Support\Money\Money;
@@ -20,7 +21,11 @@ use App\Support\Money\Money;
  * TODO(Q104) : lettrage par le cabinet par défaut). Devise toujours TND (D26). Les cautions sont dans
  * leur journal, jamais ici (F-07).
  *
- * Identifiants (D74) : `E-<id encaissement>-<id imputation>` et `E-<id>-NI`.
+ * Imputation sur une créance reprise de l'ancien système (phase 10, D100, Q110) : numéro
+ * d'origine suivi de « (ancien système) » dans la colonne du numéro de facture.
+ *
+ * Identifiants (D74) : `E-<id encaissement>-<id imputation>`, `E-<id>-R<id imputation sur une
+ * créance reprise>` et `E-<id>-NI`.
  */
 final class PaymentsJournal implements Journal
 {
@@ -41,6 +46,8 @@ final class PaymentsJournal implements Journal
                 'agency', 'paymentMethod', 'customer' => fn ($query) => $query->withoutGlobalScopes(),
                 'allocations' => fn ($query) => $query->where('created_at', '<', $month->to)->orderBy('id')
                     ->with(['invoice' => fn ($invoice) => $invoice->withoutGlobalScopes()]),
+                'legacyAllocations' => fn ($query) => $query->where('created_at', '<', $month->to)->orderBy('id')
+                    ->with(['receivable' => fn ($receivable) => $receivable->withoutGlobalScopes()]),
             ])
             ->where('status', 'recorded')
             ->where('received_at', '>=', $month->from)->where('received_at', '<', $month->to)
@@ -61,6 +68,13 @@ final class PaymentsJournal implements Journal
             foreach ($payment->allocations as $allocation) {
                 /** @var PaymentAllocation $allocation */
                 $rows[] = new JournalRow('E-'.$payment->id.'-'.$allocation->id, $date, $cells($allocation->invoice->number, $allocation->amount));
+                $allocated = $allocated->plus($allocation->amount);
+            }
+
+            // Créances reprises (phase 10, D100, Q110) : numéro d'origine, jamais une facture `AVI-`.
+            foreach ($payment->legacyAllocations as $allocation) {
+                /** @var LegacyReceivableAllocation $allocation */
+                $rows[] = new JournalRow('E-'.$payment->id.'-R'.$allocation->id, $date, $cells($allocation->receivable->legacy_number.' (ancien système)', $allocation->amount));
                 $allocated = $allocated->plus($allocation->amount);
             }
 

@@ -61,6 +61,12 @@
                 @endforeach
             </ul>
         @endif
+        @if ($unpaid['legacy']['count'] > 0)
+            <p class="flex justify-between gap-2 border-t border-line pt-3 text-label tabular">
+                <span class="text-ink">Créances reprises de l’ancien système</span>
+                <span class="text-ink-700">{{ StatisticsView::plural($unpaid['legacy']['count'], 'créance', 'créances') }} · <span class="font-semibold text-ink">{{ Format::money($unpaid['legacy']['amount']) }}</span></span>
+            </p>
+        @endif
     </section>
 </div>
 

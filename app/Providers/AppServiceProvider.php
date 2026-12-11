@@ -8,6 +8,7 @@ use App\Domain\Migration\MigrationHandlers;
 use App\Domain\Migration\Types\ActiveContractMigration;
 use App\Domain\Migration\Types\DepositMigration;
 use App\Domain\Migration\Types\FinancingMigration;
+use App\Domain\Migration\Types\ReceivableMigration;
 use App\Domain\Migration\Types\VehicleMigration;
 use App\Domain\Statistics\KpiDirtyMarker;
 use App\Models\User;
@@ -54,6 +55,7 @@ class AppServiceProvider extends ServiceProvider
             $app->make(FinancingMigration::class),
             $app->make(ActiveContractMigration::class),
             $app->make(DepositMigration::class),
+            $app->make(ReceivableMigration::class),
         ]));
     }
 

@@ -159,6 +159,20 @@
                     @endforeach
                 </ol>
             </x-av.card>
+
+            @php($legacy = $this->legacyReceivables())
+            @if ($legacy !== [])
+                <x-av.card :title="'Créances reprises de l’ancien système'" class="av-customer-legacy" flush>
+                    <ul class="flex flex-col text-label" role="list">
+                        @foreach ($legacy as $row)
+                            <li class="flex items-center justify-between gap-3 border-b border-line px-5 py-2.5 last:border-b-0">
+                                <span class="text-ink"><span class="font-semibold tabular">{{ $row['receivable']->legacy_number }}</span> · <span class="tabular">{{ $row['receivable']->legacy_date->format('d/m/Y') }}</span> · {{ $row['receivable']->agency->name }}</span>
+                                <span class="font-semibold text-ink tabular">{{ \App\Support\Ui\Format::money($row['remaining']) }}</span>
+                            </li>
+                        @endforeach
+                    </ul>
+                </x-av.card>
+            @endif
         </div>
     </div>
 </x-filament-panels::page>

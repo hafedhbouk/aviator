@@ -22,7 +22,6 @@ use App\Domain\Rental\Actions\OpenContract;
 use App\Domain\Rental\DriverEligibility;
 use App\Domain\Setup\CategoryRules;
 use App\Enums\ContractStatus;
-use App\Enums\CustomerType;
 use App\Enums\InspectionType;
 use App\Enums\MigrationType;
 use App\Enums\VehicleStatus;
@@ -43,7 +42,6 @@ use App\Settings\PricingSettings;
 use App\Support\Money\Money;
 use App\Support\Privacy\BlindIndex;
 use App\Support\Sequences\SequenceAllocator;
-use App\Support\Text\SearchNormalizer;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Model;
 
@@ -78,9 +76,6 @@ final class ActiveContractMigration implements MigrationHandler
     public const LEGACY_METHOD = 'legacy';
 
     private readonly Lookups $lookups;
-
-    /** @var array<string, int>|null matricule fiscal normalisé => client entreprise */
-    private ?array $companies = null;
 
     public function __construct(
         private readonly BlindIndex $index,
@@ -162,7 +157,7 @@ final class ActiveContractMigration implements MigrationHandler
         $returnAgencyId = $returnAgency === null ? $agencyId : $this->lookups->agency($returnAgency);
         $plate = $cells->text('immatriculation', true, 16);
         $vehicle = $this->lookups->vehicleByPlate($plate);
-        $customer = $this->customer($cells);
+        $customer = $this->lookups->customer($cells);
         $driver = $this->driver($cells, $customer);
         $departedAt = $cells->dateTime('date_heure_depart', true);
         $endsAt = $cells->dateTime('date_heure_retour_prevu', true);
@@ -434,48 +429,6 @@ final class ActiveContractMigration implements MigrationHandler
         activity('audit')->causedBy($actor)->performedOn($record)->event('payment_migrated')
             ->withProperties(['contract_id' => $contract->id, 'original_method' => $original->code, 'cash' => $original->code === CashRegister::CASH_METHOD])
             ->log('Encaissement repris de l\'ancien système');
-    }
-
-    private function customer(Cells $cells): ?Customer
-    {
-        $document = $cells->text('client_numero_piece', false, 64);
-        $taxId = $cells->text('client_matricule_fiscal', false, 32);
-
-        if ($document === null && $taxId === null) {
-            $cells->fail('client absent : « client_numero_piece » (particulier) ou « client_matricule_fiscal » (entreprise)');
-
-            return null;
-        }
-
-        if ($taxId !== null) {
-            if ($this->companies === null) {
-                $this->companies = [];
-
-                foreach (Customer::query()->withoutGlobalScopes()->where('type', CustomerType::Company->value)->whereNotNull('tax_id')->get(['id', 'tax_id']) as $company) {
-                    $this->companies[SearchNormalizer::identifier((string) $company->tax_id)] = $company->id;
-                }
-            }
-
-            $id = $this->companies[SearchNormalizer::identifier($taxId)] ?? null;
-
-            if ($id === null) {
-                $cells->fail('« client_matricule_fiscal » : client entreprise inconnu (importez-le d\'abord)');
-
-                return null;
-            }
-
-            return Customer::query()->withoutGlobalScopes()->find($id);
-        }
-
-        $customer = Customer::query()->withoutGlobalScopes()
-            ->where('id_document_hash', $this->index->hash((string) $document, Customer::ID_DOCUMENT_INDEX))->orderBy('id')->first();
-
-        if ($customer === null) {
-            // La valeur n'est jamais recopiée dans le rapport (donnée personnelle).
-            $cells->fail('« client_numero_piece » : client inconnu (importez-le d\'abord)');
-        }
-
-        return $customer;
     }
 
     private function driver(Cells $cells, ?Customer $customer): ?Driver

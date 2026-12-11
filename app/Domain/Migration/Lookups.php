@@ -5,10 +5,14 @@ declare(strict_types=1);
 namespace App\Domain\Migration;
 
 use App\Domain\Fleet\PlateNumber;
+use App\Enums\CustomerType;
 use App\Models\Agency;
+use App\Models\Customer;
 use App\Models\Supplier;
 use App\Models\Vehicle;
 use App\Models\VehicleCategory;
+use App\Support\Privacy\BlindIndex;
+use App\Support\Text\SearchNormalizer;
 
 /**
  * Correspondances des fichiers de reprise (D95) : agences par code (`DJE`, `SFX`, `SOU`,
@@ -26,6 +30,9 @@ final class Lookups
 
     /** @var array<string, list<int>>|null */
     private ?array $suppliers = null;
+
+    /** @var array<string, int>|null matricule fiscal normalisé => client entreprise */
+    private ?array $companies = null;
 
     public function agency(?string $code): ?int
     {
@@ -81,5 +88,67 @@ final class Lookups
         }
 
         return Vehicle::query()->withoutGlobalScopes()->where('plate_number', PlateNumber::canonical($plate))->first();
+    }
+
+    /**
+     * Client particulier par son numéro de pièce (empreinte HMAC, D8 : la valeur n'est
+     * jamais recherchée en clair ni recopiée).
+     */
+    public function customerByDocument(?string $document): ?Customer
+    {
+        if ($document === null) {
+            return null;
+        }
+
+        return Customer::query()->withoutGlobalScopes()
+            ->where('id_document_hash', app(BlindIndex::class)->hash($document, Customer::ID_DOCUMENT_INDEX))->orderBy('id')->first();
+    }
+
+    /**
+     * Client entreprise par son matricule fiscal, comparé sans espaces, barres ni casse.
+     */
+    public function companyByTaxId(?string $taxId): ?Customer
+    {
+        if ($taxId === null) {
+            return null;
+        }
+
+        if ($this->companies === null) {
+            $this->companies = [];
+
+            foreach (Customer::query()->withoutGlobalScopes()->where('type', CustomerType::Company->value)->whereNotNull('tax_id')->get(['id', 'tax_id']) as $company) {
+                $this->companies[SearchNormalizer::identifier((string) $company->tax_id)] = $company->id;
+            }
+        }
+
+        $id = $this->companies[SearchNormalizer::identifier($taxId)] ?? null;
+
+        return $id === null ? null : Customer::query()->withoutGlobalScopes()->find($id);
+    }
+
+    /**
+     * Client d'une ligne : `client_numero_piece` (particulier) ou `client_matricule_fiscal`
+     * (entreprise) ; anomalie si absent ou inconnu, sans recopier la valeur.
+     */
+    public function customer(Cells $cells): ?Customer
+    {
+        $document = $cells->text('client_numero_piece', false, 64);
+        $taxId = $cells->text('client_matricule_fiscal', false, 32);
+
+        if ($document === null && $taxId === null) {
+            $cells->fail('client absent : « client_numero_piece » (particulier) ou « client_matricule_fiscal » (entreprise)');
+
+            return null;
+        }
+
+        $customer = $taxId !== null ? $this->companyByTaxId($taxId) : $this->customerByDocument($document);
+
+        if ($customer === null) {
+            $cells->fail($taxId !== null
+                ? '« client_matricule_fiscal » : client entreprise inconnu (importez-le d\'abord)'
+                : '« client_numero_piece » : client inconnu (importez-le d\'abord)');
+        }
+
+        return $customer;
     }
 }
