@@ -1,6 +1,8 @@
 <?php
 
+use App\Http\Middleware\Client\AuthenticateCustomer;
 use App\Models\Agency;
+use App\Settings\OnlineSettings;
 use App\Support\Authorization\Role;
 use Filament\Actions\Http\Middleware\AuthenticateDownload;
 use Filament\Http\Middleware\Authenticate;
@@ -51,12 +53,19 @@ function sweepPublicRoutes(): array
         'GET|HEAD livewire/preview-file/{filename}' => 'aperçu d\'un dépôt temporaire : lien signé par Livewire',
         'POST livewire/update' => 'requêtes Livewire : chaque composant rejoue l\'authentification de sa page',
         'POST livewire/upload-file' => 'dépôt temporaire : lien signé par Livewire, limité à 60 par minute',
+        // Espace client (phase 11, D109), sur son domaine : pages publiques, fermées (404) tant
+        // que online.enabled est faux.
+        'GET|HEAD client.aviator.test/' => 'accueil de l\'espace client',
+        'GET|HEAD client.aviator.test/connexion' => 'connexion de l\'espace client',
     ];
 }
 
 function sweepUri(RoutingRoute $route): string
 {
-    return (string) preg_replace('/^livewire-[a-z0-9]+/', 'livewire', $route->uri());
+    $uri = (string) preg_replace('/^livewire-[a-z0-9]+/', 'livewire', $route->uri());
+
+    // Route d'un autre domaine (espace client) : le domaine fait partie de l'adresse.
+    return $route->getDomain() === null ? $uri : $route->getDomain().'/'.ltrim($uri, '/');
 }
 
 function sweepIsAuthenticated(RoutingRoute $route): bool
@@ -64,6 +73,7 @@ function sweepIsAuthenticated(RoutingRoute $route): bool
     return collect($route->gatherMiddleware())->contains(fn (mixed $middleware): bool => is_string($middleware) && (
         $middleware === 'auth' || str_starts_with($middleware, 'auth:')
         || $middleware === Authenticate::class || $middleware === AuthenticateDownload::class
+        || $middleware === AuthenticateCustomer::class
     ));
 }
 
@@ -190,7 +200,8 @@ it('ne laisse sans authentification que les routes publiques déclarées', funct
 
 it('renvoie le visiteur non connecté vers la connexion sur chaque route protégée en lecture', function () {
     $routes = collect(sweepRoutes())
-        ->filter(fn (RoutingRoute $route): bool => in_array('GET', $route->methods(), true) && sweepIsAuthenticated($route));
+        ->filter(fn (RoutingRoute $route): bool => in_array('GET', $route->methods(), true) && sweepIsAuthenticated($route)
+            && $route->getDomain() === null);
     $failures = [];
 
     foreach ($routes as $route) {
@@ -200,6 +211,30 @@ it('renvoie le visiteur non connecté vers la connexion sur chaque route protég
         $login = $response->isRedirect() && parse_url((string) $response->headers->get('Location'), PHP_URL_PATH) === '/admin/login';
 
         if (! $login && ! in_array($response->getStatusCode(), [401, 403], true)) {
+            $failures[] = "{$uri} : {$response->getStatusCode()}";
+        }
+    }
+
+    expect($routes)->not->toBeEmpty()
+        ->and($failures)->toBe([]);
+});
+
+it('renvoie le visiteur non connecté vers la connexion client sur chaque route client protégée', function () {
+    $settings = app(OnlineSettings::class);
+    $settings->enabled = true;
+    $settings->save();
+
+    $routes = collect(sweepRoutes())
+        ->filter(fn (RoutingRoute $route): bool => in_array('GET', $route->methods(), true) && sweepIsAuthenticated($route)
+            && $route->getDomain() !== null);
+    $failures = [];
+
+    foreach ($routes as $route) {
+        $uri = 'http://'.$route->getDomain().'/'.ltrim((string) preg_replace('/\{[^}]+\}/', '1', $route->uri()), '/');
+        $response = $this->get($uri)->baseResponse;
+        $login = $response->isRedirect() && $response->headers->get('Location') === route('client.login');
+
+        if (! $login) {
             $failures[] = "{$uri} : {$response->getStatusCode()}";
         }
     }
