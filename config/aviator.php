@@ -99,6 +99,23 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Reprise des données (phase 10, D95, lot L5)
+    |--------------------------------------------------------------------------
+    |
+    | Un paquet de reprise s'arrête à 200 lignes ou après ce nombre de secondes,
+    | au premier des deux (au moins une ligne par paquet) : chaque paquet est une
+    | requête web, sous la limite max_execution_time du mutualisé (120 s,
+    | docs/installation_recette.md). Mesuré à la répétition : un financement
+    | (échéancier de 36 à 48 lignes) prend environ 0,7 s.
+    |
+    */
+
+    'migration' => [
+        'batch_seconds' => 20,
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Notifications push (J-12, D86)
     |--------------------------------------------------------------------------
     |

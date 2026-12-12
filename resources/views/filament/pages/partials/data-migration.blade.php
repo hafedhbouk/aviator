@@ -169,5 +169,37 @@
                 @endif
             @endif
         @endif
+
+        <section aria-labelledby="reconciliation-title" class="flex flex-col gap-3 border-t border-line pt-4">
+            <div class="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
+                <div>
+                    <h3 id="reconciliation-title" class="text-label font-semibold text-ink">Rapprochement (D104)</h3>
+                    <p class="text-caption text-muted">À comparer aux totaux de l’ancien système, puis à faire signer par la direction. Un écart non expliqué suspend la bascule.</p>
+                </div>
+                {{ $this->migrationReconciliationAction }}
+            </div>
+            <div class="relative min-w-0 max-w-full overflow-x-auto">
+                <table class="w-full text-label">
+                    <thead>
+                        <tr class="border-b border-line text-caption text-ink-700">
+                            <th scope="col" class="py-2 pe-3 text-start font-medium">Section</th>
+                            <th scope="col" class="px-3 py-2 text-start font-medium">Ligne</th>
+                            <th scope="col" class="px-3 py-2 text-end font-medium">Nombre</th>
+                            <th scope="col" class="ps-3 py-2 text-end font-medium">Montant</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach ($this->reconciliationLines() as [$section, $label, $count, $amount])
+                            <tr @class(['border-b border-line last:border-b-0', 'font-semibold' => $label === 'Total'])>
+                                <td class="py-2 pe-3 text-ink-700">{{ $section }}</td>
+                                <td class="px-3 py-2 text-ink">{{ $label }}</td>
+                                <td class="px-3 py-2 text-end text-ink tabular">{{ $count }}</td>
+                                <td class="ps-3 py-2 text-end text-ink tabular">{{ $amount === null ? '' : \App\Support\Ui\Format::money($amount) }}</td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        </section>
     </div>
 </x-av.card>

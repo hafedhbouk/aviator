@@ -9,6 +9,7 @@ use App\Domain\Crm\Import\CustomerImporter;
 use App\Domain\Crm\Import\CustomerImportFile;
 use App\Domain\Migration\MigrationException;
 use App\Domain\Migration\Migrator;
+use App\Domain\Migration\Reconciliation;
 use App\Enums\CustomerImportOutcome;
 use App\Enums\CustomerImportStatus;
 use App\Enums\MigrationRowOutcome;
@@ -18,6 +19,7 @@ use App\Models\CustomerImport;
 use App\Models\MigrationRun;
 use App\Models\User;
 use App\Support\Files\PrivateFiles;
+use App\Support\Money\Money;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Forms\Components\FileUpload;
@@ -449,6 +451,36 @@ class ToolsPage extends Page
 
                 try {
                     $file = app(Migrator::class)->downloadReport($run, $this->actor());
+                } catch (MigrationException $exception) {
+                    Notification::make()->danger()->title($exception->getMessage())->send();
+
+                    return null;
+                }
+
+                return response()->download($file['path'], $file['name']);
+            });
+    }
+
+    /**
+     * État de rapprochement de la reprise (D104), pour le super admin.
+     *
+     * @return list<array{0: string, 1: string, 2: int, 3: Money|null}>
+     */
+    public function reconciliationLines(): array
+    {
+        $reconciliation = app(Reconciliation::class);
+
+        return $reconciliation->lines($reconciliation->totals());
+    }
+
+    public function migrationReconciliationAction(): Action
+    {
+        return Action::make('migrationReconciliation')->label('Télécharger l\'état à signer')
+            ->color('gray')->outlined()
+            ->visible(fn (): bool => $this->canMigrate())
+            ->action(function (): ?BinaryFileResponse {
+                try {
+                    $file = app(Reconciliation::class)->export($this->actor());
                 } catch (MigrationException $exception) {
                     Notification::make()->danger()->title($exception->getMessage())->send();
 

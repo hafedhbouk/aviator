@@ -29,8 +29,9 @@ use LogicException;
  *
  * 1. **Simulation obligatoire** : fichier copié sur le disque privé, empreinte SHA-256,
  *    chaque ligne lue et classée sans rien écrire ; rapport d'anomalies et compteurs.
- * 2. **Import** du seul fichier simulé et inchangé, **par paquets** de 200 lignes : un
- *    paquet par transaction, sous le verrou de la reprise. Chaque ligne traitée est
+ * 2. **Import** du seul fichier simulé et inchangé, **par paquets** de 200 lignes, ou
+ *    moins si le paquet atteint `aviator.migration.batch_seconds` (limite d'exécution du
+ *    mutualisé, lot L5) : un paquet par transaction, sous le verrou de la reprise. Chaque ligne traitée est
  *    inscrite dans `migration_rows` (unique par numéro de ligne) dans la même transaction
  *    que l'objet écrit : une reprise après interruption ne la traite jamais deux fois.
  * 3. **Idempotence** : une ligne importée inscrit sa clé (type et référence d'origine)
@@ -172,8 +173,9 @@ final class Migrator
     }
 
     /**
-     * Traite le paquet suivant (200 lignes non encore traitées). Renvoie vrai quand
-     * l'import est terminé (rapport final écrit).
+     * Traite le paquet suivant (200 lignes non encore traitées au plus, et pas plus
+     * longtemps que `aviator.migration.batch_seconds`, au moins une ligne). Renvoie vrai
+     * quand l'import est terminé (rapport final écrit).
      */
     public function importBatch(MigrationRun $run, User $actor): bool
     {
@@ -193,13 +195,14 @@ final class Migrator
 
             $processed = array_flip($locked->rows()->pluck('row_number')->all());
             $count = 0;
+            $deadline = hrtime(true) + (int) (max(0, (int) config('aviator.migration.batch_seconds', 20)) * 1_000_000_000);
 
             foreach ($this->file($locked, $handler)->rows() as $line => $values) {
                 if (isset($processed[$line])) {
                     continue;
                 }
 
-                if ($count >= self::BATCH) {
+                if ($count >= self::BATCH || ($count > 0 && hrtime(true) >= $deadline)) {
                     return false;
                 }
 
