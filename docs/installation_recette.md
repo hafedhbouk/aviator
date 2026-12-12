@@ -184,6 +184,8 @@ cd /home/<cpaneluser>/apps/recette/current && php artisan schedule:run >> /dev/n
 
 (remplacer `php` par le chemin de PHP 8.3 noté à l'étape 2 si besoin). Le cron passe par le lien `current` : il suit automatiquement chaque nouvelle version. Le mode toutes les 5 minutes (D20) reste disponible en secours.
 
+**Seconde tâche : la sauvegarde de chaque nuit** (phase 10, D101). Réglage `30 1 * * *` ; création du dossier, première sauvegarde à la main et commande exacte : `docs/sauvegarde.md` §2.
+
 ## Étape 10 — Protection de la recette
 
 *cPanel → Confidentialité des répertoires* : protéger le dossier **`apps/recette`** (et non `current/public`, remplacé à chaque version) par un nom d'utilisateur et un mot de passe, communiqués aux seuls testeurs (recette non publique, non indexée). La protection s'applique aux sous-dossiers ; elle est vérifiée à l'étape 13.
