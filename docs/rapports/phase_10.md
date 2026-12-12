@@ -5,7 +5,7 @@
 | Phase | 10. Recette et mise en production du lot 1 |
 | Branche | `phase/10-mise-en-production`, créée le 11/12/2026 depuis la tête de `phase/09-stats-mobile-securite` (`c8248da`) |
 | Dates | 11/12/2026 au 12/12/2026 (partie A, sur le poste) |
-| Statut | **En attente de validation**, avec réserves (§9). Décision du responsable technique du 12/12/2026 : clôturer la partie A et déclarer en réserves le lot L13 et les travaux de la partie B, faits en recette |
+| Statut | **Validée avec réserves** par le responsable technique le 12/12/2026 (réserves du §9) : partie A close ; le lot L13 et les travaux de la partie B, faits en recette, restent en réserves |
 | Critère d'acceptation (plan, en-tête) | **Recette signée** : non, la recette n'est pas installée (réserve). **Reprise faite en recette avec rapprochement signé** : répétée sur le poste avec un jeu fictif ; en recette, à faire (réserve). **Sauvegarde et restauration testées sur la recette** : testées sur le poste, avec un vidage et une restauration réels ; essai en recette à faire (réserve). **Version v1.0.0 et liste de contrôle de mise en production prêtes** : oui |
 | Valideur | Responsable technique |
 | Plan | `docs/plans/phase_10.md` (validé le 11/12/2026 ; suivi de la charge au §8) |
