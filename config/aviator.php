@@ -134,6 +134,18 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Version installée (phase 10, lot L12, D107)
+    |--------------------------------------------------------------------------
+    |
+    | Fichier RELEASE écrit par scripts/build-release.sh à la racine de l'archive
+    | (version, commit, date de construction). Absent d'une copie de développement.
+    |
+    */
+
+    'release_file' => base_path('RELEASE'),
+
+    /*
+    |--------------------------------------------------------------------------
     | Notifications push (J-12, D86)
     |--------------------------------------------------------------------------
     |

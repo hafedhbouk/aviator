@@ -17,6 +17,19 @@ RELEASE_EXCLUDED_PATHS=(
 # Scripts conservés dans l'archive (exécutés sur le serveur).
 RELEASE_KEPT_SCRIPTS=(install-release.sh rollback-release.sh backup.sh restore-backup.sh)
 
+# Nature d'une référence Git (D107) : « production » pour une étiquette vX.Y.Z,
+# « candidate » pour une version candidate vX.Y.Z-rc.N (recette seulement),
+# « branch » pour tout le reste.
+release_ref_kind() {
+  if [[ "$1" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+    echo production
+  elif [[ "$1" =~ ^v[0-9]+\.[0-9]+\.[0-9]+-rc\.[0-9]+$ ]]; then
+    echo candidate
+  else
+    echo branch
+  fi
+}
+
 # Retire de l'arborescence tout ce qui ne doit pas partir sur le serveur.
 prune_release_tree() {
   local dir="$1"

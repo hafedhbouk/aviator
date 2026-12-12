@@ -7,6 +7,7 @@ namespace App\Console\Commands;
 use App\Support\Environment\CheckResult;
 use App\Support\Environment\CheckStatus;
 use App\Support\Environment\EnvironmentChecker;
+use App\Support\Release\ReleaseInfo;
 use Illuminate\Console\Command;
 
 /**
@@ -30,6 +31,8 @@ class CheckEnvironmentCommand extends Command
     {
         $goLive = (bool) $this->option('go-live');
         $results = $checker->run($goLive);
+
+        $this->components->info('Version installée : '.ReleaseInfo::current()->label());
 
         if ($goLive) {
             $this->components->info('Contrôle de mise en production (D103) : tout AVERTISSEMENT listé ci-dessous est à examiner, toute ERREUR bloque.');
