@@ -8,6 +8,8 @@ Un guide par profil, organisé par tâche :
 | [Guide de l'admin du siège](guide_admin_siege.md) | Le siège : parc, leasing, maintenance, dépenses, avoirs, exports pour l'expert-comptable, paramétrage courant |
 | [Guide de l'utilisateur d'agence](guide_utilisateur_agence.md) | Le comptoir : réservation, départ, retour, facture, encaissement, caution, caisse |
 
+La formation des utilisateurs s'appuie sur ces guides : [plan de formation](../formation/plan_de_formation.md) et [cahier d'exercices](../formation/exercices.md).
+
 ## Règles de rédaction
 
 - Les captures (`captures/`) sont prises sur la **base de développement**, avec des données fictives. Jamais de capture de la recette ou de la production.
