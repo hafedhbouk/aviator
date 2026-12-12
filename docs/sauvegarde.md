@@ -1,6 +1,6 @@
 # Sauvegardes — procédure
 
-> Phase 10, lot L6 (D101, exigence J-08, cahier des charges §6.5). Restauration : lot L7 (`scripts/restore-backup.sh`, à venir).
+> Phase 10, lots L6 et L7 (D101, D102, exigence J-08, cahier des charges §6.5).
 > Les commandes sur la recette et la production sont **exécutées par le responsable technique**, dans le terminal de cPanel.
 > Les sauvegardes contiennent toutes les données personnelles des clients (loi 2004-63) : **jamais hors de Tunisie**, jamais sur un service de stockage en ligne, jamais par messagerie.
 
@@ -108,9 +108,52 @@ Un échec ne laisse jamais de jeu partiel : le jeu est préparé dans un dossier
 
 ## 6. Restauration
 
-La procédure et le script (`scripts/restore-backup.sh`) arrivent avec le lot L7 (D102) : empreintes contrôlées, mise en maintenance, base et fichiers restaurés, `aviator:check-environment`. Un essai réel a lieu sur la recette chaque trimestre (§6.5).
+`scripts/restore-backup.sh`, dans le terminal de cPanel. Une restauration **remplace** la base et les fichiers privés de l'environnement visé. Prévenir les utilisateurs : l'application est en maintenance pendant l'opération, quelques minutes.
 
-## 7. Essai sur le poste (lot L6)
+```bash
+ls ~/backups/recette/daily ~/backups/recette/monthly          # choisir le jeu
+bash ~/apps/recette/current/scripts/restore-backup.sh recette ~/backups/recette/daily/AAAAMMJJ_HHMMSS
+```
+
+**Déroulé** (sept étapes affichées) :
+
+1. **Empreintes** : le jeu est refusé, sans rien toucher, si un fichier ne correspond plus à `SHA256SUMS`, ou s'il manque un fichier.
+2. **Garde-fous** :
+   - **production** : refus sans `--confirm-production`, puis saisie du **nom exact de la base** ;
+   - **recette** : saisie de `OUI`. Si le jeu vient de la production (fichier `INFO`), un avertissement s'affiche : la recette contiendra alors des données réelles. Elle doit rester protégée (accès restreint) et ne garder que des comptes nominatifs, puis être purgée après usage.
+3. **Sauvegarde de sécurité** de l'état actuel (`backup.sh`, sans rotation). En cas d'erreur de jeu, on peut revenir en arrière en restaurant ce jeu de sécurité.
+4. **Maintenance** (`artisan down`).
+5. **Base** : toutes les tables actuelles sont supprimées, puis le vidage est importé. Une table ajoutée après la sauvegarde ne subsiste donc pas.
+6. **Fichiers privés** : le dossier actuel est mis de côté (`private.avant-restauration-AAAAMMJJ_HHMMSS`, à supprimer après vérification), puis l'archive est extraite.
+7. **Caches reconstruits** (`optimize:clear`, `optimize`), `aviator:check-environment`, remise en ligne (`artisan up`).
+
+**Si une étape échoue après la mise en maintenance**, le script le dit et laisse l'application en maintenance. Il faut corriger, puis relancer la même commande. En dernier recours, restaurer le jeu de sécurité de l'étape 3.
+
+**Production, par exemple pour revenir à la veille après une erreur grave** : décision de la direction, puis la même commande avec `prod` et `--confirm-production`. Les opérations saisies depuis l'heure du jeu sont perdues : les ressaisir à partir des papiers des agences.
+
+**Restaurer une copie mensuelle gardée hors du serveur** :
+1. Renvoyer les trois fichiers depuis le support chiffré (gestionnaire de fichiers de cPanel), dans `~/backups/<env>/restauration/AAAA-MM/`.
+2. Lancer la même commande sur ce dossier : les empreintes sont contrôlées.
+
+**Après une restauration**, vérifier :
+- la connexion d'un utilisateur ;
+- une fiche client et l'ouverture de sa pièce d'identité ;
+- un contrat et son PDF ;
+- la caisse du jour ;
+- le bloc « Sauvegardes ».
+
+**Essai trimestriel (§6.5 du cahier)**, sur la recette :
+1. Copier le dernier jeu mensuel de la production vers `~/backups/recette/restauration/`, puis le restaurer sur la recette.
+2. Faire les vérifications ci-dessus.
+3. Noter dans le registre :
+   - la date ;
+   - le jeu ;
+   - les durées ;
+   - le résultat ;
+   - les anomalies.
+4. Restaurer ensuite le dernier jeu propre à la recette, ou la purger des données réelles.
+
+## 7. Essais sur le poste (lots L6 et L7)
 
 - **Tests automatisés** : `tests/Feature/Release/BackupScriptTest.php` exécute `scripts/backup.sh` dans un faux dossier personnel. Ils couvrent :
   - le jeu complet, les empreintes, la copie mensuelle et le fichier d'état ;
@@ -125,3 +168,17 @@ La procédure et le script (`scripts/restore-backup.sh`) arrivent avec le lot L7
   - jeu complet en 8 s ;
   - `sha256sum -c` OK ;
   - avec un mot de passe faux, échec propre : aucun jeu partiel, la dernière réussite est gardée, et le message de l'outil reste dans `last-error.log`.
+- **Restauration (lot L7)**, testée par `tests/Feature/Release/RestoreScriptTest.php` :
+  - jeu altéré ou incomplet refusé sans rien toucher ;
+  - production refusée sans `--confirm-production`, puis sans le nom exact de la base ;
+  - avertissement sur la recette pour un jeu de production ;
+  - ordre des étapes ;
+  - application laissée en maintenance si l'import échoue ;
+  - sauvegarde de sécurité prise d'abord ;
+  - **répétition réelle** : base source migrée et remplie (accents, émoji, octets binaires), sauvegardée par `backup.sh`, restaurée dans une base cible qui contenait autre chose. Ensuite, nombre de lignes et `CHECKSUM TABLE` identiques table par table, table en trop supprimée, fichiers identiques par empreinte. Cette répétition est faite sur le poste seulement, avec les outils MariaDB.
+- **Essai réel du 12/12/2026** : la base de développement, sauvegardée (3,5 s), a été restaurée dans une base jetable (6,0 s, sauvegarde de sécurité comprise). Résultat :
+  - 96 tables sur 96, 6 331 lignes sur 6 331, aucun écart de `CHECKSUM TABLE` ;
+  - 301 fichiers privés identiques (`diff -r`).
+
+  La base jetable et les fichiers ont été supprimés ensuite.
+- **Reste à faire** : l'essai réel sur la recette, par le responsable technique (critère d'acceptation de la phase).
