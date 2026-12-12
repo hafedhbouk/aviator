@@ -50,9 +50,41 @@ final class EnvironmentChecker
     ) {}
 
     /**
+     * Avertissements acceptables en recette, ERREURS pour la mise en production (D103).
+     */
+    public const GO_LIVE_STRICT = [
+        'APP_ENV', 'APP_DEBUG', 'HTTPS (APP_URL)', 'Clés VAPID (notifications push)', 'Règles fiscales',
+        'Sauvegarde quotidienne', 'Envoi des e-mails (MAIL_MAILER)', 'Adresse d\'expédition (MAIL_FROM_ADDRESS)',
+        'File (QUEUE_CONNECTION)', 'Cache (CACHE_STORE)', 'Sessions (SESSION_DRIVER)',
+    ];
+
+    /**
+     * @param  bool  $goLive  contrôle de mise en production (--go-live, D103) : avertissements
+     *                        de GO_LIVE_STRICT passés en ERREUR, contrôles de GoLiveChecker ajoutés
      * @return list<CheckResult>
      */
-    public function run(): array
+    public function run(bool $goLive = false): array
+    {
+        $results = $this->environment();
+
+        if (! $goLive) {
+            return $results;
+        }
+
+        $results = array_map(
+            fn (CheckResult $result): CheckResult => $result->status === CheckStatus::Warning && in_array($result->check, self::GO_LIVE_STRICT, true)
+                ? CheckResult::error($result->check, $result->finding, 'Mise en production : '.$result->advice)
+                : $result,
+            $results,
+        );
+
+        return [...$results, ...app(GoLiveChecker::class)->run()];
+    }
+
+    /**
+     * @return list<CheckResult>
+     */
+    private function environment(): array
     {
         return [
             ...$this->php(),
