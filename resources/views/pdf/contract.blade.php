@@ -16,7 +16,8 @@
 @section('content')
     <h1>Contrat de location n° {{ $contract->number }}</h1>
     <p class="muted">Agence {{ $contract->agency?->name }} · statut : {{ $contract->status->label() }}
-        @if ($contract->reservation_id) · réservation {{ $contract->reservation?->number }} @endif</p>
+        @if ($contract->reservation_id) · réservation {{ $contract->reservation?->number }} @endif
+        @if ($contract->legacy_reference) · repris de l'ancien système, contrat d'origine n° {{ $contract->legacy_reference }} @endif</p>
 
     <h2>Client</h2>
     <table class="grid">

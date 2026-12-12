@@ -4,6 +4,12 @@ namespace App\Providers;
 
 use App\Domain\Billing\ElectronicInvoicing\DisabledProvider;
 use App\Domain\Billing\ElectronicInvoicing\ElectronicInvoicingProvider;
+use App\Domain\Migration\MigrationHandlers;
+use App\Domain\Migration\Types\ActiveContractMigration;
+use App\Domain\Migration\Types\DepositMigration;
+use App\Domain\Migration\Types\FinancingMigration;
+use App\Domain\Migration\Types\ReceivableMigration;
+use App\Domain\Migration\Types\VehicleMigration;
 use App\Domain\Statistics\KpiDirtyMarker;
 use App\Models\User;
 use App\Policies\ActivityPolicy;
@@ -14,6 +20,7 @@ use Filament\Notifications\Livewire\Notifications;
 use Filament\Support\Enums\Alignment;
 use Filament\Support\Enums\VerticalAlignment;
 use Illuminate\Auth\Events\Login;
+use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\URL;
@@ -39,6 +46,17 @@ class AppServiceProvider extends ServiceProvider
             DisabledProvider::KEY => new DisabledProvider,
             default => throw new InvalidArgumentException('Fournisseur de facturation électronique inconnu : seul « disabled » existe (E13).'),
         });
+
+        // Reprise des données (phase 10, D95) : un traitement par type, ajouté lot par lot.
+        // Nouvelle instance à chaque résolution : les correspondances (agences, catégories,
+        // fournisseurs) sont relues pour chaque fichier.
+        $this->app->bind(MigrationHandlers::class, fn (Application $app): MigrationHandlers => new MigrationHandlers([
+            $app->make(VehicleMigration::class),
+            $app->make(FinancingMigration::class),
+            $app->make(ActiveContractMigration::class),
+            $app->make(DepositMigration::class),
+            $app->make(ReceivableMigration::class),
+        ]));
     }
 
     /**

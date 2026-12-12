@@ -114,6 +114,19 @@ final class QuoteCalculator
     }
 
     /**
+     * Lignes d'options au tarif du paramétrage pour un nombre de jours facturés, sans grille
+     * de location : contrat repris de l'ancien système (phase 10, D97), dont la location est
+     * celle convenue à l'origine.
+     *
+     * @param  array<int, int>  $requested  identifiant de l'option => quantité
+     * @return array{0: list<array{option_id: int, code: string, label: string, unit: string, quantity: int, unit_amount: Money, amount: Money, tax_code: string}>, 1: Money}
+     */
+    public function optionLines(array $requested, int $days): array
+    {
+        return $this->options($requested, $days);
+    }
+
+    /**
      * @param  array<int, int>  $requested
      * @return array{0: list<array{option_id: int, code: string, label: string, unit: string, quantity: int, unit_amount: Money, amount: Money, tax_code: string}>, 1: Money}
      */

@@ -8,6 +8,7 @@ use App\Domain\Billing\ClosedPeriodGuard;
 use App\Domain\Billing\Exceptions\CashException;
 use App\Domain\Billing\Exceptions\PaymentException;
 use App\Domain\Billing\InvoiceBalance;
+use App\Domain\Billing\LegacyReceivables\LegacyReceivableDesk;
 use App\Models\CashSession;
 use App\Models\Invoice;
 use App\Models\Payment;
@@ -80,6 +81,9 @@ final class CancelPayment
                     ->reduce(fn (Money $sum, PaymentAllocation $allocation): Money => $sum->plus($allocation->amount), Money::zero());
                 InvoiceBalance::apply($invoice, $amount->negated());
             }
+
+            // Créances reprises (phase 10, D100) : leur reste dû revient aussi.
+            app(LegacyReceivableDesk::class)->reverse($locked);
 
             return $locked->refresh();
         });

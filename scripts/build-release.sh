@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 # Construit l'archive de version à déployer (D25), sur le poste, dans Git Bash.
 #
-# Usage : scripts/build-release.sh <vX.Y.Z | branche>
+# Usage : scripts/build-release.sh <vX.Y.Z | vX.Y.Z-rc.N | branche>
 #   - production : une étiquette vX.Y.Z ;
-#   - recette    : une branche (exemple : phase/03-parametrage).
+#   - recette    : une version candidate vX.Y.Z-rc.N (étiquette) ou une branche
+#                  (exemple : phase/03-parametrage).
 #
 # Variable facultative : AVIATOR_BUILD_DIR, dossier de la copie de travail et de
 # l'archive (par défaut /d/aviator-builds, à exclure de l'antivirus du poste). Le
@@ -58,19 +59,24 @@ end_step() {
 }
 
 REF="${1:-}"
-[ -n "$REF" ] || die "Usage : scripts/build-release.sh <vX.Y.Z | branche>"
+[ -n "$REF" ] || die "Usage : scripts/build-release.sh <vX.Y.Z | vX.Y.Z-rc.N | branche>"
 
 cd "$ROOT"
 git rev-parse --verify --quiet "${REF}^{commit}" > /dev/null || die "Référence Git inconnue : $REF"
 
-if [[ "$REF" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-  git show-ref --verify --quiet "refs/tags/$REF" || die "L'étiquette $REF n'existe pas (production : étiquette obligatoire)."
-  VERSION="$REF"
-else
-  VERSION="${REF//\//-}-$(git rev-parse --short "$REF")"
-fi
+# vX.Y.Z (production) et vX.Y.Z-rc.N (version candidate, recette) : étiquette
+# obligatoire, la version porte son nom ; une branche : nom et commit court (D107).
+case "$(release_ref_kind "$REF")" in
+  production | candidate)
+    git show-ref --verify --quiet "refs/tags/$REF" || die "L'étiquette $REF n'existe pas (vX.Y.Z et vX.Y.Z-rc.N : étiquette obligatoire)."
+    VERSION="$REF"
+    ;;
+  *)
+    VERSION="${REF//\//-}-$(git rev-parse --short "$REF")"
+    ;;
+esac
 
-COMMIT="$(git rev-parse "$REF")"
+COMMIT="$(release_commit "$REF")"
 [ -f "$ROOT/.env.testing" ] || die ".env.testing est nécessaire à composer check (base aviator_test)."
 
 BUILD_DIR="${AVIATOR_BUILD_DIR:-/d/aviator-builds}"

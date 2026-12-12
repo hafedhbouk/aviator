@@ -99,6 +99,53 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Reprise des données (phase 10, D95, lot L5)
+    |--------------------------------------------------------------------------
+    |
+    | Un paquet de reprise s'arrête à 200 lignes ou après ce nombre de secondes,
+    | au premier des deux (au moins une ligne par paquet) : chaque paquet est une
+    | requête web, sous la limite max_execution_time du mutualisé (120 s,
+    | docs/installation_recette.md). Mesuré à la répétition : un financement
+    | (échéancier de 36 à 48 lignes) prend environ 0,7 s.
+    |
+    */
+
+    'migration' => [
+        'batch_seconds' => 20,
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Sauvegardes (phase 10, lot L6, D101, J-08)
+    |--------------------------------------------------------------------------
+    |
+    | scripts/backup.sh, lancé chaque nuit à 01:30 par la tâche cron de cPanel,
+    | écrit ce fichier d'état (shared/storage/app, commun à toutes les versions) ;
+    | l'application ne fait que le lire (bloc « Sauvegardes », alerte, contrôle de
+    | l'environnement). Au-delà de stale_hours sans sauvegarde réussie : alerte
+    | « Sauvegarde manquante » aux super admins, une fois par épisode.
+    |
+    */
+
+    'backup' => [
+        'status_file' => storage_path('app/backup-status.json'),
+        'stale_hours' => 26,
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Version installée (phase 10, lot L12, D107)
+    |--------------------------------------------------------------------------
+    |
+    | Fichier RELEASE écrit par scripts/build-release.sh à la racine de l'archive
+    | (version, commit, date de construction). Absent d'une copie de développement.
+    |
+    */
+
+    'release_file' => base_path('RELEASE'),
+
+    /*
+    |--------------------------------------------------------------------------
     | Notifications push (J-12, D86)
     |--------------------------------------------------------------------------
     |

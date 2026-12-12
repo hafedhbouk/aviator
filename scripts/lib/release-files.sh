@@ -15,7 +15,26 @@ RELEASE_EXCLUDED_PATHS=(
 )
 
 # Scripts conservés dans l'archive (exécutés sur le serveur).
-RELEASE_KEPT_SCRIPTS=(install-release.sh rollback-release.sh)
+RELEASE_KEPT_SCRIPTS=(install-release.sh rollback-release.sh backup.sh restore-backup.sh)
+
+# Nature d'une référence Git (D107) : « production » pour une étiquette vX.Y.Z,
+# « candidate » pour une version candidate vX.Y.Z-rc.N (recette seulement),
+# « branch » pour tout le reste.
+release_ref_kind() {
+  if [[ "$1" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+    echo production
+  elif [[ "$1" =~ ^v[0-9]+\.[0-9]+\.[0-9]+-rc\.[0-9]+$ ]]; then
+    echo candidate
+  else
+    echo branch
+  fi
+}
+
+# Commit d'une référence, inscrit dans RELEASE : pour une étiquette annotée, le commit
+# qu'elle désigne, et non l'identifiant de l'objet étiquette.
+release_commit() {
+  git rev-parse --verify --quiet "${1}^{commit}"
+}
 
 # Retire de l'arborescence tout ce qui ne doit pas partir sur le serveur.
 prune_release_tree() {
@@ -71,7 +90,7 @@ verify_release_tree() {
     fi
 
     for path in artisan vendor/autoload.php public/index.php public/build/manifest.json RELEASE .env.example \
-      scripts/install-release.sh scripts/rollback-release.sh; do
+      scripts/install-release.sh scripts/rollback-release.sh scripts/backup.sh scripts/restore-backup.sh; do
       if [ ! -e "$path" ]; then
         echo "Manquant dans l'archive : $path" >&2
         problems=1

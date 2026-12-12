@@ -5,14 +5,10 @@ declare(strict_types=1);
 namespace App\Domain\Crm\Import;
 
 use App\Domain\Crm\Exceptions\CrmException;
+use App\Support\Import\SpreadsheetFile;
+use App\Support\Import\SpreadsheetFileException;
 use DateTimeInterface;
 use Generator;
-use Illuminate\Support\Str;
-use OpenSpout\Common\Entity\Row;
-use OpenSpout\Reader\CSV\Options as CsvOptions;
-use OpenSpout\Reader\CSV\Reader as CsvReader;
-use OpenSpout\Reader\XLSX\Options as XlsxOptions;
-use OpenSpout\Reader\XLSX\Reader as XlsxReader;
 
 /**
  * Fichier d'import des clients (K-06, D63, modèle `docs/import_clients_modele.md`) :
@@ -20,10 +16,11 @@ use OpenSpout\Reader\XLSX\Reader as XlsxReader;
  * en-têtes, dans n'importe quel ordre ; reconnus sans tenir compte des accents, de la
  * casse ni de la ponctuation, avec quelques synonymes. Colonnes inconnues ignorées et
  * signalées. Aucune correspondance manuelle tant que le fichier réel n'est pas connu (Q18).
+ * Lecture par App\Support\Import\SpreadsheetFile, commune à la reprise des données (D95).
  */
 final class CustomerImportFile
 {
-    public const EXTENSIONS = ['xlsx', 'csv'];
+    public const EXTENSIONS = SpreadsheetFile::EXTENSIONS;
 
     /** Lignes de données au plus : au-delà, le fichier est refusé (hébergement mutualisé). */
     public const MAX_ROWS = 5000;
@@ -60,6 +57,7 @@ final class CustomerImportFile
      * @param  list<string>  $ignored  en-têtes ignorés, tels qu'écrits dans le fichier
      */
     private function __construct(
+        private readonly SpreadsheetFile $file,
         public readonly string $path,
         public readonly string $extension,
         public readonly array $columns,
@@ -74,51 +72,19 @@ final class CustomerImportFile
      */
     public static function open(string $path, string $extension): self
     {
-        $extension = mb_strtolower($extension);
-
-        if (! in_array($extension, self::EXTENSIONS, true)) {
-            throw CrmException::importRefused('format non reconnu : fichier Excel (.xlsx) ou CSV (.csv) seulement');
+        try {
+            $file = SpreadsheetFile::open($path, $extension, self::COLUMNS, self::REQUIRED, self::MAX_ROWS,
+                'aucune ligne de client sous les en-têtes',
+                function (array $columns): void {
+                    if (! in_array('nom', $columns, true) && ! in_array('raison_sociale', $columns, true)) {
+                        throw new SpreadsheetFileException('ni colonne « nom » ni colonne « raison_sociale » (voir le modèle de colonnes)');
+                    }
+                });
+        } catch (SpreadsheetFileException $exception) {
+            throw CrmException::importRefused($exception->getMessage());
         }
 
-        $header = null;
-        $count = 0;
-
-        foreach (self::rawRows($path, $extension) as $cells) {
-            if ($header === null) {
-                $header = $cells;
-
-                continue;
-            }
-
-            if (self::isEmpty($cells)) {
-                continue;
-            }
-
-            if (++$count > self::MAX_ROWS) {
-                throw CrmException::importRefused('plus de '.self::MAX_ROWS.' lignes : découpez le fichier');
-            }
-        }
-
-        if ($header === null || self::isEmpty($header)) {
-            throw CrmException::importRefused('fichier vide ou sans ligne d\'en-têtes');
-        }
-
-        [$columns, $ignored] = self::mapHeader($header);
-        $missing = array_diff(self::REQUIRED, $columns);
-
-        if ($missing !== []) {
-            throw CrmException::importRefused('colonne obligatoire absente : '.implode(', ', $missing).' (voir le modèle de colonnes)');
-        }
-
-        if (! in_array('nom', $columns, true) && ! in_array('raison_sociale', $columns, true)) {
-            throw CrmException::importRefused('ni colonne « nom » ni colonne « raison_sociale » (voir le modèle de colonnes)');
-        }
-
-        if ($count === 0) {
-            throw CrmException::importRefused('aucune ligne de client sous les en-têtes');
-        }
-
-        return new self($path, $extension, $columns, $ignored, $count);
+        return new self($file, $file->path, $file->extension, $file->columns, $file->ignored, $file->rowCount);
     }
 
     /**
@@ -130,179 +96,22 @@ final class CustomerImportFile
      */
     public function rows(): Generator
     {
-        $first = true;
-
-        foreach (self::rawRows($this->path, $this->extension) as $line => $cells) {
-            if ($first) {
-                $first = false;
-
-                continue;
-            }
-
-            if (self::isEmpty($cells)) {
-                continue;
-            }
-
-            $values = array_fill_keys(array_keys(self::COLUMNS), null);
-
-            foreach ($this->columns as $position => $column) {
-                $values[$column] = $cells[$position] ?? null;
-            }
-
-            yield $line => $values;
+        try {
+            yield from $this->file->rows();
+        } catch (SpreadsheetFileException $exception) {
+            throw CrmException::importRefused($exception->getMessage());
         }
     }
 
     /** Nombre de colonnes du modèle reconnues dans le fichier. */
     public function recognizedCount(): int
     {
-        return count($this->columns);
-    }
-
-    /**
-     * @return Generator<int, list<string|DateTimeInterface|null>>
-     */
-    private static function rawRows(string $path, string $extension): Generator
-    {
-        $reader = self::reader($extension);
-
-        try {
-            $reader->open($path);
-        } catch (\Throwable) {
-            try {
-                $reader->close();
-            } catch (\Throwable) {
-                // Rien à fermer.
-            }
-
-            throw CrmException::importRefused('fichier illisible : enregistrez-le de nouveau au format '.mb_strtoupper($extension));
-        }
-
-        try {
-            foreach ($reader->getSheetIterator() as $sheet) {
-                $line = 0;
-
-                /** @var Row $row */
-                foreach ($sheet->getRowIterator() as $row) {
-                    $line++;
-
-                    yield $line => array_map(self::cell(...), $row->toArray());
-                }
-
-                // Première feuille seulement.
-                break;
-            }
-        } catch (CrmException $exception) {
-            throw $exception;
-        } catch (\Throwable) {
-            throw CrmException::importRefused('fichier illisible : enregistrez-le de nouveau au format '.mb_strtoupper($extension));
-        } finally {
-            $reader->close();
-        }
-    }
-
-    private static function reader(string $extension): CsvReader|XlsxReader
-    {
-        if ($extension === 'csv') {
-            $options = new CsvOptions;
-            $options->FIELD_DELIMITER = ';';
-            $options->SHOULD_PRESERVE_EMPTY_ROWS = true;
-
-            return new CsvReader($options);
-        }
-
-        $options = new XlsxOptions;
-        $options->SHOULD_PRESERVE_EMPTY_ROWS = true;
-
-        return new XlsxReader($options);
-    }
-
-    /**
-     * Valeur d'une cellule. Un nombre entier saisi comme nombre dans Excel (téléphone,
-     * pièce) est rendu sans décimale ; un zéro initial perdu par Excel n'est pas deviné.
-     */
-    private static function cell(mixed $value): string|DateTimeInterface|null
-    {
-        if ($value instanceof DateTimeInterface) {
-            return $value;
-        }
-
-        if (is_int($value)) {
-            return (string) $value;
-        }
-
-        if (is_float($value)) {
-            return fmod($value, 1.0) === 0.0 ? sprintf('%.0f', $value) : (string) $value;
-        }
-
-        if (is_bool($value)) {
-            return $value ? '1' : '0';
-        }
-
-        if (! is_string($value)) {
-            return null;
-        }
-
-        // Espace insécable et BOM d'un CSV enregistré par Excel.
-        $value = trim(str_replace(["\u{FEFF}", "\u{00A0}"], ['', ' '], $value));
-
-        return $value === '' ? null : $value;
-    }
-
-    /**
-     * @param  list<string|DateTimeInterface|null>  $cells
-     */
-    private static function isEmpty(array $cells): bool
-    {
-        foreach ($cells as $cell) {
-            if ($cell !== null) {
-                return false;
-            }
-        }
-
-        return true;
-    }
-
-    /**
-     * @param  list<string|DateTimeInterface|null>  $header
-     * @return array{0: array<int, string>, 1: list<string>}
-     */
-    private static function mapHeader(array $header): array
-    {
-        $known = [];
-        foreach (self::COLUMNS as $column => $aliases) {
-            foreach ($aliases as $alias) {
-                $known[$alias] = $column;
-            }
-        }
-
-        $columns = [];
-        $ignored = [];
-
-        foreach ($header as $position => $title) {
-            if (! is_string($title)) {
-                continue;
-            }
-
-            $column = $known[self::normalize($title)] ?? null;
-
-            if ($column === null || in_array($column, $columns, true)) {
-                $ignored[] = Str::limit($title, 40);
-
-                continue;
-            }
-
-            $columns[$position] = $column;
-        }
-
-        return [$columns, $ignored];
+        return $this->file->recognizedCount();
     }
 
     /** « N° de pièce », « Téléphone », « E-mail » => « n_de_piece », « telephone », « e_mail ». */
     public static function normalize(string $title): string
     {
-        $ascii = mb_strtolower(Str::ascii(str_replace('°', '', $title)));
-
-        return trim((string) preg_replace('/[^a-z0-9]+/', '_', $ascii), '_');
+        return SpreadsheetFile::normalize($title);
     }
 }

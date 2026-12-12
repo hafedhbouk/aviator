@@ -46,6 +46,9 @@ enum Permission: string
     case StatisticsExport = 'statistics.export';
     case StatisticsExportCustomers = 'statistics.export_customers';
 
+    // Phase 10 : reprise des données de l'ancien système (J-07, D95).
+    case DataMigrate = 'data.migrate';
+
     /**
      * Profils qui reçoivent cette permission par défaut.
      *
@@ -64,7 +67,8 @@ enum Permission: string
             self::SettingsManage,
             self::ApprovalsDecide,
             self::ExportsReopen,
-            self::StatisticsExportCustomers => [Role::SuperAdmin],
+            self::StatisticsExportCustomers,
+            self::DataMigrate => [Role::SuperAdmin],
 
             self::AgenciesAll,
             self::ExportsAccounting,
@@ -118,6 +122,7 @@ enum Permission: string
             self::StatisticsAgency => 'Consulter l’activité de son agence (statistiques)',
             self::StatisticsExport => 'Exporter les statistiques en agrégats, sans colonne client',
             self::StatisticsExportCustomers => 'Exporter le classement nominatif des meilleurs clients (journalisé)',
+            self::DataMigrate => 'Reprendre les données de l’ancien système (véhicules, financements, contrats en cours, cautions, impayés)',
         };
     }
 }

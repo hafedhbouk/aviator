@@ -58,6 +58,8 @@ class ContractInfolist
                     TextEntry::make('reservation.number')->label('Réservation')->placeholder('Saisie au comptoir')
                         ->url(fn (Contract $record): ?string => $record->reservation_id === null ? null : ReservationResource::getUrl('view', ['record' => $record->reservation_id])),
                     TextEntry::make('departed_at')->label('Parti le')->formatStateUsing($at)->placeholder('—'),
+                    TextEntry::make('legacy_reference')->label('Contrat d\'origine (ancien système)')
+                        ->visible(fn (Contract $record): bool => $record->legacy_reference !== null),
                     TextEntry::make('returned_at')->label('Restitué le')->formatStateUsing($at)->placeholder('—'),
                     TextEntry::make('closed_at')->label('Clôturé le')->formatStateUsing($at)->placeholder('—'),
                     TextEntry::make('cancellation_reason')->label('Motif d\'annulation')

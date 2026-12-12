@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Customers\Pages;
 
+use App\Domain\Billing\LegacyReceivables\LegacyReceivableDesk;
 use App\Domain\Crm\Actions\AddRecommendation;
 use App\Domain\Crm\Actions\RecordConsent;
 use App\Domain\Crm\Actions\RecordFollowUp;
@@ -29,9 +30,11 @@ use App\Models\Contract;
 use App\Models\Customer;
 use App\Models\CustomerInteraction;
 use App\Models\Invoice;
+use App\Models\LegacyReceivable;
 use App\Models\Reservation;
 use App\Models\User;
 use App\Support\Authorization\Role;
+use App\Support\Money\Money;
 use App\Support\Ui\Format;
 use Filament\Actions\Action;
 use Filament\Forms\Components\DatePicker;
@@ -152,6 +155,17 @@ class ViewCustomer extends ViewRecord
     public function documents(): array
     {
         return app(CustomerOverview::class)->documents($this->customer(), $this->actor());
+    }
+
+    /**
+     * Créances reprises de l'ancien système encore dues (phase 10, D100), dans les agences de
+     * l'utilisateur (AgencyScope).
+     *
+     * @return list<array{receivable: LegacyReceivable, remaining: Money, days_overdue: int, bucket: string}>
+     */
+    public function legacyReceivables(): array
+    {
+        return app(LegacyReceivableDesk::class)->forCustomer($this->customer());
     }
 
     /**

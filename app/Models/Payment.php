@@ -127,4 +127,14 @@ class Payment extends Model
     {
         return $this->hasMany(PaymentAllocation::class);
     }
+
+    /**
+     * Imputations sur des créances reprises de l'ancien système (phase 10, D100).
+     *
+     * @return HasMany<LegacyReceivableAllocation, $this>
+     */
+    public function legacyAllocations(): HasMany
+    {
+        return $this->hasMany(LegacyReceivableAllocation::class);
+    }
 }

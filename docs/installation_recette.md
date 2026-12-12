@@ -39,14 +39,14 @@ L'archive est construite par le workflow GitHub **« Release »** (`.github/work
 4. Décompresser le `.zip` sur le poste : il contient les deux fichiers à envoyer, `aviator-<version>.tar.gz` (sans `.env`, sans tests, sans `node_modules`, sans `.git`, avec la structure vide de `storage/`) et `aviator-<version>.tar.gz.sha256`.
 5. Vérifier l'empreinte dans Git Bash, dans le dossier décompressé : `sha256sum --check aviator-<version>.tar.gz.sha256` doit répondre `OK`. `install-release.sh` la contrôle de nouveau sur le serveur.
 
-Version : `vX.Y.Z` pour une étiquette, `<branche>-<commit court>` pour une branche (les `/` deviennent des `-`, par exemple `phase-03-parametrage-1a2b3c4`).
+Version (D107) : `vX.Y.Z` pour une étiquette de production, `vX.Y.Z-rc.N` pour une version candidate (recette seulement ; refusée par `install-release.sh prod`), `<branche>-<commit court>` pour une branche (les `/` deviennent des `-`, par exemple `phase-03-parametrage-1a2b3c4`). La version installée s'affiche en bas de « Mon profil » et en tête de `aviator:check-environment`.
 
 **En secours** (GitHub indisponible), construire sur le poste, dans Git Bash :
 
 ```bash
 cd /d/aviator
 git checkout <branche> && git pull
-scripts/build-release.sh <branche ou vX.Y.Z>
+scripts/build-release.sh <branche, vX.Y.Z-rc.N ou vX.Y.Z>
 ```
 
 Le script se relance sous `scripts/clean-env.sh` (aucune variable de `.env` héritée du terminal), prend une copie de travail de la référence, lance `composer check`, installe les dépendances de production (`composer install --no-dev`, plateforme PHP 8.3), compile les assets et produit les deux mêmes fichiers dans `D:\aviator-builds` (variable `AVIATOR_BUILD_DIR` ; dossier à exclure de l'antivirus du poste). Le dossier de travail du dépôt n'est pas modifié.
@@ -183,6 +183,8 @@ cd /home/<cpaneluser>/apps/recette/current && php artisan schedule:run >> /dev/n
 ```
 
 (remplacer `php` par le chemin de PHP 8.3 noté à l'étape 2 si besoin). Le cron passe par le lien `current` : il suit automatiquement chaque nouvelle version. Le mode toutes les 5 minutes (D20) reste disponible en secours.
+
+**Seconde tâche : la sauvegarde de chaque nuit** (phase 10, D101). Réglage `30 1 * * *` ; création du dossier, première sauvegarde à la main et commande exacte : `docs/sauvegarde.md` §2.
 
 ## Étape 10 — Protection de la recette
 

@@ -1,5 +1,6 @@
 <?php
 
+use App\Domain\Administration\BackupAlert;
 use App\Domain\Administration\LogPurge;
 use App\Domain\Administration\StorageSpaceAlert;
 use App\Domain\Availability\Actions\CloseReservation;
@@ -75,6 +76,12 @@ Schedule::call(fn (LogPurge $purge) => $purge->run())
 Schedule::call(fn (StorageSpaceAlert $alert) => $alert->run())
     ->name('storage-alert')
     ->dailyAt('03:20');
+
+// Sauvegarde manquante (D101) : la sauvegarde tourne à 01:30 (cron de cPanel, scripts/backup.sh) ;
+// contrôle à 08:00, une alerte par épisode.
+Schedule::call(fn (BackupAlert $alert) => $alert->run())
+    ->name('backup-alert')
+    ->dailyAt('08:00');
 
 Schedule::call(fn (QueueDrainer $drainer) => $drainer->drain())
     ->name('queue-worker')

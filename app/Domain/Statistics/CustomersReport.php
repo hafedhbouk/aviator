@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Statistics;
 
+use App\Domain\Billing\LegacyReceivables\LegacyReceivableDesk;
 use App\Domain\Billing\Payments\UnpaidInvoices;
 use App\Domain\Crm\CustomerRevenue;
 use App\Domain\Maintenance\PreventiveSchedule;
@@ -162,9 +163,11 @@ final class CustomersReport
     }
 
     /**
-     * Impayés par ancienneté et par agence (I-20), au jour dit.
+     * Impayés par ancienneté et par agence (I-20), au jour dit. Les créances reprises de
+     * l'ancien système (phase 10, D100) sont une ligne distincte (`legacy`), hors des
+     * tranches et du total des factures.
      *
-     * @return array{buckets: array<string, array{count: int, amount: Money}>, agencies: list<array{agency: Agency, count: int, amount: Money}>, total: Money, count: int}
+     * @return array{buckets: array<string, array{count: int, amount: Money}>, agencies: list<array{agency: Agency, count: int, amount: Money}>, total: Money, count: int, legacy: array{count: int, amount: Money}}
      */
     public function unpaid(StatisticsFilter $filter, ?CarbonImmutable $at = null): array
     {
@@ -196,7 +199,14 @@ final class CustomersReport
             $agencies[] = ['agency' => $agency] + $byAgency[$agency->id];
         }
 
-        return ['buckets' => $buckets, 'agencies' => $agencies, 'total' => $total, 'count' => $count];
+        $legacy = ['count' => 0, 'amount' => Money::zero()];
+        foreach (app(LegacyReceivableDesk::class)->open($at) as $row) {
+            if ($filter->agencyId === null || $row['receivable']->agency_id === $filter->agencyId) {
+                $legacy = ['count' => $legacy['count'] + 1, 'amount' => $legacy['amount']->plus($row['remaining'])];
+            }
+        }
+
+        return ['buckets' => $buckets, 'agencies' => $agencies, 'total' => $total, 'count' => $count, 'legacy' => $legacy];
     }
 
     /**

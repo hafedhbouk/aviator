@@ -1,15 +1,26 @@
 <?php
 
+use App\Models\Agency;
 use App\Models\Company;
+use App\Models\KpiMonthlyVehicle;
+use App\Models\SequenceSeries;
+use App\Models\Supplier;
+use App\Models\User;
+use App\Models\Vehicle;
+use App\Settings\ContractSettings;
 use App\Settings\NotificationSettings;
+use App\Settings\StorageSettings;
+use App\Support\Authorization\Role;
 use App\Support\Environment\CheckResult;
 use App\Support\Environment\CheckStatus;
 use App\Support\Environment\EnvironmentChecker;
 use App\Support\Environment\EnvironmentProbe;
 use App\Support\Scheduling\SchedulerHeartbeat;
+use App\Support\Sequences\Series;
 use Carbon\CarbonImmutable;
 use Database\Seeders\FiscalReferenceSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Str;
 use Tests\Fixtures\Environment\FakeEnvironmentProbe;
 
 uses(RefreshDatabase::class);
@@ -25,6 +36,7 @@ const TEST_VAPID_PRIVATE = 'TaassROOy0LxPOnQoNL8wPpGKcmtrizcOBuYbKQU9Zs';
  * chaque minute. Chaque test dégrade un seul élément.
  */
 beforeEach(function () {
+    $this->goLiveFile = null;
     $this->probe = new FakeEnvironmentProbe;
     app()->instance(EnvironmentProbe::class, $this->probe);
 
@@ -345,4 +357,138 @@ it('exige les clés VAPID en production, sans les afficher', function () {
 
     config(['webpush.vapid.private_key' => TEST_VAPID_PRIVATE]);
     expect(checkResult('Clés VAPID (notifications push)')->status)->toBe(CheckStatus::Ok);
+});
+
+// --- Contrôle de mise en production (--go-live, phase 10, lot L8, D103) -------------------
+
+/**
+ * Base de production prête : super admin avec double authentification, quota saisi,
+ * modèle de contrat validé, sauvegarde de la nuit réussie, aucune donnée de développement.
+ */
+function goLiveReady(): void
+{
+    $statusFile = storage_path('framework/testing/backup-status-'.Str::random(8).'.json');
+    test()->goLiveFile = $statusFile;
+    config(['aviator.backup.status_file' => $statusFile]);
+    file_put_contents($statusFile, json_encode([
+        'version' => 1, 'environment' => 'prod',
+        'last_run' => ['result' => 'success', 'message' => 'Sauvegarde complète et vérifiée.', 'finished_at' => '2026-11-18T00:30:00Z', 'files' => []],
+        'last_success' => ['result' => 'success', 'finished_at' => '2026-11-18T00:30:00Z', 'files' => [['name' => 'database.sql.gz', 'bytes' => 1048576, 'sha256' => str_repeat('a', 64)]]],
+        'retention' => ['daily' => 14, 'monthly' => 6], 'daily' => [], 'monthly' => [],
+    ]));
+
+    withTwoFactor(userWithProfile(Role::SuperAdmin, ['email' => 'direction@aviator.tn']));
+
+    $storage = app(StorageSettings::class);
+    $storage->quota_mb = 10_000;
+    $storage->save();
+    $contracts = app(ContractSettings::class);
+    $contracts->template_validated = true;
+    $contracts->save();
+}
+
+function goLiveResult(string $check): CheckResult
+{
+    foreach (app(EnvironmentChecker::class)->run(goLive: true) as $result) {
+        if ($result->check === $check) {
+            return $result;
+        }
+    }
+
+    throw new RuntimeException("Contrôle introuvable : {$check}");
+}
+
+afterEach(function () {
+    if ($this->goLiveFile !== null) {
+        @unlink($this->goLiveFile);
+    }
+});
+
+it('sans --go-live, n\'ajoute aucun contrôle de mise en production', function () {
+    $checks = collect(app(EnvironmentChecker::class)->run())->pluck('check');
+
+    expect($checks)->not->toContain('Comptes de développement', 'Super admin actif avec double authentification', 'Modèle de contrat validé (Q15, Q113)')
+        ->and(checkResult('Sauvegarde quotidienne')->status)->toBe(CheckStatus::Warning);
+});
+
+it('accepte une base de production prête, sans aucune erreur', function () {
+    goLiveReady();
+
+    $this->artisan('aviator:check-environment', ['--go-live' => true])
+        ->expectsOutputToContain('Contrôle de mise en production (D103)')
+        ->expectsOutputToContain('0 erreur(s)')
+        ->assertSuccessful();
+
+    foreach (['Comptes de développement', 'Données d\'exemple (DevSampleDataSeeder)', 'Super admin actif avec double authentification',
+        'Numérotation des factures et des avoirs', 'Quota d\'espace de l\'hébergement (Q108)', 'Agrégat des statistiques',
+        'Modèle de contrat validé (Q15, Q113)', 'Sauvegarde quotidienne'] as $check) {
+        expect(goLiveResult($check)->status)->toBe(CheckStatus::Ok, $check);
+    }
+
+    expect(goLiveResult('Numérotation des factures et des avoirs')->finding)->toBe('AVI-{SEQUENCE}, AV-{SEQUENCE}');
+});
+
+it('refuse la mise en production et le dit', function () {
+    $this->artisan('aviator:check-environment', ['--go-live' => true])
+        ->expectsOutputToContain('Mise en production refusée')
+        ->assertFailed();
+});
+
+it('passe en ERREUR, pour la mise en production, ce qui n\'est qu\'un avertissement en recette', function (Closure $degrade, string $check) {
+    goLiveReady();
+    $degrade();
+
+    expect(checkResult($check)->status)->toBe(CheckStatus::Warning)
+        ->and(goLiveResult($check)->status)->toBe(CheckStatus::Error)
+        ->and(goLiveResult($check)->advice)->toStartWith('Mise en production : ');
+})->with([
+    'APP_ENV' => [function () {
+        config(['app.env' => 'staging']);
+        app()->detectEnvironment(fn (): string => 'staging');
+    }, 'APP_ENV'],
+    'e-mails non configurés' => [fn () => config(['mail.default' => 'log']), 'Envoi des e-mails (MAIL_MAILER)'],
+    'sauvegarde jamais faite' => [fn () => config(['aviator.backup.status_file' => storage_path('framework/testing/absent.json')]), 'Sauvegarde quotidienne'],
+    'cache en fichiers' => [fn () => config(['cache.default' => 'file']), 'Cache (CACHE_STORE)'],
+]);
+
+it('signale chaque manque de la base de production', function (Closure $degrade, string $check) {
+    goLiveReady();
+    expect(goLiveResult($check)->status)->toBe(CheckStatus::Ok);
+
+    $degrade();
+
+    expect(goLiveResult($check)->status)->toBe(CheckStatus::Error);
+})->with([
+    'compte de développement' => [fn () => userWithProfile(Role::AgencyUser, ['email' => 'agent.djerba@aviator.test']), 'Comptes de développement'],
+    'compte de recette visuelle' => [fn () => userWithProfile(Role::Admin, ['email' => 'qa.ui.admin@aviator.tn']), 'Comptes de développement'],
+    'agence d\'exemple' => [fn () => Agency::factory()->create(['email' => 'djerba@aviator.test']), 'Données d\'exemple (DevSampleDataSeeder)'],
+    'fournisseur fictif' => [fn () => Supplier::query()->create(['type' => 'garage', 'name' => 'Garage Central (fictif)', 'is_active' => true]), 'Données d\'exemple (DevSampleDataSeeder)'],
+    'super admin sans double authentification' => [fn () => User::query()->update(['app_authentication_secret' => null]), 'Super admin actif avec double authentification'],
+    'super admin inactif' => [fn () => User::query()->update(['is_active' => false]), 'Super admin actif avec double authentification'],
+    'quota non saisi' => [function () {
+        $storage = app(StorageSettings::class);
+        $storage->quota_mb = null;
+        $storage->save();
+    }, 'Quota d\'espace de l\'hébergement (Q108)'],
+    'statistiques non construites' => [function () {
+        Vehicle::factory()->create();
+        KpiMonthlyVehicle::query()->withoutGlobalScopes()->delete();
+    }, 'Agrégat des statistiques'],
+    'modèle de contrat non validé' => [function () {
+        $contracts = app(ContractSettings::class);
+        $contracts->template_validated = false;
+        $contracts->save();
+    }, 'Modèle de contrat validé (Q15, Q113)'],
+    'année dans le numéro sans confirmation' => [fn () => SequenceSeries::ensure(Series::Invoice)->forceFill(['template' => '{PREFIX}-{YEAR}-{SEQUENCE}'])->save(), 'Numérotation des factures et des avoirs'],
+    'sauvegarde de plus de 26 h' => [fn () => test()->travelTo(CarbonImmutable::parse('2026-11-19 09:00', 'Africa/Tunis')), 'Sauvegarde quotidienne'],
+]);
+
+it('n\'affiche aucune adresse ni aucun nom dans les contrôles de mise en production', function () {
+    goLiveReady();
+    userWithProfile(Role::AgencyUser, ['email' => 'agent.djerba@aviator.test']);
+
+    $this->artisan('aviator:check-environment', ['--go-live' => true])
+        ->doesntExpectOutputToContain('agent.djerba')
+        ->doesntExpectOutputToContain('direction@aviator.tn')
+        ->assertFailed();
 });

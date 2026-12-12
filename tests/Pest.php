@@ -135,3 +135,19 @@ function withTwoFactor(User $user): User
 
     return $user->refresh();
 }
+
+/**
+ * Ancres des titres « ## » telles que les calcule GitHub : minuscules, ponctuation retirée,
+ * espaces remplacées par des tirets.
+ *
+ * @return list<string>
+ */
+function guideAnchors(string $markdown): array
+{
+    preg_match_all('/^## (.+)$/m', $markdown, $headings);
+
+    return array_map(
+        fn (string $heading): string => (string) preg_replace('/\s/u', '-', (string) preg_replace('/[^\p{L}\p{N}\s-]/u', '', mb_strtolower($heading))),
+        $headings[1],
+    );
+}

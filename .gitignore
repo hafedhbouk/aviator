@@ -37,3 +37,9 @@ Thumbs.db
 
 # Archives de version (scripts/build-release.sh)
 /dist
+
+# Fichiers réels de reprise des données : jamais dans Git (docs/reprise/README.md)
+/docs/reprise/**/*.xlsx
+/docs/reprise/**/*.xls
+/docs/reprise/**/*.csv
+/docs/reprise/**/*.ods

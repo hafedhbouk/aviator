@@ -56,6 +56,9 @@ final class VehicleStatusService
     /**
      * @param  Model|null  $cause  opération à l'origine du changement (réservation, contrat…)
      * @param  CarbonImmutable|null  $departureAt  date de départ, pour le passage à « Loué »
+     * @param  bool  $checkDocuments  faux uniquement pour un départ repris de l'ancien système
+     *                                (phase 10, D97) : le véhicule est déjà parti, ses documents
+     *                                manquants à cette date sont signalés, pas bloquants
      *
      * @throws IllegalVehicleTransition
      */
@@ -66,8 +69,9 @@ final class VehicleStatusService
         ?User $actor = null,
         ?string $reason = null,
         ?CarbonImmutable $departureAt = null,
+        bool $checkDocuments = true,
     ): Vehicle {
-        return DB::transaction(function () use ($vehicle, $to, $cause, $actor, $reason, $departureAt): Vehicle {
+        return DB::transaction(function () use ($vehicle, $to, $cause, $actor, $reason, $departureAt, $checkDocuments): Vehicle {
             $locked = Vehicle::query()->withoutGlobalScopes()->lockForUpdate()->findOrFail($vehicle->id);
             $from = $locked->status;
 
@@ -79,7 +83,7 @@ final class VehicleStatusService
                 throw IllegalVehicleTransition::between($from, $to);
             }
 
-            if ($to === VehicleStatus::Rented) {
+            if ($to === VehicleStatus::Rented && $checkDocuments) {
                 $this->departureGuard->assertCanDepart($locked, $departureAt ?? CarbonImmutable::now());
             }
 

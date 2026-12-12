@@ -26,6 +26,7 @@ use LogicException;
  *
  * @property int $id
  * @property string $number
+ * @property string|null $legacy_reference numéro du contrat dans l'ancien système (reprise, phase 10, D97)
  * @property int $agency_id
  * @property int $return_agency_id
  * @property int|null $reservation_id
