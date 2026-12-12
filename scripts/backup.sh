@@ -11,6 +11,7 @@
 #   database.sql.gz       mysqldump --single-transaction de la base (cohérent sans verrou)
 #   private-files.tar.gz  fichiers privés (shared/storage/app/private : pièces, photos, PDF)
 #   SHA256SUMS            empreintes des deux fichiers (format de sha256sum -c)
+#   INFO                  origine du jeu (environnement, base, horodatage), lue par restore-backup.sh
 # Le premier jeu de chaque mois est aussi gardé dans ~/backups/<env>/monthly/AAAA-MM/
 # (liens physiques : aucun espace en plus). Rotation : KEEP_DAILY jeux quotidiens,
 # KEEP_MONTHLY jeux mensuels.
@@ -217,6 +218,7 @@ for file in database.sql.gz private-files.tar.gz; do
   hash="$(sha256_of "$WORK/$file")" && [ ${#hash} -eq 64 ] || fail "Empreinte impossible à calculer ($file)."
   printf '%s  %s\n' "$hash" "$file" >> "$WORK/SHA256SUMS"
 done
+printf 'environment=%s\ndatabase=%s\ncreated=%s\n' "$ENV_NAME" "$DB_NAME" "$STAMP" > "$WORK/INFO" || fail "Fichier INFO impossible à écrire."
 mv "$WORK" "$BACKUP_ROOT/daily/$STAMP" || fail "Impossible de placer le jeu $STAMP."
 WORK=""
 say "Jeu complet : $BACKUP_ROOT/daily/$STAMP"
@@ -225,7 +227,7 @@ say "Jeu complet : $BACKUP_ROOT/daily/$STAMP"
 
 if [ ! -d "$BACKUP_ROOT/monthly/$MONTH" ]; then
   mkdir "$BACKUP_ROOT/monthly/$MONTH" || fail "Impossible de créer la copie mensuelle $MONTH."
-  for file in database.sql.gz private-files.tar.gz SHA256SUMS; do
+  for file in database.sql.gz private-files.tar.gz SHA256SUMS INFO; do
     ln "$BACKUP_ROOT/daily/$STAMP/$file" "$BACKUP_ROOT/monthly/$MONTH/$file" 2> /dev/null \
       || cp -p "$BACKUP_ROOT/daily/$STAMP/$file" "$BACKUP_ROOT/monthly/$MONTH/$file" \
       || fail "Copie mensuelle $MONTH impossible."
