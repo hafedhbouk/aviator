@@ -186,7 +186,7 @@ Reprises de la section 9 du cahier des charges, complétées d'une valeur par d�
 | 8 — Exports | Q1 (format, partiellement répondue le 18/11/2026), Q57, Q58, Q62, Q80 à Q83, Q100 à Q104 | **Q1** (logiciel et codes, acceptation de la phase 8) |
 | 9 — Statistiques | Q9, Q19, Q20, Q59, Q61, Q68, Q76, Q77, Q108 | — |
 | 10 — Mise en production | Q21, Q60, Q67, Q109 à Q114 | **Q67** (INPDP), **Q21** (fichiers de reprise), Q112 à Q114 |
-| 11 — Espace client | Q5 (espace client), Q22, Q23 | Q23 |
+| 11 — Espace client | Q5 (espace client), Q6, Q7, Q22, Q23, Q24, Q115 à Q121 | **Q23** (textes juridiques), **Q67** (INPDP), Q115 (adresse), pour la mise en ligne |
 
 ---
 
@@ -233,6 +233,13 @@ Ouvertes le 18/11/2026 par l'analyse d'écarts (`docs/analyse_ecarts_cabinet.md`
 | Q112 | — | **Bascule** : date et heure ; gel de l'ancien système ; réservations à venir saisies à la main ou importées ; personne qui conserve la copie mensuelle des sauvegardes et support utilisé (en Tunisie) ? | J-07, J-08, §6.5 ; plan de la phase 10 (D100, D101) | Direction | 10 | Bascule un lundi matin, ancien système en lecture seule dès la veille ; réservations à venir saisies à la main par les agences ; copie mensuelle par le super admin sur un disque chiffré, en Tunisie | Ouverte |
 | Q113 | — | **Modèle de contrat non validé à la bascule** (Q15) : la production peut-elle démarrer avec le PDF marqué « Modèle non validé » ? | Q15 ; plan de la phase 10 (D103) | Direction, conseil juridique | 10 | Non : bloquant au contrôle `aviator:check-environment --go-live` | Ouverte |
 | Q114 | — | **Sous-domaine de production** du back-office ? | `docs/projet.md` §2 ; plan de la phase 10 | Direction | 10 | `gestion.aviator.tn` | Ouverte |
+| Q115 | — | **Adresse publique de l'espace client** (par exemple `www.aviator.tn` ou `reservation.aviator.tn`) ? Le site vitrine actuel, s'il existe, est-il remplacé ou renvoie-t-il vers l'espace client ? | L-23 ; plan de la phase 11 (D109) | Direction | 11 | `reservation.aviator.tn`, distinct du back-office (`gestion.aviator.tn`, Q114) | Ouverte |
+| Q116 | — | **Photos, équipements et exemples de modèles** de chaque catégorie, pour le catalogue public | L-06 ; plan de la phase 11 (D121) | Direction | 11 | Visuels neutres et textes provisoires, marqués « à remplacer » | Ouverte |
+| Q117 | — | **Inscription par téléphone sans SMS** (P3) : la réservation d'un compte sans e-mail reste-t-elle « En attente » jusqu'au premier passage à l'agence ? | L-01, P3 ; plan de la phase 11 (D113) | Direction | 11 | Oui | Ouverte |
+| Q118 | — | **Suppression de compte** (L-05) : qui traite les demandes, dans quel délai ? Durée de conservation des comptes fermés et des pièces envoyées ? | L-05, Q20 ; plan de la phase 11 (D119) | Direction, conseil juridique | 11 | Super admin, sous 30 jours ; pièces supprimées à la fermeture ; factures, contrats et cautions conservés pendant la durée légale | Ouverte |
+| Q119 | — | **Contenus du site public** (avenant, D122) : services à présenter (longue durée, entreprises, autres ?), texte « À propos », questions fréquentes, photos des agences, offres prévues | Plan de la phase 11 §9 | Direction | 11 | Textes provisoires marqués « à remplacer », rédigés à partir du cahier | Ouverte |
+| Q120 | — | **Mesure de fréquentation du site public** : souhaitée ? Un compteur simple côté serveur, sans cookie ni service étranger (D123), suffit-il ? | Plan de la phase 11 §9 | Direction | 11 | Aucune mesure | Ouverte |
+| Q121 | — | **Accord sur l'avenant « site public »** : 9 j, environ 4 478 DT HT, en plus du lot 2 | Plan de la phase 11 §9.3 | Direction | 11 | Pas de développement de l'avenant sans accord écrit | Ouverte |
 
 **Proposition pour Q98 (04/12/2026, à valider par la direction ; rien n'est codé).**
 
