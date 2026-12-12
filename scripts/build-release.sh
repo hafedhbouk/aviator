@@ -76,7 +76,7 @@ case "$(release_ref_kind "$REF")" in
     ;;
 esac
 
-COMMIT="$(git rev-parse "$REF")"
+COMMIT="$(release_commit "$REF")"
 [ -f "$ROOT/.env.testing" ] || die ".env.testing est nécessaire à composer check (base aviator_test)."
 
 BUILD_DIR="${AVIATOR_BUILD_DIR:-/d/aviator-builds}"

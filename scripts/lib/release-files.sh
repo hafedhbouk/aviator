@@ -30,6 +30,12 @@ release_ref_kind() {
   fi
 }
 
+# Commit d'une référence, inscrit dans RELEASE : pour une étiquette annotée, le commit
+# qu'elle désigne, et non l'identifiant de l'objet étiquette.
+release_commit() {
+  git rev-parse --verify --quiet "${1}^{commit}"
+}
+
 # Retire de l'arborescence tout ce qui ne doit pas partir sur le serveur.
 prune_release_tree() {
   local dir="$1"
