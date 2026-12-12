@@ -1,0 +1,87 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Models;
+
+use App\Enums\CustomerAccountStatus;
+use App\Enums\CustomerLinkStatus;
+use Database\Factories\CustomerAccountFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Concerns\HasUlids;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Notifications\Notifiable;
+
+/**
+ * Compte de l'espace client (lot 2, D109) : garde « customer », séparée des utilisateurs
+ * du back-office ; aucun rôle, aucune permission. Le client ne lit que les documents de
+ * la fiche rattachée (`customer_id`), par la portée de App\Domain\CustomerPortal (D110).
+ *
+ * L'identifiant public est l'ULID ; l'identifiant numérique n'apparaît jamais dans une adresse.
+ *
+ * @property int $id
+ * @property string $ulid
+ * @property int|null $customer_id
+ * @property string $name
+ * @property string|null $email
+ * @property string|null $phone
+ * @property CustomerAccountStatus $status
+ * @property CustomerLinkStatus $link_status
+ */
+#[Fillable(['name', 'email', 'phone', 'password', 'terms_accepted_at', 'marketing_consent_at'])]
+#[Hidden(['password', 'remember_token', 'link_document_hash'])]
+class CustomerAccount extends Authenticatable
+{
+    /** @use HasFactory<CustomerAccountFactory> */
+    use HasFactory, HasUlids, Notifiable;
+
+    /**
+     * La clé primaire reste numérique : seule la colonne « ulid » reçoit un ULID.
+     *
+     * @return list<string>
+     */
+    public function uniqueIds(): array
+    {
+        return ['ulid'];
+    }
+
+    public function getRouteKeyName(): string
+    {
+        return 'ulid';
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'email_verified_at' => 'datetime',
+            'password' => 'hashed',
+            'status' => CustomerAccountStatus::class,
+            'link_status' => CustomerLinkStatus::class,
+            'terms_accepted_at' => 'datetime',
+            'marketing_consent_at' => 'datetime',
+            'last_login_at' => 'datetime',
+            'deletion_requested_at' => 'datetime',
+        ];
+    }
+
+    /**
+     * Fiche client rattachée (vide tant que le compte n'est pas rattaché).
+     *
+     * @return BelongsTo<Customer, $this>
+     */
+    public function customer(): BelongsTo
+    {
+        return $this->belongsTo(Customer::class);
+    }
+
+    public function isActive(): bool
+    {
+        return $this->status === CustomerAccountStatus::Active;
+    }
+}

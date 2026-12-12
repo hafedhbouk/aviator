@@ -1,0 +1,33 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Settings;
+
+use Spatie\LaravelSettings\Settings;
+
+/**
+ * Espace client en ligne (module L, lot 2), modifiable par le super admin.
+ */
+class OnlineSettings extends Settings
+{
+    /** D109 : espace client ouvert au public ; fermé, toutes ses pages répondent 404 (false). */
+    public bool $enabled;
+
+    /** D114, L-09, Q22 : réservation en ligne confirmée sans l'agence (false : l'agence valide). */
+    public bool $auto_confirm;
+
+    /** D114, RG-21 : expiration d'une demande en attente non traitée, en heures (24). */
+    public int $pending_expiry_hours;
+
+    /** D116, Q22 : modification ou annulation en ligne jusqu'à ce délai avant le départ, en heures (48). */
+    public int $change_deadline_hours;
+
+    /** D121, Q23 : conditions et confidentialité publiées (false : pages « en préparation »). */
+    public bool $public_texts_published;
+
+    public static function group(): string
+    {
+        return 'online';
+    }
+}

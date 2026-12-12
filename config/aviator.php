@@ -146,6 +146,38 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Espace client (lot 2, phase 11, D109)
+    |--------------------------------------------------------------------------
+    |
+    | Même application que le back-office, sur son propre domaine (Q115, par
+    | exemple reservation.aviator.tn). Sans domaine (poste de développement), les
+    | pages sont servies sous le chemin « path » du domaine du back-office. Le
+    | cookie de session porte un autre nom que celui du back-office : un client et
+    | un utilisateur ne partagent jamais de session, même sur un seul domaine.
+    |
+    */
+
+    'client' => [
+        'domain' => env('AVIATOR_CLIENT_DOMAIN') ?: null,
+        'path' => 'client',
+        'session_cookie' => 'aviator_client_session',
+
+        // Formulaires publics (D111) : durée minimale de saisie et âge maximal d'un formulaire.
+        'min_fill_seconds' => 3,
+        'max_form_age_minutes' => 120,
+
+        // Limitation des tentatives (§6.2 du cahier, D111) : par minute, sauf mention.
+        'rate_limits' => [
+            'pages' => 120,
+            'login_per_ip' => 10,
+            'login_per_identifier' => 5,
+            'register_per_hour' => 5,
+            'forms' => 10,
+        ],
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Notifications push (J-12, D86)
     |--------------------------------------------------------------------------
     |

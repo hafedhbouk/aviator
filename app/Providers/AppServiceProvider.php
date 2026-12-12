@@ -15,6 +15,7 @@ use App\Models\User;
 use App\Policies\ActivityPolicy;
 use App\Support\Audit\RecordActivityOrigin;
 use App\Support\Audit\RecordAuthenticationEvents;
+use App\Support\Client\ClientRateLimits;
 use App\Support\Privacy\BlindIndex;
 use Filament\Notifications\Livewire\Notifications;
 use Filament\Support\Enums\Alignment;
@@ -87,6 +88,9 @@ class AppServiceProvider extends ServiceProvider
         }
 
         Event::subscribe(RecordAuthenticationEvents::class);
+
+        // Espace client (D111) : limitation des pages, des connexions et des formulaires.
+        ClientRateLimits::register();
 
         // Journal d'audit : consultation réservée au super admin, aucune modification.
         Gate::policy(Activity::class, ActivityPolicy::class);
