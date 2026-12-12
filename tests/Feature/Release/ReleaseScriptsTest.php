@@ -13,6 +13,7 @@ const RELEASE_SCRIPTS = [
     'scripts/build-release.sh',
     'scripts/install-release.sh',
     'scripts/rollback-release.sh',
+    'scripts/backup.sh',
     'scripts/lib/release-files.sh',
     'scripts/clean-env.sh',
     'scripts/ci-env-testing.sh',
@@ -120,7 +121,7 @@ it('n\'utilise sur le serveur ni Composer, ni npm, ni Git, ni « set -e » globa
 
     expect($code)->not->toMatch('/\b(composer|npm|git)\b/')
         ->and($code)->not->toMatch('/^\s*set\s+-[a-z]*e/m');
-})->with(['scripts/install-release.sh', 'scripts/rollback-release.sh']);
+})->with(['scripts/install-release.sh', 'scripts/rollback-release.sh', 'scripts/backup.sh']);
 
 // --- Environnement des contrôles (clean-env.sh) ---------------------------------------
 
@@ -245,6 +246,7 @@ function releaseFixture(string $root): void
         'docs/projet.md' => '# Projet',
         'scripts/install-release.sh' => '#!/usr/bin/env bash',
         'scripts/rollback-release.sh' => '#!/usr/bin/env bash',
+        'scripts/backup.sh' => '#!/usr/bin/env bash',
         'scripts/build-release.sh' => '#!/usr/bin/env bash',
         'storage/logs/.gitignore' => "*\n",
         'storage/logs/laravel.log' => 'journal',
@@ -273,7 +275,7 @@ it('produit une archive sans .env, sans tests, sans node_modules, sans .git, ave
         array_filter(explode("\n", trim($process->getOutput()))),
     );
 
-    expect($entries)->toContain('artisan', 'vendor/autoload.php', '.env.example', 'RELEASE', 'scripts/install-release.sh', 'scripts/rollback-release.sh', 'storage/logs/.gitignore')
+    expect($entries)->toContain('artisan', 'vendor/autoload.php', '.env.example', 'RELEASE', 'scripts/install-release.sh', 'scripts/rollback-release.sh', 'scripts/backup.sh', 'storage/logs/.gitignore')
         ->not->toContain('.env')
         ->not->toContain('.env.testing')
         ->not->toContain('scripts/build-release.sh')
