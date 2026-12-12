@@ -18,6 +18,7 @@ const RELEASE_SCRIPTS = [
     'scripts/lib/release-files.sh',
     'scripts/clean-env.sh',
     'scripts/ci-env-testing.sh',
+    'scripts/guides-pdf.sh',
 ];
 
 /**
@@ -319,6 +320,23 @@ it('reconnaît les étiquettes de production et de version candidate, et rien d\
         // build-release.sh l'utilise, et la production n'accepte que vX.Y.Z.
         ->and((string) file_get_contents(base_path('scripts/build-release.sh')))->toContain('case "$(release_ref_kind "$REF")" in', 'production | candidate)')
         ->and((string) file_get_contents(base_path('scripts/install-release.sh')))->toContain('[[ "$VERSION" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || fail "En production, seule une version étiquetée vX.Y.Z est acceptée');
+});
+
+it('inscrit dans RELEASE le commit d\'une étiquette annotée, pas l\'objet étiquette (D107)', function () {
+    $repo = tempDir('release-tag');
+    $lib = escapeshellarg(bashPath(base_path('scripts/lib/release-files.sh')));
+    $dir = escapeshellarg(bashPath($repo));
+
+    $run = runBash("cd {$dir} && git init -q . && git -c user.name=t -c user.email=t@t.invalid commit -q --allow-empty -m essai"
+        .' && git -c user.name=t -c user.email=t@t.invalid tag -a v1.0.0-rc.1 -m candidate'
+        ." && source {$lib} && printf '%s %s %s\\n' \"$(release_commit v1.0.0-rc.1)\" \"$(git rev-parse HEAD)\" \"$(git rev-parse v1.0.0-rc.1)\"");
+
+    expect($run->isSuccessful())->toBeTrue($run->getErrorOutput());
+    [$recorded, $head, $tagObject] = explode(' ', trim($run->getOutput()));
+
+    expect($recorded)->toBe($head)
+        ->and($tagObject)->not->toBe($head)
+        ->and((string) file_get_contents(base_path('scripts/build-release.sh')))->toContain('COMMIT="$(release_commit "$REF")"');
 });
 
 it('refuse une arborescence ou une archive qui contient .env, tests, node_modules ou .git', function () {
