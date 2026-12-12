@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace App\Support\Environment;
 
+use App\Domain\Administration\BackupStatus;
 use App\Domain\Tax\FiscalGuard;
 use App\Settings\NotificationSettings;
 use App\Support\Scheduling\SchedulerHeartbeat;
+use App\Support\Ui\Format;
 use Throwable;
 
 /**
@@ -56,6 +58,7 @@ final class EnvironmentChecker
             ...$this->php(),
             ...$this->database(),
             ...$this->scheduler(),
+            ...$this->backup(),
             ...$this->keys(),
             ...$this->application(),
             ...$this->fiscal(),
@@ -165,6 +168,44 @@ final class EnvironmentChecker
             : CheckResult::error('Connexion des séquences (mariadb_autocommit)', 'Connexion impossible', 'Elle utilise les mêmes paramètres DB_* que la connexion principale : vérifier .env et la limite de connexions.');
 
         return $results;
+    }
+
+    /**
+     * Sauvegarde quotidienne (D101) : fichier d'état écrit par scripts/backup.sh. Sans
+     * fichier, simple avertissement (première installation, cron pas encore créé) ; le
+     * contrôle de mise en production (lot L8) l'exige.
+     *
+     * @return list<CheckResult>
+     */
+    private function backup(): array
+    {
+        $cron = '30 1 * * * bash $HOME/apps/<env>/current/scripts/backup.sh <env> >> $HOME/backups/<env>/backup.log 2>&1';
+        $status = BackupStatus::read();
+        $hours = (int) config('aviator.backup.stale_hours', 26);
+
+        if ($status->missing()) {
+            return [CheckResult::warning('Sauvegarde quotidienne', 'Aucune sauvegarde enregistrée', "Créer la tâche cron dans cPanel : {$cron} (docs/sauvegarde.md), puis lancer une première sauvegarde à la main.")];
+        }
+
+        if ($status->unreadable()) {
+            return [CheckResult::error('Sauvegarde quotidienne', 'Fichier d\'état illisible', 'Relancer la sauvegarde dans le terminal de cPanel : le fichier storage/app/backup-status.json sera réécrit.')];
+        }
+
+        $last = $status->lastSuccessAt();
+
+        if ($status->stale()) {
+            return [CheckResult::error(
+                'Sauvegarde quotidienne',
+                $last === null ? 'Aucune sauvegarde réussie' : 'Dernière réussite le '.Format::dateTime($last)." (plus de {$hours} h)",
+                'Lire ~/backups/<env>/last-error.log et backup.log, corriger, puis relancer backup.sh dans le terminal de cPanel.',
+            )];
+        }
+
+        if ($status->lastRunFailed()) {
+            return [CheckResult::warning('Sauvegarde quotidienne', 'Dernier passage en échec : '.$status->lastRunMessage().' (dernière réussite le '.Format::dateTime($last).')', 'Lire ~/backups/<env>/last-error.log, corriger, puis relancer backup.sh.')];
+        }
+
+        return [CheckResult::ok('Sauvegarde quotidienne', 'Dernière réussite le '.Format::dateTime($last).' ('.BackupStatus::megabytes($status->lastSuccessBytes()).')')];
     }
 
     /**

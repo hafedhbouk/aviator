@@ -116,6 +116,24 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Sauvegardes (phase 10, lot L6, D101, J-08)
+    |--------------------------------------------------------------------------
+    |
+    | scripts/backup.sh, lancé chaque nuit à 01:30 par la tâche cron de cPanel,
+    | écrit ce fichier d'état (shared/storage/app, commun à toutes les versions) ;
+    | l'application ne fait que le lire (bloc « Sauvegardes », alerte, contrôle de
+    | l'environnement). Au-delà de stale_hours sans sauvegarde réussie : alerte
+    | « Sauvegarde manquante » aux super admins, une fois par épisode.
+    |
+    */
+
+    'backup' => [
+        'status_file' => storage_path('app/backup-status.json'),
+        'stale_hours' => 26,
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Notifications push (J-12, D86)
     |--------------------------------------------------------------------------
     |

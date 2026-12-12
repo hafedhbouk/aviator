@@ -23,6 +23,7 @@ enum NotificationType: string
     case DailyReservations = 'daily_reservations';
     case RecommendationAlert = 'recommendation_alert';
     case StorageSpace = 'storage_space';
+    case BackupMissing = 'backup_missing';
 
     public function label(): string
     {
@@ -38,6 +39,7 @@ enum NotificationType: string
             self::DailyReservations => 'Départs et retours du jour',
             self::RecommendationAlert => 'Alerte sur un client d\'une réservation à venir',
             self::StorageSpace => 'Espace de stockage',
+            self::BackupMissing => 'Sauvegarde manquante',
         };
     }
 }

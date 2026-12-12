@@ -1,8 +1,8 @@
 {{-- « Import et sauvegarde » : BO-Outils (docs/ui/ecrans/17-statistiques-administration.md).
      Bloc « Import des clients depuis Excel » seul : étapes en pastilles, fichier contrôlé, rapport en 4 tuiles,
      tableau des anomalies, import par paquets (un paquet par rafraîchissement). Puis « Reprise des données »
-     (phase 10, D95, partials/data-migration). Puis « Mes notifications »
-     (J-13, phase 9). Sauvegardes (J-08) : non affiché. --}}
+     (phase 10, D95, partials/data-migration). Puis « Sauvegardes » (D101, partials/backups) et « Mes notifications »
+     (J-13, phase 9), côte à côte comme sur la maquette. --}}
 @use('App\Enums\CustomerImportOutcome')
 @use('App\Enums\CustomerImportStatus')
 @use('App\Support\Ui\Tone')
@@ -156,5 +156,9 @@
         @include('filament.pages.partials.data-migration')
     @endif
 
-    @livewire(\App\Livewire\MyNotificationsPanel::class)
+    <div class="grid min-w-0 grid-cols-1 items-start gap-4 xl:grid-cols-2">
+        @include('filament.pages.partials.backups', ['backup' => $this->backupStatus()])
+
+        @livewire(\App\Livewire\MyNotificationsPanel::class)
+    </div>
 </x-filament-panels::page>

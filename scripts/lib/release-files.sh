@@ -15,7 +15,7 @@ RELEASE_EXCLUDED_PATHS=(
 )
 
 # Scripts conservés dans l'archive (exécutés sur le serveur).
-RELEASE_KEPT_SCRIPTS=(install-release.sh rollback-release.sh)
+RELEASE_KEPT_SCRIPTS=(install-release.sh rollback-release.sh backup.sh)
 
 # Retire de l'arborescence tout ce qui ne doit pas partir sur le serveur.
 prune_release_tree() {
@@ -71,7 +71,7 @@ verify_release_tree() {
     fi
 
     for path in artisan vendor/autoload.php public/index.php public/build/manifest.json RELEASE .env.example \
-      scripts/install-release.sh scripts/rollback-release.sh; do
+      scripts/install-release.sh scripts/rollback-release.sh scripts/backup.sh; do
       if [ ! -e "$path" ]; then
         echo "Manquant dans l'archive : $path" >&2
         problems=1

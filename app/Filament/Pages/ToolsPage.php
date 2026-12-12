@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Filament\Pages;
 
+use App\Domain\Administration\BackupStatus;
 use App\Domain\Crm\Exceptions\CrmException;
 use App\Domain\Crm\Import\CustomerImporter;
 use App\Domain\Crm\Import\CustomerImportFile;
@@ -41,8 +42,10 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
  * clients (simulation, rapport, import par paquets). Règles : App\Domain\Migration\Migrator.
  *
  * Puis « Mes notifications » (J-13, D87, phase 9) : App\Livewire\MyNotificationsPanel,
- * le même bloc que dans le profil. Le bloc « Sauvegardes » (J-08) de la maquette n'est
- * pas affiché.
+ * le même bloc que dans le profil, à côté du bloc « Sauvegardes » (J-08, D101, phase 10) :
+ * lecture seule de l'état écrit par scripts/backup.sh (App\Domain\Administration\BackupStatus).
+ * Pas de bouton « Sauvegarder maintenant » : exec et proc_open sont désactivés (D14) ; la
+ * sauvegarde immédiate se lance dans le terminal de cPanel (docs/sauvegarde.md).
  */
 class ToolsPage extends Page
 {
@@ -489,6 +492,12 @@ class ToolsPage extends Page
 
                 return response()->download($file['path'], $file['name']);
             });
+    }
+
+    /** État des sauvegardes (D101), relu à chaque affichage. */
+    public function backupStatus(): BackupStatus
+    {
+        return BackupStatus::read();
     }
 
     public static function lines(int $count): string
