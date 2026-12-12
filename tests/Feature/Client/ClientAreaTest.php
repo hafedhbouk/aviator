@@ -133,15 +133,12 @@ it('limite le nombre de pages demandées par adresse IP', function () {
     $this->get(clientUrl())->assertTooManyRequests();
 });
 
-it('limite les connexions par adresse IP et par identifiant saisi', function () {
+it('limite les connexions par adresse IP', function () {
     $limiter = RateLimiter::limiter(ClientRateLimits::LOGIN);
-    $first = $limiter(Request::create('/connexion', 'POST', ['login' => 'Client@Exemple.tn'], server: ['REMOTE_ADDR' => '10.0.0.1']));
-    $second = $limiter(Request::create('/connexion', 'POST', ['login' => ' client@exemple.tn'], server: ['REMOTE_ADDR' => '10.0.0.2']));
+    $first = $limiter(Request::create('/connexion', 'POST', ['login' => 'a@exemple.tn'], server: ['REMOTE_ADDR' => '10.0.0.1']));
+    $second = $limiter(Request::create('/connexion', 'POST', ['login' => 'b@exemple.tn'], server: ['REMOTE_ADDR' => '10.0.0.1']));
 
-    expect(collect($first)->map->maxAttempts->all())->toBe([10, 5])
-        // Même identifiant depuis deux adresses : même compteur d'identifiant.
-        ->and($first[1]->key)->toBe($second[1]->key)
-        ->and($first[0]->key)->not->toBe($second[0]->key);
+    expect($first->maxAttempts)->toBe(10)->and($first->key)->toBe($second->key);
 });
 
 describe('contrôle anti-robots (D111)', function () {

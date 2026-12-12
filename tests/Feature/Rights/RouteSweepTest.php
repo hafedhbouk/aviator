@@ -57,6 +57,16 @@ function sweepPublicRoutes(): array
         // que online.enabled est faux.
         'GET|HEAD client.aviator.test/' => 'accueil de l\'espace client',
         'GET|HEAD client.aviator.test/connexion' => 'connexion de l\'espace client',
+        'POST client.aviator.test/connexion' => 'connexion : anti-robots, limite par IP, verrouillage par identifiant (L2)',
+        'GET|HEAD client.aviator.test/inscription' => 'création de compte, fermée tant que Q23 est ouverte',
+        'POST client.aviator.test/inscription' => 'création de compte : anti-robots, limite par IP, réponse identique (D112)',
+        'GET|HEAD client.aviator.test/verification' => 'saisie du code : adresse en attente lue dans la session',
+        'POST client.aviator.test/verification' => 'code à 6 chiffres : 15 min, une fois, 5 essais',
+        'POST client.aviator.test/verification/renvoyer' => 'nouveau code : limite par IP, réponse identique',
+        'GET|HEAD client.aviator.test/mot-de-passe-oublie' => 'mot de passe oublié',
+        'POST client.aviator.test/mot-de-passe-oublie' => 'envoi du code : anti-robots, limite par IP, réponse identique',
+        'GET|HEAD client.aviator.test/mot-de-passe-oublie/code' => 'saisie du code : adresse lue dans la session',
+        'POST client.aviator.test/mot-de-passe-oublie/code' => 'nouveau mot de passe : code à 6 chiffres, limite par IP',
     ];
 }
 
