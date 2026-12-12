@@ -16,7 +16,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ $title }} - Aviator Rent Car</title>
-    @vite('resources/css/app.css')
+    @vite(['resources/css/app.css', 'resources/js/client.js'])
 </head>
 <body class="flex min-h-dvh flex-col bg-bg-client font-sans text-body text-ink">
     <a href="#contenu" class="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded-md focus:bg-surface focus:px-3 focus:py-2">Aller au contenu</a>

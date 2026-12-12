@@ -14,6 +14,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Carbon;
 
 /**
  * Compte de l'espace client (lot 2, D109) : garde « customer », séparée des utilisateurs
@@ -28,6 +29,8 @@ use Illuminate\Notifications\Notifiable;
  * @property string $name
  * @property string|null $email
  * @property string|null $phone
+ * @property Carbon|null $email_verified_at
+ * @property Carbon|null $last_login_at
  * @property CustomerAccountStatus $status
  * @property CustomerLinkStatus $link_status
  */
@@ -37,6 +40,17 @@ class CustomerAccount extends Authenticatable
 {
     /** @use HasFactory<CustomerAccountFactory> */
     use HasFactory, HasUlids, Notifiable;
+
+    /**
+     * Valeurs par défaut en mémoire, identiques à celles de la table : un compte tout juste
+     * créé est ouvert, sans rattachement, avant même d'être relu.
+     *
+     * @var array<string, string>
+     */
+    protected $attributes = [
+        'status' => 'active',
+        'link_status' => 'none',
+    ];
 
     /**
      * La clé primaire reste numérique : seule la colonne « ulid » reçoit un ULID.

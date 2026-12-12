@@ -1,8 +1,17 @@
-{{-- C-Connexion (docs/ui/ecrans/18-espace-client.md). TODO(L2) : formulaires de connexion,
-     d'inscription et de mot de passe oublié (x-client.human-check, ClientRateLimits). --}}
+{{-- C-Connexion, connexion (L-01) : e-mail ou téléphone et mot de passe ; message unique en
+     cas d'échec ; verrouillage après échecs. --}}
 <x-client.layout title="Connexion">
-    <section class="flex flex-col gap-2 px-4 py-6">
-        <h1 class="font-display text-title-1 font-extrabold text-marine">Connexion</h1>
-        <p class="text-body text-muted">La connexion à l'espace client ouvre prochainement.</p>
-    </section>
+    <x-client.form-card title="Connexion" subtitle="Pour réserver et suivre vos locations.">
+        <form method="POST" action="{{ route('client.login.store') }}" class="flex flex-col gap-4 rounded-xl border border-line bg-surface p-4" novalidate>
+            @csrf
+            <x-client.human-check />
+            <x-client.field name="login" label="Adresse e-mail ou téléphone" autocomplete="username" required />
+            <x-client.password />
+            <x-av.button type="submit" size="xl" block>Se connecter</x-av.button>
+        </form>
+        <p class="text-center text-body text-ink-700">
+            <a href="{{ route('client.password.request') }}" class="text-lagon-700 underline underline-offset-2">Mot de passe oublié</a>
+            · Pas encore de compte ? <a href="{{ route('client.register') }}" class="font-semibold text-lagon-700 underline underline-offset-2">Créer mon compte</a>
+        </p>
+    </x-client.form-card>
 </x-client.layout>

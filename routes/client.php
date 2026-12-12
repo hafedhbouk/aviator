@@ -1,9 +1,14 @@
 <?php
 
 use App\Http\Controllers\Client\AccountController;
+use App\Http\Controllers\Client\ForgotPasswordController;
 use App\Http\Controllers\Client\HomeController;
 use App\Http\Controllers\Client\LoginController;
+use App\Http\Controllers\Client\PasswordController;
+use App\Http\Controllers\Client\RegisterController;
+use App\Http\Controllers\Client\VerifyEmailController;
 use App\Http\Middleware\Client\AuthenticateCustomer;
+use App\Http\Middleware\Client\RejectBots;
 use App\Support\Client\ClientRateLimits;
 use Illuminate\Support\Facades\Route;
 
@@ -15,6 +20,8 @@ use Illuminate\Support\Facades\Route;
  * Groupe « client » : cookie de session distinct, CSRF, espace fermé (404) tant que
  * online.enabled est faux, limitation des requêtes par adresse IP. Adresses en français
  * (docs/ui/03-navigation.md §4), noms de routes en « client.* ».
+ *
+ * Formulaires publics (L-01, D111) : contrôle anti-robots (RejectBots) et limitation propre.
  */
 $domain = config('aviator.client.domain');
 
@@ -26,9 +33,34 @@ $group->middleware(['client', 'throttle:'.ClientRateLimits::PAGES])
     ->name('client.')
     ->group(function (): void {
         Route::get('/', HomeController::class)->name('home');
+
+        // Compte (L-01, lot L2).
         Route::get('/connexion', [LoginController::class, 'show'])->name('login');
+        Route::post('/connexion', [LoginController::class, 'store'])
+            ->middleware([RejectBots::class, 'throttle:'.ClientRateLimits::LOGIN])->name('login.store');
+
+        Route::get('/inscription', [RegisterController::class, 'show'])->name('register');
+        Route::post('/inscription', [RegisterController::class, 'store'])
+            ->middleware([RejectBots::class, 'throttle:'.ClientRateLimits::REGISTER])->name('register.store');
+
+        Route::get('/verification', [VerifyEmailController::class, 'show'])->name('verification');
+        Route::post('/verification', [VerifyEmailController::class, 'verify'])
+            ->middleware('throttle:'.ClientRateLimits::FORMS)->name('verification.verify');
+        Route::post('/verification/renvoyer', [VerifyEmailController::class, 'resend'])
+            ->middleware('throttle:'.ClientRateLimits::FORMS)->name('verification.resend');
+
+        Route::get('/mot-de-passe-oublie', [ForgotPasswordController::class, 'show'])->name('password.request');
+        Route::post('/mot-de-passe-oublie', [ForgotPasswordController::class, 'send'])
+            ->middleware([RejectBots::class, 'throttle:'.ClientRateLimits::FORMS])->name('password.email');
+        Route::get('/mot-de-passe-oublie/code', [ForgotPasswordController::class, 'edit'])->name('password.reset');
+        Route::post('/mot-de-passe-oublie/code', [ForgotPasswordController::class, 'update'])
+            ->middleware('throttle:'.ClientRateLimits::FORMS)->name('password.update');
 
         Route::middleware(AuthenticateCustomer::class)->group(function (): void {
             Route::get('/compte', AccountController::class)->name('account');
+            Route::get('/compte/mot-de-passe', [PasswordController::class, 'edit'])->name('account.password');
+            Route::put('/compte/mot-de-passe', [PasswordController::class, 'update'])
+                ->middleware('throttle:'.ClientRateLimits::FORMS)->name('account.password.update');
+            Route::post('/deconnexion', [LoginController::class, 'destroy'])->name('logout');
         });
     });

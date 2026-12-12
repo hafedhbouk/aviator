@@ -166,11 +166,17 @@ return [
         'min_fill_seconds' => 3,
         'max_form_age_minutes' => 120,
 
+        // Comptes (L-01, lot L2) : codes à 6 chiffres, mot de passe, verrouillage après échecs.
+        'code_ttl_minutes' => 15,
+        'code_max_attempts' => 5,
+        'password_min_length' => 10,
+        'lockout_attempts' => 5,
+        'lockout_minutes' => 15,
+
         // Limitation des tentatives (§6.2 du cahier, D111) : par minute, sauf mention.
         'rate_limits' => [
             'pages' => 120,
             'login_per_ip' => 10,
-            'login_per_identifier' => 5,
             'register_per_hour' => 5,
             'forms' => 10,
         ],
