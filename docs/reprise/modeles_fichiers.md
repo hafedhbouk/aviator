@@ -131,3 +131,5 @@ Les factures de l'ancien système **non soldées** à la bascule. Elles devienne
 ## Rapprochement (D104)
 
 Après chaque import, l'application produit un état : véhicules par agence et par statut, contrats en cours, total des cautions détenues par mode, total des créances reprises par agence. **Préparez les mêmes totaux depuis votre système actuel** : la direction signe le rapprochement avant l'abandon de l'ancien système. Un écart non expliqué suspend la bascule.
+
+L'état se télécharge dans **Administration › Import et sauvegarde**, section « Rapprochement (D104) », bouton « Télécharger l'état à signer ». Il comporte une colonne « Ancien système » et une colonne « Écart expliqué » à remplir, puis une ligne de signature. Déroulé complet : `procedure_bascule.md` §6.
