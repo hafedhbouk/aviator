@@ -111,7 +111,9 @@ it('sauvegarde la base et les fichiers privés, avec empreintes, copie mensuelle
     $set = $root.'/backups/daily/20270115_013000';
     expect(gzdecode((string) file_get_contents($set.'/database.sql.gz')))->toContain('CREATE TABLE `users`')
         ->and(backupSets($root, 'monthly'))->toBe(['2027-01'])
-        ->and(is_file($root.'/backups/last-error.log'))->toBeFalse();
+        ->and(is_file($root.'/backups/last-error.log'))->toBeFalse()
+        ->and((string) file_get_contents($set.'/INFO'))->toBe("environment=prod\ndatabase=aviator_prod\ncreated=20270115_013000\n")
+        ->and(is_file($root.'/backups/monthly/2027-01/INFO'))->toBeTrue();
 
     $args = (string) file_get_contents($root.'/dump-args');
     expect($args)->toContain('--single-transaction')->toContain('--defaults-extra-file=')->toContain('aviator_prod')
