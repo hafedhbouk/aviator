@@ -210,7 +210,7 @@ it('décrit un workflow « Release » manuel et sur étiquette, sans secret, arc
     $release = (string) file_get_contents(base_path('.github/workflows/release.yml'));
     $ci = (string) file_get_contents(base_path('.github/workflows/ci.yml'));
 
-    expect($release)->toContain('workflow_dispatch:', 'tags: ["v[0-9]+.[0-9]+.[0-9]+"]', 'image: mariadb:10.11', 'php-version: "8.3"')
+    expect($release)->toContain('workflow_dispatch:', 'tags: ["v[0-9]+.[0-9]+.[0-9]+", "v[0-9]+.[0-9]+.[0-9]+-rc.[0-9]+"]', 'image: mariadb:10.11', 'php-version: "8.3"')
         ->toContain('bash scripts/build-release.sh "$RELEASE_REF"', 'bash scripts/ci-env-testing.sh')
         ->toContain('retention-days: 30', 'aviator-*.tar.gz.sha256', 'permissions:', 'contents: read')
         ->not->toContain('secrets.')
@@ -220,7 +220,8 @@ it('décrit un workflow « Release » manuel et sur étiquette, sans secret, arc
         ->not->toMatch('/run:.*\$\{\{\s*inputs\./')
         // Écriture dans le dépôt : un seul job, réservé aux étiquettes poussées.
         ->and(substr_count($release, 'contents: write'))->toBe(1)
-        ->and($release)->toMatch("/  publication:\n(?:.*\n)*?    if: github\.event_name == 'push' && startsWith\(github\.ref, 'refs\/tags\/v'\)\n(?:.*\n)*?    permissions:\n      contents: write\n/")
+        // Version candidate vX.Y.Z-rc.N (D107) : artefact seulement, jamais de GitHub Release.
+        ->and($release)->toMatch("/  publication:\n(?:.*\n)*?    if: github\.event_name == 'push' && startsWith\(github\.ref, 'refs\/tags\/v'\) && !contains\(github\.ref, '-rc\.'\)\n(?:.*\n)*?    permissions:\n      contents: write\n/")
         ->toContain('gh release create "$TAG" aviator-*.tar.gz aviator-*.tar.gz.sha256', '--verify-tag', 'GH_TOKEN: ${{ github.token }}')
         ->and($ci)->toContain('bash scripts/ci-env-testing.sh')
         ->not->toContain('secrets.')
@@ -291,6 +292,33 @@ it('produit une archive sans .env, sans tests, sans node_modules, sans .git, ave
             ->not->toStartWith('node_modules/')
             ->not->toStartWith('docs/');
     }
+});
+
+it('reconnaît les étiquettes de production et de version candidate, et rien d\'autre (D107)', function () {
+    $lib = escapeshellarg(bashPath(base_path('scripts/lib/release-files.sh')));
+    $refs = ['v1.0.0', 'v12.3.45', 'v1.0.0-rc.1', 'v1.0.0-rc.12', 'phase/10-mise-en-production', 'main', 'v1.0', 'v1.0.0-rc', 'v1.0.0-beta.1', 'v1.0.0-rc.1x', '1.0.0', 'v1.0.0 ; rm'];
+    $script = "source {$lib} && for ref in ".implode(' ', array_map('escapeshellarg', $refs)).'; do printf "%s=%s\n" "$ref" "$(release_ref_kind "$ref")"; done';
+
+    $run = runBash($script);
+
+    expect($run->isSuccessful())->toBeTrue($run->getErrorOutput())
+        ->and(explode("\n", trim($run->getOutput())))->toBe([
+            'v1.0.0=production',
+            'v12.3.45=production',
+            'v1.0.0-rc.1=candidate',
+            'v1.0.0-rc.12=candidate',
+            'phase/10-mise-en-production=branch',
+            'main=branch',
+            'v1.0=branch',
+            'v1.0.0-rc=branch',
+            'v1.0.0-beta.1=branch',
+            'v1.0.0-rc.1x=branch',
+            '1.0.0=branch',
+            'v1.0.0 ; rm=branch',
+        ])
+        // build-release.sh l'utilise, et la production n'accepte que vX.Y.Z.
+        ->and((string) file_get_contents(base_path('scripts/build-release.sh')))->toContain('case "$(release_ref_kind "$REF")" in', 'production | candidate)')
+        ->and((string) file_get_contents(base_path('scripts/install-release.sh')))->toContain('[[ "$VERSION" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || fail "En production, seule une version étiquetée vX.Y.Z est acceptée');
 });
 
 it('refuse une arborescence ou une archive qui contient .env, tests, node_modules ou .git', function () {
@@ -438,6 +466,12 @@ it('installe, conserve 3 versions et revient en arrière dans un dossier personn
     file_put_contents($home.'/.my.prod.cnf', "[client]\nuser=test\npassword=test\n");
     mkdir($home.'/apps/prod/shared', 0777, true);
     file_put_contents($home.'/apps/prod/shared/.env', "DB_DATABASE=aviator_prod\n");
+    // Version candidate (D107) : refusée en production, avant toute question.
+    $candidate = runBash("bash {$install} prod ".escapeshellarg($buildArchive('v1.4.0-rc.1')), $env, "OUI v1.4.0-rc.1\n");
+    expect($candidate->isSuccessful())->toBeFalse()
+        ->and($candidate->getErrorOutput())->toContain('seule une version étiquetée vX.Y.Z est acceptée')
+        ->and(file_exists($home.'/apps/prod/current'))->toBeFalse();
+
     $refused = runBash("bash {$install} prod ".escapeshellarg($home.'/aviator-v1.3.0.tar.gz'), $env, "non\n");
     expect($refused->isSuccessful())->toBeFalse()
         ->and($refused->getErrorOutput())->toContain('Confirmation refusée')
