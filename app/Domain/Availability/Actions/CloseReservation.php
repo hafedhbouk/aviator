@@ -8,10 +8,12 @@ use App\Domain\Approvals\Actions\CancelPendingApprovals;
 use App\Domain\Availability\BlockRegistry;
 use App\Domain\Availability\Exceptions\ReservationException;
 use App\Domain\Fleet\ReservedStatusSync;
+use App\Domain\Notifications\CustomerReservationNotices;
 use App\Enums\ReservationStatus;
 use App\Models\Reservation;
 use App\Models\User;
 use App\Models\Vehicle;
+use App\Notifications\Client\ReservationUpdateNotification;
 use App\Settings\ReservationSettings;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
@@ -21,6 +23,7 @@ use Illuminate\Support\Facades\DB;
  * non-présentation (Q39 : proposée après `reservations.no_show_after_minutes`,
  * confirmée par l'agence), expiration (C-09, tâche planifiée). Le véhicule et la
  * capacité sont libérés (scénario 2) ; la réservation est conservée (RG-11).
+ * Une réservation en ligne expirée est signalée à son titulaire (RG-21, D120).
  */
 final class CloseReservation
 {
@@ -31,6 +34,7 @@ final class CloseReservation
         private readonly ReservedStatusSync $reserved,
         private readonly ReservationSettings $settings,
         private readonly CancelPendingApprovals $approvals,
+        private readonly CustomerReservationNotices $notices,
     ) {}
 
     public function cancel(Reservation $reservation, string $reason, User $actor): Reservation
@@ -81,7 +85,8 @@ final class CloseReservation
             ->where('expires_at', '<=', $now ?? CarbonImmutable::now())
             ->orderBy('id')
             ->each(function (Reservation $reservation) use (&$count): void {
-                $this->close($reservation, ReservationStatus::Expired, 'expiration');
+                $expired = $this->close($reservation, ReservationStatus::Expired, 'expiration');
+                $this->notices->notify($expired, ReservationUpdateNotification::EXPIRED);
                 $count++;
             });
 

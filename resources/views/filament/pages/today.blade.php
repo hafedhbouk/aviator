@@ -10,6 +10,7 @@
     $late = array_values(array_filter($returns, fn ($row) => $row->late));
     $all = collect([...$departures, ...$returns])->sortBy(fn ($row) => [! $row->late, $row->at->getTimestamp()])->values();
     $requests = $board->myRequests();
+    $onlineRequests = $board->onlineRequests();
     $deposits = $board->depositsToRefund();
     $elsewhere = $board->availableElsewhere();
     $activity = $this->agencyActivity();
@@ -73,6 +74,22 @@
                 <x-av.state kind="empty" title="Aucun mouvement aujourd’hui" />
             @endforelse
         </x-av.card>
+
+        @if ($onlineRequests !== [])
+            {{-- Demandes de l'espace client en attente (D114) : confirmer ou refuser depuis la réservation. --}}
+            <x-av.card title="Demandes de réservation en ligne">
+                <x-slot:aside><span class="tabular">{{ count($onlineRequests) }}</span></x-slot:aside>
+                @foreach ($onlineRequests as $online)
+                    <a href="{{ $online['url'] }}" class="flex items-start justify-between gap-3 border-b border-line-soft py-2 last:border-0 hover:bg-bg">
+                        <span class="min-w-0">
+                            <span class="block text-label font-semibold text-ink">{{ $online['number'] }} · {{ $online['customer'] }}</span>
+                            <span class="block text-caption text-muted tabular">{{ $online['meta'] }}</span>
+                        </span>
+                        <span class="shrink-0 text-caption font-semibold text-warning tabular">{{ $online['expires'] }}</span>
+                    </a>
+                @endforeach
+            </x-av.card>
+        @endif
 
         <div class="grid gap-4 xl:grid-cols-3">
             <x-av.card title="Mes demandes au super admin">

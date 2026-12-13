@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Client\AccountController;
+use App\Http\Controllers\Client\BookingController;
 use App\Http\Controllers\Client\ForgotPasswordController;
 use App\Http\Controllers\Client\HomeController;
 use App\Http\Controllers\Client\LoginController;
@@ -69,7 +70,11 @@ $group->middleware(['client', 'throttle:'.ClientRateLimits::PAGES])
                 ->middleware('throttle:'.ClientRateLimits::FORMS)->name('account.password.update');
             Route::post('/deconnexion', [LoginController::class, 'destroy'])->name('logout');
 
-            // « Réserver » depuis le devis : connexion puis retour au même devis (lot L7).
+            // « Réserver » depuis le devis : connexion puis retour au même devis (lot L7),
+            // réservation en ligne et écran de fin (lot L8).
             Route::get('/devis/reserver', [QuoteController::class, 'reserve'])->name('quote.reserve');
+            Route::post('/devis/reserver', [BookingController::class, 'store'])
+                ->middleware('throttle:'.ClientRateLimits::FORMS)->name('booking.store');
+            Route::get('/reservation/resultat', [BookingController::class, 'show'])->name('booking-result');
         });
     });

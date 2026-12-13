@@ -38,7 +38,7 @@ final class PublicCatalogue
             ->where('is_active', true)
             ->orderBy('name')
             ->get()
-            ->map(fn (Agency $agency): CatalogueAgency => new CatalogueAgency($agency->code, $agency->name, $agency->city))
+            ->map(fn (Agency $agency): CatalogueAgency => new CatalogueAgency($agency->code, $agency->name, $agency->city, $agency->phone))
             ->values()
             ->all();
     }

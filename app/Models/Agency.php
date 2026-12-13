@@ -17,6 +17,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $name
  * @property bool $is_head_office
  * @property string $city
+ * @property string|null $address
+ * @property string|null $phone
  * @property bool $is_active
  */
 #[Fillable(['code', 'name', 'is_head_office', 'city', 'address', 'phone', 'email', 'is_active'])]

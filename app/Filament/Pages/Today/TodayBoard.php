@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Filament\Pages\Today;
 
+use App\Domain\Availability\Actions\SaveReservation;
 use App\Domain\Crm\CustomerRiskGate;
 use App\Domain\Fleet\DepartureGuard;
 use App\Enums\ApprovalStatus;
@@ -250,6 +251,28 @@ final class TodayBoard
             'available' => $vehicles->where('status', VehicleStatus::Available)->count(),
             'fleet' => $vehicles->count(),
         ];
+    }
+
+    /**
+     * Demandes de réservation en ligne en attente (D114, L-09), la plus proche de son
+     * échéance d'abord : à confirmer ou refuser depuis la réservation. Portée par agence.
+     *
+     * @return list<array{number: string, customer: string, meta: string, expires: string, url: string}>
+     */
+    public function onlineRequests(): array
+    {
+        return Reservation::query()->with(['customer', 'category'])
+            ->where('status', ReservationStatus::Pending->value)
+            ->where('channel', SaveReservation::CHANNEL_ONLINE)
+            ->orderBy('expires_at')->orderBy('id')
+            ->limit(5)->get()
+            ->map(fn (Reservation $reservation): array => [
+                'number' => $reservation->number,
+                'customer' => $reservation->customer->displayName(),
+                'meta' => ($reservation->category->name ?? '—').' · '.Format::dateTime($reservation->starts_at).' → '.Format::dateTime($reservation->ends_at),
+                'expires' => $reservation->expires_at === null ? '' : 'Échéance '.Format::dateTime($reservation->expires_at),
+                'url' => ReservationResource::getUrl('view', ['record' => $reservation]),
+            ])->values()->all();
     }
 
     /**

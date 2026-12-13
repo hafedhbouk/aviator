@@ -1,8 +1,8 @@
 {{-- C-Devis (docs/ui/ecrans/18-espace-client.md) : devis d'une catégorie pour la recherche (L-08).
      Tous les montants viennent d'OnlineBooking::quote (QuoteCalculator du comptoir, RG-18) ; les
      options se choisissent dans un formulaire GET, recalculé par le serveur à chaque changement.
-     Visiteur : « Réserver » passe par la connexion et revient à ce devis.
-     TODO(L8) : réservation du client connecté (SaveReservation, canal online) et ses issues.
+     Visiteur : « Réserver » passe par la connexion et revient à ce devis ; client connecté :
+     réservation envoyée à BookingController::store (PlaceOnlineReservation).
      Le bloc « Démonstration » de la maquette n'existe pas (CLAUDE.md). --}}
 @php
     $f = \App\Support\Ui\Format::class;
@@ -102,11 +102,19 @@
                     Réserver · {{ $f::money($quote->amountDue()) }} à régler en agence</a>
                 <span class="text-caption text-muted">Connectez-vous ou créez votre compte pour réserver.</span>
             @else
-                {{-- TODO(L8) : envoi de la réservation (SaveReservation, canal online). --}}
-                <button type="button" disabled
-                        class="flex h-13 w-full items-center justify-center rounded-lg bg-disabled px-4 text-title-3 font-semibold text-white">
-                    Réserver · {{ $f::money($quote->amountDue()) }} à régler en agence</button>
-                <span class="text-caption text-muted">Réservation au nom de {{ $account->name }} · ouverture de la réservation en ligne prochainement.</span>
+                <form method="POST" action="{{ route('client.booking.store') }}" class="w-full">
+                    @csrf
+                    @foreach ($search + ['categorie' => $category->code] as $name => $value)
+                        <input type="hidden" name="{{ $name }}" value="{{ $value }}">
+                    @endforeach
+                    @foreach ($quote->selectedOptionCodes() as $code)
+                        <input type="hidden" name="options[]" value="{{ $code }}">
+                    @endforeach
+                    <button type="submit"
+                            class="flex h-13 w-full items-center justify-center rounded-lg bg-lagon px-4 text-title-3 font-semibold text-white hover:bg-lagon-700">
+                        Réserver · {{ $f::money($quote->amountDue()) }} à régler en agence</button>
+                </form>
+                <span class="text-caption text-muted">Réservation au nom de {{ $account->name }}</span>
             @endif
         </div>
     </div>

@@ -16,4 +16,10 @@ final class CategoryUnavailable extends RuntimeException
     {
         return new self('Cette catégorie n\'est plus disponible à ces dates.');
     }
+
+    /** La dernière place a été prise entre le devis et la réservation (scénario 17). */
+    public static function justTaken(): self
+    {
+        return new self('Cette catégorie vient d\'être réservée. Voyez les autres catégories disponibles.');
+    }
 }

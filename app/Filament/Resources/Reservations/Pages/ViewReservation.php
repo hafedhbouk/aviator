@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Reservations\Pages;
 
 use App\Domain\Availability\Actions\AssignVehicle;
 use App\Domain\Availability\Actions\CloseReservation;
+use App\Domain\Availability\Actions\ReviewOnlineReservation;
 use App\Domain\Availability\Actions\SaveReservation;
 use App\Domain\Billing\Payments\RecordPayment;
 use App\Domain\Rental\Actions\OpenContract;
@@ -72,10 +73,43 @@ class ViewReservation extends ViewRecord
     {
         $open = fn (Reservation $record): bool => in_array($record->status, ReservationStatus::open(), true)
             && (auth()->user()?->can('update', $record) ?? false);
+        // Demande en ligne en attente (D114) : confirmée ou refusée, le client est prévenu.
+        $onlineRequest = fn (Reservation $record): bool => $record->status === ReservationStatus::Pending
+            && $record->channel === SaveReservation::CHANNEL_ONLINE
+            && (auth()->user()?->can('update', $record) ?? false);
         $confirmed = fn (Reservation $record): bool => $record->status === ReservationStatus::Confirmed
             && (auth()->user()?->can('update', $record) ?? false);
 
         $actions = [
+            Action::make('confirmOnline')
+                ->label('Confirmer la demande')
+                ->icon(Heroicon::OutlinedCheckCircle)
+                ->color('success')
+                ->visible($onlineRequest)
+                ->requiresConfirmation()
+                ->modalHeading(fn (Reservation $record): string => 'Confirmer la demande en ligne '.$record->number.' ?')
+                ->modalDescription('La disponibilité est contrôlée de nouveau ; le prix annoncé au client est conservé. '
+                    .'Une fiche créée en ligne doit d\'abord être complétée (pièce d\'identité ou permis). Le client est prévenu.')
+                ->action(fn (Reservation $record) => $this->perform(
+                    fn (User $actor) => app(ReviewOnlineReservation::class)->confirm($record, $actor),
+                    'Demande confirmée, client prévenu.',
+                )),
+            Action::make('refuseOnline')
+                ->label('Refuser la demande')
+                ->icon(Heroicon::OutlinedXCircle)
+                ->color('danger')
+                ->visible($onlineRequest)
+                ->schema([
+                    Textarea::make('reason')->label('Motif (obligatoire, non communiqué au client)')->required()
+                        ->minLength(CloseReservation::MIN_REASON_LENGTH)->maxLength(255),
+                ])
+                ->modalHeading(fn (Reservation $record): string => 'Refuser la demande en ligne '.$record->number.' ?')
+                ->modalDescription('La période est libérée. Le client lit seulement que l\'agence n\'a pas pu accepter sa demande.')
+                ->modalSubmitActionLabel('Refuser la demande')
+                ->action(fn (Reservation $record, array $data) => $this->perform(
+                    fn (User $actor) => app(ReviewOnlineReservation::class)->refuse($record, (string) $data['reason'], $actor),
+                    'Demande refusée, client prévenu.',
+                )),
             // Acompte à la réservation (C-10, D37, Q40) : encaissement rattaché, sans document fiscal.
             Action::make('deposit')
                 ->label('Acompte')
@@ -176,7 +210,7 @@ class ViewReservation extends ViewRecord
                 ->label('Annuler')
                 ->icon(Heroicon::OutlinedXCircle)
                 ->color('danger')
-                ->visible($open)
+                ->visible(fn (Reservation $record): bool => $open($record) && ! $onlineRequest($record))
                 // BO-Resa-Detail (C13) : motifs en cartes qui pré-remplissent le texte, envoyé tel quel
                 // à l'action existante ; le texte reste obligatoire et modifiable.
                 ->schema([
@@ -214,13 +248,15 @@ class ViewReservation extends ViewRecord
             match ($action->getName()) {
                 'openContract' => $action->label('Convertir en contrat →')->color('primary'),
                 'cancel' => $action->label('Annuler la réservation')->color('danger')->outlined(),
+                'refuseOnline' => $action->color('danger')->outlined(),
+                'confirmOnline' => $action->color('primary'),
                 default => $action->color('gray'),
             };
         }
 
         // Au premier niveau : annuler, modifier, confirmer, convertir (maquette) ; le reste
         // (acompte, affectation, non-présentation) dans « Plus d'actions ».
-        $order = ['cancel', 'reschedule', 'confirm', 'openContract'];
+        $order = ['cancel', 'refuseOnline', 'reschedule', 'confirm', 'confirmOnline', 'openContract'];
         $top = [];
         $more = [];
 

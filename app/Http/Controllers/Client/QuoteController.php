@@ -41,8 +41,8 @@ class QuoteController
 
     /**
      * Retour au devis après la connexion : la garde customer envoie le visiteur à la
-     * connexion en gardant cette adresse (url.intended), puis le ramène ici.
-     * TODO(L8) : enregistrement de la réservation en ligne (SaveReservation, canal online).
+     * connexion en gardant cette adresse (url.intended), puis le ramène ici ; le devis
+     * propose alors « Réserver » (BookingController::store).
      */
     public function reserve(Request $request): RedirectResponse
     {
