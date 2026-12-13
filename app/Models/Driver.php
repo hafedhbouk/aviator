@@ -7,6 +7,7 @@ use App\Support\Privacy\BlindIndex;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -19,6 +20,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * en liste.
  *
  * @property int $id
+ * @property string $ulid
  * @property int $customer_id
  * @property string $first_name
  * @property string $last_name
@@ -40,6 +42,17 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class Driver extends Model
 {
     use AuditsChanges;
+    use HasUlids;
+
+    /**
+     * La clé primaire reste numérique : seule la colonne « ulid » reçoit un ULID (D110).
+     *
+     * @return list<string>
+     */
+    public function uniqueIds(): array
+    {
+        return ['ulid'];
+    }
 
     /** Usage de l'empreinte du permis (BlindIndex). */
     public const LICENSE_INDEX = 'license';

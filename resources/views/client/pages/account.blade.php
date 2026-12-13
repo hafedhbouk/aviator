@@ -1,21 +1,113 @@
-{{-- C-Compte (docs/ui/ecrans/18-espace-client.md). Rattachement (L3, L-02). TODO(L4, L5) : coordonnées, documents,
-     conducteurs, notifications et données personnelles. --}}
+{{-- C-Compte (docs/ui/ecrans/18-espace-client.md, L-03) : profil lu par
+     App\Domain\CustomerPortal\Profile\MyProfile. Rattachement (L3, L-02). TODO(L5) : « Mes documents » ;
+     TODO(L15) : les cinq notifications (L-20) ; TODO(L17) : « Mes données personnelles » (L-05). --}}
+@php
+    /** @var \App\Domain\CustomerPortal\Profile\ProfileOverview $profile */
+    $f = \App\Support\Ui\Format::class;
+    $initials = collect(preg_split('/\s+/u', trim($profile->name)) ?: [])->filter()->take(2)
+        ->map(fn (string $part): string => mb_strtoupper(mb_substr($part, 0, 1)))->implode('');
+    $meta = collect([
+        $profile->sinceYear !== null ? 'Client depuis '.$profile->sinceYear : null,
+        $profile->hasRecord ? $profile->rentals.' '.($profile->rentals > 1 ? 'locations' : 'location') : null,
+    ])->filter()->implode(' · ');
+    $card = 'overflow-hidden rounded-xl border border-line bg-surface';
+    $row = 'flex items-center justify-between gap-3 border-t border-line-soft px-3.5 py-2.5 text-body';
+@endphp
 <x-client.layout title="Mon compte">
     <section class="flex flex-col gap-4 px-4 py-5">
-        <h1 class="font-display text-title-1 font-extrabold text-marine">{{ $account?->name }}</h1>
+        <div class="flex items-center gap-3.5">
+            <span aria-hidden="true" class="flex size-14 shrink-0 items-center justify-center rounded-pill bg-cuivre text-title-2 font-bold text-marine-900">{{ $initials }}</span>
+            <div class="flex flex-col gap-0.5">
+                <h1 class="font-display text-title-1 font-extrabold text-marine">{{ $profile->name }}</h1>
+                @if ($meta !== '')
+                    <span class="text-label text-muted">{{ $meta }}</span>
+                @endif
+            </div>
+        </div>
+
         @if (session('status'))
             <x-av.alert tone="success">{{ session('status') }}</x-av.alert>
         @endif
-        <div class="flex flex-col items-start gap-4">
-            @if ($account?->customer_id === null)
-                {{-- Rattachement à une fiche existante (L-02, D112). --}}
+
+        <section aria-labelledby="coordonnees" class="{{ $card }}">
+            <div class="flex items-center justify-between px-3.5 py-3">
+                <h2 id="coordonnees" class="text-title-3 font-semibold text-ink">Coordonnées</h2>
+                @if ($profile->hasRecord)
+                    <a href="{{ route('client.account.contact') }}" class="flex min-h-11 items-center text-body font-semibold text-lagon-700 underline underline-offset-2">Modifier</a>
+                @endif
+            </div>
+            <div class="{{ $row }}"><span class="text-muted">E-mail</span>
+                <span class="text-right">{{ ($profile->email ?? '—').($profile->emailVerified ? ' · ✓ vérifié' : '') }}</span></div>
+            <div class="{{ $row }}"><span class="text-muted">Téléphone</span><span class="text-right tabular-nums">{{ $profile->phone ?? '—' }}</span></div>
+            @if ($profile->hasRecord)
+                <div class="{{ $row }}"><span class="text-muted">Adresse</span><span class="text-right">{{ $profile->address ?? '—' }}</span></div>
+            @endif
+        </section>
+
+        @if (! $profile->hasRecord)
+            <x-av.alert tone="info">
+                Vos coordonnées, conducteurs et préférences s'enregistrent sur votre fiche client : elle est créée à votre première réservation, ou après le rattachement à votre fiche d'agence.
+            </x-av.alert>
+            @if ($account->customer_id === null)
                 <span class="flex flex-wrap items-center gap-2">
                     <a href="{{ route('client.link') }}" class="text-body font-semibold text-lagon-700 underline underline-offset-2">Déjà client d'une agence ? Retrouver mes locations</a>
-                    @if ($account?->link_status !== \App\Enums\CustomerLinkStatus::None)
+                    @if ($account->link_status !== \App\Enums\CustomerLinkStatus::None)
                         <x-av.badge :status="$account->link_status" />
                     @endif
                 </span>
             @endif
+        @else
+            <section aria-labelledby="conducteurs" class="{{ $card }}">
+                <h2 id="conducteurs" class="px-3.5 py-3 text-title-3 font-semibold text-ink">Conducteurs supplémentaires</h2>
+                @foreach ($profile->drivers as $driver)
+                    <div class="{{ $row }}">
+                        <span class="flex flex-col gap-0.5">
+                            <strong class="font-semibold text-ink">{{ $driver->name }}</strong>
+                            <span class="text-caption text-muted">
+                                {{ $driver->licenseExpiresOn !== null ? 'Permis valable jusqu\'au '.$f::date($driver->licenseExpiresOn) : 'Permis sans date de fin' }}
+                                · vérifié par l'agence au départ
+                            </span>
+                        </span>
+                        @if ($driver->editable)
+                            <a href="{{ route('client.account.drivers.edit', ['driver' => $driver->publicId]) }}" class="text-label font-semibold text-lagon-700 underline underline-offset-2">Modifier</a>
+                        @else
+                            <span class="text-caption text-muted">à modifier à l'agence</span>
+                        @endif
+                    </div>
+                @endforeach
+                <a href="{{ route('client.account.drivers.create') }}" class="flex h-12 items-center justify-center border-t border-line-soft text-body font-semibold text-lagon-700">+ Ajouter un conducteur</a>
+            </section>
+
+            <section aria-labelledby="preferences" class="{{ $card }}">
+                <h2 id="preferences" class="px-3.5 py-3 text-title-3 font-semibold text-ink">Notifications et préférences</h2>
+                <form method="POST" action="{{ route('client.account.consent') }}" class="{{ $row }}">
+                    @csrf
+                    @method('PUT')
+                    <input type="hidden" name="marketing" value="{{ $profile->marketingConsent ? '0' : '1' }}">
+                    <span class="flex flex-col gap-0.5">
+                        <span id="consentement" class="text-ink">Offres et messages commerciaux</span>
+                        <span class="text-caption text-muted">
+                            Votre consentement, modifiable à tout moment{{ $profile->consentRecordedAt !== null ? ' · '.($profile->marketingConsent ? 'donné' : 'retiré').' le '.$f::date($profile->consentRecordedAt) : '' }}
+                        </span>
+                    </span>
+                    <button type="submit" role="switch" aria-checked="{{ $profile->marketingConsent ? 'true' : 'false' }}" aria-labelledby="consentement"
+                            @class([
+                                'relative inline-flex h-7 w-12 shrink-0 items-center rounded-pill px-0.5 transition-colors',
+                                'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lagon',
+                                'justify-end bg-lagon' => $profile->marketingConsent,
+                                'justify-start bg-line-strong' => ! $profile->marketingConsent,
+                            ])>
+                        <span aria-hidden="true" class="size-6 rounded-pill bg-surface shadow-sm"></span>
+                    </button>
+                </form>
+                <p class="border-t border-line-soft px-3.5 py-2.5 text-caption text-muted">Notifications sur ce téléphone uniquement, jamais par SMS. Tout reste consultable dans votre espace.</p>
+            </section>
+        @endif
+
+        <div class="flex items-center justify-between text-body">
+            <span class="text-ink-700">Langue</span><strong class="text-ink">Français</strong>
+        </div>
+        <div class="flex flex-col items-start gap-4">
             <a href="{{ route('client.account.password') }}" class="text-body font-semibold text-lagon-700 underline underline-offset-2">Changer mon mot de passe</a>
             <form method="POST" action="{{ route('client.logout') }}">
                 @csrf

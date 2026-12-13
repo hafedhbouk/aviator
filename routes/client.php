@@ -3,12 +3,14 @@
 use App\Http\Controllers\Client\AccountController;
 use App\Http\Controllers\Client\BillingController;
 use App\Http\Controllers\Client\BookingController;
+use App\Http\Controllers\Client\DriversController;
 use App\Http\Controllers\Client\ExtensionController;
 use App\Http\Controllers\Client\ForgotPasswordController;
 use App\Http\Controllers\Client\HomeController;
 use App\Http\Controllers\Client\LinkController;
 use App\Http\Controllers\Client\LoginController;
 use App\Http\Controllers\Client\PasswordController;
+use App\Http\Controllers\Client\ProfileController;
 use App\Http\Controllers\Client\QuoteController;
 use App\Http\Controllers\Client\RegisterController;
 use App\Http\Controllers\Client\RentalsController;
@@ -72,6 +74,20 @@ $group->middleware(['client', 'throttle:'.ClientRateLimits::PAGES])
             Route::get('/compte/mot-de-passe', [PasswordController::class, 'edit'])->name('account.password');
             Route::put('/compte/mot-de-passe', [PasswordController::class, 'update'])
                 ->middleware('throttle:'.ClientRateLimits::FORMS)->name('account.password.update');
+            // Profil (lot L4, L-03) : coordonnées, consentement commercial (K-07), conducteurs par leur ULID.
+            Route::get('/compte/coordonnees', [ProfileController::class, 'edit'])->name('account.contact');
+            Route::put('/compte/coordonnees', [ProfileController::class, 'update'])
+                ->middleware('throttle:'.ClientRateLimits::FORMS)->name('account.contact.update');
+            Route::put('/compte/preferences', [ProfileController::class, 'consent'])
+                ->middleware('throttle:'.ClientRateLimits::FORMS)->name('account.consent');
+            Route::get('/compte/conducteurs/nouveau', [DriversController::class, 'create'])->name('account.drivers.create');
+            Route::post('/compte/conducteurs', [DriversController::class, 'store'])
+                ->middleware('throttle:'.ClientRateLimits::FORMS)->name('account.drivers.store');
+            Route::get('/compte/conducteurs/{driver}', [DriversController::class, 'edit'])->name('account.drivers.edit');
+            Route::put('/compte/conducteurs/{driver}', [DriversController::class, 'update'])
+                ->middleware('throttle:'.ClientRateLimits::FORMS)->name('account.drivers.update');
+            Route::delete('/compte/conducteurs/{driver}', [DriversController::class, 'destroy'])
+                ->middleware('throttle:'.ClientRateLimits::FORMS)->name('account.drivers.destroy');
             // Rattachement à une fiche existante (lot L3, L-02, D112) : C-Connexion, étape 3.
             Route::get('/compte/rattachement', [LinkController::class, 'show'])->name('link');
             Route::post('/compte/rattachement', [LinkController::class, 'store'])
