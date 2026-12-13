@@ -5,7 +5,6 @@
     $f = \App\Support\Ui\Format::class;
     $outcome = $result->outcome;
     $agency = $result->agency;
-    $home = \Illuminate\Support\Facades\Route::has('client.rentals') ? route('client.rentals') : route('client.account');
 @endphp
 <x-client.layout title="Votre réservation" :tabs="false">
     <div class="flex flex-col gap-4 px-4 py-6">
@@ -51,8 +50,8 @@
             </dl>
 
             <p class="text-label text-muted">Apportez votre permis et votre pièce d'identité au départ.</p>
-            <a href="{{ $home }}" class="flex h-12 items-center justify-center rounded-lg bg-lagon px-5 text-title-3 font-semibold text-white hover:bg-lagon-700">
-                {{ \Illuminate\Support\Facades\Route::has('client.rentals') ? 'Voir mes locations' : 'Mon compte' }}</a>
+            <a href="{{ route('client.rentals') }}" class="flex h-12 items-center justify-center rounded-lg bg-lagon px-5 text-title-3 font-semibold text-white hover:bg-lagon-700">
+                Voir mes locations</a>
         @endif
     </div>
 </x-client.layout>

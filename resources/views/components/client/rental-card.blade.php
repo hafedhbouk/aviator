@@ -1,0 +1,100 @@
+{{-- client.rental-card (C-Locations, docs/ui/ecrans/18-espace-client.md) : réservation ou location du
+     client. Données de App\Domain\CustomerPortal\Rentals\MyRentals (progression et note de retour
+     calculées côté serveur), jamais une requête ici.
+     Props : card (RentalCard), detailed (location en cours : bandeau, documents, agence). --}}
+@props(['card', 'detailed' => false])
+@php
+    $f = \App\Support\Ui\Format::class;
+    $tel = $card->returnAgency->phone ? preg_replace('/[^0-9+]/', '', $card->returnAgency->phone) : null;
+@endphp
+<article {{ $attributes->class('flex flex-col overflow-hidden rounded-xl border border-line bg-surface') }}>
+    @if ($detailed)
+        <div class="flex items-center gap-3 bg-marine p-3.5">
+            <x-av.vehicle-image :kind="$card->illustration" :color="$card->color" :photo="$card->photoUrl" format="planning"
+                                class="!h-16 !w-24 rounded-md" :alt="$card->vehicle" />
+            <div class="flex min-w-0 flex-col gap-0.5 text-white">
+                <span class="text-caption font-semibold text-cuivre-200">{{ mb_strtoupper($card->status->label()) }} · {{ $card->number }}</span>
+                <strong class="font-display text-title-2 font-bold">{{ $card->vehicle }}</strong>
+                <span class="text-label text-on-marine">{{ $card->plate ? $card->plate.' · ' : '' }}agence de {{ $card->agency->city }}</span>
+            </div>
+        </div>
+    @else
+        <div class="flex items-center gap-3 p-3.5">
+            <x-av.vehicle-image :kind="$card->illustration" :color="$card->color" :photo="$card->photoUrl" format="thumb" :alt="$card->vehicle" />
+            <div class="flex min-w-0 flex-1 flex-col gap-0.5">
+                <strong class="truncate text-body font-semibold text-ink">{{ $card->vehicle }}</strong>
+                <span class="text-label text-muted tabular-nums">{{ $card->number }} · {{ $f::date($card->startsAt) }} → {{ $f::date($card->endsAt) }} · {{ $card->agency->city }}</span>
+            </div>
+            <x-av.badge :status="$card->status" />
+        </div>
+    @endif
+
+    @if ($detailed)
+        <div class="flex flex-col gap-3 p-3.5">
+            <dl class="grid grid-cols-2 gap-2.5">
+                <div class="flex flex-col gap-0.5">
+                    <dt class="text-caption text-muted">Départ</dt>
+                    <dd class="text-body font-semibold text-ink tabular-nums">{{ $f::shortDay($card->startsAt) }} · {{ $f::time($card->startsAt) }}</dd>
+                </div>
+                <div class="flex flex-col gap-0.5">
+                    <dt class="text-caption text-muted">Retour prévu</dt>
+                    <dd class="text-body font-semibold text-marine tabular-nums">{{ $f::shortDay($card->endsAt) }} · {{ $f::time($card->endsAt) }}</dd>
+                </div>
+            </dl>
+            @if ($card->progressPercent !== null)
+                <x-av.progress :value="$card->progressPercent" />
+            @endif
+            @if ($card->returnNote)
+                <p class="text-label text-ink-700">{{ $card->returnNote }}</p>
+            @endif
+            @if ($card->hasContractPdf || $card->hasDepartureInspection)
+                <div class="grid grid-cols-2 gap-2">
+                    @if ($card->hasContractPdf)
+                        <a href="{{ route('client.rentals.contract', ['rental' => $card->publicId]) }}"
+                           class="flex min-h-13 items-center gap-2 rounded-md border border-line bg-surface px-2.5 py-2 text-label font-semibold text-ink hover:bg-bg">
+                            <span aria-hidden="true" class="rounded-sm border border-danger-700 px-1 text-caption font-bold text-danger-700">PDF</span>
+                            <span>Contrat de location<span class="sr-only"> (PDF)</span></span>
+                        </a>
+                    @endif
+                    @if ($card->hasDepartureInspection)
+                        <a href="{{ route('client.rentals.inspection', ['rental' => $card->publicId]) }}"
+                           class="flex min-h-13 items-center gap-2 rounded-md border border-line bg-surface px-2.5 py-2 text-label font-semibold text-ink hover:bg-bg">
+                            <span aria-hidden="true" class="rounded-sm border border-danger-700 px-1 text-caption font-bold text-danger-700">PDF</span>
+                            <span>État des lieux de départ<span class="sr-only"> (PDF)</span></span>
+                        </a>
+                    @endif
+                </div>
+            @endif
+            {{-- TODO(L11) : « Demander une prolongation » (L-15, D116). --}}
+        </div>
+        <div class="flex items-center justify-between gap-2.5 border-t border-line-soft bg-bg px-3.5 py-3">
+            <div class="flex min-w-0 flex-col gap-0.5">
+                <strong class="text-body font-semibold text-ink">Agence de {{ $card->returnAgency->city }}</strong>
+                @if ($card->returnAgency->address)
+                    <span class="text-caption text-muted">{{ $card->returnAgency->address }}</span>
+                @endif
+                {{-- TODO(L16) : horaires et itinéraire de l'agence (L-23, D123). --}}
+            </div>
+            @if ($tel)
+                <a href="tel:{{ $tel }}" aria-label="Appeler l'agence de {{ $card->returnAgency->city }}"
+                   class="flex size-11 shrink-0 items-center justify-center rounded-pill bg-lagon text-white hover:bg-lagon-700">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2"/></svg>
+                </a>
+            @endif
+        </div>
+    @else
+        @if ($card->hasContractPdf || $card->hasDepartureInspection || $card->expiresAt)
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-line-soft px-3.5 py-2.5 text-label">
+                @if ($card->expiresAt)
+                    <span class="text-muted">Sans réponse de l'agence le {{ $f::dateTime($card->expiresAt) }}, la demande expire.</span>
+                @endif
+                @if ($card->hasContractPdf)
+                    <a href="{{ route('client.rentals.contract', ['rental' => $card->publicId]) }}" class="font-semibold text-lagon-700 underline underline-offset-2">Contrat (PDF)</a>
+                @endif
+                @if ($card->hasDepartureInspection)
+                    <a href="{{ route('client.rentals.inspection', ['rental' => $card->publicId]) }}" class="font-semibold text-lagon-700 underline underline-offset-2">État des lieux de départ (PDF)</a>
+                @endif
+            </div>
+        @endif
+    @endif
+</article>

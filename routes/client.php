@@ -8,6 +8,7 @@ use App\Http\Controllers\Client\LoginController;
 use App\Http\Controllers\Client\PasswordController;
 use App\Http\Controllers\Client\QuoteController;
 use App\Http\Controllers\Client\RegisterController;
+use App\Http\Controllers\Client\RentalsController;
 use App\Http\Controllers\Client\SearchController;
 use App\Http\Controllers\Client\VerifyEmailController;
 use App\Http\Middleware\Client\AuthenticateCustomer;
@@ -76,5 +77,12 @@ $group->middleware(['client', 'throttle:'.ClientRateLimits::PAGES])
             Route::post('/devis/reserver', [BookingController::class, 'store'])
                 ->middleware('throttle:'.ClientRateLimits::FORMS)->name('booking.store');
             Route::get('/reservation/resultat', [BookingController::class, 'show'])->name('booking-result');
+
+            // Mes locations (lot L10) : documents adressés par l'ULID du contrat (D110).
+            Route::get('/compte/locations', [RentalsController::class, 'index'])->name('rentals');
+            Route::get('/compte/locations/{rental}/contrat', [RentalsController::class, 'contract'])
+                ->name('rentals.contract');
+            Route::get('/compte/locations/{rental}/etat-des-lieux-depart', [RentalsController::class, 'departureInspection'])
+                ->name('rentals.inspection');
         });
     });
