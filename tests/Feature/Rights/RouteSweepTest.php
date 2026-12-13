@@ -126,6 +126,7 @@ function sweepScreens(): array
         'filament.admin.resources.clients.index' => [200, 200, 200], // état « accès refusé » hors super admin
         'filament.admin.resources.recommandations.index' => [200, 200, 200],
         'filament.admin.pages.suivi-clients' => [200, 200, 200],
+        'filament.admin.pages.rattachements-en-ligne' => [200, 200, 200], // demandes de l'agence de la fiche (AgencyScope)
         // Facturation
         'filament.admin.resources.facturation.factures.index' => [200, 200, 200],
         'filament.admin.resources.facturation.encaissements.index' => [200, 200, 200],

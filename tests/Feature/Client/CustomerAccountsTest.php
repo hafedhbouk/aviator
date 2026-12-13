@@ -152,7 +152,7 @@ describe('inscription', function () {
         $this->post(accountsUrl('/inscription'), [
             'mode' => 'telephone', 'name' => 'Sarra Ben Salah', 'phone' => '98 412 305',
             'password' => STRONG_PASSWORD, 'terms' => '1', ...humanFields(),
-        ])->assertRedirect(route('client.account'));
+        ])->assertRedirect(route('client.link', ['etape' => 3]));
 
         $account = CustomerAccount::query()->sole();
         expect($account->phone)->toBe('+21698412305')->and($account->email)->toBeNull();
@@ -165,7 +165,7 @@ describe('inscription', function () {
         $this->post(accountsUrl('/inscription'), [
             'mode' => 'telephone', 'name' => 'Autre Personne', 'phone' => '+216 98 412 305',
             'password' => STRONG_PASSWORD, 'terms' => '1', ...humanFields(),
-        ])->assertRedirect(route('client.account'));
+        ])->assertRedirect(route('client.link', ['etape' => 3]));
         $second = CustomerAccount::query()->latest('id')->first();
         $this->post(accountsUrl('/deconnexion'))->assertRedirect(route('client.home'));
 
@@ -193,7 +193,7 @@ describe('code de vérification', function () {
     });
 
     it('vérifie l\'adresse et connecte le client', function () {
-        $this->post(accountsUrl('/verification'), ['code' => $this->code])->assertRedirect(route('client.account'));
+        $this->post(accountsUrl('/verification'), ['code' => $this->code])->assertRedirect(route('client.link', ['etape' => 3]));
 
         expect($this->account->fresh()->email_verified_at)->not->toBeNull();
         $this->assertAuthenticatedAs($this->account, CustomerPortal::GUARD);
@@ -248,7 +248,7 @@ describe('code de vérification', function () {
         if ($codes[0] !== $codes[1]) {
             $this->post(accountsUrl('/verification'), ['code' => $codes[0]])->assertSessionHasErrors('code');
         }
-        $this->post(accountsUrl('/verification'), ['code' => $codes[1]])->assertRedirect(route('client.account'));
+        $this->post(accountsUrl('/verification'), ['code' => $codes[1]])->assertRedirect(route('client.link', ['etape' => 3]));
     });
 });
 
@@ -304,7 +304,7 @@ describe('connexion', function () {
 
         $this->assertGuest(CustomerPortal::GUARD);
         $this->post(accountsUrl('/verification'), ['code' => lastCodeFor($account, CustomerCodePurpose::EmailVerification)])
-            ->assertRedirect(route('client.account'));
+            ->assertRedirect(route('client.link', ['etape' => 3]));
     });
 
     it('renvoie le client vers la page demandée avant la connexion', function () {
