@@ -1,11 +1,62 @@
-{{-- C-Accueil (docs/ui/ecrans/18-espace-client.md) : bandeau et « Comment ça marche ».
-     TODO(L6) : carte de recherche (Client\SearchForm) et catégories de l'agence choisie. --}}
+{{-- C-Accueil (docs/ui/ecrans/18-espace-client.md) : bandeau, carte de recherche, catégories de
+     l'agence choisie (L-06), « Comment ça marche ».
+     L'agence se choisit dans la carte de recherche (GET ?agence=CODE) ; aucun prix n'est calculé
+     ici : catégories et prix viennent de App\Domain\CustomerPortal\Catalogue\PublicCatalogue.
+     TODO(L7) : dates de départ et de retour, « Voir les véhicules disponibles » (C-Resultats).
+     TODO(Q3) : interrupteur « Retour dans une autre agence », absent tant que Q3 est ouverte. --}}
 <x-client.layout title="Location de voitures">
-    <section class="flex flex-col gap-2 bg-marine px-4 pt-5.5 pb-8">
-        <span class="text-caption font-bold tracking-widest text-cuivre-200">DJERBA · SFAX · SOUSSE · TUNIS</span>
+    <section @class(['flex flex-col gap-2 bg-marine px-4 pt-5.5', 'pb-18' => $agency !== null, 'pb-8' => $agency === null])>
+        @if ($cities !== [])
+            <span class="text-caption font-bold tracking-widest text-cuivre-200">{{ mb_strtoupper(implode(' · ', $cities)) }}</span>
+        @endif
         <h1 class="font-display text-kpi font-extrabold text-white">Votre voiture de location, réservée en 2 minutes</h1>
         <p class="text-body text-on-marine">Aucun paiement en ligne : vous réglez à l'agence, au départ.</p>
     </section>
+
+    @if ($agency !== null)
+        <form method="GET" action="{{ route('client.home') }}" aria-label="Rechercher un véhicule"
+              class="relative mx-4 -mt-13.5 flex flex-col gap-3.5 rounded-xl bg-surface p-4 shadow-lg">
+            <fieldset class="flex flex-col gap-1.5">
+                <legend class="mb-1.5 text-label font-semibold text-ink-700">Agence de départ</legend>
+                <div class="grid gap-1.5" style="grid-template-columns: repeat({{ min(count($agencies), 4) }}, minmax(0, 1fr))">
+                    @foreach ($agencies as $option)
+                        <label @class([
+                            'flex h-11 cursor-pointer items-center justify-center rounded-md border px-1 text-body font-semibold',
+                            'has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-lagon',
+                            'border-marine bg-marine text-white' => $option->code === $agency->code,
+                            'border-line-strong bg-surface text-ink' => $option->code !== $agency->code,
+                        ])>
+                            <input type="radio" name="agence" value="{{ $option->code }}" class="sr-only" data-autosubmit
+                                   @checked($option->code === $agency->code)>
+                            <span class="truncate">{{ $option->city }}</span>
+                        </label>
+                    @endforeach
+                </div>
+            </fieldset>
+            <noscript>
+                <button type="submit" class="flex h-12 w-full items-center justify-center rounded-lg border border-line-strong text-body font-semibold text-marine">Afficher les catégories</button>
+            </noscript>
+        </form>
+
+        <section aria-labelledby="categories" class="flex flex-col gap-3 px-4 pt-6">
+            <div class="flex items-baseline justify-between gap-3">
+                <h2 id="categories" class="font-display text-title-2 font-bold text-marine">Nos catégories à {{ $agency->city }}</h2>
+                @if ($categories !== [])
+                    <span class="shrink-0 text-caption text-muted">{{ count($categories) }} {{ count($categories) > 1 ? 'catégories' : 'catégorie' }}</span>
+                @endif
+            </div>
+            @if ($categories === [])
+                <p class="rounded-xl border border-line bg-surface p-4 text-body text-muted">Aucune catégorie n'est présentée pour l'instant dans cette agence. Contactez l'agence pour connaître ses véhicules.</p>
+            @else
+                <div class="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-1.5 md:mx-0 md:grid md:grid-cols-4 md:overflow-visible md:px-0">
+                    @foreach ($categories as $category)
+                        <x-client.category-card :category="$category" class="md:w-auto" />
+                    @endforeach
+                </div>
+                <p class="text-caption text-muted">Prix indicatifs hors taxes en basse saison ; le prix exact s'affiche dans votre devis.</p>
+            @endif
+        </section>
+    @endif
 
     <section aria-labelledby="etapes" class="px-4 py-6">
         <h2 id="etapes" class="sr-only">Comment ça marche</h2>

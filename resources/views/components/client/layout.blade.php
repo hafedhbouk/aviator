@@ -62,7 +62,7 @@
                         @endforeach
                     </nav>
                 @endif
-                <span>Aviator Rent Car · Djerba, Sfax, Sousse, Tunis</span>
+                <span>Aviator Rent Car{{ ($cities = \App\Http\Client\ClientNavigation::agencyCities()) === [] ? '' : ' · '.implode(', ', $cities) }}</span>
             </div>
         </footer>
     @endif

@@ -1,0 +1,18 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\CustomerPortal\Catalogue;
+
+/**
+ * Agence proposée sur l'espace client : code public (adresse de la page), nom et ville.
+ * Aucune donnée interne (identifiant, utilisateurs) ne sort du domaine.
+ */
+final readonly class CatalogueAgency
+{
+    public function __construct(
+        public string $code,
+        public string $name,
+        public string $city,
+    ) {}
+}

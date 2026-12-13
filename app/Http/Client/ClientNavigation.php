@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Client;
 
+use App\Domain\CustomerPortal\Catalogue\PublicCatalogue;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Facades\Route;
 
@@ -82,5 +83,19 @@ final class ClientNavigation
         }
 
         return $links;
+    }
+
+    /**
+     * Villes des agences actives, pour le sur-titre de l'accueil et le pied de page
+     * (paramétrage, docs/espace_client/contenus_et_ecarts.md §1). Lues une fois par requête.
+     *
+     * @return list<string>
+     */
+    public static function agencyCities(): array
+    {
+        return once(fn (): array => array_values(array_unique(array_map(
+            fn ($agency): string => $agency->city,
+            app(PublicCatalogue::class)->agencies(),
+        ))));
     }
 }

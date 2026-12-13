@@ -15,3 +15,12 @@ document.addEventListener('click', (event) => {
     button.textContent = shown ? 'Afficher' : 'Masquer';
     button.setAttribute('aria-pressed', shown ? 'false' : 'true');
 });
+
+// Choix qui recharge la page (agence de départ de l'accueil) : envoi du formulaire au
+// changement ; sans JavaScript, le bouton « Afficher » de <noscript> fait de même.
+document.addEventListener('change', (event) => {
+    const input = event.target.closest('[data-autosubmit]');
+    if (input && input.form) {
+        input.form.requestSubmit();
+    }
+});
