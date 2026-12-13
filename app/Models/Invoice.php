@@ -18,6 +18,7 @@ use App\Support\Sequences\Series;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -38,6 +39,7 @@ use Illuminate\Database\Query\Builder as QueryBuilder;
  * Dinar seul (D26) : toute autre devise est refusée, rien n'est enregistré.
  *
  * @property int $id
+ * @property string $ulid identifiant public, adresse du PDF dans l'espace client (D110)
  * @property int $agency_id
  * @property InvoiceType $type
  * @property string|null $number
@@ -104,6 +106,7 @@ class Invoice extends Model
     use AuditsChanges;
     use BelongsToAgency;
     use HasSequenceNumber;
+    use HasUlids;
 
     /** Colonnes écrites une seule fois, à l'émission ou à l'annulation. */
     private const SET_ONCE = [
@@ -128,6 +131,16 @@ class Invoice extends Model
         'payment_status' => 'unpaid',
         'electronic_status' => 'not_submitted',
     ];
+
+    /**
+     * La clé primaire reste numérique : seule la colonne « ulid » reçoit un ULID (D110).
+     *
+     * @return list<string>
+     */
+    public function uniqueIds(): array
+    {
+        return ['ulid'];
+    }
 
     protected static function booted(): void
     {

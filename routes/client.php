@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Client\AccountController;
+use App\Http\Controllers\Client\BillingController;
 use App\Http\Controllers\Client\BookingController;
 use App\Http\Controllers\Client\ExtensionController;
 use App\Http\Controllers\Client\ForgotPasswordController;
@@ -89,5 +90,11 @@ $group->middleware(['client', 'throttle:'.ClientRateLimits::PAGES])
             Route::get('/compte/locations/{rental}/prolongation', [ExtensionController::class, 'show'])->name('rentals.extension');
             Route::post('/compte/locations/{rental}/prolongation', [ExtensionController::class, 'store'])
                 ->middleware('throttle:'.ClientRateLimits::FORMS)->name('rentals.extension.store');
+
+            // Factures et cautions (lot L12, L-16, L-17) : factures par leur ULID, caution par celui du contrat.
+            Route::get('/compte/factures', [BillingController::class, 'index'])->name('invoices');
+            Route::get('/compte/factures/{invoice}/pdf', [BillingController::class, 'invoice'])->name('invoices.pdf');
+            Route::get('/compte/cautions/{rental}/recu', [BillingController::class, 'depositReceipt'])->name('invoices.deposit-receipt');
+            Route::get('/compte/cautions/{rental}/retenues/{movement}', [BillingController::class, 'retentionFile'])->name('invoices.retention-file');
         });
     });

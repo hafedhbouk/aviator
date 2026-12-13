@@ -1,7 +1,6 @@
 {{-- C-Locations (docs/ui/ecrans/18-espace-client.md) : « Mes locations », L-13, L-14.
      Onglets par lien (?onglet=…), sans JavaScript ; données de MyRentals, limitées à la fiche du
      compte (RG-19). TODO(L9) : modification et annulation des réservations à venir (L-11).
-     TODO(L12) : lien vers le détail de la caution et statut de la facture (L-16, L-17).
      TODO(L17) : « Donner mon avis » sur les locations passées (L-19). --}}
 @php($f = \App\Support\Ui\Format::class)
 <x-client.layout title="Mes locations">
@@ -26,7 +25,8 @@
             @forelse ($overview->current as $card)
                 <x-client.rental-card :card="$card" detailed />
                 @if ($card->depositAmount)
-                    <p class="text-caption text-muted tabular-nums">Caution de {{ $f::money($card->depositAmount) }} versée le {{ $f::date($card->depositReceivedAt) }}</p>
+                    <p class="text-caption text-muted tabular-nums">Caution de {{ $f::money($card->depositAmount) }} versée le {{ $f::date($card->depositReceivedAt) }} ·
+                        <a href="{{ route('client.invoices') }}#caution-{{ $card->publicId }}" class="text-lagon-700 underline underline-offset-2">voir le détail</a></p>
                 @endif
             @empty
                 <x-av.state kind="empty" title="Aucune location en cours">
