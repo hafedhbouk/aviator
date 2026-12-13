@@ -58,6 +58,8 @@ function sweepPublicRoutes(): array
         'GET|HEAD client.aviator.test/' => 'accueil de l\'espace client',
         'GET|HEAD client.aviator.test/connexion' => 'connexion de l\'espace client',
         'POST client.aviator.test/connexion' => 'connexion : anti-robots, limite par IP, verrouillage par identifiant (L2)',
+        'GET|HEAD client.aviator.test/devis' => 'devis public, en lecture seule (L7)',
+        'GET|HEAD client.aviator.test/vehicules' => 'catégories disponibles, en lecture seule (L7)',
         'GET|HEAD client.aviator.test/inscription' => 'création de compte, fermée tant que Q23 est ouverte',
         'POST client.aviator.test/inscription' => 'création de compte : anti-robots, limite par IP, réponse identique (D112)',
         'GET|HEAD client.aviator.test/verification' => 'saisie du code : adresse en attente lue dans la session',
