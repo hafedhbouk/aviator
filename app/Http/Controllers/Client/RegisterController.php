@@ -63,7 +63,7 @@ class RegisterController
             $account = $accounts->registerWithPhone((string) $data['name'], $number, (string) $data['password']);
             $this->startCustomerSession($request, $account);
 
-            return redirect()->route('client.account')
+            return redirect()->route('client.link', ['etape' => 3])
                 ->with('status', 'Votre compte est créé. Votre numéro sera confirmé par l\'agence lors de votre premier passage.');
         }
 

@@ -35,7 +35,7 @@ final class MyNotifications
         'recommendations' => ['Alertes de recommandation', [NotificationType::RecommendationAlert]],
         'approval_decisions' => ['Réponses à mes demandes d\'approbation', [NotificationType::ApprovalDecision]],
         'search_limit' => ['Limite de recherches de clients atteinte', [NotificationType::CustomerSearchLimit]],
-        'online_reservations' => ['Demandes en ligne (réservations, prolongations)', [NotificationType::OnlineReservation, NotificationType::CustomerRequest]],
+        'online_reservations' => ['Demandes en ligne (réservations, prolongations, rattachements)', [NotificationType::OnlineReservation, NotificationType::CustomerRequest]],
     ];
 
     public function __construct(private readonly NotificationSettings $settings) {}

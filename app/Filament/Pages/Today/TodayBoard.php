@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Filament\Pages\Today;
 
 use App\Domain\Availability\Actions\SaveReservation;
+use App\Domain\Crm\AccountLinkBoard;
 use App\Domain\Crm\CustomerRiskGate;
 use App\Domain\Fleet\DepartureGuard;
 use App\Enums\ApprovalStatus;
@@ -299,6 +300,12 @@ final class TodayBoard
                 'meta' => 'Retour demandé le '.Format::dateTime($request->requestedEndsAt()).' (prévu le '.Format::dateTime($request->contract?->ends_at).')',
                 'url' => ContractResource::getUrl('view', ['record' => $request->contract_id]),
             ])->values()->all();
+    }
+
+    /** Rattachements de comptes en ligne à vérifier (L-02, D112), agences de l'utilisateur. */
+    public function linkRequests(): int
+    {
+        return app(AccountLinkBoard::class)->count();
     }
 
     /**

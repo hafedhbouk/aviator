@@ -12,6 +12,7 @@
     $requests = $board->myRequests();
     $onlineRequests = $board->onlineRequests();
     $extensionRequests = $board->extensionRequests();
+    $linkRequests = $board->linkRequests();
     $deposits = $board->depositsToRefund();
     $elsewhere = $board->availableElsewhere();
     $activity = $this->agencyActivity();
@@ -102,6 +103,16 @@
                         <span class="text-caption text-muted tabular">{{ $extension['meta'] }}</span>
                     </a>
                 @endforeach
+            </x-av.card>
+        @endif
+
+        @if ($linkRequests > 0)
+            {{-- Rattachements de comptes en ligne (L-02, D112) : à vérifier puis valider ou refuser. --}}
+            <x-av.card title="Rattachements de comptes en ligne">
+                <x-slot:aside><span class="tabular">{{ $linkRequests }}</span></x-slot:aside>
+                <a href="{{ \App\Filament\Pages\CustomerLinkRequestsPage::getUrl() }}" class="text-label font-semibold text-lagon-700 underline">
+                    {{ $linkRequests > 1 ? 'Des clients demandent' : 'Un client demande' }} à retrouver ses locations dans l'espace en ligne · vérifier et décider
+                </a>
             </x-av.card>
         @endif
 

@@ -56,7 +56,8 @@ class VerifyEmailController
         $request->session()->forget(self::SESSION_KEY);
         $this->startCustomerSession($request, $account);
 
-        return redirect()->intended(route('client.account'))->with('status', 'Votre adresse e-mail est vérifiée.');
+        // Étape 3, facultative : « Déjà client d'une agence ? » (L-02), sauf retour à un devis.
+        return redirect()->intended(route('client.link', ['etape' => 3]))->with('status', 'Votre adresse e-mail est vérifiée.');
     }
 
     public function resend(Request $request, CustomerAccounts $accounts): RedirectResponse

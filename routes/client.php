@@ -6,6 +6,7 @@ use App\Http\Controllers\Client\BookingController;
 use App\Http\Controllers\Client\ExtensionController;
 use App\Http\Controllers\Client\ForgotPasswordController;
 use App\Http\Controllers\Client\HomeController;
+use App\Http\Controllers\Client\LinkController;
 use App\Http\Controllers\Client\LoginController;
 use App\Http\Controllers\Client\PasswordController;
 use App\Http\Controllers\Client\QuoteController;
@@ -71,6 +72,10 @@ $group->middleware(['client', 'throttle:'.ClientRateLimits::PAGES])
             Route::get('/compte/mot-de-passe', [PasswordController::class, 'edit'])->name('account.password');
             Route::put('/compte/mot-de-passe', [PasswordController::class, 'update'])
                 ->middleware('throttle:'.ClientRateLimits::FORMS)->name('account.password.update');
+            // Rattachement à une fiche existante (lot L3, L-02, D112) : C-Connexion, étape 3.
+            Route::get('/compte/rattachement', [LinkController::class, 'show'])->name('link');
+            Route::post('/compte/rattachement', [LinkController::class, 'store'])
+                ->middleware('throttle:'.ClientRateLimits::FORMS)->name('link.store');
             Route::post('/deconnexion', [LoginController::class, 'destroy'])->name('logout');
 
             // « Réserver » depuis le devis : connexion puis retour au même devis (lot L7),

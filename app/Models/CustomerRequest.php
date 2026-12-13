@@ -14,7 +14,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 /**
  * Demande de l'espace client à l'agence (D116) : prolongation d'un contrat en cours (L-15),
  * modification ou annulation hors délai (L-11). Document de l'agence du contrat ou de la
- * réservation (RG-13). Écrite par App\Domain\CustomerPortal\Rentals et traitée par
+ * réservation (RG-13). Rattachement d'un compte (L-02, D112) : fiche retrouvée (`customer_id`),
+ * agence de la fiche. Écrite par App\Domain\CustomerPortal\Rentals et traitée par
  * App\Domain\Rental\Actions\ReviewCustomerRequest ; le motif d'un refus reste au back-office.
  *
  * @property int $id
@@ -23,6 +24,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int $agency_id
  * @property int|null $reservation_id
  * @property int|null $contract_id
+ * @property int|null $customer_id
  * @property CustomerRequestType $type
  * @property array<string, mixed> $payload
  * @property CustomerRequestStatus $status
@@ -32,6 +34,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property CarbonImmutable|null $created_at
  * @property-read Contract|null $contract
  * @property-read CustomerAccount $account
+ * @property-read Customer|null $customer
  */
 class CustomerRequest extends Model
 {
@@ -44,7 +47,7 @@ class CustomerRequest extends Model
     ];
 
     protected $fillable = [
-        'customer_account_id', 'agency_id', 'reservation_id', 'contract_id', 'type', 'payload', 'status',
+        'customer_account_id', 'agency_id', 'reservation_id', 'contract_id', 'customer_id', 'type', 'payload', 'status',
         'handled_by', 'handled_at', 'refusal_reason',
     ];
 
@@ -86,6 +89,16 @@ class CustomerRequest extends Model
     public function contract(): BelongsTo
     {
         return $this->belongsTo(Contract::class)->withoutGlobalScopes();
+    }
+
+    /**
+     * Fiche retrouvée par un rattachement (L-02).
+     *
+     * @return BelongsTo<Customer, $this>
+     */
+    public function customer(): BelongsTo
+    {
+        return $this->belongsTo(Customer::class)->withoutGlobalScopes();
     }
 
     /**
