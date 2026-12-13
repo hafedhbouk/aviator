@@ -1,8 +1,9 @@
 {{-- Coque de l'espace client (docs/ui/03-navigation.md §5, D109) : en-tête marine-900 et filet
      cuivre 3 px ; visiteur : « Se connecter » et pied de page ; client connecté : avatar aux
      initiales et barre d'onglets (smartphone) ou liens texte (ordinateur).
-     tabs : false pour les parcours sans onglets (devis, confirmation). --}}
-@props(['title', 'tabs' => true])
+     tabs : false pour les parcours sans onglets (devis, confirmation).
+     back : ['url' => …, 'label' => …] remplace le logo par un lien de retour (« ‹ Recherche »). --}}
+@props(['title', 'tabs' => true, 'back' => null])
 @php
     $account = app(\App\Domain\CustomerPortal\CustomerPortal::class)->account();
     $navigation = $account !== null && $tabs ? \App\Http\Client\ClientNavigation::tabs() : [];
@@ -23,9 +24,15 @@
 
     <header class="border-b-3 border-cuivre bg-marine-900">
         <div class="mx-auto flex max-w-3xl items-center justify-between gap-4 px-2 py-1.5">
-            <a href="{{ route('client.home') }}" class="shrink-0">
-                <img src="{{ asset('images/aviator/logo-transparent.svg') }}" alt="Aviator Rent Car" class="h-13 w-32 object-cover">
-            </a>
+            @if ($back !== null)
+                <a href="{{ $back['url'] }}" class="flex min-h-11 items-center gap-2 px-2 text-title-3 font-bold text-white">
+                    <span aria-hidden="true">‹</span>{{ $back['label'] }}
+                </a>
+            @else
+                <a href="{{ route('client.home') }}" class="shrink-0">
+                    <img src="{{ asset('images/aviator/logo-transparent.svg') }}" alt="Aviator Rent Car" class="h-13 w-32 object-cover">
+                </a>
+            @endif
 
             @if ($navigation !== [])
                 <nav aria-label="Mon espace" class="hidden flex-1 items-center justify-end gap-5 md:flex">

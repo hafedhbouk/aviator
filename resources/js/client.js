@@ -16,11 +16,15 @@ document.addEventListener('click', (event) => {
     button.setAttribute('aria-pressed', shown ? 'false' : 'true');
 });
 
-// Choix qui recharge la page (agence de départ de l'accueil) : envoi du formulaire au
-// changement ; sans JavaScript, le bouton « Afficher » de <noscript> fait de même.
+// Choix qui recharge la page (agence de départ de l'accueil, options du devis) : la page
+// indiquée par data-autosubmit (ou l'action du formulaire) est rechargée avec les champs du
+// formulaire. Sans JavaScript, un bouton de <noscript> fait de même.
 document.addEventListener('change', (event) => {
     const input = event.target.closest('[data-autosubmit]');
-    if (input && input.form) {
-        input.form.requestSubmit();
+    if (!input || !input.form) {
+        return;
     }
+    const url = new URL(input.dataset.autosubmit || input.form.action, window.location.href);
+    url.search = new URLSearchParams(new FormData(input.form)).toString();
+    window.location.assign(url.toString());
 });

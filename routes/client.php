@@ -5,7 +5,9 @@ use App\Http\Controllers\Client\ForgotPasswordController;
 use App\Http\Controllers\Client\HomeController;
 use App\Http\Controllers\Client\LoginController;
 use App\Http\Controllers\Client\PasswordController;
+use App\Http\Controllers\Client\QuoteController;
 use App\Http\Controllers\Client\RegisterController;
+use App\Http\Controllers\Client\SearchController;
 use App\Http\Controllers\Client\VerifyEmailController;
 use App\Http\Middleware\Client\AuthenticateCustomer;
 use App\Http\Middleware\Client\RejectBots;
@@ -33,6 +35,10 @@ $group->middleware(['client', 'throttle:'.ClientRateLimits::PAGES])
     ->name('client.')
     ->group(function (): void {
         Route::get('/', HomeController::class)->name('home');
+
+        // Recherche et devis (L-07, L-08, lot L7) : publics, en lecture seule.
+        Route::get('/vehicules', SearchController::class)->name('results');
+        Route::get('/devis', [QuoteController::class, 'show'])->name('quote');
 
         // Compte (L-01, lot L2).
         Route::get('/connexion', [LoginController::class, 'show'])->name('login');
@@ -62,5 +68,8 @@ $group->middleware(['client', 'throttle:'.ClientRateLimits::PAGES])
             Route::put('/compte/mot-de-passe', [PasswordController::class, 'update'])
                 ->middleware('throttle:'.ClientRateLimits::FORMS)->name('account.password.update');
             Route::post('/deconnexion', [LoginController::class, 'destroy'])->name('logout');
+
+            // « Réserver » depuis le devis : connexion puis retour au même devis (lot L7).
+            Route::get('/devis/reserver', [QuoteController::class, 'reserve'])->name('quote.reserve');
         });
     });

@@ -2,7 +2,8 @@
      l'agence choisie (L-06), « Comment ça marche ».
      L'agence se choisit dans la carte de recherche (GET ?agence=CODE) ; aucun prix n'est calculé
      ici : catégories et prix viennent de App\Domain\CustomerPortal\Catalogue\PublicCatalogue.
-     TODO(L7) : dates de départ et de retour, « Voir les véhicules disponibles » (C-Resultats).
+     La recherche (agence, départ, retour) s'envoie à C-Resultats ; changer d'agence recharge
+     l'accueil en gardant les dates.
      TODO(Q3) : interrupteur « Retour dans une autre agence », absent tant que Q3 est ouverte. --}}
 <x-client.layout title="Location de voitures">
     <section @class(['flex flex-col gap-2 bg-marine px-4 pt-5.5', 'pb-18' => $agency !== null, 'pb-8' => $agency === null])>
@@ -14,7 +15,7 @@
     </section>
 
     @if ($agency !== null)
-        <form method="GET" action="{{ route('client.home') }}" aria-label="Rechercher un véhicule"
+        <form method="GET" action="{{ route('client.results') }}" aria-label="Rechercher un véhicule"
               class="relative mx-4 -mt-13.5 flex flex-col gap-3.5 rounded-xl bg-surface p-4 shadow-lg">
             <fieldset class="flex flex-col gap-1.5">
                 <legend class="mb-1.5 text-label font-semibold text-ink-700">Agence de départ</legend>
@@ -26,16 +27,38 @@
                             'border-marine bg-marine text-white' => $option->code === $agency->code,
                             'border-line-strong bg-surface text-ink' => $option->code !== $agency->code,
                         ])>
-                            <input type="radio" name="agence" value="{{ $option->code }}" class="sr-only" data-autosubmit
+                            <input type="radio" name="agence" value="{{ $option->code }}" class="sr-only" data-autosubmit="{{ route('client.home') }}"
                                    @checked($option->code === $agency->code)>
                             <span class="truncate">{{ $option->city }}</span>
                         </label>
                     @endforeach
                 </div>
+                @error('agence')
+                    <p class="text-label text-danger">{{ $message }}</p>
+                @enderror
             </fieldset>
             <noscript>
-                <button type="submit" class="flex h-12 w-full items-center justify-center rounded-lg border border-line-strong text-body font-semibold text-marine">Afficher les catégories</button>
+                <button type="submit" formaction="{{ route('client.home') }}" class="flex h-12 w-full items-center justify-center rounded-lg border border-line-strong text-body font-semibold text-marine">Afficher les catégories de l'agence</button>
             </noscript>
+            <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                @foreach (['depart' => 'Départ', 'retour' => 'Retour'] as $field => $label)
+                    <div class="flex flex-col gap-1.5">
+                        <label for="recherche-{{ $field }}" class="text-label font-semibold text-ink-700">{{ $label }}</label>
+                        <input type="datetime-local" id="recherche-{{ $field }}" name="{{ $field }}" required step="900"
+                               value="{{ $dates[$field] }}"
+                               @error($field) aria-invalid="true" aria-describedby="recherche-{{ $field }}-erreur" @enderror
+                               @class([
+                                   'h-14 w-full min-w-0 rounded-md border bg-surface px-2.5 text-input font-semibold tabular-nums text-ink',
+                                   'border-danger' => $errors->has($field),
+                                   'border-line-strong' => ! $errors->has($field),
+                               ])>
+                        @error($field)
+                            <p id="recherche-{{ $field }}-erreur" class="text-label text-danger">{{ $message }}</p>
+                        @enderror
+                    </div>
+                @endforeach
+            </div>
+            <button type="submit" class="flex h-13 items-center justify-center rounded-lg bg-lagon text-title-3 font-semibold text-white hover:bg-lagon-700">Voir les véhicules disponibles</button>
         </form>
 
         <section aria-labelledby="categories" class="flex flex-col gap-3 px-4 pt-6">

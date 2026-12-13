@@ -11,8 +11,10 @@ use App\Models\Vehicle;
 use App\Models\VehicleCategory;
 use App\Support\Agency\AgencyScope;
 use App\Support\Files\PublicFiles;
+use App\Support\Money\Money;
 use App\Support\Ui\VehicleIllustration;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Collection;
 
 /**
  * Catalogue public de l'espace client (L-06, C-Accueil), lu sans compte connecté.
@@ -62,12 +64,44 @@ final class PublicCatalogue
      */
     public function categoriesAt(CatalogueAgency $agency, CarbonImmutable $today): array
     {
-        $agencyId = Agency::query()->where('is_active', true)->where('code', $agency->code)->value('id');
+        $agencyId = $this->agencyId($agency);
 
         if ($agencyId === null) {
             return [];
         }
 
+        $categories = $this->presentableCategories($agencyId);
+        $prices = $this->prices->forCategories($categories->pluck('id')->all(), $agencyId, $today);
+
+        $result = [];
+
+        foreach ($categories as $category) {
+            if (isset($prices[$category->id])) {
+                $result[] = $this->present($category, $prices[$category->id]);
+            }
+        }
+
+        return $result;
+    }
+
+    /**
+     * Identifiant interne d'une agence active (usage du domaine seulement).
+     */
+    public function agencyId(CatalogueAgency $agency): ?int
+    {
+        $id = Agency::query()->where('is_active', true)->where('code', $agency->code)->value('id');
+
+        return $id === null ? null : (int) $id;
+    }
+
+    /**
+     * Catégories actives qui ont au moins un véhicule localisé dans l'agence et encore au
+     * parc, dans l'ordre d'affichage (usage du domaine seulement : modèles internes).
+     *
+     * @return Collection<int, VehicleCategory>
+     */
+    public function presentableCategories(int $agencyId): Collection
+    {
         // Lecture de la flotte sans portée d'agence : un visiteur n'est pas un utilisateur,
         // et seuls les identifiants de catégorie sortent de cette requête.
         $categoryIds = Vehicle::query()
@@ -79,38 +113,32 @@ final class PublicCatalogue
             ->map(fn (mixed $id): int => (int) $id)
             ->all();
 
-        $categories = VehicleCategory::query()
+        return VehicleCategory::query()
             ->whereIn('id', $categoryIds)
             ->where('is_active', true)
             ->orderBy('sort_order')
             ->orderBy('name')
             ->get();
+    }
 
-        $prices = $this->prices->forCategories($categories->pluck('id')->all(), (int) $agencyId, $today);
+    /**
+     * Forme publique d'une catégorie, avec le prix journalier affiché.
+     */
+    public function present(VehicleCategory $category, Money $dailyAmount): CatalogueCategory
+    {
+        $photo = $category->photo_path !== null && PublicFiles::hasAllowedShape($category->photo_path)
+            ? route('public-files.show', ['path' => $category->photo_path], absolute: false)
+            : null;
 
-        $result = [];
-
-        foreach ($categories as $category) {
-            if (! isset($prices[$category->id])) {
-                continue;
-            }
-
-            $photo = $category->photo_path !== null && PublicFiles::hasAllowedShape($category->photo_path)
-                ? route('public-files.show', ['path' => $category->photo_path], absolute: false)
-                : null;
-
-            $result[] = new CatalogueCategory(
-                code: $category->code,
-                name: $category->name,
-                exampleModels: $category->example_models,
-                equipment: $category->equipment ?? [],
-                description: $category->public_description,
-                photoUrl: $photo,
-                illustration: VehicleIllustration::kind($category->name),
-                fromDailyAmount: $prices[$category->id],
-            );
-        }
-
-        return $result;
+        return new CatalogueCategory(
+            code: $category->code,
+            name: $category->name,
+            exampleModels: $category->example_models,
+            equipment: $category->equipment ?? [],
+            description: $category->public_description,
+            photoUrl: $photo,
+            illustration: VehicleIllustration::kind($category->name),
+            fromDailyAmount: $dailyAmount,
+        );
     }
 }
