@@ -11,6 +11,7 @@ use App\Domain\Approvals\Exceptions\ApprovalException;
 use App\Domain\Availability\Exceptions\ReservationException;
 use App\Domain\Availability\Period;
 use App\Domain\Availability\ReservationHold;
+use App\Domain\Availability\ReservationRules;
 use App\Domain\Crm\CustomerRecordAccess;
 use App\Domain\Crm\CustomerRiskGate;
 use App\Domain\Crm\Exceptions\CustomerBlocked;
@@ -49,8 +50,8 @@ use InvalidArgumentException;
  * 2. Client sur liste noire (RG-15, D46) : seulement un brouillon, avec une demande
  *    de dérogation motivée au super admin ; la confirmation exige la dérogation
  *    approuvée pour cette réservation. Le refus ne donne jamais le motif.
- * 3. Règles de réservation facultatives (Q90 : vides = désactivées) : durée minimale,
- *    préavis ; départ jamais dans le passé.
+ * 3. Règles de réservation facultatives (ReservationRules, Q90 : vides = désactivées) :
+ *    durée minimale, préavis ; départ jamais dans le passé.
  * 4. Devis calculé côté serveur (QuoteCalculator) et figé avec la réservation. Une
  *    remise au-delà du seuil (RG-10, D46) ouvre une demande d'approbation motivée ; la
  *    réservation est enregistrée, le départ attendra l'approbation (ApprovalGate).
@@ -77,6 +78,7 @@ final class SaveReservation
         private readonly RequestApproval $requestApproval,
         private readonly CancelPendingApprovals $cancelApprovals,
         private readonly CustomerRecordAccess $records,
+        private readonly ReservationRules $rules,
     ) {}
 
     /**
@@ -113,7 +115,7 @@ final class SaveReservation
         $needsOverride = $this->risk->isBlacklisted($customer) && $this->assertOverride($reservation, $values);
 
         $period = new Period($values['starts_at'], $values['ends_at']);
-        $this->assertReservationRules($period, $reservation);
+        $this->rules->assert($period, isNew: $reservation === null);
 
         $quote = $this->quotes->quote($values['vehicle_category_id'], $values['agency_id'], $period, $values['options'], $values['discount_amount'], allowApproval: true);
         $keepDiscountApproval = $this->keepsDiscountApproval($reservation, $quote);
@@ -328,26 +330,6 @@ final class SaveReservation
 
         if ($discountApprovalId !== $reservation->discount_approval_id || $overrideApprovalId !== $reservation->override_approval_id) {
             $reservation->forceFill(['discount_approval_id' => $discountApprovalId, 'override_approval_id' => $overrideApprovalId])->save();
-        }
-    }
-
-    private function assertReservationRules(Period $period, ?Reservation $reservation): void
-    {
-        $now = CarbonImmutable::now();
-
-        // Une réservation déjà commencée peut être prolongée ; une nouvelle ne part pas dans le passé.
-        if ($reservation === null && $period->startsAt->lessThan($now->subMinutes(15))) {
-            throw ReservationException::startInPast();
-        }
-
-        if ($this->settings->min_rental_days !== null
-            && $period->startsAt->diffInMinutes($period->endsAt) < $this->settings->min_rental_days * 1440) {
-            throw ReservationException::minRentalDays($this->settings->min_rental_days);
-        }
-
-        if ($reservation === null && $this->settings->min_notice_hours !== null
-            && $period->startsAt->lessThan($now->addHours($this->settings->min_notice_hours))) {
-            throw ReservationException::minNotice($this->settings->min_notice_hours);
         }
     }
 
