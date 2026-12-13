@@ -7,6 +7,9 @@
 <x-client.layout title="Mes locations">
     <section class="flex flex-col gap-3.5 px-4 py-4">
         <h1 class="font-display text-title-1 font-extrabold text-marine">Mes locations</h1>
+        @if (session('status'))
+            <x-av.alert tone="success">{{ session('status') }}</x-av.alert>
+        @endif
 
         <nav aria-label="Période" class="grid grid-cols-3 gap-0 rounded-lg bg-neutral-50 p-0.5">
             @foreach ($tabs as $key => $label)

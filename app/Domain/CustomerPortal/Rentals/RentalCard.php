@@ -36,5 +36,7 @@ final readonly class RentalCard
         public ?Money $depositAmount = null,
         public ?CarbonImmutable $depositReceivedAt = null,
         public ?CarbonImmutable $expiresAt = null,
+        public bool $canRequestExtension = false,
+        public ?CarbonImmutable $pendingExtensionUntil = null,
     ) {}
 }

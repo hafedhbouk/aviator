@@ -11,7 +11,8 @@ use InvalidArgumentException;
 
 /**
  * Suivi d'une réservation en ligne, pour le client (L-09, D114, D120) : demande reçue,
- * confirmée, refusée ou expirée. Textes génériques (RG-20) : ni montant, ni dates, ni motif ;
+ * confirmée, refusée ou expirée ; demande de prolongation envoyée, acceptée ou non (L-15).
+ * `reservation` porte le numéro du document : réservation, ou contrat pour une prolongation. Textes génériques (RG-20) : ni montant, ni dates, ni motif ;
  * l'espace client montre le détail au titulaire.
  *
  * Canal `database` seulement : le centre de notifications et le push de l'espace client
@@ -29,12 +30,21 @@ final class ReservationUpdateNotification extends Notification implements Should
 
     public const EXPIRED = 'expired';
 
+    public const EXTENSION_REQUESTED = 'extension_requested';
+
+    public const EXTENSION_ACCEPTED = 'extension_accepted';
+
+    public const EXTENSION_REFUSED = 'extension_refused';
+
     /** @var array<string, array{0: string, 1: string}> événement => [titre, texte] */
     public const TEXTS = [
         self::RECEIVED => ['Demande de réservation envoyée', 'L\'agence vous répond dès que possible.'],
         self::CONFIRMED => ['Réservation confirmée', 'Votre réservation est confirmée. Vous réglez à l\'agence, au départ.'],
         self::REFUSED => ['Demande de réservation non acceptée', 'L\'agence n\'a pas pu accepter votre demande. Contactez-la pour trouver une solution.'],
         self::EXPIRED => ['Demande de réservation expirée', 'Votre demande n\'a pas reçu de réponse à temps. Vous pouvez faire une nouvelle recherche.'],
+        self::EXTENSION_REQUESTED => ['Demande de prolongation envoyée', 'L\'agence vous répond dès que possible.'],
+        self::EXTENSION_ACCEPTED => ['Prolongation acceptée', 'Votre location est prolongée. Le complément se règle à l\'agence, au retour.'],
+        self::EXTENSION_REFUSED => ['Prolongation non acceptée', 'L\'agence n\'a pas pu accepter votre demande. Rapportez le véhicule à la date prévue ou contactez-la.'],
     ];
 
     public function __construct(public readonly string $event, public readonly string $reservationNumber)

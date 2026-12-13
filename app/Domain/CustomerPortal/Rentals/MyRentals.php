@@ -8,10 +8,13 @@ use App\Domain\CustomerPortal\Catalogue\CatalogueAgency;
 use App\Domain\CustomerPortal\CustomerPortal;
 use App\Domain\Rental\Documents\ContractDocuments;
 use App\Enums\ContractStatus;
+use App\Enums\CustomerRequestStatus;
+use App\Enums\CustomerRequestType;
 use App\Enums\InspectionType;
 use App\Enums\ReservationStatus;
 use App\Models\Agency;
 use App\Models\Contract;
+use App\Models\CustomerRequest;
 use App\Models\Deposit;
 use App\Models\Inspection;
 use App\Models\Reservation;
@@ -31,7 +34,8 @@ use Illuminate\Database\Eloquent\Collection;
  *
  * - À venir : réservations en attente ou confirmées (les brouillons du comptoir restent internes).
  * - En cours : contrats ouverts ; contrat en PDF dès le départ validé, état des lieux de
- *   départ une fois son exemplaire signé figé (D43).
+ *   départ une fois son exemplaire signé figé (D43) ; prolongation à demander (L-15) ou
+ *   demande en cours.
  * - Passées : contrats rendus ou clôturés, réservations annulées, expirées ou non honorées.
  */
 final class MyRentals
@@ -59,6 +63,9 @@ final class MyRentals
     /** @var array<int, CatalogueAgency> */
     private array $agencies = [];
 
+    /** @var array<int, CarbonImmutable> contrat => retour demandé, demande ouverte */
+    private array $extensions = [];
+
     public function __construct(
         private readonly CustomerPortal $portal,
         private readonly ContractDocuments $documents,
@@ -81,6 +88,7 @@ final class MyRentals
         $this->loadAgencies($reservations, $contracts);
         $signedInspections = $this->signedDepartureInspections($contracts);
         $deposits = $this->deposits($contracts);
+        $this->extensions = $this->openExtensions($contracts);
 
         $upcoming = $reservations
             ->filter(fn (Reservation $r): bool => in_array($r->status, self::UPCOMING, true))
@@ -194,6 +202,8 @@ final class MyRentals
             returnNote: $open ? self::returnNote($contract, $this->agency($contract->agency_id), $returnAgency, $now) : null,
             depositAmount: $deposit?->amount_received,
             depositReceivedAt: $deposit?->received_at,
+            canRequestExtension: $active && ! isset($this->extensions[$contract->id]) && $contract->ends_at->greaterThan($now),
+            pendingExtensionUntil: $active ? ($this->extensions[$contract->id] ?? null) : null,
         );
     }
 
@@ -280,6 +290,35 @@ final class MyRentals
             ->pluck('contract_id')
             ->map(fn (mixed $id): int => (int) $id)
             ->all();
+    }
+
+    /**
+     * @param  Collection<int, Contract>  $contracts
+     * @return array<int, CarbonImmutable> retour demandé par contrat, demande de prolongation ouverte (L-15)
+     */
+    private function openExtensions(Collection $contracts): array
+    {
+        $active = $contracts->filter(fn (Contract $c): bool => $c->status === ContractStatus::Active);
+
+        if ($active->isEmpty()) {
+            return [];
+        }
+
+        $open = [];
+
+        foreach (CustomerRequest::query()->withoutGlobalScopes()
+            ->whereIn('contract_id', $active->modelKeys())
+            ->where('type', CustomerRequestType::Extension->value)
+            ->where('status', CustomerRequestStatus::Open->value)
+            ->orderBy('id')->get() as $request) {
+            $endsAt = $request->requestedEndsAt();
+
+            if ($request->contract_id !== null && $endsAt !== null) {
+                $open[$request->contract_id] = $endsAt;
+            }
+        }
+
+        return $open;
     }
 
     /**

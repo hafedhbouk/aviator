@@ -65,7 +65,15 @@
                     @endif
                 </div>
             @endif
-            {{-- TODO(L11) : « Demander une prolongation » (L-15, D116). --}}
+            @if ($card->pendingExtensionUntil)
+                <p class="flex items-center gap-1.5 rounded-md bg-info-50 px-3 py-2 text-label text-ink-700">
+                    <x-av.badge :status="\App\Enums\CustomerRequestStatus::Open" />
+                    Prolongation jusqu'au {{ $f::dateTime($card->pendingExtensionUntil) }} · l'agence vous répond par notification
+                </p>
+            @elseif ($card->canRequestExtension)
+                <a href="{{ route('client.rentals.extension', ['rental' => $card->publicId]) }}"
+                   class="flex h-12 items-center justify-center rounded-lg border border-lagon bg-surface px-5 text-title-3 font-semibold text-lagon-700 hover:bg-lagon-50">Demander une prolongation</a>
+            @endif
         </div>
         <div class="flex items-center justify-between gap-2.5 border-t border-line-soft bg-bg px-3.5 py-3">
             <div class="flex min-w-0 flex-col gap-0.5">

@@ -10,6 +10,8 @@ use App\Domain\Fleet\DepartureGuard;
 use App\Enums\ApprovalStatus;
 use App\Enums\ApprovalType;
 use App\Enums\ContractStatus;
+use App\Enums\CustomerRequestStatus;
+use App\Enums\CustomerRequestType;
 use App\Enums\DepositStatus;
 use App\Enums\RecommendationLevel;
 use App\Enums\ReservationStatus;
@@ -21,6 +23,7 @@ use App\Models\Agency;
 use App\Models\ApprovalRequest;
 use App\Models\Contract;
 use App\Models\Customer;
+use App\Models\CustomerRequest;
 use App\Models\Deposit;
 use App\Models\Reservation;
 use App\Models\User;
@@ -272,6 +275,29 @@ final class TodayBoard
                 'meta' => ($reservation->category->name ?? '—').' · '.Format::dateTime($reservation->starts_at).' → '.Format::dateTime($reservation->ends_at),
                 'expires' => $reservation->expires_at === null ? '' : 'Échéance '.Format::dateTime($reservation->expires_at),
                 'url' => ReservationResource::getUrl('view', ['record' => $reservation]),
+            ])->values()->all();
+    }
+
+    /**
+     * Demandes de prolongation de l'espace client à traiter (L-15, D116), les plus anciennes
+     * d'abord ; portée de l'agence (AgencyScope sur la demande).
+     *
+     * @return list<array{number: string, customer: string, meta: string, url: string}>
+     */
+    public function extensionRequests(): array
+    {
+        return CustomerRequest::query()
+            ->with(['contract.customer'])
+            ->where('type', CustomerRequestType::Extension->value)
+            ->where('status', CustomerRequestStatus::Open->value)
+            ->whereHas('contract', fn ($query) => $query->where('status', ContractStatus::Active->value))
+            ->orderBy('id')
+            ->limit(5)->get()
+            ->map(fn (CustomerRequest $request): array => [
+                'number' => $request->contract->number ?? '',
+                'customer' => $request->contract?->customer?->displayName() ?? '',
+                'meta' => 'Retour demandé le '.Format::dateTime($request->requestedEndsAt()).' (prévu le '.Format::dateTime($request->contract?->ends_at).')',
+                'url' => ContractResource::getUrl('view', ['record' => $request->contract_id]),
             ])->values()->all();
     }
 

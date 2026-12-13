@@ -25,6 +25,7 @@ enum NotificationType: string
     case StorageSpace = 'storage_space';
     case BackupMissing = 'backup_missing';
     case OnlineReservation = 'online_reservation';
+    case CustomerRequest = 'customer_request';
 
     public function label(): string
     {
@@ -42,6 +43,7 @@ enum NotificationType: string
             self::StorageSpace => 'Espace de stockage',
             self::BackupMissing => 'Sauvegarde manquante',
             self::OnlineReservation => 'Demande de réservation en ligne',
+            self::CustomerRequest => 'Demande de prolongation en ligne',
         };
     }
 }

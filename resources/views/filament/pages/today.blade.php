@@ -11,6 +11,7 @@
     $all = collect([...$departures, ...$returns])->sortBy(fn ($row) => [! $row->late, $row->at->getTimestamp()])->values();
     $requests = $board->myRequests();
     $onlineRequests = $board->onlineRequests();
+    $extensionRequests = $board->extensionRequests();
     $deposits = $board->depositsToRefund();
     $elsewhere = $board->availableElsewhere();
     $activity = $this->agencyActivity();
@@ -86,6 +87,19 @@
                             <span class="block text-caption text-muted tabular">{{ $online['meta'] }}</span>
                         </span>
                         <span class="shrink-0 text-caption font-semibold text-warning tabular">{{ $online['expires'] }}</span>
+                    </a>
+                @endforeach
+            </x-av.card>
+        @endif
+
+        @if ($extensionRequests !== [])
+            {{-- Prolongations demandées depuis l'espace client (L-15) : accepter ou refuser depuis le contrat. --}}
+            <x-av.card title="Prolongations demandées en ligne">
+                <x-slot:aside><span class="tabular">{{ count($extensionRequests) }}</span></x-slot:aside>
+                @foreach ($extensionRequests as $extension)
+                    <a href="{{ $extension['url'] }}" class="flex flex-col border-b border-line-soft py-2 last:border-0 hover:bg-bg">
+                        <span class="text-label font-semibold text-ink">{{ $extension['number'] }} · {{ $extension['customer'] }}</span>
+                        <span class="text-caption text-muted tabular">{{ $extension['meta'] }}</span>
                     </a>
                 @endforeach
             </x-av.card>

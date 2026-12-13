@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Client\AccountController;
 use App\Http\Controllers\Client\BookingController;
+use App\Http\Controllers\Client\ExtensionController;
 use App\Http\Controllers\Client\ForgotPasswordController;
 use App\Http\Controllers\Client\HomeController;
 use App\Http\Controllers\Client\LoginController;
@@ -84,5 +85,9 @@ $group->middleware(['client', 'throttle:'.ClientRateLimits::PAGES])
                 ->name('rentals.contract');
             Route::get('/compte/locations/{rental}/etat-des-lieux-depart', [RentalsController::class, 'departureInspection'])
                 ->name('rentals.inspection');
+            // Demande de prolongation (lot L11, L-15, D116).
+            Route::get('/compte/locations/{rental}/prolongation', [ExtensionController::class, 'show'])->name('rentals.extension');
+            Route::post('/compte/locations/{rental}/prolongation', [ExtensionController::class, 'store'])
+                ->middleware('throttle:'.ClientRateLimits::FORMS)->name('rentals.extension.store');
         });
     });

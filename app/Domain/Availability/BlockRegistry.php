@@ -6,6 +6,7 @@ namespace App\Domain\Availability;
 
 use App\Domain\Availability\Exceptions\VehicleUnavailable;
 use App\Enums\VehicleStatus;
+use App\Models\Vehicle;
 use App\Models\VehicleBlock;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
@@ -89,6 +90,26 @@ final class BlockRegistry
 
             return $block;
         });
+    }
+
+    /**
+     * Le véhicule serait-il libre sur cette période, sans compter l'occupation de `source` ?
+     * Lecture **sans verrou**, pour une réponse immédiate (prolongation demandée en ligne,
+     * L-15) : le contrôle qui fait foi reste celui d'occupy(), sous verrou, à la décision.
+     */
+    public function isFree(int $vehicleId, Period $period, Model $source, int $bufferMinutes): bool
+    {
+        $vehicle = Vehicle::query()->withoutGlobalScopes()->find($vehicleId);
+
+        if ($vehicle === null || $vehicle->status === VehicleStatus::Retired) {
+            return false;
+        }
+
+        return ! self::overlapping($vehicleId, $period->startsAt, $period->endsWithBuffer($bufferMinutes))
+            ->where(fn (Builder $query) => $query
+                ->where('source_type', '!=', $source->getMorphClass())
+                ->orWhere('source_id', '!=', $source->getKey()))
+            ->exists();
     }
 
     /**

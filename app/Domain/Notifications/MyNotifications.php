@@ -35,7 +35,7 @@ final class MyNotifications
         'recommendations' => ['Alertes de recommandation', [NotificationType::RecommendationAlert]],
         'approval_decisions' => ['Réponses à mes demandes d\'approbation', [NotificationType::ApprovalDecision]],
         'search_limit' => ['Limite de recherches de clients atteinte', [NotificationType::CustomerSearchLimit]],
-        'online_reservations' => ['Demandes de réservation en ligne', [NotificationType::OnlineReservation]],
+        'online_reservations' => ['Demandes en ligne (réservations, prolongations)', [NotificationType::OnlineReservation, NotificationType::CustomerRequest]],
     ];
 
     public function __construct(private readonly NotificationSettings $settings) {}
@@ -125,7 +125,7 @@ final class MyNotifications
             NotificationType::ApprovalDecision => ! $user->can(Permission::ApprovalsDecide->value),
             NotificationType::CustomerSearchLimit => $user->hasRole(Role::SuperAdmin->value),
             // Tout profil traite les réservations de ses agences (ReservationPolicy, D114).
-            NotificationType::OnlineReservation => true,
+            NotificationType::OnlineReservation, NotificationType::CustomerRequest => true,
             default => $this->alertReaches($user, $type->value),
         };
     }
