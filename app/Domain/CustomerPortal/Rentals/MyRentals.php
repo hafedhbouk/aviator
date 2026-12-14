@@ -6,6 +6,7 @@ namespace App\Domain\CustomerPortal\Rentals;
 
 use App\Domain\CustomerPortal\Catalogue\CatalogueAgency;
 use App\Domain\CustomerPortal\CustomerPortal;
+use App\Domain\CustomerPortal\Reviews\MyReviews;
 use App\Domain\Rental\Documents\ContractDocuments;
 use App\Enums\ContractStatus;
 use App\Enums\CustomerRequestStatus;
@@ -66,9 +67,13 @@ final class MyRentals
     /** @var array<int, CarbonImmutable> contrat => retour demandé, demande ouverte */
     private array $extensions = [];
 
+    /** @var list<int> contrats clôturés déjà notés (L-19) */
+    private array $reviewed = [];
+
     public function __construct(
         private readonly CustomerPortal $portal,
         private readonly ContractDocuments $documents,
+        private readonly MyReviews $reviews,
     ) {}
 
     public function overview(?CarbonImmutable $now = null): RentalsOverview
@@ -89,6 +94,9 @@ final class MyRentals
         $signedInspections = $this->signedDepartureInspections($contracts);
         $deposits = $this->deposits($contracts);
         $this->extensions = $this->openExtensions($contracts);
+        $this->reviewed = $this->reviews->reviewedContractIds(
+            $contracts->filter(fn (Contract $c): bool => $c->status === ContractStatus::Closed)->modelKeys(),
+        );
 
         $upcoming = $reservations
             ->filter(fn (Reservation $r): bool => in_array($r->status, self::UPCOMING, true))
@@ -210,6 +218,7 @@ final class MyRentals
             depositReceivedAt: $deposit?->received_at,
             canRequestExtension: $active && ! isset($this->extensions[$contract->id]) && $contract->ends_at->greaterThan($now),
             pendingExtensionUntil: $active ? ($this->extensions[$contract->id] ?? null) : null,
+            canReview: $contract->status === ContractStatus::Closed && ! in_array($contract->id, $this->reviewed, true),
         );
     }
 

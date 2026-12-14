@@ -6,13 +6,14 @@ namespace App\Http\Controllers\Client;
 
 use App\Domain\CustomerPortal\CustomerPortal;
 use App\Domain\CustomerPortal\Messages\MyMessages;
+use App\Domain\CustomerPortal\Reviews\MyReviews;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 
 /**
- * « Messages » (C-Messages, L-18) : fils du client, nouveau message, réponse dans un fil
+ * « Messages » (C-Messages, L-18, L-19) : carte d'avis sur la dernière location, fils du client, nouveau message, réponse dans un fil
  * ouvert, par l'ULID du fil. Fil d'un autre client ou inconnu : 404 (RG-19). Règles :
  * MyMessages.
  */
@@ -20,7 +21,7 @@ class MessagesController
 {
     private const FIELDS = [MyMessages::FIELD_TYPE, MyMessages::FIELD_RENTAL, MyMessages::FIELD_SUBJECT, MyMessages::FIELD_BODY];
 
-    public function index(Request $request, CustomerPortal $portal, MyMessages $messages): View
+    public function index(Request $request, CustomerPortal $portal, MyMessages $messages, MyReviews $reviews): View
     {
         $account = $portal->account();
         abort_if($account === null, 404);
@@ -33,6 +34,8 @@ class MessagesController
             'threads' => $threads,
             'canSend' => $messages->canSend($account),
             'opened' => (string) $request->query('fil', ''),
+            // Carte d'avis (L-19, lot L14) : dernière location clôturée pas encore notée.
+            'review' => $reviews->latestToReview(),
         ]);
     }
 

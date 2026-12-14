@@ -1,7 +1,6 @@
 {{-- C-Messages (L-18) : « Mes demandes », fils dépliables, bulles « Vous » (lagon) et
-     « Agence de … » (gris). Données : App\Domain\CustomerPortal\Messages\MyMessages.
-     Carte d'avis après location : lot L14 (L-19). TODO(L14) : carte « Comment s'est passée
-     votre dernière location ? ». --}}
+     « Agence de … » (gris). Données : App\Domain\CustomerPortal\Messages\MyMessages ; carte
+     d'avis sur la dernière location clôturée (L-19) : App\Domain\CustomerPortal\Reviews\MyReviews. --}}
 @php
     /** @var list<\App\Domain\CustomerPortal\Messages\MessageThread> $threads */
     $f = \App\Support\Ui\Format::class;
@@ -11,8 +10,17 @@
     <section class="flex flex-col gap-3.5 px-4 py-4">
         <h1 class="font-display text-title-1 font-extrabold text-marine">Messages</h1>
 
-        @if (session('status'))
+        @if (session('review_sent'))
+            <section aria-labelledby="avis-merci" class="flex flex-col gap-1.5 rounded-xl border border-cuivre-200 bg-surface p-3.5">
+                <h2 id="avis-merci" class="text-title-3 font-semibold text-ink"><span aria-hidden="true">✓</span> Merci pour votre avis</h2>
+                <span class="text-label text-ink-700">Avis envoyé · {{ session('review_sent') }}. Il aide Aviator à s'améliorer.</span>
+            </section>
+        @elseif (session('status'))
             <x-av.alert tone="success">{{ session('status') }}</x-av.alert>
+        @endif
+
+        @if ($review !== null)
+            <x-client.review-form :card="$review" retour="messages" />
         @endif
 
         <div class="flex items-center justify-between gap-3">

@@ -17,6 +17,7 @@ use App\Http\Controllers\Client\QuoteController;
 use App\Http\Controllers\Client\RegisterController;
 use App\Http\Controllers\Client\RentalsController;
 use App\Http\Controllers\Client\ReservationChangesController;
+use App\Http\Controllers\Client\ReviewsController;
 use App\Http\Controllers\Client\SearchController;
 use App\Http\Controllers\Client\VerifyEmailController;
 use App\Http\Middleware\Client\AuthenticateCustomer;
@@ -134,6 +135,11 @@ $group->middleware(['client', 'throttle:'.ClientRateLimits::PAGES])
                 ->middleware('throttle:'.ClientRateLimits::FORMS)->name('messages.store');
             Route::post('/compte/messages/{thread}/reponse', [MessagesController::class, 'reply'])
                 ->middleware('throttle:'.ClientRateLimits::FORMS)->name('messages.reply');
+
+            // Avis après location (lot L14, L-19, D117) : par l'ULID du contrat clôturé.
+            Route::get('/compte/locations/{rental}/avis', [ReviewsController::class, 'show'])->name('rentals.review');
+            Route::post('/compte/locations/{rental}/avis', [ReviewsController::class, 'store'])
+                ->middleware('throttle:'.ClientRateLimits::FORMS)->name('rentals.review.store');
 
             // Factures et cautions (lot L12, L-16, L-17) : factures par leur ULID, caution par celui du contrat.
             Route::get('/compte/factures', [BillingController::class, 'index'])->name('invoices');

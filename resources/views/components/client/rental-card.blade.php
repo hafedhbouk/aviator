@@ -91,7 +91,7 @@
             @endif
         </div>
     @else
-        @if ($card->hasContractPdf || $card->hasDepartureInspection || $card->expiresAt || $card->changeId)
+        @if ($card->hasContractPdf || $card->hasDepartureInspection || $card->expiresAt || $card->changeId || $card->canReview)
             <div class="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-line-soft px-3.5 py-2.5 text-label">
                 @if ($card->expiresAt)
                     <span class="text-muted">Sans réponse de l'agence le {{ $f::dateTime($card->expiresAt) }}, la demande expire.</span>
@@ -120,6 +120,10 @@
                 @endif
                 @if ($card->hasDepartureInspection)
                     <a href="{{ route('client.rentals.inspection', ['rental' => $card->publicId]) }}" class="font-semibold text-lagon-700 underline underline-offset-2">État des lieux de départ (PDF)</a>
+                @endif
+                {{-- Avis après location (L-19, lot L14) : contrat clôturé pas encore noté. --}}
+                @if ($card->canReview)
+                    <a href="{{ route('client.rentals.review', ['rental' => $card->publicId]) }}" class="font-semibold text-lagon-700 underline underline-offset-2"><span aria-hidden="true">★</span> Donner mon avis</a>
                 @endif
             </div>
         @endif

@@ -14,6 +14,7 @@ use App\Domain\Crm\CustomerRecordAccess;
 use App\Domain\Crm\CustomerSegments;
 use App\Domain\Crm\Exceptions\CrmException;
 use App\Domain\Crm\FollowUpBoard;
+use App\Domain\Crm\ReviewBoard;
 use App\Enums\ComplaintStatus;
 use App\Enums\CustomerSegment;
 use App\Filament\Resources\Customers\CustomerResource;
@@ -172,6 +173,9 @@ class CustomerFollowUpPage extends Page
     {
         return [
             $this->segmentFollowUpAction(),
+            Action::make('reviews')->label('Avis clients')->color('gray')
+                ->url(fn (): string => ReviewsPage::getUrl())
+                ->visible(fn (): bool => ReviewBoard::allowed($this->actor())),
             Action::make('addressBook')->label('Ouvrir le carnet d\'adresses')->color('gray')
                 ->url(fn (): string => CustomerResource::getUrl())
                 ->visible(fn (): bool => $this->actor()->checkPermissionTo(Permission::CustomersAddressBook->value)),

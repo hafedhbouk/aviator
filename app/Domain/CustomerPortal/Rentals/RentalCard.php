@@ -17,7 +17,7 @@ use Carbon\CarbonImmutable;
  * Réservation à venir (L-11) : `changeId` (ULID de la réservation, adresse de sa modification
  * et de son annulation), `changeDeadline` (fin du délai en ligne, null s'il est passé),
  * `changeDirect` (modification enregistrée tout de suite), `pendingChange` (demande à
- * l'agence en cours).
+ * l'agence en cours). Location clôturée pas encore notée (L-19) : `canReview`.
  */
 final readonly class RentalCard
 {
@@ -47,5 +47,6 @@ final readonly class RentalCard
         public ?CarbonImmutable $changeDeadline = null,
         public bool $changeDirect = false,
         public ?CustomerRequestType $pendingChange = null,
+        public bool $canReview = false,
     ) {}
 }
