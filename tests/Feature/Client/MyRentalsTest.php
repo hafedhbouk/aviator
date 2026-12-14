@@ -55,13 +55,17 @@ afterEach(fn () => CarbonImmutable::setTestNow());
 
 function rentalContract(Customer $customer, Agency $agency, ContractStatus $status, string $from, string $to, array $attributes = []): Contract
 {
+    // Compteur et non tirage au hasard : immatriculation et numéro uniques dans un même test.
+    static $sequence = 0;
+    $sequence++;
+
     $vehicle = Vehicle::factory()->create([
         'agency_id' => $agency->id, 'vehicle_category_id' => test()->category->id,
-        'brand' => 'Peugeot', 'model' => '208', 'plate_number' => '214 TU '.random_int(1000, 9999), 'color' => 'Gris',
+        'brand' => 'Peugeot', 'model' => '208', 'plate_number' => '214 TU '.(1000 + $sequence), 'color' => 'Gris',
     ]);
 
     return Contract::query()->withoutGlobalScopes()->create($attributes + [
-        'number' => 'CTR-2027-'.str_pad((string) random_int(1, 99999), 5, '0', STR_PAD_LEFT), 'agency_id' => $agency->id,
+        'number' => 'CTR-2027-'.str_pad((string) (50000 + $sequence), 5, '0', STR_PAD_LEFT), 'agency_id' => $agency->id,
         'return_agency_id' => $agency->id, 'vehicle_id' => $vehicle->id, 'vehicle_category_id' => $vehicle->vehicle_category_id,
         'customer_id' => $customer->id, 'starts_at' => $from, 'ends_at' => $to,
         'departed_at' => $status === ContractStatus::Draft ? null : $from, 'status' => $status, 'mileage_policy' => Contract::MILEAGE_UNLIMITED,

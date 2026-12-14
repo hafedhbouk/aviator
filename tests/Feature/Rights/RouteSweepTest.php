@@ -128,6 +128,7 @@ function sweepScreens(): array
         'filament.admin.pages.suivi-clients' => [200, 200, 200],
         'filament.admin.pages.rattachements-en-ligne' => [200, 200, 200], // demandes de l'agence de la fiche (AgencyScope)
         'filament.admin.pages.pieces-en-ligne' => [200, 200, 200], // pièces des clients dont l'utilisateur ouvre la fiche (CustomerRecordAccess)
+        'filament.admin.pages.avis-clients' => [200, 200, 403], // avis (L-19, D117) : super admin et admin seulement
         // Facturation
         'filament.admin.resources.facturation.factures.index' => [200, 200, 200],
         'filament.admin.resources.facturation.encaissements.index' => [200, 200, 200],
