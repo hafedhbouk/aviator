@@ -355,7 +355,7 @@ class ViewCustomer extends ViewRecord
             ])
             ->schema(fn (): array => [
                 Radio::make('type')->label('Type')->required()->live()->inline()
-                    ->options(collect(InteractionType::cases())->mapWithKeys(fn (InteractionType $type): array => [$type->value => $type->label()])->all()),
+                    ->options(collect(InteractionType::counterTypes())->mapWithKeys(fn (InteractionType $type): array => [$type->value => $type->label()])->all()),
                 Grid::make(['default' => 1, 'md' => 2])->schema([
                     TextInput::make('subject')->label('Objet')->required()->maxLength(255)
                         ->helperText('Court : il apparaît dans les listes.'),

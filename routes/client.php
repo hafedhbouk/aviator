@@ -10,6 +10,7 @@ use App\Http\Controllers\Client\ForgotPasswordController;
 use App\Http\Controllers\Client\HomeController;
 use App\Http\Controllers\Client\LinkController;
 use App\Http\Controllers\Client\LoginController;
+use App\Http\Controllers\Client\MessagesController;
 use App\Http\Controllers\Client\PasswordController;
 use App\Http\Controllers\Client\ProfileController;
 use App\Http\Controllers\Client\QuoteController;
@@ -125,6 +126,14 @@ $group->middleware(['client', 'throttle:'.ClientRateLimits::PAGES])
             Route::get('/compte/locations/{rental}/prolongation', [ExtensionController::class, 'show'])->name('rentals.extension');
             Route::post('/compte/locations/{rental}/prolongation', [ExtensionController::class, 'store'])
                 ->middleware('throttle:'.ClientRateLimits::FORMS)->name('rentals.extension.store');
+
+            // Messages et réclamations (lot L13, L-18) : fils adressés par leur ULID.
+            Route::get('/compte/messages', [MessagesController::class, 'index'])->name('messages');
+            Route::get('/compte/messages/nouveau', [MessagesController::class, 'create'])->name('messages.create');
+            Route::post('/compte/messages', [MessagesController::class, 'store'])
+                ->middleware('throttle:'.ClientRateLimits::FORMS)->name('messages.store');
+            Route::post('/compte/messages/{thread}/reponse', [MessagesController::class, 'reply'])
+                ->middleware('throttle:'.ClientRateLimits::FORMS)->name('messages.reply');
 
             // Factures et cautions (lot L12, L-16, L-17) : factures par leur ULID, caution par celui du contrat.
             Route::get('/compte/factures', [BillingController::class, 'index'])->name('invoices');

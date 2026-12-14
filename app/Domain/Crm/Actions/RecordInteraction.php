@@ -123,7 +123,7 @@ final class RecordInteraction
 
         /** @var array{type: string, subject: string, body: string, follow_up?: string|null, occurred_at?: string|null, assigned_to?: int|null, due_on?: string|null} */
         return Validator::make($data, [
-            'type' => ['required', Rule::enum(InteractionType::class)],
+            'type' => ['required', Rule::enum(InteractionType::class)->except([InteractionType::Online])],
             'subject' => ['required', 'string', 'max:255'],
             'body' => ['required', 'string', 'max:'.self::MAX_BODY],
             'follow_up' => ['nullable', 'string', 'max:'.self::MAX_FOLLOW_UP],

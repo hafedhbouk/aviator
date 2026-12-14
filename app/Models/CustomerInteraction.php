@@ -22,7 +22,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property int $id
  * @property int $customer_id
  * @property int $agency_id
- * @property int $user_id
+ * @property int|null $user_id
  * @property InteractionType $type
  * @property string $subject
  * @property string $body

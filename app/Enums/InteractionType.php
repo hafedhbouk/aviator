@@ -16,6 +16,8 @@ enum InteractionType: string
     case Visit = 'visit';
     case Complaint = 'complaint';
     case Dispute = 'dispute';
+    /** Question envoyée depuis l'espace client (L-18) : jamais saisie au comptoir. */
+    case Online = 'online';
 
     public function label(): string
     {
@@ -26,7 +28,18 @@ enum InteractionType: string
             self::Visit => 'Visite',
             self::Complaint => 'Réclamation',
             self::Dispute => 'Litige',
+            self::Online => 'Message en ligne',
         };
+    }
+
+    /**
+     * Types saisis au comptoir (K-14) : tous, sauf le message en ligne.
+     *
+     * @return list<self>
+     */
+    public static function counterTypes(): array
+    {
+        return [self::CallIn, self::CallOut, self::Email, self::Visit, self::Complaint, self::Dispute];
     }
 
     /** Ouvre un suivi de réclamation (responsable, statut, échéance, délai). */

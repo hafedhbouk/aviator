@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Client;
 
 use App\Domain\CustomerPortal\Catalogue\PublicCatalogue;
+use App\Domain\CustomerPortal\Messages\MyMessages;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Facades\Route;
 
@@ -49,7 +50,9 @@ final class ClientNavigation
     }
 
     /**
-     * @return list<array{label: string, url: string, icon: Heroicon, active: bool}>
+     * Onglets dont la page existe ; « Messages » porte le nombre de réponses non lues (C-Messages).
+     *
+     * @return list<array{label: string, url: string, icon: Heroicon, active: bool, badge: int}>
      */
     public static function tabs(): array
     {
@@ -62,6 +65,7 @@ final class ClientNavigation
                     'url' => route($tab['route']),
                     'icon' => $tab['icon'],
                     'active' => request()->routeIs($tab['route'], $tab['route'].'.*'),
+                    'badge' => $tab['route'] === 'client.messages' ? app(MyMessages::class)->unreadCount() : 0,
                 ];
             }
         }

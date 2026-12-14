@@ -39,7 +39,7 @@
                     @foreach ($navigation as $item)
                         <a href="{{ $item['url'] }}"
                            @if ($item['active']) aria-current="page" @endif
-                           @class(['text-body font-semibold', 'text-white underline underline-offset-4' => $item['active'], 'text-on-marine hover:text-white' => ! $item['active']])>{{ $item['label'] }}</a>
+                           @class(['flex items-center gap-1.5 text-body font-semibold', 'text-white underline underline-offset-4' => $item['active'], 'text-on-marine hover:text-white' => ! $item['active']])>{{ $item['label'] }}@if ($item['badge'] > 0)<span class="flex h-4 min-w-4 items-center justify-center rounded-pill bg-danger px-1 text-caption leading-none font-bold text-white tabular-nums"><span class="sr-only">, </span>{{ $item['badge'] }}<span class="sr-only"> non lu{{ $item['badge'] > 1 ? 's' : '' }}</span></span>@endif</a>
                     @endforeach
                 </nav>
             @endif
@@ -80,12 +80,17 @@
                 <a href="{{ $item['url'] }}"
                    @if ($item['active']) aria-current="page" @endif
                    @class([
-                       'flex min-h-11 flex-col items-center justify-center gap-0.5 py-2 text-caption',
+                       'relative flex min-h-11 flex-col items-center justify-center gap-0.5 py-2 text-caption',
                        'font-bold text-lagon-700' => $item['active'],
                        'text-muted' => ! $item['active'],
                    ])>
                     <x-filament::icon :icon="$item['icon']" class="size-5.5" />
                     <span>{{ $item['label'] }}</span>
+                    @if ($item['badge'] > 0)
+                        <span class="absolute top-1 left-1/2 ml-0.5 flex h-4 min-w-4 items-center justify-center rounded-pill bg-danger px-1 text-caption leading-none font-bold text-white tabular-nums">
+                            <span class="sr-only">, </span>{{ $item['badge'] }}<span class="sr-only"> non lu{{ $item['badge'] > 1 ? 's' : '' }}</span>
+                        </span>
+                    @endif
                 </a>
             @endforeach
         </nav>

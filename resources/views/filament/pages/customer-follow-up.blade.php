@@ -1,7 +1,8 @@
 {{-- « Suivi clients » : BO-CRM (docs/ui/ecrans/15-relation-client.md). Segments (K-16, super
      admin seul : App\Domain\Crm\CustomerSegments) ; réclamations (K-15) dans la portée de
      l'utilisateur (RG-13) : App\Domain\Crm\ComplaintBoard ; rappels de suivi (K-17) :
-     App\Domain\Crm\FollowUpBoard. « Notifier (lot 2) » (K-18) absent. --}}
+     App\Domain\Crm\FollowUpBoard ; messages de l'espace client (L-18) :
+     App\Domain\Crm\CustomerMessageBoard. « Notifier (lot 2) » (K-18) absent. --}}
 @php
     /** @var \App\Filament\Pages\CustomerFollowUpPage $this */
     $board = $this->board();
@@ -14,6 +15,9 @@
     $followUpBoard = $this->followUps();
     $followUps = $followUpBoard->for($user);
     $toDo = $followUpBoard->pendingCount($user);
+    $messageBoard = $this->messageBoard();
+    $messages = $messageBoard->open();
+    $waiting = $messageBoard->waitingCount();
 @endphp
 
 <x-filament-panels::page>
@@ -39,6 +43,36 @@
             </div>
         </section>
     @endif
+
+    <x-av.card :title="'Messages en ligne (L-18)'" class="av-online-messages" flush>
+        <x-slot:aside><span class="tabular">{{ $waiting }}</span> en attente de réponse</x-slot:aside>
+        @forelse ($messages as $message)
+            @php($url = $this->customerUrl($message))
+            <div wire:key="message-{{ $message->id }}" class="flex items-start justify-between gap-3 border-b border-line-soft px-5 py-3 last:border-b-0">
+                <div class="flex min-w-0 flex-col gap-1">
+                    <p class="text-body font-semibold text-ink">
+                        @if ($url !== null)
+                            <a href="{{ $url }}" class="hover:underline">{{ $message->customer->displayName() }}</a>
+                        @else
+                            {{ $message->customer->displayName() }}
+                        @endif
+                        · {{ $message->subject }}
+                    </p>
+                    <p class="text-caption text-ink-700 tabular">{{ $messageBoard->details($message) }}</p>
+                </div>
+                <div class="flex shrink-0 flex-col items-end gap-1">
+                    <x-av.badge :status="$message->status" />
+                    @if ($this->canReply($message))
+                        {{ ($this->replyAction)(['message' => $message->id]) }}
+                    @endif
+                </div>
+            </div>
+        @empty
+            <div class="px-5 py-4">
+                <x-av.state kind="empty" title="Aucun message en attente">Les questions et réclamations écrites dans l'espace client s'affichent ici.</x-av.state>
+            </div>
+        @endforelse
+    </x-av.card>
 
     <div class="grid grid-cols-1 items-start gap-4 xl:grid-cols-2">
         <x-av.card :title="'Réclamations (K-15)'" class="av-complaints" flush>
