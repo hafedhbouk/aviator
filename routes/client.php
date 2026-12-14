@@ -14,6 +14,7 @@ use App\Http\Controllers\Client\MessagesController;
 use App\Http\Controllers\Client\NotificationsController;
 use App\Http\Controllers\Client\PasswordController;
 use App\Http\Controllers\Client\ProfileController;
+use App\Http\Controllers\Client\PublicPagesController;
 use App\Http\Controllers\Client\QuoteController;
 use App\Http\Controllers\Client\RegisterController;
 use App\Http\Controllers\Client\RentalsController;
@@ -55,6 +56,12 @@ $group->middleware(['client', 'throttle:'.ClientRateLimits::PAGES])
         // Recherche et devis (L-07, L-08, lot L7) : publics, en lecture seule.
         Route::get('/vehicules', SearchController::class)->name('results');
         Route::get('/devis', [QuoteController::class, 'show'])->name('quote');
+
+        // Pages publiques (L-23, D121, lot L16) : pied de page des visiteurs.
+        Route::get('/agences', [PublicPagesController::class, 'agencies'])->name('agencies');
+        Route::get('/conditions', [PublicPagesController::class, 'terms'])->name('terms');
+        Route::get('/confidentialite', [PublicPagesController::class, 'privacy'])->name('privacy');
+        Route::get('/contact', [PublicPagesController::class, 'contact'])->name('contact');
 
         // Compte (L-01, lot L2).
         Route::get('/connexion', [LoginController::class, 'show'])->name('login');

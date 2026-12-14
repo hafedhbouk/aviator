@@ -9,13 +9,13 @@
     $initials = collect(preg_split('/\s+/u', trim($profile->name)) ?: [])->filter()->take(2)
         ->map(fn (string $part): string => mb_strtoupper(mb_substr($part, 0, 1)))->implode('');
     $meta = collect([
-        $profile->sinceYear !== null ? 'Client depuis '.$profile->sinceYear : null,
+        $profile->sinceYear !== null ? __('Client depuis :year', ['year' => $profile->sinceYear]) : null,
         $profile->hasRecord ? $profile->rentals.' '.($profile->rentals > 1 ? 'locations' : 'location') : null,
     ])->filter()->implode(' · ');
     $card = 'overflow-hidden rounded-xl border border-line bg-surface';
     $row = 'flex items-center justify-between gap-3 border-t border-line-soft px-3.5 py-2.5 text-body';
 @endphp
-<x-client.layout title="Mon compte">
+<x-client.layout :title="__('Mon compte')">
     <section class="flex flex-col gap-4 px-4 py-5">
         <div class="flex items-center gap-3.5">
             <span aria-hidden="true" class="flex size-14 shrink-0 items-center justify-center rounded-pill bg-cuivre text-title-2 font-bold text-marine-900">{{ $initials }}</span>
@@ -33,26 +33,26 @@
 
         <section aria-labelledby="coordonnees" class="{{ $card }}">
             <div class="flex items-center justify-between px-3.5 py-3">
-                <h2 id="coordonnees" class="text-title-3 font-semibold text-ink">Coordonnées</h2>
+                <h2 id="coordonnees" class="text-title-3 font-semibold text-ink">{{ __('Coordonnées') }}</h2>
                 @if ($profile->hasRecord)
-                    <a href="{{ route('client.account.contact') }}" class="flex min-h-11 items-center text-body font-semibold text-lagon-700 underline underline-offset-2">Modifier</a>
+                    <a href="{{ route('client.account.contact') }}" class="flex min-h-11 items-center text-body font-semibold text-lagon-700 underline underline-offset-2">{{ __('Modifier') }}</a>
                 @endif
             </div>
-            <div class="{{ $row }}"><span class="text-muted">E-mail</span>
-                <span class="text-right">{{ ($profile->email ?? '—').($profile->emailVerified ? ' · ✓ vérifié' : '') }}</span></div>
-            <div class="{{ $row }}"><span class="text-muted">Téléphone</span><span class="text-right tabular-nums">{{ $profile->phone ?? '—' }}</span></div>
+            <div class="{{ $row }}"><span class="text-muted">{{ __('E-mail') }}</span>
+                <span class="text-right">{{ $profile->emailVerified ? __(':email · ✓ vérifié', ['email' => $profile->email ?? '—']) : ($profile->email ?? '—') }}</span></div>
+            <div class="{{ $row }}"><span class="text-muted">{{ __('Téléphone') }}</span><span class="text-right tabular-nums">{{ $profile->phone ?? '—' }}</span></div>
             @if ($profile->hasRecord)
-                <div class="{{ $row }}"><span class="text-muted">Adresse</span><span class="text-right">{{ $profile->address ?? '—' }}</span></div>
+                <div class="{{ $row }}"><span class="text-muted">{{ __('Adresse') }}</span><span class="text-right">{{ $profile->address ?? '—' }}</span></div>
             @endif
         </section>
 
         @if (! $profile->hasRecord)
             <x-av.alert tone="info">
-                Vos coordonnées, conducteurs et préférences s'enregistrent sur votre fiche client : elle est créée à votre première réservation, ou après le rattachement à votre fiche d'agence.
+                {{ __('Vos coordonnées, conducteurs et préférences s\'enregistrent sur votre fiche client : elle est créée à votre première réservation, ou après le rattachement à votre fiche d\'agence.') }}
             </x-av.alert>
             @if ($account->customer_id === null)
                 <span class="flex flex-wrap items-center gap-2">
-                    <a href="{{ route('client.link') }}" class="text-body font-semibold text-lagon-700 underline underline-offset-2">Déjà client d'une agence ? Retrouver mes locations</a>
+                    <a href="{{ route('client.link') }}" class="text-body font-semibold text-lagon-700 underline underline-offset-2">{{ __('Déjà client d\'une agence ? Retrouver mes locations') }}</a>
                     @if ($account->link_status !== \App\Enums\CustomerLinkStatus::None)
                         <x-av.badge :status="$account->link_status" />
                     @endif
@@ -60,7 +60,7 @@
             @endif
         @else
             <section aria-labelledby="documents" class="{{ $card }}">
-                <h2 id="documents" class="px-3.5 py-3 text-title-3 font-semibold text-ink">Mes documents</h2>
+                <h2 id="documents" class="px-3.5 py-3 text-title-3 font-semibold text-ink">{{ __('Mes documents') }}</h2>
                 @foreach ($documents as $document)
                     <div class="{{ $row }}">
                         <span class="flex flex-col items-start gap-1">
@@ -71,32 +71,31 @@
                            class="flex min-h-11 shrink-0 items-center rounded-lg border border-line-strong px-3 text-label font-semibold text-lagon-700">{{ $document->action }}</a>
                     </div>
                 @endforeach
-                <p class="border-t border-line-soft px-3.5 py-2.5 text-caption text-muted">Vos pièces sont vérifiées par l'agence avant le départ. Elles ne sont visibles que par Aviator.</p>
+                <p class="border-t border-line-soft px-3.5 py-2.5 text-caption text-muted">{{ __('Vos pièces sont vérifiées par l\'agence avant le départ. Elles ne sont visibles que par Aviator.') }}</p>
             </section>
 
             <section aria-labelledby="conducteurs" class="{{ $card }}">
-                <h2 id="conducteurs" class="px-3.5 py-3 text-title-3 font-semibold text-ink">Conducteurs supplémentaires</h2>
+                <h2 id="conducteurs" class="px-3.5 py-3 text-title-3 font-semibold text-ink">{{ __('Conducteurs supplémentaires') }}</h2>
                 @foreach ($profile->drivers as $driver)
                     <div class="{{ $row }}">
                         <span class="flex flex-col gap-0.5">
                             <strong class="font-semibold text-ink">{{ $driver->name }}</strong>
                             <span class="text-caption text-muted">
-                                {{ $driver->licenseExpiresOn !== null ? 'Permis valable jusqu\'au '.$f::date($driver->licenseExpiresOn) : 'Permis sans date de fin' }}
-                                · vérifié par l'agence au départ
+                                {{ $driver->licenseExpiresOn !== null ? __('Permis valable jusqu\'au :date · vérifié par l\'agence au départ', ['date' => $f::date($driver->licenseExpiresOn)]) : __('Permis sans date de fin · vérifié par l\'agence au départ') }}
                             </span>
                         </span>
                         @if ($driver->editable)
-                            <a href="{{ route('client.account.drivers.edit', ['driver' => $driver->publicId]) }}" class="text-label font-semibold text-lagon-700 underline underline-offset-2">Modifier</a>
+                            <a href="{{ route('client.account.drivers.edit', ['driver' => $driver->publicId]) }}" class="text-label font-semibold text-lagon-700 underline underline-offset-2">{{ __('Modifier') }}</a>
                         @else
-                            <span class="text-caption text-muted">à modifier à l'agence</span>
+                            <span class="text-caption text-muted">{{ __('à modifier à l\'agence') }}</span>
                         @endif
                     </div>
                 @endforeach
-                <a href="{{ route('client.account.drivers.create') }}" class="flex h-12 items-center justify-center border-t border-line-soft text-body font-semibold text-lagon-700">+ Ajouter un conducteur</a>
+                <a href="{{ route('client.account.drivers.create') }}" class="flex h-12 items-center justify-center border-t border-line-soft text-body font-semibold text-lagon-700">{{ __('+ Ajouter un conducteur') }}</a>
             </section>
 
             <section aria-labelledby="preferences" class="{{ $card }}">
-                <h2 id="preferences" class="px-3.5 py-3 text-title-3 font-semibold text-ink">Notifications et préférences</h2>
+                <h2 id="preferences" class="px-3.5 py-3 text-title-3 font-semibold text-ink">{{ __('Notifications et préférences') }}</h2>
                 @foreach ($notificationPreferences as $type => $preference)
                     <form method="POST" action="{{ route('client.notifications.preference') }}" class="{{ $row }}">
                         @csrf
@@ -120,9 +119,15 @@
                     @method('PUT')
                     <input type="hidden" name="marketing" value="{{ $profile->marketingConsent ? '0' : '1' }}">
                     <span class="flex flex-col gap-0.5">
-                        <span id="consentement" class="text-ink">Offres et messages commerciaux</span>
+                        <span id="consentement" class="text-ink">{{ __('Offres et messages commerciaux') }}</span>
                         <span class="text-caption text-muted">
-                            Votre consentement, modifiable à tout moment{{ $profile->consentRecordedAt !== null ? ' · '.($profile->marketingConsent ? 'donné' : 'retiré').' le '.$f::date($profile->consentRecordedAt) : '' }}
+                            @if ($profile->consentRecordedAt === null)
+                                {{ __('Votre consentement, modifiable à tout moment') }}
+                            @elseif ($profile->marketingConsent)
+                                {{ __('Votre consentement, modifiable à tout moment · donné le :date', ['date' => $f::date($profile->consentRecordedAt)]) }}
+                            @else
+                                {{ __('Votre consentement, modifiable à tout moment · retiré le :date', ['date' => $f::date($profile->consentRecordedAt)]) }}
+                            @endif
                         </span>
                     </span>
                     <button type="submit" role="switch" aria-checked="{{ $profile->marketingConsent ? 'true' : 'false' }}" aria-labelledby="consentement"
@@ -139,30 +144,30 @@
                 <div class="{{ $row }}" data-push-device
                      data-subscribe-url="{{ route('client.notifications.subscribe') }}" data-unsubscribe-url="{{ route('client.notifications.unsubscribe') }}">
                     <span class="flex flex-col gap-0.5">
-                        <span class="text-ink">Ce téléphone</span>
-                        <span class="text-caption text-muted" data-push-status role="status">Vérification…</span>
+                        <span class="text-ink">{{ __('Ce téléphone') }}</span>
+                        <span class="text-caption text-muted" data-push-status role="status">{{ __('Vérification…') }}</span>
                     </span>
                     <button type="button" hidden data-push-toggle
                             class="flex min-h-10 shrink-0 items-center rounded-lg border border-line-strong px-3 text-label font-semibold text-ink hover:bg-bg"></button>
                 </div>
                 <a href="{{ route('client.notifications') }}" class="{{ $row }} font-semibold text-lagon-700">
-                    <span>Toutes mes notifications</span>
+                    <span>{{ __('Toutes mes notifications') }}</span>
                     @if ($unreadNotifications > 0)
-                        <span class="flex h-5 min-w-5 items-center justify-center rounded-pill bg-danger px-1.5 text-caption leading-none font-bold text-white tabular-nums">{{ $unreadNotifications }}<span class="sr-only"> non lue{{ $unreadNotifications > 1 ? 's' : '' }}</span></span>
+                        <span class="flex h-5 min-w-5 items-center justify-center rounded-pill bg-danger px-1.5 text-caption leading-none font-bold text-white tabular-nums">{{ $unreadNotifications }}<span class="sr-only"> {{ $unreadNotifications > 1 ? __('non lues') : __('non lue') }}</span></span>
                     @endif
                 </a>
-                <p class="border-t border-line-soft px-3.5 py-2.5 text-caption text-muted">Notifications sur ce téléphone uniquement, jamais par SMS. Tout reste consultable dans votre espace.</p>
+                <p class="border-t border-line-soft px-3.5 py-2.5 text-caption text-muted">{{ __('Notifications sur ce téléphone uniquement, jamais par SMS. Tout reste consultable dans votre espace.') }}</p>
             </section>
         @endif
 
         <div class="flex items-center justify-between text-body">
-            <span class="text-ink-700">Langue</span><strong class="text-ink">Français</strong>
+            <span class="text-ink-700">{{ __('Langue') }}</span><strong class="text-ink">{{ __('Français') }}</strong>
         </div>
         <div class="flex flex-col items-start gap-4">
-            <a href="{{ route('client.account.password') }}" class="text-body font-semibold text-lagon-700 underline underline-offset-2">Changer mon mot de passe</a>
+            <a href="{{ route('client.account.password') }}" class="text-body font-semibold text-lagon-700 underline underline-offset-2">{{ __('Changer mon mot de passe') }}</a>
             <form method="POST" action="{{ route('client.logout') }}">
                 @csrf
-                <x-av.button type="submit" variant="link" class="text-ink-700">Se déconnecter</x-av.button>
+                <x-av.button type="submit" variant="link" class="text-ink-700">{{ __('Se déconnecter') }}</x-av.button>
             </form>
         </div>
     </section>

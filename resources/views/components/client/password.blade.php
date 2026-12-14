@@ -1,6 +1,6 @@
 {{-- Mot de passe de l'espace client (maquette C-Connexion) : bouton « Afficher » dans le champ
      (resources/js/client.js), aide sous le champ. --}}
-@props(['name' => 'password', 'label' => 'Mot de passe', 'hint' => null, 'autocomplete' => 'current-password'])
+@props(['name' => 'password', 'label' => __('Mot de passe'), 'hint' => null, 'autocomplete' => 'current-password'])
 @php
     $id = 'champ-'.$name;
     $error = $errors->first($name);
@@ -19,7 +19,7 @@
                    'border-line-strong' => ! $error,
                ])>
         <button type="button" data-toggle-password="{{ $id }}" aria-pressed="false" aria-controls="{{ $id }}"
-                class="absolute inset-y-0 right-0 px-3 text-label font-semibold text-lagon-700">Afficher</button>
+                class="absolute inset-y-0 right-0 px-3 text-label font-semibold text-lagon-700">{{ __('Afficher') }}</button>
     </div>
     @if ($hint)
         <span id="{{ $id }}-aide" class="text-caption text-success-700">● {{ $hint }}</span>

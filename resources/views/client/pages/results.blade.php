@@ -8,14 +8,14 @@
     $f = \App\Support\Ui\Format::class;
     $count = count($results);
 @endphp
-<x-client.layout title="Véhicules disponibles" :back="['url' => route('client.home', $search), 'label' => 'Recherche']">
+<x-client.layout :title="__('Véhicules disponibles')" :back="['url' => route('client.home', $search), 'label' => __('Recherche')]">
     <div class="flex flex-col gap-4 px-4 py-4">
         <a href="{{ route('client.home', $search) }}" class="flex items-center justify-between gap-3 rounded-xl border border-line bg-surface p-3.5">
             <span class="flex flex-col">
                 <strong class="text-body font-bold text-ink">{{ $criteria->agency->city }} → {{ $criteria->agency->city }}</strong>
                 <span class="text-label text-muted tabular-nums">{{ $f::shortDay($period->startsAt) }} {{ $f::time($period->startsAt) }} → {{ $f::shortDay($period->endsAt) }} {{ $f::time($period->endsAt) }} · {{ \App\Domain\CustomerPortal\Booking\OnlineBooking::daysLabel($criteria->billableDays) }}</span>
             </span>
-            <span class="shrink-0 text-body font-bold text-lagon-700">Modifier</span>
+            <span class="shrink-0 text-body font-bold text-lagon-700">{{ __('Modifier') }}</span>
         </a>
 
         @if (session('status'))
@@ -23,13 +23,13 @@
         @endif
 
         @if ($count === 0)
-            <x-av.state kind="no-result" :title="'Aucun véhicule disponible à ces dates à '.$criteria->agency->city">
-                Essayez d'autres dates@if ($others !== []) ou une autre agence@endif.
+            <x-av.state kind="no-result" :title="__('Aucun véhicule disponible à ces dates à :city', ['city' => $criteria->agency->city])">
+                {{ __('Essayez d\'autres dates') }}@if ($others !== []) {{ __('ou une autre agence') }}@endif.
                 <x-slot:action>
                     <div class="flex flex-col items-center gap-3">
-                        <a href="{{ route('client.home', $search) }}" class="flex h-12 items-center rounded-lg bg-lagon px-5 text-body font-semibold text-white hover:bg-lagon-700">Modifier la recherche</a>
+                        <a href="{{ route('client.home', $search) }}" class="flex h-12 items-center rounded-lg bg-lagon px-5 text-body font-semibold text-white hover:bg-lagon-700">{{ __('Modifier la recherche') }}</a>
                         @if ($others !== [])
-                            <p class="text-label text-muted">Disponible aux mêmes dates :
+                            <p class="text-label text-muted">{{ __('Disponible aux mêmes dates :') }}
                                 @foreach ($others as $other)
                                     <a href="{{ route('client.results', ['agence' => $other->code] + $search) }}" class="font-semibold text-lagon-700 underline underline-offset-2">{{ $other->city }}</a>@if (! $loop->last), @endif
                                 @endforeach
@@ -39,13 +39,13 @@
                 </x-slot:action>
             </x-av.state>
         @else
-            <h1 class="font-display text-title-2 font-bold text-marine">{{ $count }} {{ $count > 1 ? 'catégories disponibles' : 'catégorie disponible' }}</h1>
+            <h1 class="font-display text-title-2 font-bold text-marine">{{ $count > 1 ? __(':count catégories disponibles', ['count' => $count]) : __(':count catégorie disponible', ['count' => $count]) }}</h1>
             <div class="flex flex-col gap-3 md:grid md:grid-cols-2">
                 @foreach ($results as $result)
                     <x-client.result-card :result="$result" :url="route('client.quote', $search + ['categorie' => $result->category->code])" />
                 @endforeach
             </div>
-            <p class="text-caption text-muted">Le véhicule exact est attribué par l'agence dans la catégorie choisie. Les catégories indisponibles à ces dates ne sont pas affichées.</p>
+            <p class="text-caption text-muted">{{ __('Le véhicule exact est attribué par l\'agence dans la catégorie choisie. Les catégories indisponibles à ces dates ne sont pas affichées.') }}</p>
         @endif
     </div>
 </x-client.layout>

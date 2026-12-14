@@ -5,20 +5,20 @@
      La recherche (agence, départ, retour) s'envoie à C-Resultats ; changer d'agence recharge
      l'accueil en gardant les dates.
      TODO(Q3) : interrupteur « Retour dans une autre agence », absent tant que Q3 est ouverte. --}}
-<x-client.layout title="Location de voitures">
+<x-client.layout :title="__('Location de voitures')">
     <section @class(['flex flex-col gap-2 bg-marine px-4 pt-5.5', 'pb-18' => $agency !== null, 'pb-8' => $agency === null])>
         @if ($cities !== [])
             <span class="text-caption font-bold tracking-widest text-cuivre-200">{{ mb_strtoupper(implode(' · ', $cities)) }}</span>
         @endif
-        <h1 class="font-display text-kpi font-extrabold text-white">Votre voiture de location, réservée en 2 minutes</h1>
-        <p class="text-body text-on-marine">Aucun paiement en ligne : vous réglez à l'agence, au départ.</p>
+        <h1 class="font-display text-kpi font-extrabold text-white">{{ __('Votre voiture de location, réservée en 2 minutes') }}</h1>
+        <p class="text-body text-on-marine">{{ __('Aucun paiement en ligne : vous réglez à l\'agence, au départ.') }}</p>
     </section>
 
     @if ($agency !== null)
-        <form method="GET" action="{{ route('client.results') }}" aria-label="Rechercher un véhicule"
+        <form method="GET" action="{{ route('client.results') }}" aria-label="{{ __('Rechercher un véhicule') }}"
               class="relative mx-4 -mt-13.5 flex flex-col gap-3.5 rounded-xl bg-surface p-4 shadow-lg">
             <fieldset class="flex flex-col gap-1.5">
-                <legend class="mb-1.5 text-label font-semibold text-ink-700">Agence de départ</legend>
+                <legend class="mb-1.5 text-label font-semibold text-ink-700">{{ __('Agence de départ') }}</legend>
                 <div class="grid gap-1.5" style="grid-template-columns: repeat({{ min(count($agencies), 4) }}, minmax(0, 1fr))">
                     @foreach ($agencies as $option)
                         <label @class([
@@ -38,10 +38,10 @@
                 @enderror
             </fieldset>
             <noscript>
-                <button type="submit" formaction="{{ route('client.home') }}" class="flex h-12 w-full items-center justify-center rounded-lg border border-line-strong text-body font-semibold text-marine">Afficher les catégories de l'agence</button>
+                <button type="submit" formaction="{{ route('client.home') }}" class="flex h-12 w-full items-center justify-center rounded-lg border border-line-strong text-body font-semibold text-marine">{{ __('Afficher les catégories de l\'agence') }}</button>
             </noscript>
             <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                @foreach (['depart' => 'Départ', 'retour' => 'Retour'] as $field => $label)
+                @foreach (['depart' => __('Départ'), 'retour' => __('Retour')] as $field => $label)
                     <div class="flex flex-col gap-1.5">
                         <label for="recherche-{{ $field }}" class="text-label font-semibold text-ink-700">{{ $label }}</label>
                         <input type="datetime-local" id="recherche-{{ $field }}" name="{{ $field }}" required step="900"
@@ -58,36 +58,36 @@
                     </div>
                 @endforeach
             </div>
-            <button type="submit" class="flex h-13 items-center justify-center rounded-lg bg-lagon text-title-3 font-semibold text-white hover:bg-lagon-700">Voir les véhicules disponibles</button>
+            <button type="submit" class="flex h-13 items-center justify-center rounded-lg bg-lagon text-title-3 font-semibold text-white hover:bg-lagon-700">{{ __('Voir les véhicules disponibles') }}</button>
         </form>
 
         <section aria-labelledby="categories" class="flex flex-col gap-3 px-4 pt-6">
             <div class="flex items-baseline justify-between gap-3">
-                <h2 id="categories" class="font-display text-title-2 font-bold text-marine">Nos catégories à {{ $agency->city }}</h2>
+                <h2 id="categories" class="font-display text-title-2 font-bold text-marine">{{ __('Nos catégories à :city', ['city' => $agency->city]) }}</h2>
                 @if ($categories !== [])
-                    <span class="shrink-0 text-caption text-muted">{{ count($categories) }} {{ count($categories) > 1 ? 'catégories' : 'catégorie' }}</span>
+                    <span class="shrink-0 text-caption text-muted">{{ count($categories) > 1 ? __(':count catégories', ['count' => count($categories)]) : __(':count catégorie', ['count' => count($categories)]) }}</span>
                 @endif
             </div>
             @if ($categories === [])
-                <p class="rounded-xl border border-line bg-surface p-4 text-body text-muted">Aucune catégorie n'est présentée pour l'instant dans cette agence. Contactez l'agence pour connaître ses véhicules.</p>
+                <p class="rounded-xl border border-line bg-surface p-4 text-body text-muted">{{ __('Aucune catégorie n\'est présentée pour l\'instant dans cette agence. Contactez l\'agence pour connaître ses véhicules.') }}</p>
             @else
                 <div class="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-1.5 md:mx-0 md:grid md:grid-cols-4 md:overflow-visible md:px-0">
                     @foreach ($categories as $category)
                         <x-client.category-card :category="$category" class="md:w-auto" />
                     @endforeach
                 </div>
-                <p class="text-caption text-muted">Prix indicatifs hors taxes en basse saison ; le prix exact s'affiche dans votre devis.</p>
+                <p class="text-caption text-muted">{{ __('Prix indicatifs hors taxes en basse saison ; le prix exact s\'affiche dans votre devis.') }}</p>
             @endif
         </section>
     @endif
 
     <section aria-labelledby="etapes" class="px-4 py-6">
-        <h2 id="etapes" class="sr-only">Comment ça marche</h2>
+        <h2 id="etapes" class="sr-only">{{ __('Comment ça marche') }}</h2>
         <ol class="flex flex-col gap-3 rounded-xl border border-line bg-surface p-4">
             @foreach ([
-                ['Choisissez dates et agence', 'Seules les catégories disponibles s\'affichent.'],
-                ['Recevez votre devis', 'Prix, options, caution demandée et conditions d\'annulation, avant de réserver.'],
-                ['Réglez à l\'agence', 'Location et caution se règlent au départ ; apportez votre permis et votre pièce d\'identité.'],
+                [__('Choisissez dates et agence'), __('Seules les catégories disponibles s\'affichent.')],
+                [__('Recevez votre devis'), __('Prix, options, caution demandée et conditions d\'annulation, avant de réserver.')],
+                [__('Réglez à l\'agence'), __('Location et caution se règlent au départ ; apportez votre permis et votre pièce d\'identité.')],
             ] as [$step, $text])
                 <li class="flex gap-3">
                     <span aria-hidden="true" class="flex size-7 shrink-0 items-center justify-center rounded-pill bg-cuivre-50 text-label font-bold text-cuivre-700">{{ $loop->iteration }}</span>

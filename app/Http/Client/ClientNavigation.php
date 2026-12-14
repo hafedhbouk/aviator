@@ -25,11 +25,11 @@ final class ClientNavigation
     public static function definedTabs(): array
     {
         return [
-            ['label' => 'Réserver', 'route' => 'client.home', 'icon' => Heroicon::OutlinedMagnifyingGlass],
-            ['label' => 'Mes locations', 'route' => 'client.rentals', 'icon' => Heroicon::OutlinedTruck],
-            ['label' => 'Factures', 'route' => 'client.invoices', 'icon' => Heroicon::OutlinedDocumentText],
-            ['label' => 'Messages', 'route' => 'client.messages', 'icon' => Heroicon::OutlinedChatBubbleLeftEllipsis],
-            ['label' => 'Compte', 'route' => 'client.account', 'icon' => Heroicon::OutlinedUser],
+            ['label' => __('Réserver'), 'route' => 'client.home', 'icon' => Heroicon::OutlinedMagnifyingGlass],
+            ['label' => __('Mes locations'), 'route' => 'client.rentals', 'icon' => Heroicon::OutlinedTruck],
+            ['label' => __('Factures'), 'route' => 'client.invoices', 'icon' => Heroicon::OutlinedDocumentText],
+            ['label' => __('Messages'), 'route' => 'client.messages', 'icon' => Heroicon::OutlinedChatBubbleLeftEllipsis],
+            ['label' => __('Compte'), 'route' => 'client.account', 'icon' => Heroicon::OutlinedUser],
         ];
     }
 
@@ -42,10 +42,10 @@ final class ClientNavigation
     public static function definedFooterLinks(): array
     {
         return [
-            ['label' => 'Agences et horaires', 'route' => 'client.agencies'],
-            ['label' => 'Conditions de location', 'route' => 'client.terms'],
-            ['label' => 'Confidentialité', 'route' => 'client.privacy'],
-            ['label' => 'Contact', 'route' => 'client.contact'],
+            ['label' => __('Agences et horaires'), 'route' => 'client.agencies'],
+            ['label' => __('Conditions de location'), 'route' => 'client.terms'],
+            ['label' => __('Confidentialité'), 'route' => 'client.privacy'],
+            ['label' => __('Contact'), 'route' => 'client.contact'],
         ];
     }
 

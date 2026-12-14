@@ -5,13 +5,13 @@
     /** @var list<\App\Domain\CustomerPortal\Notifications\NotificationItem> $items */
     $f = \App\Support\Ui\Format::class;
 @endphp
-<x-client.layout title="Mes notifications" :back="['url' => route('client.account'), 'label' => 'Mon compte']">
+<x-client.layout :title="__('Mes notifications')" :back="['url' => route('client.account'), 'label' => __('Mon compte')]">
     <section class="flex flex-col gap-3.5 px-4 py-4">
-        <h1 class="font-display text-title-1 font-extrabold text-marine">Mes notifications</h1>
+        <h1 class="font-display text-title-1 font-extrabold text-marine">{{ __('Mes notifications') }}</h1>
 
         @if ($items === [])
-            <x-av.state kind="empty" title="Aucune notification" class="rounded-xl border border-line bg-surface">
-                Confirmations, rappels, factures et réponses de l'agence s'afficheront ici.
+            <x-av.state kind="empty" :title="__('Aucune notification')" class="rounded-xl border border-line bg-surface">
+                {{ __('Confirmations, rappels, factures et réponses de l\'agence s\'afficheront ici.') }}
             </x-av.state>
         @else
             <ul class="flex flex-col overflow-hidden rounded-xl border border-line bg-surface">
@@ -23,7 +23,7 @@
                             <span class="flex items-baseline justify-between gap-3">
                                 <strong class="text-body font-semibold text-ink">
                                     @if ($item->unread)
-                                        <span class="text-danger-700" aria-hidden="true">●</span><span class="sr-only">Nouvelle : </span>
+                                        <span class="text-danger-700" aria-hidden="true">●</span><span class="sr-only">{{ __('Nouvelle :') }} </span>
                                     @endif
                                     {{ $item->title }}
                                 </strong>

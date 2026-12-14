@@ -13,15 +13,15 @@
     $here = $search + ['categorie' => $category->code, 'options' => $quote->selectedOptionCodes()];
     $account = app(\App\Domain\CustomerPortal\CustomerPortal::class)->account();
 @endphp
-<x-client.layout title="Devis {{ $category->name }}" :tabs="false" :back="['url' => route('client.results', $search), 'label' => 'Résultats']">
+<x-client.layout :title="__('Devis :name', ['name' => $category->name])" :tabs="false" :back="['url' => route('client.results', $search), 'label' => __('Résultats')]">
     <div class="flex flex-col gap-3 px-4 pt-4 pb-36">
-        <section class="flex items-center gap-3 rounded-xl border border-line bg-surface p-3" aria-label="Votre recherche">
-            <x-av.vehicle-image :kind="$category->illustration" :photo="$category->photoUrl" format="planning" :alt="'Catégorie '.$category->name" />
+        <section class="flex items-center gap-3 rounded-xl border border-line bg-surface p-3" aria-label="{{ __('Votre recherche') }}">
+            <x-av.vehicle-image :kind="$category->illustration" :photo="$category->photoUrl" format="planning" :alt="__('Catégorie :name', ['name' => $category->name])" />
             <div class="flex min-w-0 flex-col">
                 <h1 class="font-display text-title-3 font-bold text-ink">{{ $category->name }}</h1>
                 <span class="text-label text-ink-700 tabular-nums">{{ $criteria->agency->city }} · {{ $period->startsAt->format('d/m') }} {{ $f::time($period->startsAt) }} → {{ $period->endsAt->format('d/m') }} {{ $f::time($period->endsAt) }}</span>
                 @if ($category->exampleModels)
-                    <span class="truncate text-caption text-muted">{{ $category->exampleModels }} ou similaire</span>
+                    <span class="truncate text-caption text-muted">{{ __(':example_models ou similaire', ['example_models' => $category->exampleModels]) }}</span>
                 @endif
             </div>
         </section>
@@ -32,14 +32,14 @@
                     <input type="hidden" name="{{ $name }}" value="{{ $value }}">
                 @endforeach
                 <fieldset>
-                    <legend class="px-3.5 pt-3.5 pb-2 font-display text-title-3 font-bold text-ink">Options</legend>
+                    <legend class="px-3.5 pt-3.5 pb-2 font-display text-title-3 font-bold text-ink">{{ __('Options') }}</legend>
                     <ul class="divide-y divide-line-soft border-t border-line-soft">
                         @foreach ($quote->options as $option)
                             <li>
                                 <label class="flex min-h-14 cursor-pointer items-center justify-between gap-3 px-3.5 py-2.5 has-[:focus-visible]:outline-2 has-[:focus-visible]:-outline-offset-2 has-[:focus-visible]:outline-lagon">
                                     <span class="flex flex-col">
                                         <span class="text-body font-semibold text-ink">{{ $option['label'] }}</span>
-                                        <span class="text-caption text-muted tabular-nums">{{ $f::money($option['unit_amount']) }} HT {{ $option['per_day'] ? '/ jour' : '· forfait' }}</span>
+                                        <span class="text-caption text-muted tabular-nums">{{ $option['per_day'] ? __(':amount HT / jour', ['amount' => $f::money($option['unit_amount'])]) : __(':amount HT · forfait', ['amount' => $f::money($option['unit_amount'])]) }}</span>
                                     </span>
                                     <input type="checkbox" role="switch" name="options[]" value="{{ $option['code'] }}" data-autosubmit
                                            @checked($option['selected']) class="peer sr-only">
@@ -51,14 +51,14 @@
                 </fieldset>
                 <noscript>
                     <div class="border-t border-line-soft p-3.5">
-                        <button type="submit" class="flex h-12 w-full items-center justify-center rounded-lg border border-line-strong text-body font-semibold text-marine">Recalculer le devis</button>
+                        <button type="submit" class="flex h-12 w-full items-center justify-center rounded-lg border border-line-strong text-body font-semibold text-marine">{{ __('Recalculer le devis') }}</button>
                     </div>
                 </noscript>
             </form>
         @endif
 
         <section aria-labelledby="devis" class="overflow-hidden rounded-xl border border-line bg-surface" aria-live="polite">
-            <h2 id="devis" class="px-3.5 pt-3.5 pb-2 font-display text-title-3 font-bold text-ink">Votre devis</h2>
+            <h2 id="devis" class="px-3.5 pt-3.5 pb-2 font-display text-title-3 font-bold text-ink">{{ __('Votre devis') }}</h2>
             <dl class="flex flex-col">
                 @foreach ($quote->lines as $line)
                     <div class="flex justify-between gap-3 px-3.5 py-2.5 text-body">
@@ -67,30 +67,30 @@
                     </div>
                 @endforeach
                 <div class="flex items-baseline justify-between gap-3 border-t border-line bg-bg px-3.5 py-3">
-                    <dt class="text-body font-bold text-ink">Total location HT</dt>
+                    <dt class="text-body font-bold text-ink">{{ __('Total location HT') }}</dt>
                     <dd class="font-display text-title-2 font-extrabold text-marine tabular-nums">{{ $f::money($quote->totalExcludingTax) }}</dd>
                 </div>
             </dl>
             <div class="flex flex-col gap-2 border-t border-line px-3.5 py-3 text-label text-ink-700">
                 @if ($quote->taxes !== null)
-                    <p>Taxes comprises, à régler à l'agence : <strong class="tabular-nums">{{ $f::money($quote->taxes->netToPay) }}</strong>.</p>
+                    <p>{{ __('Taxes comprises, à régler à l\'agence :') }} <strong class="tabular-nums">{{ $f::money($quote->taxes->netToPay) }}</strong>.</p>
                 @else
-                    <p>Taxes appliquées sur la facture selon la réglementation en vigueur.</p>
+                    <p>{{ __('Taxes appliquées sur la facture selon la réglementation en vigueur.') }}</p>
                 @endif
-                <p><strong>Caution demandée au départ :</strong>
+                <p><strong>{{ __('Caution demandée au départ :') }}</strong>
                     @if ($quote->deposit !== null)
-                        <strong class="tabular-nums">{{ $f::money($quote->deposit) }}</strong>, versée à l'agence et rendue au retour si aucun frais.
+                        <strong class="tabular-nums">{{ $f::money($quote->deposit) }}</strong>{{ __(', versée à l\'agence et rendue au retour si aucun frais.') }}
                     @else
-                        montant fixé par l'agence au départ.
+                        {{ __('montant fixé par l\'agence au départ.') }}
                     @endif
                 </p>
-                <p><strong>Modification et annulation :</strong> en ligne jusqu'à {{ $quote->changeDeadlineHours }} h avant le départ. Au-delà du délai, votre demande est transmise à l'agence.</p>
+                <p><strong>{{ __('Modification et annulation :') }}</strong> {{ __('en ligne jusqu\'à :change_deadline_hours h avant le départ. Au-delà du délai, votre demande est transmise à l\'agence.', ['change_deadline_hours' => $quote->changeDeadlineHours]) }}</p>
             </div>
         </section>
 
         <aside class="flex gap-2.5 rounded-xl bg-cuivre-50 p-3.5 text-body text-ink">
             <span aria-hidden="true" class="text-cuivre-700">◆</span>
-            <p><strong class="text-cuivre-700">Rien à payer maintenant.</strong> Vous réglez la location et la caution à l'agence de {{ $criteria->agency->city }}, au départ. Apportez votre permis et votre pièce d'identité.</p>
+            <p><strong class="text-cuivre-700">{{ __('Rien à payer maintenant.') }}</strong> {{ __('Vous réglez la location et la caution à l\'agence de :city, au départ. Apportez votre permis et votre pièce d\'identité.', ['city' => $criteria->agency->city]) }}</p>
         </aside>
     </div>
 
@@ -99,8 +99,8 @@
             @if ($account === null)
                 <a href="{{ route('client.quote.reserve', $here) }}"
                    class="flex h-13 w-full items-center justify-center rounded-lg bg-lagon px-4 text-title-3 font-semibold text-white hover:bg-lagon-700">
-                    Réserver · {{ $f::money($quote->amountDue()) }} à régler en agence</a>
-                <span class="text-caption text-muted">Connectez-vous ou créez votre compte pour réserver.</span>
+                    {{ __('Réserver · :amount_due à régler en agence', ['amount_due' => $f::money($quote->amountDue())]) }}</a>
+                <span class="text-caption text-muted">{{ __('Connectez-vous ou créez votre compte pour réserver.') }}</span>
             @else
                 <form method="POST" action="{{ route('client.booking.store') }}" class="w-full">
                     @csrf
@@ -112,9 +112,9 @@
                     @endforeach
                     <button type="submit"
                             class="flex h-13 w-full items-center justify-center rounded-lg bg-lagon px-4 text-title-3 font-semibold text-white hover:bg-lagon-700">
-                        Réserver · {{ $f::money($quote->amountDue()) }} à régler en agence</button>
+                        {{ __('Réserver · :amount_due à régler en agence', ['amount_due' => $f::money($quote->amountDue())]) }}</button>
                 </form>
-                <span class="text-caption text-muted">Réservation au nom de {{ $account->name }}</span>
+                <span class="text-caption text-muted">{{ __('Réservation au nom de :name', ['name' => $account->name]) }}</span>
             @endif
         </div>
     </div>

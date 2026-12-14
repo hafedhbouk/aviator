@@ -5,11 +5,11 @@
 @props(['category'])
 <article {{ $attributes->class('flex w-[260px] shrink-0 snap-start flex-col overflow-hidden rounded-xl border border-line bg-surface text-ink') }}>
     <x-av.vehicle-image :kind="$category->illustration" :photo="$category->photoUrl" format="card"
-                        :alt="'Catégorie '.$category->name" />
+                        :alt="__('Catégorie :name', ['name' => $category->name])" />
     <div class="flex flex-col gap-1.5 px-3.5 py-3">
         <h3 class="font-display text-title-3 font-bold">{{ $category->name }}</h3>
         @if ($category->exampleModels)
-            <p class="text-label text-muted">{{ $category->exampleModels }} ou similaire</p>
+            <p class="text-label text-muted">{{ __(':example_models ou similaire', ['example_models' => $category->exampleModels]) }}</p>
         @endif
         @if ($category->equipment !== [])
             <p class="text-caption text-ink-700">{{ implode(' · ', $category->equipment) }}</p>
@@ -17,8 +17,8 @@
         @if ($category->description)
             <p class="text-caption text-muted">{{ $category->description }}</p>
         @endif
-        <p class="text-body">à partir de
+        <p class="text-body">{{ __('à partir de') }}
             <strong class="text-title-3 font-extrabold text-marine tabular-nums">{{ \App\Support\Ui\Format::money($category->fromDailyAmount) }}</strong>
-            / jour</p>
+            {{ __('/ jour') }}</p>
     </div>
 </article>

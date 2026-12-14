@@ -29,6 +29,15 @@ class OnlineSettings extends Settings
     /** D120, Q122 : heure d'envoi des rappels de la veille du départ et du retour, de 0 à 23 (18). */
     public int $reminder_hour;
 
+    /** D121, L-23, Q23 : conditions de réservation en ligne (null : non saisies). */
+    public ?string $terms_text;
+
+    /** D121, L-23, Q23 : politique de confidentialité (null : non saisie). */
+    public ?string $privacy_text;
+
+    /** D121, L-23 : mot d'accueil de la page Contact, au-dessus des agences (null : aucun). */
+    public ?string $contact_text;
+
     public static function group(): string
     {
         return 'online';

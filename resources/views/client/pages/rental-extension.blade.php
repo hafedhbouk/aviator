@@ -2,27 +2,27 @@
      disponibilité du véhicule lues par le serveur (ExtensionRequests), jamais calculées ici.
      Une date indisponible ne se choisit pas ; l'agence décide et recalcule le prix. --}}
 @php($f = \App\Support\Ui\Format::class)
-<x-client.layout title="Prolonger ma location" :back="['url' => route('client.rentals', ['onglet' => \App\Domain\CustomerPortal\Rentals\MyRentals::TAB_CURRENT]), 'label' => 'Mes locations']">
+<x-client.layout :title="__('Prolonger ma location')" :back="['url' => route('client.rentals', ['onglet' => \App\Domain\CustomerPortal\Rentals\MyRentals::TAB_CURRENT]), 'label' => __('Mes locations')]">
     <section class="flex flex-col gap-4 px-4 py-5">
         <div class="flex flex-col gap-1">
-            <h1 class="font-display text-title-1 font-extrabold text-marine">Prolonger ma location</h1>
+            <h1 class="font-display text-title-1 font-extrabold text-marine">{{ __('Prolonger ma location') }}</h1>
             <p class="text-label text-muted">{{ $form->vehicle }} · {{ $form->number }}</p>
         </div>
 
         @if ($form->pendingEndsAt !== null)
-            <x-av.state kind="pending" title="Prolongation jusqu'au {{ $f::dateTime($form->pendingEndsAt) }} demandée"
+            <x-av.state kind="pending" :title="__('Prolongation jusqu\'au :pending_ends_at demandée', ['pending_ends_at' => $f::dateTime($form->pendingEndsAt)])"
                         class="rounded-xl border border-line bg-surface">
-                L'agence vous répond par notification.
+                {{ __('L\'agence vous répond par notification.') }}
             </x-av.state>
         @elseif ($form->choices === [])
-            <x-av.state kind="error" title="Retour prévu dépassé" class="rounded-xl border border-line bg-surface">
-                La location ne se prolonge plus en ligne : rapportez le véhicule ou appelez l'agence.
+            <x-av.state kind="error" :title="__('Retour prévu dépassé')" class="rounded-xl border border-line bg-surface">
+                {{ __('La location ne se prolonge plus en ligne : rapportez le véhicule ou appelez l\'agence.') }}
             </x-av.state>
         @else
             <form method="POST" action="{{ route('client.rentals.extension.store', ['rental' => $form->publicId]) }}" class="flex flex-col gap-4">
                 @csrf
                 <fieldset class="flex flex-col gap-2">
-                    <legend class="mb-2 text-body text-ink-700">Retour actuel : <strong class="tabular-nums">{{ $f::longDay($form->currentEndsAt) }} à {{ $f::time($form->currentEndsAt) }}</strong>. Nouvelle date de retour :</legend>
+                    <legend class="mb-2 text-body text-ink-700">{{ __('Retour actuel :') }} <strong class="tabular-nums">{{ __(':date à :time', ['date' => $f::longDay($form->currentEndsAt), 'time' => $f::time($form->currentEndsAt)]) }}</strong>{{ __('. Nouvelle date de retour :') }}</legend>
                     <div class="grid grid-cols-2 gap-2">
                         @foreach ($form->choices as $choice)
                             <label @class([
@@ -34,11 +34,11 @@
                                 <input type="radio" name="retour" value="{{ $choice->value }}" class="sr-only"
                                        @checked($selected?->value === $choice->value && $choice->available) @disabled(! $choice->available)>
                                 <strong class="text-title-3 tabular-nums">{{ $f::shortDay($choice->endsAt) }} · {{ $f::time($choice->endsAt) }}</strong>
-                                <span @class(['text-caption', 'text-muted' => $choice->available])>+{{ $choice->addedDays }} j ·
+                                <span @class(['text-caption', 'text-muted' => $choice->available])>{{ __('+:days j ·', ['days' => $choice->addedDays]) }}
                                     @if ($choice->available)
-                                        <span class="font-semibold text-success-700">● disponible</span>
+                                        <span class="font-semibold text-success-700">{{ __('● disponible') }}</span>
                                     @else
-                                        <span class="font-semibold text-danger-700">■ indisponible</span>
+                                        <span class="font-semibold text-danger-700">{{ __('■ indisponible') }}</span>
                                     @endif
                                 </span>
                             </label>
@@ -50,14 +50,14 @@
                 </fieldset>
 
                 @if (collect($form->choices)->contains('available', true))
-                    <p class="rounded-lg bg-success-50 px-3 py-2.5 text-label text-ink-700">Le complément est calculé par l'agence selon les tarifs et se règle en agence au retour.</p>
-                    <button type="submit" class="flex h-12 items-center justify-center rounded-lg bg-lagon px-5 text-title-3 font-semibold text-white hover:bg-lagon-700">Envoyer la demande</button>
+                    <p class="rounded-lg bg-success-50 px-3 py-2.5 text-label text-ink-700">{{ __('Le complément est calculé par l\'agence selon les tarifs et se règle en agence au retour.') }}</p>
+                    <button type="submit" class="flex h-12 items-center justify-center rounded-lg bg-lagon px-5 text-title-3 font-semibold text-white hover:bg-lagon-700">{{ __('Envoyer la demande') }}</button>
                 @else
-                    <p role="status" class="rounded-lg bg-danger-50 px-3 py-2.5 text-label text-ink-700">Le véhicule est déjà réservé après votre retour prévu. Contactez l'agence pour trouver une solution.</p>
-                    <button type="submit" disabled class="flex h-12 items-center justify-center rounded-lg bg-disabled px-5 text-title-3 font-semibold text-white">Envoyer la demande</button>
+                    <p role="status" class="rounded-lg bg-danger-50 px-3 py-2.5 text-label text-ink-700">{{ __('Le véhicule est déjà réservé après votre retour prévu. Contactez l\'agence pour trouver une solution.') }}</p>
+                    <button type="submit" disabled class="flex h-12 items-center justify-center rounded-lg bg-disabled px-5 text-title-3 font-semibold text-white">{{ __('Envoyer la demande') }}</button>
                 @endif
                 <a href="{{ route('client.rentals', ['onglet' => \App\Domain\CustomerPortal\Rentals\MyRentals::TAB_CURRENT]) }}"
-                   class="text-center text-body font-semibold text-lagon-700 underline underline-offset-2">Annuler</a>
+                   class="text-center text-body font-semibold text-lagon-700 underline underline-offset-2">{{ __('Annuler') }}</a>
             </form>
         @endif
     </section>

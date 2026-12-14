@@ -11,6 +11,7 @@ use App\Settings\CrmSettings;
 use App\Settings\InspectionSettings;
 use App\Settings\LogRetentionSettings;
 use App\Settings\NotificationSettings;
+use App\Settings\OnlineSettings;
 use App\Settings\PricingSettings;
 use App\Settings\ReservationSettings;
 use App\Settings\SecuritySettings;
@@ -69,6 +70,17 @@ final class SettingsCatalog
                 'template_validated' => ['rules' => ['boolean'], 'cast' => 'bool'],
                 'terms_text' => ['rules' => ['nullable', 'string', 'max:30000'], 'cast' => '?text'],
                 'show_phone_on_active_contract' => ['rules' => ['boolean'], 'cast' => 'bool'],
+            ],
+            OnlineSettings::class => [
+                'enabled' => ['rules' => ['boolean'], 'cast' => 'bool'],
+                'auto_confirm' => ['rules' => ['boolean'], 'cast' => 'bool'],
+                'pending_expiry_hours' => ['rules' => ['required', 'integer', 'between:1,168'], 'cast' => 'int'],
+                'change_deadline_hours' => ['rules' => ['required', 'integer', 'between:0,720'], 'cast' => 'int'],
+                'reminder_hour' => ['rules' => ['required', 'integer', 'between:0,23'], 'cast' => 'int'],
+                'public_texts_published' => ['rules' => ['boolean'], 'cast' => 'bool'],
+                'terms_text' => ['rules' => ['nullable', 'string', 'max:30000'], 'cast' => '?text'],
+                'privacy_text' => ['rules' => ['nullable', 'string', 'max:30000'], 'cast' => '?text'],
+                'contact_text' => ['rules' => ['nullable', 'string', 'max:2000'], 'cast' => '?text'],
             ],
             InspectionSettings::class => [
                 'max_photos' => ['rules' => ['required', 'integer', 'between:1,40'], 'cast' => 'int'],
