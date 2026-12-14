@@ -66,7 +66,7 @@ function reviewUrl(string $path): string
 
 it('propose la dernière location clôturée sur « Messages » et enregistre un seul avis par contrat', function () {
     $this->get(reviewUrl('/compte/messages'))->assertOk()
-        ->assertSee('Comment s\'est passée votre dernière location ?', false)
+        ->assertSee('Comment s\'est passée votre dernière location ?')
         ->assertSee('Peugeot 208 · CTR-2027-00209 · du 21 au 26 février')
         ->assertSee('5 sur 5 · Excellent')
         ->assertSee('Envoyer mon avis');

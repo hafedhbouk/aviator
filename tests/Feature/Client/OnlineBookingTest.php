@@ -220,7 +220,7 @@ it('affiche « Contactez l\'agence » sans mot qui trahisse la cause, avec le t�
     $response->assertRedirect(route('client.booking-result'));
 
     $page = $this->actingAs($this->account, 'customer')->get(route('client.booking-result'))->assertOk()
-        ->assertSee('Contactez l\'agence pour finaliser', false)
+        ->assertSee('Contactez l\'agence pour finaliser')
         ->assertSee('tel:73000000', false)
         ->getContent();
 

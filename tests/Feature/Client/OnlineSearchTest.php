@@ -225,7 +225,7 @@ it('affiche le devis et le recalcule avec les options choisies', function () {
         ->assertSee('Total location HT')
         ->assertSee('285,000 DT')
         ->assertSee('800,000 DT')
-        ->assertSee('en ligne jusqu\'à 48 h avant le départ', false)
+        ->assertSee('en ligne jusqu\'à 48 h avant le départ')
         ->assertSee('Rien à payer maintenant.')
         ->assertDontSee('Démonstration');
 

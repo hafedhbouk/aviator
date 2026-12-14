@@ -95,7 +95,7 @@ it('donne la même réponse qu\'une fiche corresponde ou non, sans révéler la 
         // Ni le numéro, ni sa forme normalisée : seulement l'empreinte.
         ->and($matched->getRawOriginal('link_document_hash'))->toHaveLength(64)->not->toContain('08412456')
         ->and(linkPage($matched))->toBe(linkPage($unknown))
-        ->and(linkPage($matched))->toContain("Si une fiche correspond, l'agence vérifie qu'il s'agit bien de vous")
+        ->and(linkPage($matched))->toContain(e("Si une fiche correspond, l'agence vérifie qu'il s'agit bien de vous"))
         ->not->toContain('Trabelsi »')
         ->and(CustomerRequest::query()->withoutGlobalScopes()->count())->toBe(1);
 

@@ -96,7 +96,7 @@ it('propose la modification et l\'annulation sur la réservation à venir, au se
 
     $this->actingAs($this->account, 'customer')->get(changeUrl('/compte/locations'))
         ->assertOk()
-        ->assertSee('Modifiable et annulable en ligne jusqu\'au 10/03/2027 10:00', false)
+        ->assertSee('Modifiable et annulable en ligne jusqu\'au 10/03/2027 10:00')
         ->assertSee(changePath($this->reservation), false)
         ->assertSee(changePath($this->reservation, 'annuler'), false);
 
@@ -212,7 +212,7 @@ it('au-delà du délai, l\'annulation est une demande, une seule à la fois', fu
     CarbonImmutable::setTestNow('2027-03-11 09:00');
 
     $this->actingAs($this->account, 'customer')->get(changeUrl('/compte/locations'))
-        ->assertSee('Délai en ligne dépassé : votre demande sera transmise à l\'agence.', false);
+        ->assertSee('Délai en ligne dépassé : votre demande sera transmise à l\'agence.');
 
     $this->post(changePath($this->reservation, 'annuler'))
         ->assertSessionHas('status', 'Demande d\'annulation envoyée à l\'agence : elle vous répond par notification.');
@@ -223,7 +223,7 @@ it('au-delà du délai, l\'annulation est une demande, une seule à la fois', fu
     expect(fn () => app(ReservationChanges::class)->change($this->account, $this->reservation->ulid, ['depart' => '2027-03-12T10:00', 'retour' => '2027-03-14T10:00']))
         ->toThrow(ValidationException::class, 'Une demande est déjà en cours');
 
-    $this->get(changeUrl('/compte/locations'))->assertSee('Annulation demandée · l\'agence vous répond par notification', false);
+    $this->get(changeUrl('/compte/locations'))->assertSee('Annulation demandée · l\'agence vous répond par notification');
     expect(CustomerRequest::query()->withoutGlobalScopes()->count())->toBe(1);
 });
 

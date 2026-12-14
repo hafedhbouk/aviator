@@ -120,7 +120,7 @@ it('montre « Mes documents » à un compte rattaché, ni section ni envoi sans 
     expect(docAccountPage($this->account))
         ->toContain('Mes documents')->toContain('Permis de conduire')->toContain('Pièce d&#039;identité')
         ->toContain('Non envoyée')->toContain('Envoyer')
-        ->toContain("Vos pièces sont vérifiées par l'agence avant le départ. Elles ne sont visibles que par Aviator.");
+        ->toContain(e("Vos pièces sont vérifiées par l'agence avant le départ. Elles ne sont visibles que par Aviator."));
 
     $orphan = CustomerAccount::factory()->create(['email_verified_at' => now()]);
     expect(docAccountPage($orphan))->not->toContain('Mes documents');
@@ -261,7 +261,7 @@ it('refuse avec un motif lu par le client, qui renvoie une pièce', function () 
 
     $this->actingAs($this->account, 'customer')->get(docUrl('/compte/pieces/identite'))
         ->assertOk()
-        ->assertSee('Motif de l\'agence : Photo floue : le numéro est illisible', false);
+        ->assertSee('Motif de l\'agence : Photo floue : le numéro est illisible');
 
     Notification::assertSentTo($this->account, CustomerDocumentNotification::class, fn (CustomerDocumentNotification $notice): bool => $notice->event === CustomerDocumentNotification::REJECTED);
 });

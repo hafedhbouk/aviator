@@ -152,7 +152,7 @@ it('propose des dates de retour avec la disponibilité du véhicule, lue par le 
         ->assertSee('Prolonger ma location')
         ->assertSee('● disponible')->assertSee('■ indisponible')
         ->assertSee('value="2027-03-16T09:00"', false)
-        ->assertSee("Le complément est calculé par l'agence", false);
+        ->assertSee("Le complément est calculé par l'agence");
 });
 
 it('envoie la demande à l\'agence du contrat et la montre en cours au client', function () {
@@ -178,7 +178,7 @@ it('envoie la demande à l\'agence du contrat et la montre en cours au client', 
 
     $this->get(route('client.rentals'))->assertOk()
         ->assertSee('Demande de prolongation envoyée')
-        ->assertSee("Prolongation jusqu'au 15/03/2027 09:00", false)
+        ->assertSee("Prolongation jusqu'au 15/03/2027 09:00")
         ->assertDontSee('Demander une prolongation');
 
     // Une seule demande ouverte par location.

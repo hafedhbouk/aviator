@@ -144,7 +144,7 @@ it('garde une catégorie dont les véhicules sont loués ou en maintenance : ell
 it('affiche un message quand l\'agence n\'a aucune catégorie présentable', function () {
     $this->get(clientHome('agence=SOU'))
         ->assertOk()
-        ->assertSee('Aucune catégorie n\'est présentée pour l\'instant dans cette agence.', false)
+        ->assertSee('Aucune catégorie n\'est présentée pour l\'instant dans cette agence.')
         ->assertDontSee('Prix indicatifs');
 });
 

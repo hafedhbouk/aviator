@@ -214,5 +214,5 @@ it('ne touche ni au conducteur d\'un autre client, ni au titulaire, ni à un con
     }
 
     $this->get(profileUrl('/compte/conducteurs/'.$foreign->id))->assertNotFound();
-    $this->get(profileUrl())->assertSee('Karim Ben Salah')->assertSee("à modifier à l'agence", false);
+    $this->get(profileUrl())->assertSee('Karim Ben Salah')->assertSee("à modifier à l'agence");
 });

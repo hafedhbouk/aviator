@@ -62,6 +62,10 @@ function sweepPublicRoutes(): array
         'GET|HEAD client.aviator.test/vehicules' => 'catégories disponibles, en lecture seule (L7)',
         'GET|HEAD client.aviator.test/sw.js' => 'service worker des notifications du client : sans donnée ni cache (L-20, L15)',
         'GET|HEAD client.aviator.test/manifest.webmanifest' => 'manifeste de l\'espace client : sans donnée (push sur iPhone, L15)',
+        'GET|HEAD client.aviator.test/agences' => 'agences et horaires : agences actives du paramétrage (L-23, L16)',
+        'GET|HEAD client.aviator.test/conditions' => 'conditions de réservation en ligne, publiées après Q23 (L-23, L16)',
+        'GET|HEAD client.aviator.test/confidentialite' => 'politique de confidentialité, publiée après Q23 (L-23, L16)',
+        'GET|HEAD client.aviator.test/contact' => 'coordonnées d\'Aviator et des agences (L-23, L16)',
         'GET|HEAD client.aviator.test/inscription' => 'création de compte, fermée tant que Q23 est ouverte',
         'POST client.aviator.test/inscription' => 'création de compte : anti-robots, limite par IP, réponse identique (D112)',
         'GET|HEAD client.aviator.test/verification' => 'saisie du code : adresse en attente lue dans la session',
@@ -181,6 +185,7 @@ function sweepScreens(): array
         'filament.admin.parametrage.pages.reglages.reservation' => [200, 403, 403],
         'filament.admin.parametrage.pages.reglages.securite' => [200, 403, 403],
         'filament.admin.parametrage.pages.reglages.statistiques' => [200, 403, 403],
+        'filament.admin.parametrage.pages.reglages.espace-client' => [200, 403, 403],
         'filament.admin.parametrage.pages.reglages.espace-de-stockage' => [200, 403, 403],
         // Administration : super admin seul
         'filament.admin.resources.approbations.index' => [200, 403, 403],
