@@ -3,6 +3,7 @@
 use App\Http\Controllers\Client\AccountController;
 use App\Http\Controllers\Client\BillingController;
 use App\Http\Controllers\Client\BookingController;
+use App\Http\Controllers\Client\DocumentsController;
 use App\Http\Controllers\Client\DriversController;
 use App\Http\Controllers\Client\ExtensionController;
 use App\Http\Controllers\Client\ForgotPasswordController;
@@ -88,6 +89,11 @@ $group->middleware(['client', 'throttle:'.ClientRateLimits::PAGES])
                 ->middleware('throttle:'.ClientRateLimits::FORMS)->name('account.drivers.update');
             Route::delete('/compte/conducteurs/{driver}', [DriversController::class, 'destroy'])
                 ->middleware('throttle:'.ClientRateLimits::FORMS)->name('account.drivers.destroy');
+            // Pièces envoyées (lot L5, L-04, D118) : par emplacement (permis, identite), fichier par son ULID.
+            Route::get('/compte/pieces/fichier/{document}', [DocumentsController::class, 'file'])->name('account.documents.file');
+            Route::get('/compte/pieces/{slot}', [DocumentsController::class, 'edit'])->name('account.documents.edit');
+            Route::post('/compte/pieces/{slot}', [DocumentsController::class, 'store'])
+                ->middleware('throttle:'.ClientRateLimits::FORMS)->name('account.documents.store');
             // Rattachement à une fiche existante (lot L3, L-02, D112) : C-Connexion, étape 3.
             Route::get('/compte/rattachement', [LinkController::class, 'show'])->name('link');
             Route::post('/compte/rattachement', [LinkController::class, 'store'])

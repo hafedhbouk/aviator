@@ -6,6 +6,7 @@ namespace App\Filament\Pages\Today;
 
 use App\Domain\Availability\Actions\SaveReservation;
 use App\Domain\Crm\AccountLinkBoard;
+use App\Domain\Crm\CustomerDocumentBoard;
 use App\Domain\Crm\CustomerRiskGate;
 use App\Domain\Fleet\DepartureGuard;
 use App\Enums\ApprovalStatus;
@@ -306,6 +307,12 @@ final class TodayBoard
     public function linkRequests(): int
     {
         return app(AccountLinkBoard::class)->count();
+    }
+
+    /** Pièces envoyées en ligne à vérifier (L-04, D118), clients dont l'utilisateur ouvre la fiche. */
+    public function documentsToVerify(): int
+    {
+        return app(CustomerDocumentBoard::class)->count($this->user);
     }
 
     /**

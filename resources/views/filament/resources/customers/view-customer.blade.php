@@ -74,6 +74,28 @@
                 @endforelse
             </x-av.card>
 
+            @php($pieces = $this->onlinePieces())
+            @if ($pieces['verified']->isNotEmpty() || $pieces['pending'])
+                {{-- Pièces envoyées en ligne (L-04, D118) : vérifiées seulement ; jamais une pièce en vérification ou refusée. --}}
+                <x-av.card :title="'Pièces envoyées en ligne'" class="av-customer-online-documents">
+                    @if ($pieces['pending'])
+                        <x-av.alert tone="warning">
+                            Une pièce envoyée par le client attend la vérification : le départ est bloqué jusque-là.
+                            <x-slot:action><a href="{{ \App\Filament\Pages\CustomerDocumentsPage::getUrl() }}" class="font-semibold underline">Vérifier</a></x-slot:action>
+                        </x-av.alert>
+                    @endif
+                    @foreach ($pieces['verified'] as $piece)
+                        <div class="flex items-start justify-between gap-4 border-b border-line-soft py-2 last:border-b-0">
+                            <span class="flex flex-col gap-0.5">
+                                <span class="text-body font-semibold text-ink">{{ $piece->type->label() }}</span>
+                                <span class="text-caption text-muted">vérifiée le <span class="tabular">{{ \App\Support\Ui\Format::date($piece->verified_at) }}</span>@if ($piece->valid_until) · valable jusqu'au <span class="tabular">{{ \App\Support\Ui\Format::date($piece->valid_until) }}</span>@endif</span>
+                            </span>
+                            <a href="{{ route('filament.admin.private-files.customer-document', ['document' => $piece->ulid]) }}" target="_blank" rel="noopener" class="text-label font-semibold text-lagon-700 underline">Voir</a>
+                        </div>
+                    @endforeach
+                </x-av.card>
+            @endif
+
             <x-av.card :title="'Interactions (K-14)'" class="av-customer-interactions">
                 @if ($interactions['total'] > count($interactions['entries']))
                     <x-slot:aside><span class="tabular">{{ count($interactions['entries']) }}</span> sur <span class="tabular">{{ $interactions['total'] }}</span></x-slot:aside>

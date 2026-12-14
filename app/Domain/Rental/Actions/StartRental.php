@@ -8,6 +8,7 @@ use App\Domain\Approvals\ApprovalGate;
 use App\Domain\Availability\BlockRegistry;
 use App\Domain\Availability\Period;
 use App\Domain\Availability\VehicleLock;
+use App\Domain\Crm\CustomerDocumentBoard;
 use App\Domain\Crm\CustomerRiskGate;
 use App\Domain\Fleet\Actions\RecordMileage;
 use App\Domain\Fleet\VehicleStatusService;
@@ -44,7 +45,9 @@ use Illuminate\Support\Facades\DB;
  *    contrat « En cours », niveau de carburant à rendre, état des lieux validé, donc
  *    figé.
  *
- * 7. caution enregistrée quand le contrat en prévoit une (F-01, D58, phase 6).
+ * 7. caution enregistrée quand le contrat en prévoit une (F-01, D58, phase 6) ;
+ * 8. aucune pièce envoyée par le client depuis l'espace en ligne encore en vérification
+ *    (L-04, D118, phase 11) : l'agence la vérifie ou la refuse avant le départ.
  */
 final class StartRental
 {
@@ -81,6 +84,10 @@ final class StartRental
             $this->approvals->assertDiscountCleared($locked->discount_amount, $locked->discount_approval_id);
             $this->assertOverride($locked);
             $this->drivers->assertReadyForDeparture($locked, $departedAt);
+
+            if (CustomerDocumentBoard::hasPending($locked->customer_id)) {
+                throw ContractException::documentsPending();
+            }
 
             // Caution prévue par le contrat (F-01, D58) : enregistrée avant le départ.
             $expected = $locked->deposit_expected_amount;

@@ -13,6 +13,7 @@ use App\Filament\Support\LocalFontProvider;
 use App\Http\Controllers\ApprovalFileController;
 use App\Http\Controllers\BillingDocumentController;
 use App\Http\Controllers\ContractDocumentController;
+use App\Http\Controllers\CustomerDocumentFileController;
 use App\Http\Controllers\DamageFileDocumentController;
 use App\Http\Controllers\ExpenseFileController;
 use App\Http\Controllers\ExportFileController;
@@ -144,6 +145,10 @@ class AdminPanelProvider extends PanelProvider
                     ->whereNumber('incident')
                     ->middleware(EnsurePrivilegedTwoFactor::class)
                     ->name('private-files.incident-report');
+                // Pièces envoyées en ligne (L-04, D118) : par leur ULID, accès de la fiche du client.
+                Route::get('fichiers/pieces-en-ligne/{document}', CustomerDocumentFileController::class)
+                    ->middleware(EnsurePrivilegedTwoFactor::class)
+                    ->name('private-files.customer-document');
                 Route::get('fichiers/depenses/{expense}/justificatif', ExpenseFileController::class)
                     ->whereNumber('expense')
                     ->middleware(EnsurePrivilegedTwoFactor::class)

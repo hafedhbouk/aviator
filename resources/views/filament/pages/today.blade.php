@@ -13,6 +13,7 @@
     $onlineRequests = $board->onlineRequests();
     $extensionRequests = $board->extensionRequests();
     $linkRequests = $board->linkRequests();
+    $documentsToVerify = $board->documentsToVerify();
     $deposits = $board->depositsToRefund();
     $elsewhere = $board->availableElsewhere();
     $activity = $this->agencyActivity();
@@ -112,6 +113,16 @@
                 <x-slot:aside><span class="tabular">{{ $linkRequests }}</span></x-slot:aside>
                 <a href="{{ \App\Filament\Pages\CustomerLinkRequestsPage::getUrl() }}" class="text-label font-semibold text-lagon-700 underline">
                     {{ $linkRequests > 1 ? 'Des clients demandent' : 'Un client demande' }} à retrouver ses locations dans l'espace en ligne · vérifier et décider
+                </a>
+            </x-av.card>
+        @endif
+
+        @if ($documentsToVerify > 0)
+            {{-- Pièces envoyées en ligne (L-04, D118) : à vérifier avant le départ. --}}
+            <x-av.card title="Pièces envoyées en ligne">
+                <x-slot:aside><span class="tabular">{{ $documentsToVerify }}</span></x-slot:aside>
+                <a href="{{ \App\Filament\Pages\CustomerDocumentsPage::getUrl() }}" class="text-label font-semibold text-lagon-700 underline">
+                    {{ $documentsToVerify > 1 ? 'Des pièces envoyées par vos clients attendent' : 'Une pièce envoyée par un client attend' }} votre vérification · à faire avant le départ
                 </a>
             </x-av.card>
         @endif

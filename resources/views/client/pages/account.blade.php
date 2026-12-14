@@ -1,8 +1,9 @@
 {{-- C-Compte (docs/ui/ecrans/18-espace-client.md, L-03) : profil lu par
-     App\Domain\CustomerPortal\Profile\MyProfile. Rattachement (L3, L-02). TODO(L5) : « Mes documents » ;
+     App\Domain\CustomerPortal\Profile\MyProfile ; pièces (L-04) par MyDocuments. Rattachement (L3, L-02).
      TODO(L15) : les cinq notifications (L-20) ; TODO(L17) : « Mes données personnelles » (L-05). --}}
 @php
     /** @var \App\Domain\CustomerPortal\Profile\ProfileOverview $profile */
+    /** @var list<\App\Domain\CustomerPortal\Profile\DocumentCard> $documents */
     $f = \App\Support\Ui\Format::class;
     $initials = collect(preg_split('/\s+/u', trim($profile->name)) ?: [])->filter()->take(2)
         ->map(fn (string $part): string => mb_strtoupper(mb_substr($part, 0, 1)))->implode('');
@@ -57,6 +58,21 @@
                 </span>
             @endif
         @else
+            <section aria-labelledby="documents" class="{{ $card }}">
+                <h2 id="documents" class="px-3.5 py-3 text-title-3 font-semibold text-ink">Mes documents</h2>
+                @foreach ($documents as $document)
+                    <div class="{{ $row }}">
+                        <span class="flex flex-col items-start gap-1">
+                            <strong class="font-semibold text-ink">{{ $document->slot->label() }}</strong>
+                            <x-av.badge :tone="$document->tone" :glyph="$document->glyph" :label="$document->status" />
+                        </span>
+                        <a href="{{ route('client.account.documents.edit', ['slot' => $document->slot->value]) }}"
+                           class="flex min-h-11 shrink-0 items-center rounded-lg border border-line-strong px-3 text-label font-semibold text-lagon-700">{{ $document->action }}</a>
+                    </div>
+                @endforeach
+                <p class="border-t border-line-soft px-3.5 py-2.5 text-caption text-muted">Vos pièces sont vérifiées par l'agence avant le départ. Elles ne sont visibles que par Aviator.</p>
+            </section>
+
             <section aria-labelledby="conducteurs" class="{{ $card }}">
                 <h2 id="conducteurs" class="px-3.5 py-3 text-title-3 font-semibold text-ink">Conducteurs supplémentaires</h2>
                 @foreach ($profile->drivers as $driver)
