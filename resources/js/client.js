@@ -28,3 +28,48 @@ document.addEventListener('change', (event) => {
     url.search = new URLSearchParams(new FormData(input.form)).toString();
     window.location.assign(url.toString());
 });
+
+// « Ce téléphone » dans « Notifications et préférences » (C-Compte, L-20) : état de l'appareil
+// et bouton « Activer » / « Désactiver », par window.AviatorPush (resources/js/push.js).
+const PUSH_STATES = {
+    unsupported: 'Ce navigateur ne reçoit pas les notifications.',
+    disabled: 'Notifications indisponibles pour le moment.',
+    'ios-install': 'Sur iPhone : ajoutez d’abord l’espace client à l’écran d’accueil (Partager › Sur l’écran d’accueil).',
+    denied: 'Notifications bloquées dans les réglages du navigateur.',
+    subscribed: 'Notifications activées sur ce téléphone.',
+    unsubscribed: 'Notifications désactivées sur ce téléphone.',
+};
+
+async function refreshPushDevice(row) {
+    const status = row.querySelector('[data-push-status]');
+    const toggle = row.querySelector('[data-push-toggle]');
+    const state = window.AviatorPush ? await window.AviatorPush.state() : 'unsupported';
+
+    status.textContent = PUSH_STATES[state] ?? PUSH_STATES.unsupported;
+    toggle.hidden = state !== 'subscribed' && state !== 'unsubscribed';
+    toggle.textContent = state === 'subscribed' ? 'Désactiver' : 'Activer';
+    toggle.dataset.state = state;
+}
+
+window.addEventListener('load', () => {
+    const row = document.querySelector('[data-push-device]');
+    if (!row) {
+        return;
+    }
+    const toggle = row.querySelector('[data-push-toggle]');
+    const urls = { subscribe: row.dataset.subscribeUrl, unsubscribe: row.dataset.unsubscribeUrl };
+
+    toggle.addEventListener('click', async () => {
+        toggle.disabled = true;
+        const result = toggle.dataset.state === 'subscribed'
+            ? await window.AviatorPush.unsubscribe(urls)
+            : await window.AviatorPush.subscribe(urls);
+        await refreshPushDevice(row);
+        if (!result.ok && result.message) {
+            row.querySelector('[data-push-status]').textContent = result.message;
+        }
+        toggle.disabled = false;
+    });
+
+    refreshPushDevice(row);
+});

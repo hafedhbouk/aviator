@@ -1,6 +1,7 @@
 {{-- C-Compte (docs/ui/ecrans/18-espace-client.md, L-03) : profil lu par
      App\Domain\CustomerPortal\Profile\MyProfile ; pièces (L-04) par MyDocuments. Rattachement (L3, L-02).
-     TODO(L15) : les cinq notifications (L-20) ; TODO(L17) : « Mes données personnelles » (L-05). --}}
+     Notifications (L-20) : cinq interrupteurs, appareil de ce téléphone (resources/js/client.js),
+     centre de notifications. TODO(L17) : « Mes données personnelles » (L-05). --}}
 @php
     /** @var \App\Domain\CustomerPortal\Profile\ProfileOverview $profile */
     /** @var list<\App\Domain\CustomerPortal\Profile\DocumentCard> $documents */
@@ -96,6 +97,24 @@
 
             <section aria-labelledby="preferences" class="{{ $card }}">
                 <h2 id="preferences" class="px-3.5 py-3 text-title-3 font-semibold text-ink">Notifications et préférences</h2>
+                @foreach ($notificationPreferences as $type => $preference)
+                    <form method="POST" action="{{ route('client.notifications.preference') }}" class="{{ $row }}">
+                        @csrf
+                        @method('PUT')
+                        <input type="hidden" name="type" value="{{ $type }}">
+                        <input type="hidden" name="active" value="{{ $preference['enabled'] ? '0' : '1' }}">
+                        <span id="notification-{{ $type }}" class="text-ink">{{ $preference['label'] }}</span>
+                        <button type="submit" role="switch" aria-checked="{{ $preference['enabled'] ? 'true' : 'false' }}" aria-labelledby="notification-{{ $type }}"
+                                @class([
+                                    'relative inline-flex h-7 w-12 shrink-0 items-center rounded-pill px-0.5 transition-colors',
+                                    'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lagon',
+                                    'justify-end bg-lagon' => $preference['enabled'],
+                                    'justify-start bg-line-strong' => ! $preference['enabled'],
+                                ])>
+                            <span aria-hidden="true" class="size-6 rounded-pill bg-surface shadow-sm"></span>
+                        </button>
+                    </form>
+                @endforeach
                 <form method="POST" action="{{ route('client.account.consent') }}" class="{{ $row }}">
                     @csrf
                     @method('PUT')
@@ -116,6 +135,22 @@
                         <span aria-hidden="true" class="size-6 rounded-pill bg-surface shadow-sm"></span>
                     </button>
                 </form>
+                {{-- Appareil de ce téléphone : état et bouton remplis par resources/js/client.js (AviatorPush). --}}
+                <div class="{{ $row }}" data-push-device
+                     data-subscribe-url="{{ route('client.notifications.subscribe') }}" data-unsubscribe-url="{{ route('client.notifications.unsubscribe') }}">
+                    <span class="flex flex-col gap-0.5">
+                        <span class="text-ink">Ce téléphone</span>
+                        <span class="text-caption text-muted" data-push-status role="status">Vérification…</span>
+                    </span>
+                    <button type="button" hidden data-push-toggle
+                            class="flex min-h-10 shrink-0 items-center rounded-lg border border-line-strong px-3 text-label font-semibold text-ink hover:bg-bg"></button>
+                </div>
+                <a href="{{ route('client.notifications') }}" class="{{ $row }} font-semibold text-lagon-700">
+                    <span>Toutes mes notifications</span>
+                    @if ($unreadNotifications > 0)
+                        <span class="flex h-5 min-w-5 items-center justify-center rounded-pill bg-danger px-1.5 text-caption leading-none font-bold text-white tabular-nums">{{ $unreadNotifications }}<span class="sr-only"> non lue{{ $unreadNotifications > 1 ? 's' : '' }}</span></span>
+                    @endif
+                </a>
                 <p class="border-t border-line-soft px-3.5 py-2.5 text-caption text-muted">Notifications sur ce téléphone uniquement, jamais par SMS. Tout reste consultable dans votre espace.</p>
             </section>
         @endif

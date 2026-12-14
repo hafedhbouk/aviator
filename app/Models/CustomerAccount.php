@@ -15,6 +15,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Carbon;
+use NotificationChannels\WebPush\HasPushSubscriptions;
 
 /**
  * Compte de l'espace client (lot 2, D109) : garde « customer », séparée des utilisateurs
@@ -33,6 +34,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $last_login_at
  * @property CustomerAccountStatus $status
  * @property CustomerLinkStatus $link_status
+ * @property list<string>|null $notification_preferences types de notification coupés (L-20)
  */
 #[Fillable(['name', 'email', 'phone', 'password', 'terms_accepted_at', 'marketing_consent_at'])]
 #[Hidden(['password', 'remember_token', 'link_document_hash'])]
@@ -40,6 +42,9 @@ class CustomerAccount extends Authenticatable
 {
     /** @use HasFactory<CustomerAccountFactory> */
     use HasFactory, HasUlids, Notifiable;
+
+    // Appareils abonnés aux notifications push de l'espace client (L-20, D120).
+    use HasPushSubscriptions;
 
     /**
      * Valeurs par défaut en mémoire, identiques à celles de la table : un compte tout juste
@@ -81,6 +86,7 @@ class CustomerAccount extends Authenticatable
             'marketing_consent_at' => 'datetime',
             'last_login_at' => 'datetime',
             'deletion_requested_at' => 'datetime',
+            'notification_preferences' => 'array',
         ];
     }
 

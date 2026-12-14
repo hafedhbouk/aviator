@@ -11,6 +11,7 @@ use App\Domain\Billing\Exceptions\DepositException;
 use App\Domain\Billing\InvoiceBalance;
 use App\Domain\Billing\Payments\PaymentAllocator;
 use App\Domain\Billing\Payments\RecordPayment;
+use App\Domain\Notifications\CustomerRentalNotices;
 use App\Enums\ApprovalStatus;
 use App\Enums\ApprovalType;
 use App\Enums\ContractStatus;
@@ -189,7 +190,7 @@ final class DepositDesk
         $this->periods->assertOpen($at, 'la restitution de la caution');
         $this->sequences->prepareSeries(Series::DepositReceipt, $at);
 
-        return DB::transaction(function () use ($deposit, $amount, $method, $reference, $actor, $at): DepositMovement {
+        $movement = DB::transaction(function () use ($deposit, $amount, $method, $reference, $actor, $at): DepositMovement {
             $locked = Deposit::query()->withoutGlobalScopes()->lockForUpdate()->findOrFail($deposit->id);
             $contractStatus = Contract::query()->withoutGlobalScopes()->whereKey($locked->contract_id)->value('status');
 
@@ -227,6 +228,11 @@ final class DepositDesk
 
             return $movement;
         });
+
+        // « Restitution de caution » aux comptes en ligne du client (L-20, D120), sans montant.
+        app(CustomerRentalNotices::class)->depositRefunded($deposit);
+
+        return $movement;
     }
 
     /**

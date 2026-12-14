@@ -18,6 +18,19 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ $title }} - Aviator Rent Car</title>
     @vite(['resources/css/app.css', 'resources/js/client.js'])
+    @if ($account !== null)
+        {{-- Notifications push du client connecté (L-20, D120) : service worker sans cache. --}}
+        <link rel="manifest" href="{{ route('client.manifest') }}">
+        <meta name="theme-color" content="{{ \App\Support\Ui\DesignTokens::color('marine-900') }}">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-title" content="Aviator">
+        <link rel="apple-touch-icon" href="{{ asset('images/pwa/apple-touch-icon.png') }}">
+        @if (filled(config('webpush.vapid.public_key')) && config('aviator.push.enabled'))
+            <meta name="aviator-push-key" content="{{ config('webpush.vapid.public_key') }}">
+        @endif
+        <meta name="aviator-sw" content="{{ route('client.service-worker', absolute: false) }}">
+        @vite('resources/js/push.js')
+    @endif
 </head>
 <body class="flex min-h-dvh flex-col bg-bg-client font-sans text-body text-ink">
     <a href="#contenu" class="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded-md focus:bg-surface focus:px-3 focus:py-2">Aller au contenu</a>

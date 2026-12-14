@@ -26,6 +26,9 @@ class OnlineSettings extends Settings
     /** D121, Q23 : conditions et confidentialité publiées (false : pages « en préparation »). */
     public bool $public_texts_published;
 
+    /** D120, Q122 : heure d'envoi des rappels de la veille du départ et du retour, de 0 à 23 (18). */
+    public int $reminder_hour;
+
     public static function group(): string
     {
         return 'online';

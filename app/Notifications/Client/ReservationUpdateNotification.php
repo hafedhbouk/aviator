@@ -4,10 +4,7 @@ declare(strict_types=1);
 
 namespace App\Notifications\Client;
 
-use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueueAfterCommit;
-use Illuminate\Notifications\Notification;
-use InvalidArgumentException;
+use App\Enums\CustomerNotificationType;
 
 /**
  * Suivi d'une réservation en ligne, pour le client (L-09, D114, D120) : demande reçue,
@@ -15,14 +12,9 @@ use InvalidArgumentException;
  * modification ou annulation faite dans le délai, ou demandée à l'agence au-delà (L-11).
  * `reservation` porte le numéro du document : réservation, ou contrat pour une prolongation. Textes génériques (RG-20) : ni montant, ni dates, ni motif ;
  * l'espace client montre le détail au titulaire.
- *
- * Canal `database` seulement : le centre de notifications et le push de l'espace client
- * arrivent avec les notifications du client (L-20). TODO(L-20) : canal Web Push.
  */
-final class ReservationUpdateNotification extends Notification implements ShouldQueueAfterCommit
+final class ReservationUpdateNotification extends ClientNotification
 {
-    use Queueable;
-
     public const RECEIVED = 'received';
 
     public const CONFIRMED = 'confirmed';
@@ -63,28 +55,26 @@ final class ReservationUpdateNotification extends Notification implements Should
         self::CHANGE_REFUSED => ['Demande non acceptée', 'L\'agence n\'a pas pu accepter votre demande. Votre réservation reste inchangée.'],
     ];
 
-    public function __construct(public readonly string $event, public readonly string $reservationNumber)
+    public function __construct(string $event, public readonly string $reservationNumber)
     {
-        if (! array_key_exists($event, self::TEXTS)) {
-            throw new InvalidArgumentException("Événement de réservation inconnu : {$event}.");
-        }
+        parent::__construct($event);
+    }
+
+    public function preference(): ?CustomerNotificationType
+    {
+        return $this->event === self::CONFIRMED ? CustomerNotificationType::ReservationConfirmed : null;
+    }
+
+    public function url(): string
+    {
+        return route('client.rentals');
     }
 
     /**
-     * @return list<string>
+     * @return array<string, string>
      */
-    public function via(object $notifiable): array
+    protected function extra(): array
     {
-        return ['database'];
-    }
-
-    /**
-     * @return array{event: string, title: string, body: string, reservation: string}
-     */
-    public function toDatabase(object $notifiable): array
-    {
-        [$title, $body] = self::TEXTS[$this->event];
-
-        return ['event' => $this->event, 'title' => $title, 'body' => $body, 'reservation' => $this->reservationNumber];
+        return ['reservation' => $this->reservationNumber];
     }
 }

@@ -11,6 +11,7 @@ use App\Http\Controllers\Client\HomeController;
 use App\Http\Controllers\Client\LinkController;
 use App\Http\Controllers\Client\LoginController;
 use App\Http\Controllers\Client\MessagesController;
+use App\Http\Controllers\Client\NotificationsController;
 use App\Http\Controllers\Client\PasswordController;
 use App\Http\Controllers\Client\ProfileController;
 use App\Http\Controllers\Client\QuoteController;
@@ -46,6 +47,10 @@ $group->middleware(['client', 'throttle:'.ClientRateLimits::PAGES])
     ->name('client.')
     ->group(function (): void {
         Route::get('/', HomeController::class)->name('home');
+
+        // Service worker des notifications push (L-20, D120) : public, sans donnée ni cache.
+        Route::get('/sw.js', [NotificationsController::class, 'serviceWorker'])->name('service-worker');
+        Route::get('/manifest.webmanifest', [NotificationsController::class, 'manifest'])->name('manifest');
 
         // Recherche et devis (L-07, L-08, lot L7) : publics, en lecture seule.
         Route::get('/vehicules', SearchController::class)->name('results');
@@ -140,6 +145,15 @@ $group->middleware(['client', 'throttle:'.ClientRateLimits::PAGES])
             Route::get('/compte/locations/{rental}/avis', [ReviewsController::class, 'show'])->name('rentals.review');
             Route::post('/compte/locations/{rental}/avis', [ReviewsController::class, 'store'])
                 ->middleware('throttle:'.ClientRateLimits::FORMS)->name('rentals.review.store');
+
+            // Notifications (lot L15, L-20, D120) : centre, préférences, appareil de ce téléphone.
+            Route::get('/compte/notifications', [NotificationsController::class, 'index'])->name('notifications');
+            Route::put('/compte/notifications/preferences', [NotificationsController::class, 'preference'])
+                ->middleware('throttle:'.ClientRateLimits::FORMS)->name('notifications.preference');
+            Route::post('/compte/notifications/appareil', [NotificationsController::class, 'subscribe'])
+                ->middleware('throttle:'.ClientRateLimits::FORMS)->name('notifications.subscribe');
+            Route::delete('/compte/notifications/appareil', [NotificationsController::class, 'unsubscribe'])
+                ->middleware('throttle:'.ClientRateLimits::FORMS)->name('notifications.unsubscribe');
 
             // Factures et cautions (lot L12, L-16, L-17) : factures par leur ULID, caution par celui du contrat.
             Route::get('/compte/factures', [BillingController::class, 'index'])->name('invoices');
