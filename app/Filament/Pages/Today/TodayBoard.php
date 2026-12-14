@@ -303,6 +303,29 @@ final class TodayBoard
             ])->values()->all();
     }
 
+    /**
+     * Modifications et annulations de réservations demandées en ligne après le délai (L-11,
+     * D116), agences de l'utilisateur : accepter ou refuser depuis la réservation.
+     *
+     * @return list<array{number: string, customer: string, meta: string, url: string}>
+     */
+    public function reservationChangeRequests(): array
+    {
+        return CustomerRequest::query()
+            ->with(['reservation.customer'])
+            ->whereIn('type', [CustomerRequestType::Change->value, CustomerRequestType::Cancel->value])
+            ->where('status', CustomerRequestStatus::Open->value)
+            ->whereHas('reservation', fn ($query) => $query->whereIn('status', [ReservationStatus::Pending->value, ReservationStatus::Confirmed->value]))
+            ->orderBy('id')
+            ->limit(5)->get()
+            ->map(fn (CustomerRequest $request): array => [
+                'number' => $request->reservation->number ?? '',
+                'customer' => $request->reservation?->customer?->displayName() ?? '',
+                'meta' => $request->type->label().' demandée le '.Format::dateTime($request->created_at).' · départ le '.Format::dateTime($request->reservation?->starts_at),
+                'url' => ReservationResource::getUrl('view', ['record' => $request->reservation_id]),
+            ])->values()->all();
+    }
+
     /** Rattachements de comptes en ligne à vérifier (L-02, D112), agences de l'utilisateur. */
     public function linkRequests(): int
     {

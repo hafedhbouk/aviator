@@ -236,7 +236,7 @@ final class OnlineBooking
      *
      * @return Collection<int, Option>
      */
-    private function offeredOptions(): Collection
+    public function offeredOptions(): Collection
     {
         return Option::query()
             ->where('is_active', true)
@@ -272,7 +272,7 @@ final class OnlineBooking
         return $lowest ?? Money::zero();
     }
 
-    private static function date(mixed $value): ?CarbonImmutable
+    public static function date(mixed $value): ?CarbonImmutable
     {
         if (! is_string($value) || preg_match('/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/', $value) !== 1) {
             return null;

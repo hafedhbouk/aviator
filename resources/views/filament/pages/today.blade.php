@@ -12,6 +12,7 @@
     $requests = $board->myRequests();
     $onlineRequests = $board->onlineRequests();
     $extensionRequests = $board->extensionRequests();
+    $changeRequests = $board->reservationChangeRequests();
     $linkRequests = $board->linkRequests();
     $documentsToVerify = $board->documentsToVerify();
     $deposits = $board->depositsToRefund();
@@ -102,6 +103,19 @@
                     <a href="{{ $extension['url'] }}" class="flex flex-col border-b border-line-soft py-2 last:border-0 hover:bg-bg">
                         <span class="text-label font-semibold text-ink">{{ $extension['number'] }} · {{ $extension['customer'] }}</span>
                         <span class="text-caption text-muted tabular">{{ $extension['meta'] }}</span>
+                    </a>
+                @endforeach
+            </x-av.card>
+        @endif
+
+        @if ($changeRequests !== [])
+            {{-- Modifications et annulations demandées en ligne après le délai (L-11) : décider depuis la réservation. --}}
+            <x-av.card title="Modifications et annulations demandées en ligne">
+                <x-slot:aside><span class="tabular">{{ count($changeRequests) }}</span></x-slot:aside>
+                @foreach ($changeRequests as $change)
+                    <a href="{{ $change['url'] }}" class="flex flex-col border-b border-line-soft py-2 last:border-0 hover:bg-bg">
+                        <span class="text-label font-semibold text-ink">{{ $change['number'] }} · {{ $change['customer'] }}</span>
+                        <span class="text-caption text-muted tabular">{{ $change['meta'] }}</span>
                     </a>
                 @endforeach
             </x-av.card>

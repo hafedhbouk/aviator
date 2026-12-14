@@ -279,6 +279,62 @@ final class SaveReservation
     }
 
     /**
+     * Modification par le client dans le délai en ligne (L-11, D116) : nouvelles dates et
+     * options, même agence et même catégorie. Liste noire ou vigilance refusées sans motif
+     * (D115) ; règles de période du comptoir ; devis recalculé par le comptoir, sans remise
+     * (une réservation remisée se modifie par une demande à l'agence, voir l'appelant) ;
+     * capacité et véhicule affecté contrôlés sous verrou, sans compter la réservation
+     * elle-même. Une demande « En attente » garde son échéance, au plus tard le départ.
+     *
+     * @param  array<int, int>  $options  identifiant de l'option => quantité
+     *
+     * @throws CustomerBlocked
+     * @throws ReservationException
+     */
+    public function changeOnline(Reservation $reservation, Period $period, array $options): Reservation
+    {
+        $customer = Customer::query()->withoutGlobalScopes()->findOrFail($reservation->customer_id);
+        $this->risk->assertCanRent($customer);
+        $this->rules->assert($period, isNew: true);
+        $quote = $this->quotes->quote($reservation->vehicle_category_id, $reservation->agency_id, $period, $options);
+
+        $saved = DB::transaction(function () use ($reservation, $period, $quote): Reservation {
+            $locked = Reservation::query()->withoutGlobalScopes()->lockForUpdate()->findOrFail($reservation->id);
+
+            if (! in_array($locked->status, [ReservationStatus::Pending, ReservationStatus::Confirmed], true)) {
+                throw ReservationException::invalidStatus($locked->status->label(), 'modification');
+            }
+
+            $buffer = $this->hold->check($locked->vehicle_category_id, $locked->agency_id, $period, $locked->vehicle_id, $locked->id);
+
+            $expiresAt = $locked->status === ReservationStatus::Pending && $locked->expires_at !== null
+                ? ($locked->expires_at->greaterThan($period->startsAt) ? $period->startsAt : $locked->expires_at)
+                : $locked->expires_at;
+
+            $locked->fill([
+                'starts_at' => $period->startsAt,
+                'ends_at' => $period->endsAt,
+                'quote' => $quote->toArray(),
+                'estimated_total_amount' => $quote->totalExcludingTax,
+                'discount_amount' => $quote->discountAmount,
+                'expires_at' => $expiresAt,
+            ]);
+            $locked->save();
+
+            $this->saveOptions($locked, $quote);
+            $this->hold->apply($locked, $buffer);
+
+            return $locked;
+        });
+
+        if ($saved->vehicle_id !== null) {
+            $this->reserved->sync(Vehicle::query()->withoutGlobalScopes()->findOrFail($saved->vehicle_id));
+        }
+
+        return $saved->refresh();
+    }
+
+    /**
      * @param  array<string, mixed>  $data
      * @return array{customer_id: int, agency_id: int, vehicle_category_id: int, vehicle_id: int|null, starts_at: CarbonImmutable, ends_at: CarbonImmutable, options: array<int, int>, discount_amount: Money|null, pickup_location_id: int|null, return_location_id: int|null, status: ReservationStatus, discount_reason: string|null, override_reason: string|null}
      */

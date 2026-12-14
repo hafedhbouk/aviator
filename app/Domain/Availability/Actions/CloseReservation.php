@@ -29,6 +29,9 @@ final class CloseReservation
 {
     public const MIN_REASON_LENGTH = 5;
 
+    /** Motif d'une annulation faite par le client dans le délai en ligne (L-11). */
+    public const ONLINE_REASON = 'Annulée en ligne par le client';
+
     public function __construct(
         private readonly BlockRegistry $blocks,
         private readonly ReservedStatusSync $reserved,
@@ -52,6 +55,18 @@ final class CloseReservation
             'cancellation_reason' => $reason,
             'cancelled_at' => CarbonImmutable::now(),
         ]);
+    }
+
+    /**
+     * Annulation par le client dans le délai en ligne (L-11, D116) : réservation en attente
+     * ou confirmée, période libérée ; motif fixe, la réservation est conservée (RG-11).
+     */
+    public function cancelOnline(Reservation $reservation): Reservation
+    {
+        return $this->close($reservation, ReservationStatus::Cancelled, 'annulation', [
+            'cancellation_reason' => self::ONLINE_REASON,
+            'cancelled_at' => CarbonImmutable::now(),
+        ], [ReservationStatus::Pending, ReservationStatus::Confirmed]);
     }
 
     public function markNoShow(Reservation $reservation, User $actor, ?CarbonImmutable $now = null): Reservation

@@ -11,7 +11,8 @@ use InvalidArgumentException;
 
 /**
  * Suivi d'une réservation en ligne, pour le client (L-09, D114, D120) : demande reçue,
- * confirmée, refusée ou expirée ; demande de prolongation envoyée, acceptée ou non (L-15).
+ * confirmée, refusée ou expirée ; demande de prolongation envoyée, acceptée ou non (L-15) ;
+ * modification ou annulation faite dans le délai, ou demandée à l'agence au-delà (L-11).
  * `reservation` porte le numéro du document : réservation, ou contrat pour une prolongation. Textes génériques (RG-20) : ni montant, ni dates, ni motif ;
  * l'espace client montre le détail au titulaire.
  *
@@ -36,6 +37,16 @@ final class ReservationUpdateNotification extends Notification implements Should
 
     public const EXTENSION_REFUSED = 'extension_refused';
 
+    public const CHANGED = 'changed';
+
+    public const CANCELLED = 'cancelled';
+
+    public const CHANGE_REQUESTED = 'change_requested';
+
+    public const CHANGE_ACCEPTED = 'change_accepted';
+
+    public const CHANGE_REFUSED = 'change_refused';
+
     /** @var array<string, array{0: string, 1: string}> événement => [titre, texte] */
     public const TEXTS = [
         self::RECEIVED => ['Demande de réservation envoyée', 'L\'agence vous répond dès que possible.'],
@@ -45,6 +56,11 @@ final class ReservationUpdateNotification extends Notification implements Should
         self::EXTENSION_REQUESTED => ['Demande de prolongation envoyée', 'L\'agence vous répond dès que possible.'],
         self::EXTENSION_ACCEPTED => ['Prolongation acceptée', 'Votre location est prolongée. Le complément se règle à l\'agence, au retour.'],
         self::EXTENSION_REFUSED => ['Prolongation non acceptée', 'L\'agence n\'a pas pu accepter votre demande. Rapportez le véhicule à la date prévue ou contactez-la.'],
+        self::CHANGED => ['Réservation modifiée', 'Votre réservation est modifiée. Le nouveau prix est dans votre espace.'],
+        self::CANCELLED => ['Réservation annulée', 'Votre réservation est annulée.'],
+        self::CHANGE_REQUESTED => ['Demande envoyée à l\'agence', 'L\'agence vous répond dès que possible.'],
+        self::CHANGE_ACCEPTED => ['Demande acceptée', 'L\'agence a accepté votre demande. Le détail est dans votre espace.'],
+        self::CHANGE_REFUSED => ['Demande non acceptée', 'L\'agence n\'a pas pu accepter votre demande. Votre réservation reste inchangée.'],
     ];
 
     public function __construct(public readonly string $event, public readonly string $reservationNumber)

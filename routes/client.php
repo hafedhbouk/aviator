@@ -15,6 +15,7 @@ use App\Http\Controllers\Client\ProfileController;
 use App\Http\Controllers\Client\QuoteController;
 use App\Http\Controllers\Client\RegisterController;
 use App\Http\Controllers\Client\RentalsController;
+use App\Http\Controllers\Client\ReservationChangesController;
 use App\Http\Controllers\Client\SearchController;
 use App\Http\Controllers\Client\VerifyEmailController;
 use App\Http\Middleware\Client\AuthenticateCustomer;
@@ -113,6 +114,13 @@ $group->middleware(['client', 'throttle:'.ClientRateLimits::PAGES])
                 ->name('rentals.contract');
             Route::get('/compte/locations/{rental}/etat-des-lieux-depart', [RentalsController::class, 'departureInspection'])
                 ->name('rentals.inspection');
+            // Modification et annulation d'une réservation à venir (lot L9, L-11, D116), par son ULID.
+            Route::get('/compte/reservations/{reservation}/modifier', [ReservationChangesController::class, 'edit'])->name('reservations.change');
+            Route::post('/compte/reservations/{reservation}/modifier', [ReservationChangesController::class, 'update'])
+                ->middleware('throttle:'.ClientRateLimits::FORMS)->name('reservations.change.store');
+            Route::get('/compte/reservations/{reservation}/annuler', [ReservationChangesController::class, 'confirmCancel'])->name('reservations.cancel');
+            Route::post('/compte/reservations/{reservation}/annuler', [ReservationChangesController::class, 'cancel'])
+                ->middleware('throttle:'.ClientRateLimits::FORMS)->name('reservations.cancel.store');
             // Demande de prolongation (lot L11, L-15, D116).
             Route::get('/compte/locations/{rental}/prolongation', [ExtensionController::class, 'show'])->name('rentals.extension');
             Route::post('/compte/locations/{rental}/prolongation', [ExtensionController::class, 'store'])

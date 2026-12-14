@@ -33,6 +33,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string|null $refusal_reason
  * @property CarbonImmutable|null $created_at
  * @property-read Contract|null $contract
+ * @property-read Reservation|null $reservation
  * @property-read CustomerAccount $account
  * @property-read Customer|null $customer
  */
@@ -81,6 +82,16 @@ class CustomerRequest extends Model
         $value = $this->payload['new_ends_at'] ?? null;
 
         return is_string($value) ? CarbonImmutable::parse($value) : null;
+    }
+
+    /**
+     * Réservation visée (modification, annulation : L-11), sans portée : l'agence est celle de la demande.
+     *
+     * @return BelongsTo<Reservation, $this>
+     */
+    public function reservation(): BelongsTo
+    {
+        return $this->belongsTo(Reservation::class)->withoutGlobalScopes();
     }
 
     /**

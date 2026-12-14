@@ -158,6 +158,8 @@ final class MyRentals
     private function reservationCard(Reservation $reservation): RentalCard
     {
         $category = $reservation->category;
+        $upcoming = in_array($reservation->status, self::UPCOMING, true);
+        $changes = app(ReservationChanges::class);
 
         return new RentalCard(
             number: $reservation->number,
@@ -172,6 +174,10 @@ final class MyRentals
             startsAt: $reservation->starts_at,
             endsAt: $reservation->ends_at,
             expiresAt: $reservation->status === ReservationStatus::Pending ? $reservation->expires_at : null,
+            changeId: $upcoming ? $reservation->ulid : null,
+            changeDeadline: $upcoming && $changes->inDeadline($reservation) ? $changes->deadline($reservation) : null,
+            changeDirect: $upcoming && $changes->direct($reservation),
+            pendingChange: $upcoming ? ReservationChanges::openRequest($reservation)?->type : null,
         );
     }
 

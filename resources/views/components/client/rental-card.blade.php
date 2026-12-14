@@ -91,10 +91,29 @@
             @endif
         </div>
     @else
-        @if ($card->hasContractPdf || $card->hasDepartureInspection || $card->expiresAt)
+        @if ($card->hasContractPdf || $card->hasDepartureInspection || $card->expiresAt || $card->changeId)
             <div class="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-line-soft px-3.5 py-2.5 text-label">
                 @if ($card->expiresAt)
                     <span class="text-muted">Sans réponse de l'agence le {{ $f::dateTime($card->expiresAt) }}, la demande expire.</span>
+                @endif
+                {{-- Modification et annulation (L-11, lot L9) : dans le délai en ligne, sinon demande à l'agence. --}}
+                @if ($card->changeId && $card->pendingChange)
+                    <span class="flex w-full items-center gap-1.5 text-ink-700">
+                        <x-av.badge :status="\App\Enums\CustomerRequestStatus::Open" />
+                        {{ $card->pendingChange->label() }} demandée · l'agence vous répond par notification
+                    </span>
+                @elseif ($card->changeId)
+                    <span class="w-full text-muted">
+                        @if ($card->changeDeadline && $card->changeDirect)
+                            Modifiable et annulable en ligne jusqu'au {{ $f::dateTime($card->changeDeadline) }}.
+                        @elseif ($card->changeDeadline)
+                            Annulable en ligne jusqu'au {{ $f::dateTime($card->changeDeadline) }} ; une modification est transmise à l'agence.
+                        @else
+                            Délai en ligne dépassé : votre demande sera transmise à l'agence.
+                        @endif
+                    </span>
+                    <a href="{{ route('client.reservations.change', ['reservation' => $card->changeId]) }}" class="flex min-h-11 items-center font-semibold text-lagon-700 underline underline-offset-2">Modifier</a>
+                    <a href="{{ route('client.reservations.cancel', ['reservation' => $card->changeId]) }}" class="flex min-h-11 items-center font-semibold text-danger-700 underline underline-offset-2">Annuler</a>
                 @endif
                 @if ($card->hasContractPdf)
                     <a href="{{ route('client.rentals.contract', ['rental' => $card->publicId]) }}" class="font-semibold text-lagon-700 underline underline-offset-2">Contrat (PDF)</a>

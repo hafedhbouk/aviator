@@ -5,13 +5,19 @@ declare(strict_types=1);
 namespace App\Domain\Notifications;
 
 use App\Models\CustomerRequest;
+use App\Models\Reservation;
 use App\Models\User;
+use App\Notifications\AviatorNotification;
 use App\Notifications\CustomerLinkRequestNotification;
 use App\Notifications\CustomerRequestNotification;
+use App\Notifications\OnlineReservationChangedNotification;
+use App\Notifications\ReservationChangeRequestNotification;
 
 /**
  * Prévient les utilisateurs actifs de l'agence d'une demande de l'espace client (D116) :
- * prolongation (agence du contrat), rattachement (agence de la fiche, L-02, D112).
+ * prolongation (agence du contrat), rattachement (agence de la fiche, L-02, D112),
+ * modification ou annulation d'une réservation (agence de départ, L-11) : demandée après le
+ * délai, ou faite directement dans le délai (pour information).
  * Envoi après la validation de la transaction (file `database`).
  */
 final class CustomerRequestAlert
@@ -19,11 +25,11 @@ final class CustomerRequestAlert
     /** @return int nombre d'utilisateurs prévenus */
     public function requested(CustomerRequest $request): int
     {
-        if ($request->contract_id === null) {
-            return 0;
-        }
-
-        return $this->send($request->agency_id, new CustomerRequestNotification($request->contract_id));
+        return match (true) {
+            $request->contract_id !== null => $this->send($request->agency_id, new CustomerRequestNotification($request->contract_id)),
+            $request->reservation_id !== null => $this->send($request->agency_id, new ReservationChangeRequestNotification($request->reservation_id)),
+            default => 0,
+        };
     }
 
     /** @return int nombre d'utilisateurs prévenus */
@@ -32,7 +38,13 @@ final class CustomerRequestAlert
         return $this->send($request->agency_id, new CustomerLinkRequestNotification);
     }
 
-    private function send(int $agencyId, CustomerRequestNotification|CustomerLinkRequestNotification $notification): int
+    /** @return int nombre d'utilisateurs prévenus */
+    public function reservationChanged(Reservation $reservation): int
+    {
+        return $this->send($reservation->agency_id, new OnlineReservationChangedNotification($reservation->id));
+    }
+
+    private function send(int $agencyId, AviatorNotification $notification): int
     {
         $sent = 0;
 
