@@ -240,6 +240,7 @@ Ouvertes le 18/11/2026 par l'analyse d'écarts (`docs/analyse_ecarts_cabinet.md`
 | Q119 | — | **Contenus du site public** (avenant, D122) : services à présenter (longue durée, entreprises, autres ?), texte « À propos », questions fréquentes, photos des agences, offres prévues | Plan de la phase 11 §9 | Direction | 11 | Textes provisoires marqués « à remplacer », rédigés à partir du cahier | Ouverte |
 | Q120 | — | **Mesure de fréquentation du site public** : souhaitée ? Un compteur simple côté serveur, sans cookie ni service étranger (D123), suffit-il ? | Plan de la phase 11 §9 | Direction | 11 | Aucune mesure | Ouverte |
 | Q121 | — | **Accord sur l'avenant « site public »** : 9 j, environ 4 478 DT HT, en plus du lot 2 | Plan de la phase 11 §9.3 | Direction | 11 | Pas de développement de l'avenant sans accord écrit | Ouverte |
+| Q122 | — | **Heure des rappels au client** (L-20) : à quelle heure envoyer le rappel de la veille du départ et celui de la veille du retour ? | L-20 ; lot L15 de la phase 11 (D120) | Direction | 11 | 18 h (réglage `online.reminder_hour`) | Ouverte |
 
 **Proposition pour Q98 (04/12/2026, à valider par la direction ; rien n'est codé).**
 
