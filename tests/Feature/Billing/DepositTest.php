@@ -28,6 +28,7 @@ use App\Models\CashSession;
 use App\Models\Company;
 use App\Models\Contract;
 use App\Models\Customer;
+use App\Models\CustomerAccount;
 use App\Models\Deposit;
 use App\Models\DepositMovement;
 use App\Models\Invoice;
@@ -37,6 +38,7 @@ use App\Models\PaymentMethod;
 use App\Models\TaxCode;
 use App\Models\Vehicle;
 use App\Models\VehicleCategory;
+use App\Notifications\Client\RentalNoticeNotification;
 use App\Support\Authorization\Role;
 use App\Support\Files\PrivateFiles;
 use App\Support\Money\Money;
@@ -44,6 +46,7 @@ use Carbon\CarbonImmutable;
 use Database\Seeders\FiscalReferenceSeeder;
 use Database\Seeders\PaymentMethodSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 
@@ -337,4 +340,19 @@ it('sert le justificatif de la retenue au super admin et à l\'agence de la caut
     $this->actingAs($this->agent)->get($url)->assertOk();
     $this->actingAs($this->agentSousse)->get($url)->assertNotFound();
     $this->actingAs($this->agent)->get(route('filament.admin.private-files.approval-file', ['approval' => $request->id + 1]))->assertNotFound();
+});
+
+it('prévient le compte en ligne du client de la restitution, sans montant (L-20, lot L15 de la phase 11)', function () {
+    Notification::fake();
+    $account = CustomerAccount::factory()->create(['customer_id' => $this->customer->id, 'email_verified_at' => now()]);
+    $other = CustomerAccount::factory()->create(['email_verified_at' => now()]);
+    $deposit = receiveDeposit('500,000');
+    returnContract();
+
+    $this->desk->refund($deposit, null, ['payment_method_id' => methodId('cash')], $this->agent);
+
+    Notification::assertSentTo($account, RentalNoticeNotification::class,
+        fn ($n): bool => $n->event === RentalNoticeNotification::DEPOSIT_REFUNDED && $n->documentNumber === 'CTR-2027-00001'
+            && ! str_contains($n->toDatabase($account)['body'], '500'));
+    Notification::assertNotSentTo($other, RentalNoticeNotification::class);
 });

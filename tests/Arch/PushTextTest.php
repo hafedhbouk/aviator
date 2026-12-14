@@ -1,6 +1,11 @@
 <?php
 
 use App\Notifications\AviatorNotification;
+use App\Notifications\Client\AccountCodeNotification;
+use App\Notifications\Client\ClientNotification;
+use App\Notifications\Client\ExistingAccountNotification;
+use App\Notifications\Client\RentalNoticeNotification;
+use App\Notifications\Client\ReservationUpdateNotification;
 use App\Notifications\DailyReservationsNotification;
 use App\Notifications\TestPushNotification;
 use Illuminate\Support\Facades\File;
@@ -72,4 +77,41 @@ it('n’envoie au centre de notifications que par les classes de notification', 
         ->values()->all();
 
     expect($offenders)->toBe([]);
+});
+
+/*
+ * Phase 11, lot L15 (L-20, D120) : notifications au client. Chaque classe d'app/Notifications/Client
+ * qui écrit au centre de notifications hérite de ClientNotification (push possible) et ses
+ * textes restent génériques ; seules les deux notifications de sécurité du compte partent
+ * par e-mail.
+ */
+it('donne à chaque notification au client des textes génériques, push compris', function (): void {
+    $push = [];
+    $mail = [];
+
+    foreach (File::files(app_path('Notifications/Client')) as $file) {
+        $class = 'App\\Notifications\\Client\\'.$file->getFilenameWithoutExtension();
+
+        if ((new ReflectionClass($class))->isAbstract()) {
+            continue;
+        }
+
+        if (is_subclass_of($class, ClientNotification::class)) {
+            $push[] = $class;
+
+            expect($class::TEXTS)->not->toBe([], "{$class} : aucun texte");
+
+            foreach ($class::TEXTS as $event => [$title, $body]) {
+                expect($title)->not->toBe('', "{$class} {$event} : titre vide")
+                    ->and($body)->not->toBe('', "{$class} {$event} : texte vide")
+                    ->and(sensitivePushText($title))->toBeNull("{$class} {$event} : titre")
+                    ->and(sensitivePushText($body))->toBeNull("{$class} {$event} : texte");
+            }
+        } else {
+            $mail[] = $class;
+        }
+    }
+
+    expect($push)->toContain(RentalNoticeNotification::class, ReservationUpdateNotification::class)
+        ->and($mail)->toEqualCanonicalizing([AccountCodeNotification::class, ExistingAccountNotification::class]);
 });

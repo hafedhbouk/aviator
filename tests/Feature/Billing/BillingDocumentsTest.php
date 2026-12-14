@@ -19,6 +19,7 @@ use App\Models\Agency;
 use App\Models\Company;
 use App\Models\Contract;
 use App\Models\Customer;
+use App\Models\CustomerAccount;
 use App\Models\Invoice;
 use App\Models\InvoiceLine;
 use App\Models\PaymentMethod;
@@ -27,6 +28,7 @@ use App\Models\TaxCode;
 use App\Models\TaxRule;
 use App\Models\Vehicle;
 use App\Models\VehicleCategory;
+use App\Notifications\Client\RentalNoticeNotification;
 use App\Support\Authorization\Role;
 use App\Support\Files\PrivateFiles;
 use App\Support\Money\Money;
@@ -34,6 +36,7 @@ use Carbon\CarbonImmutable;
 use Database\Seeders\FiscalReferenceSeeder;
 use Database\Seeders\PaymentMethodSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
 
 /*
@@ -229,4 +232,16 @@ it('imprime les reçus de caution, de restitution et d\'encaissement, documents 
         ->and(str_starts_with($receipts->depositPdf($deposit), '%PDF'))->toBeTrue()
         ->and(str_starts_with($receipts->refundPdf($refund), '%PDF'))->toBeTrue()
         ->and(str_starts_with($receipts->paymentPdf($payment), '%PDF'))->toBeTrue();
+});
+
+it('prévient le compte en ligne du client à l\'émission d\'une facture (L-20, lot L15 de la phase 11)', function () {
+    Notification::fake();
+    $customer = Customer::factory()->create(['origin_agency_id' => $this->agency->id]);
+    $account = CustomerAccount::factory()->create(['customer_id' => $customer->id, 'email_verified_at' => now()]);
+
+    $invoice = issuedFor($customer, [['RENTAL', '100.000', 'Location']]);
+
+    Notification::assertSentTo($account, RentalNoticeNotification::class,
+        fn ($n): bool => $n->event === RentalNoticeNotification::INVOICE_AVAILABLE && $n->documentNumber === $invoice->number);
+    Notification::assertSentTimes(RentalNoticeNotification::class, 1);
 });
