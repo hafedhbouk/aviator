@@ -241,6 +241,7 @@ Ouvertes le 18/11/2026 par l'analyse d'écarts (`docs/analyse_ecarts_cabinet.md`
 | Q120 | — | **Mesure de fréquentation du site public** : souhaitée ? Un compteur simple côté serveur, sans cookie ni service étranger (D123), suffit-il ? | Plan de la phase 11 §9 | Direction | 11 | Aucune mesure | Ouverte |
 | Q121 | — | **Accord sur l'avenant « site public »** : 9 j, environ 4 478 DT HT, en plus du lot 2 | Plan de la phase 11 §9.3 | Direction | 11 | Pas de développement de l'avenant sans accord écrit | Ouverte |
 | Q122 | — | **Heure des rappels au client** (L-20) : à quelle heure envoyer le rappel de la veille du départ et celui de la veille du retour ? | L-20 ; lot L15 de la phase 11 (D120) | Direction | 11 | 18 h (réglage `online.reminder_hour`) | Ouverte |
+| Q123 | — | **Contenu de l'export des données personnelles** (L-05) : l'export remis au client doit-il comprendre les données internes de l'agence le concernant (recommandations, vigilance, notes d'interaction, réclamations) ? | L-05, L-12, loi 2004-63 ; lot L17 de la phase 11 (D119) | Conseil juridique | 11 | Exclues (L-12 : le client ne voit jamais les recommandations ni la liste noire) ; export : compte, fiche, conducteurs, consentements, pièces envoyées (sans les fichiers), réservations, contrats, factures, cautions, messages, avis, notifications | Ouverte |
 
 **Proposition pour Q98 (04/12/2026, à valider par la direction ; rien n'est codé).**
 
