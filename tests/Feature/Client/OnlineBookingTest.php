@@ -360,3 +360,17 @@ it('propose le réglage push des demandes en ligne à tout utilisateur', functio
 
     expect($keys)->toContain('online_reservations');
 });
+
+it('inscrit le parrain sur la fiche créée à la première réservation d\'un compte parrainé (L-22, K-13)', function () {
+    $parrain = Customer::factory()->create(['origin_agency_id' => $this->sousse->id]);
+    $parrainAccount = CustomerAccount::factory()->create(['customer_id' => $parrain->id, 'email_verified_at' => now()]);
+    $this->account->forceFill(['referred_by_account_id' => $parrainAccount->id])->save();
+
+    bookOnline($this->account);
+
+    $customer = Customer::query()->withoutGlobalScopes()->findOrFail($this->account->refresh()->customer_id);
+    expect($customer->referrer_customer_id)->toBe($parrain->id);
+
+    // Le client ne voit nulle part son parrain.
+    $this->actingAs($this->account, 'customer')->get(route('client.account'))->assertOk()->assertDontSee($parrain->displayName());
+});

@@ -66,6 +66,7 @@ function sweepPublicRoutes(): array
         'GET|HEAD client.aviator.test/conditions' => 'conditions de réservation en ligne, publiées après Q23 (L-23, L16)',
         'GET|HEAD client.aviator.test/confidentialite' => 'politique de confidentialité, publiée après Q23 (L-23, L16)',
         'GET|HEAD client.aviator.test/contact' => 'coordonnées d\'Aviator et des agences (L-23, L16)',
+        'GET|HEAD client.aviator.test/parrainage/{code}' => 'lien de parrainage : code aléatoire retenu en session, même suite si inconnu (L-22, L18)',
         'GET|HEAD client.aviator.test/compte-ferme' => 'confirmation après une demande de suppression, affichée une fois par la session (L-05, L17)',
         'GET|HEAD client.aviator.test/inscription' => 'création de compte, fermée tant que Q23 est ouverte',
         'POST client.aviator.test/inscription' => 'création de compte : anti-robots, limite par IP, réponse identique (D112)',
