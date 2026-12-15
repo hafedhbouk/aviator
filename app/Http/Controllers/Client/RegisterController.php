@@ -7,6 +7,7 @@ namespace App\Http\Controllers\Client;
 use App\Domain\CustomerPortal\Accounts\CustomerAccounts;
 use App\Domain\CustomerPortal\Accounts\CustomerPasswordRules;
 use App\Domain\CustomerPortal\Accounts\PhoneNumber;
+use App\Domain\CustomerPortal\Referral\Referrals;
 use App\Http\Controllers\Client\Concerns\StartsCustomerSession;
 use App\Settings\OnlineSettings;
 use Illuminate\Contracts\View\View;
@@ -36,7 +37,7 @@ class RegisterController
         ]);
     }
 
-    public function store(Request $request, CustomerAccounts $accounts): RedirectResponse
+    public function store(Request $request, CustomerAccounts $accounts, Referrals $referrals): RedirectResponse
     {
         abort_unless($this->settings->public_texts_published, 404);
 
@@ -60,7 +61,7 @@ class RegisterController
                 throw ValidationException::withMessages(['phone' => 'Saisissez un numéro de téléphone valide, par exemple 98 412 305.']);
             }
 
-            $account = $accounts->registerWithPhone((string) $data['name'], $number, (string) $data['password']);
+            $account = $accounts->registerWithPhone((string) $data['name'], $number, (string) $data['password'], $referrals->pull($request->session()));
             $this->startCustomerSession($request, $account);
 
             return redirect()->route('client.link', ['etape' => 3])
@@ -68,7 +69,7 @@ class RegisterController
         }
 
         $email = CustomerAccounts::normalizeEmail((string) $data['email']);
-        $accounts->registerWithEmail((string) $data['name'], $email, (string) $data['password']);
+        $accounts->registerWithEmail((string) $data['name'], $email, (string) $data['password'], $referrals->pull($request->session()));
         $request->session()->put(VerifyEmailController::SESSION_KEY, $email);
 
         // Même suite, que l'adresse soit nouvelle ou déjà inscrite (D112).

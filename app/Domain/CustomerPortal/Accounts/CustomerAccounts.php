@@ -36,7 +36,7 @@ final class CustomerAccounts
         private readonly RecordAuthenticationEvents $securityLog,
     ) {}
 
-    public function registerWithEmail(string $name, string $email, string $password): void
+    public function registerWithEmail(string $name, string $email, string $password, ?int $referredBy = null): void
     {
         $email = self::normalizeEmail($email);
         $existing = CustomerAccount::query()->where('email', $email)->first();
@@ -54,6 +54,8 @@ final class CustomerAccounts
                 'password' => $password,
                 'terms_accepted_at' => now(),
             ]);
+            // Parrainage (L-22) : compte arrivé par le lien d'un client.
+            $account->forceFill(['referred_by_account_id' => $referredBy]);
             $account->save();
         } catch (UniqueConstraintViolationException) {
             // Inscription simultanée avec la même adresse : traitée comme une adresse inscrite.
@@ -72,7 +74,7 @@ final class CustomerAccounts
      * Inscription par téléphone (D113) : compte créé et ouvert tout de suite ; le numéro sera
      * confirmé par l'agence au premier passage (Q117).
      */
-    public function registerWithPhone(string $name, string $phone, string $password): CustomerAccount
+    public function registerWithPhone(string $name, string $phone, string $password, ?int $referredBy = null): CustomerAccount
     {
         $account = new CustomerAccount([
             'name' => trim($name),
@@ -80,6 +82,7 @@ final class CustomerAccounts
             'password' => $password,
             'terms_accepted_at' => now(),
         ]);
+        $account->forceFill(['referred_by_account_id' => $referredBy]);
         $account->save();
 
         return $account;

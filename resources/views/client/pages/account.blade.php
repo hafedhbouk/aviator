@@ -160,6 +160,20 @@
             </section>
         @endif
 
+        @if ($referralUrl !== null)
+            {{-- Parrainage (L-22, lot L18) : lien sans donnée personnelle ; ni parrain ni filleuls affichés ici. --}}
+            <section aria-labelledby="parrainage" class="{{ $card }}">
+                <h2 id="parrainage" class="px-3.5 pt-3 text-title-3 font-semibold text-ink">{{ __('Recommander Aviator') }}</h2>
+                <p class="px-3.5 pt-1 pb-2.5 text-label text-ink-700">{{ __('Partagez votre lien avec un proche : il crée son compte et réserve en ligne.') }}</p>
+                <div class="flex items-center gap-2 border-t border-line-soft px-3.5 py-2.5">
+                    <label for="lien-parrainage" class="sr-only">{{ __('Votre lien de parrainage') }}</label>
+                    <input id="lien-parrainage" type="text" readonly value="{{ $referralUrl }}" class="min-w-0 flex-1 rounded-md border border-line bg-bg px-2.5 py-2 text-label text-ink" data-select-on-focus>
+                    <button type="button" data-share-url="{{ $referralUrl }}" data-share-title="{{ __('Aviator Rent Car') }}" data-copied="{{ __('Lien copié') }}"
+                            class="flex min-h-11 shrink-0 items-center rounded-md border border-lagon px-3 text-label font-semibold text-lagon-700 hover:bg-lagon-50">{{ __('Partager') }}</button>
+                </div>
+            </section>
+        @endif
+
         <section aria-labelledby="donnees" class="{{ $card }}">
             <h2 id="donnees" class="px-3.5 py-3 text-title-3 font-semibold text-ink">{{ __('Mes données personnelles') }}</h2>
             <a href="{{ route('client.data') }}" class="{{ $row }} font-semibold text-lagon-700">

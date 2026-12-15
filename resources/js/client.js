@@ -73,3 +73,28 @@ window.addEventListener('load', () => {
 
     refreshPushDevice(row);
 });
+
+// Parrainage (L-22) : partage natif du téléphone, sinon copie du lien dans le presse-papiers.
+document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('[data-select-on-focus]').forEach((input) => {
+        input.addEventListener('focus', () => input.select());
+    });
+
+    document.querySelectorAll('[data-share-url]').forEach((button) => {
+        button.addEventListener('click', async () => {
+            const url = button.dataset.shareUrl;
+            try {
+                if (navigator.share) {
+                    await navigator.share({ title: button.dataset.shareTitle, url });
+                    return;
+                }
+                await navigator.clipboard.writeText(url);
+                const label = button.textContent;
+                button.textContent = button.dataset.copied;
+                setTimeout(() => { button.textContent = label; }, 2000);
+            } catch {
+                // Partage annulé ou presse-papiers refusé : le lien reste affiché, à copier à la main.
+            }
+        });
+    });
+});

@@ -9,6 +9,7 @@ use App\Domain\Availability\Exceptions\ReservationException;
 use App\Domain\Crm\CustomerRiskGate;
 use App\Domain\Crm\Exceptions\CustomerBlocked;
 use App\Domain\CustomerPortal\Booking\Exceptions\CategoryUnavailable;
+use App\Domain\CustomerPortal\Referral\Referrals;
 use App\Domain\Notifications\OnlineReservationAlert;
 use App\Enums\CustomerType;
 use App\Enums\ReservationStatus;
@@ -126,6 +127,8 @@ final class PlaceOnlineReservation
                 'phone' => $locked->phone,
                 'origin_agency_id' => $agencyId,
                 'acquisition_source' => 'online',
+                // Parrainage (L-22, K-13) : compte inscrit par le lien d'un client.
+                'referrer_customer_id' => Referrals::referrerCustomerId($locked),
                 'needs_completion' => true,
                 'created_by' => null,
             ])->save();

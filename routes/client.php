@@ -17,6 +17,7 @@ use App\Http\Controllers\Client\PersonalDataController;
 use App\Http\Controllers\Client\ProfileController;
 use App\Http\Controllers\Client\PublicPagesController;
 use App\Http\Controllers\Client\QuoteController;
+use App\Http\Controllers\Client\ReferralController;
 use App\Http\Controllers\Client\RegisterController;
 use App\Http\Controllers\Client\RentalsController;
 use App\Http\Controllers\Client\ReservationChangesController;
@@ -63,6 +64,9 @@ $group->middleware(['client', 'throttle:'.ClientRateLimits::PAGES])
         Route::get('/conditions', [PublicPagesController::class, 'terms'])->name('terms');
         Route::get('/confidentialite', [PublicPagesController::class, 'privacy'])->name('privacy');
         Route::get('/contact', [PublicPagesController::class, 'contact'])->name('contact');
+
+        // Lien de parrainage (L-22, lot L18) : code aléatoire, sans donnée personnelle.
+        Route::get('/parrainage/{code}', ReferralController::class)->where('code', '[A-Za-z0-9]{1,16}')->name('referral');
 
         // Compte fermé à la demande du client (L-05, lot L17) : page affichée une fois, après la déconnexion.
         Route::get('/compte-ferme', [PersonalDataController::class, 'closed'])->name('account-closed');
