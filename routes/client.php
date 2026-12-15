@@ -13,6 +13,7 @@ use App\Http\Controllers\Client\LoginController;
 use App\Http\Controllers\Client\MessagesController;
 use App\Http\Controllers\Client\NotificationsController;
 use App\Http\Controllers\Client\PasswordController;
+use App\Http\Controllers\Client\PersonalDataController;
 use App\Http\Controllers\Client\ProfileController;
 use App\Http\Controllers\Client\PublicPagesController;
 use App\Http\Controllers\Client\QuoteController;
@@ -62,6 +63,9 @@ $group->middleware(['client', 'throttle:'.ClientRateLimits::PAGES])
         Route::get('/conditions', [PublicPagesController::class, 'terms'])->name('terms');
         Route::get('/confidentialite', [PublicPagesController::class, 'privacy'])->name('privacy');
         Route::get('/contact', [PublicPagesController::class, 'contact'])->name('contact');
+
+        // Compte fermé à la demande du client (L-05, lot L17) : page affichée une fois, après la déconnexion.
+        Route::get('/compte-ferme', [PersonalDataController::class, 'closed'])->name('account-closed');
 
         // Compte (L-01, lot L2).
         Route::get('/connexion', [LoginController::class, 'show'])->name('login');
@@ -154,6 +158,14 @@ $group->middleware(['client', 'throttle:'.ClientRateLimits::PAGES])
                 ->middleware('throttle:'.ClientRateLimits::FORMS)->name('rentals.review.store');
 
             // Notifications (lot L15, L-20, D120) : centre, préférences, appareil de ce téléphone.
+            // Données personnelles (L-05, D119, lot L17) : mot de passe saisi de nouveau à chaque fois.
+            Route::get('/compte/donnees', [PersonalDataController::class, 'exportForm'])->name('data');
+            Route::post('/compte/donnees', [PersonalDataController::class, 'export'])
+                ->middleware('throttle:'.ClientRateLimits::FORMS)->name('data.export');
+            Route::get('/compte/suppression', [PersonalDataController::class, 'deletionForm'])->name('deletion');
+            Route::post('/compte/suppression', [PersonalDataController::class, 'requestDeletion'])
+                ->middleware('throttle:'.ClientRateLimits::FORMS)->name('deletion.store');
+
             Route::get('/compte/notifications', [NotificationsController::class, 'index'])->name('notifications');
             Route::put('/compte/notifications/preferences', [NotificationsController::class, 'preference'])
                 ->middleware('throttle:'.ClientRateLimits::FORMS)->name('notifications.preference');

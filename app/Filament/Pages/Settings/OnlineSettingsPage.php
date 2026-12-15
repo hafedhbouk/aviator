@@ -51,6 +51,10 @@ class OnlineSettingsPage extends SettingsPage
                 TextInput::make('reminder_hour')->label('Heure des rappels de la veille')->required()->integer()->minValue(0)->maxValue(23)->suffix('h')
                     ->helperText('D120, Q122 : 18 h par défaut.'),
             ]),
+            Section::make('Données personnelles')->columns(2)->schema([
+                TextInput::make('deletion_due_days')->label('Demande de suppression traitée sous')->required()->integer()->minValue(1)->maxValue(90)->suffix('jours')
+                    ->helperText('L-05, D119, Q118 : 30 jours par défaut. Échéance affichée au super admin.'),
+            ]),
             Section::make('Pages publiques')->schema([
                 Textarea::make('terms_text')->label('Conditions de réservation en ligne')->rows(14)->maxLength(30000)->helperText($format),
                 Textarea::make('privacy_text')->label('Politique de confidentialité')->rows(14)->maxLength(30000)->helperText($format),

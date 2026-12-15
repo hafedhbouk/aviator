@@ -77,6 +77,7 @@ final class SettingsCatalog
                 'pending_expiry_hours' => ['rules' => ['required', 'integer', 'between:1,168'], 'cast' => 'int'],
                 'change_deadline_hours' => ['rules' => ['required', 'integer', 'between:0,720'], 'cast' => 'int'],
                 'reminder_hour' => ['rules' => ['required', 'integer', 'between:0,23'], 'cast' => 'int'],
+                'deletion_due_days' => ['rules' => ['required', 'integer', 'between:1,90'], 'cast' => 'int'],
                 'public_texts_published' => ['rules' => ['boolean'], 'cast' => 'bool'],
                 'terms_text' => ['rules' => ['nullable', 'string', 'max:30000'], 'cast' => '?text'],
                 'privacy_text' => ['rules' => ['nullable', 'string', 'max:30000'], 'cast' => '?text'],

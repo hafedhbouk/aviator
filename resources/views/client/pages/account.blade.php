@@ -1,7 +1,7 @@
 {{-- C-Compte (docs/ui/ecrans/18-espace-client.md, L-03) : profil lu par
      App\Domain\CustomerPortal\Profile\MyProfile ; pièces (L-04) par MyDocuments. Rattachement (L3, L-02).
      Notifications (L-20) : cinq interrupteurs, appareil de ce téléphone (resources/js/client.js),
-     centre de notifications. TODO(L17) : « Mes données personnelles » (L-05). --}}
+     centre de notifications. Données personnelles (L-05, D119, lot L17) : export et suppression. --}}
 @php
     /** @var \App\Domain\CustomerPortal\Profile\ProfileOverview $profile */
     /** @var list<\App\Domain\CustomerPortal\Profile\DocumentCard> $documents */
@@ -159,6 +159,16 @@
                 <p class="border-t border-line-soft px-3.5 py-2.5 text-caption text-muted">{{ __('Notifications sur ce téléphone uniquement, jamais par SMS. Tout reste consultable dans votre espace.') }}</p>
             </section>
         @endif
+
+        <section aria-labelledby="donnees" class="{{ $card }}">
+            <h2 id="donnees" class="px-3.5 py-3 text-title-3 font-semibold text-ink">{{ __('Mes données personnelles') }}</h2>
+            <a href="{{ route('client.data') }}" class="{{ $row }} font-semibold text-lagon-700">
+                <span>{{ __('Télécharger mes données') }}</span><span aria-hidden="true">›</span>
+            </a>
+            <a href="{{ route('client.deletion') }}" class="{{ $row }} font-semibold text-danger-700">
+                <span>{{ __('Demander la suppression de mon compte') }}</span><span aria-hidden="true">›</span>
+            </a>
+        </section>
 
         <div class="flex items-center justify-between text-body">
             <span class="text-ink-700">{{ __('Langue') }}</span><strong class="text-ink">{{ __('Français') }}</strong>

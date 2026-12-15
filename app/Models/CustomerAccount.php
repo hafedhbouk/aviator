@@ -35,6 +35,8 @@ use NotificationChannels\WebPush\HasPushSubscriptions;
  * @property CustomerAccountStatus $status
  * @property CustomerLinkStatus $link_status
  * @property list<string>|null $notification_preferences types de notification coupés (L-20)
+ * @property Carbon|null $deletion_requested_at demande de suppression du client (L-05, D119)
+ * @property Carbon|null $data_erased_at données effacées par le super admin (L-05, D119)
  */
 #[Fillable(['name', 'email', 'phone', 'password', 'terms_accepted_at', 'marketing_consent_at'])]
 #[Hidden(['password', 'remember_token', 'link_document_hash'])]
@@ -86,6 +88,7 @@ class CustomerAccount extends Authenticatable
             'marketing_consent_at' => 'datetime',
             'last_login_at' => 'datetime',
             'deletion_requested_at' => 'datetime',
+            'data_erased_at' => 'datetime',
             'notification_preferences' => 'array',
         ];
     }

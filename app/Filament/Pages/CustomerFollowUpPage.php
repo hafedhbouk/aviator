@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Filament\Pages;
 
+use App\Domain\Crm\AccountErasure;
 use App\Domain\Crm\Actions\ReplyToCustomerMessage;
 use App\Domain\Crm\Actions\ScheduleFollowUp;
 use App\Domain\Crm\Actions\UpdateComplaint;
@@ -176,6 +177,10 @@ class CustomerFollowUpPage extends Page
             Action::make('reviews')->label('Avis clients')->color('gray')
                 ->url(fn (): string => ReviewsPage::getUrl())
                 ->visible(fn (): bool => ReviewBoard::allowed($this->actor())),
+            // Demandes de suppression de compte (L-05, D119, lot L17) : super admin, nombre en attente.
+            Action::make('accountDeletions')->label(fn (): string => 'Suppressions de compte ('.app(AccountErasure::class)->count().')')->color('gray')
+                ->url(fn (): string => AccountDeletionsPage::getUrl())
+                ->visible(fn (): bool => AccountErasure::allowed($this->actor())),
             Action::make('addressBook')->label('Ouvrir le carnet d\'adresses')->color('gray')
                 ->url(fn (): string => CustomerResource::getUrl())
                 ->visible(fn (): bool => $this->actor()->checkPermissionTo(Permission::CustomersAddressBook->value)),

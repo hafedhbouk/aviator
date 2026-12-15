@@ -38,6 +38,9 @@ class OnlineSettings extends Settings
     /** D121, L-23 : mot d'accueil de la page Contact, au-dessus des agences (null : aucun). */
     public ?string $contact_text;
 
+    /** D119, Q118 : délai de traitement d'une demande de suppression de compte, en jours (30). */
+    public int $deletion_due_days;
+
     public static function group(): string
     {
         return 'online';

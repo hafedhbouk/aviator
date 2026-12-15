@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 /**
  * Conducteur autorisé d'un client (D-03), avancé de la phase 5 pour la recherche par
@@ -98,6 +99,17 @@ class Driver extends Model
         $this->id_document_hash = $this->id_document_number !== null && $this->id_document_number !== ''
             ? $index->hash($this->id_document_number, Customer::ID_DOCUMENT_INDEX)
             : null;
+    }
+
+    /**
+     * Contrats où figure le conducteur (contract_drivers) : un conducteur cité est conservé
+     * avec le contrat (L-05, D119).
+     *
+     * @return BelongsToMany<Contract, $this>
+     */
+    public function contracts(): BelongsToMany
+    {
+        return $this->belongsToMany(Contract::class, 'contract_drivers');
     }
 
     /**
