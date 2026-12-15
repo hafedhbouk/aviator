@@ -66,6 +66,7 @@ function sweepPublicRoutes(): array
         'GET|HEAD client.aviator.test/conditions' => 'conditions de réservation en ligne, publiées après Q23 (L-23, L16)',
         'GET|HEAD client.aviator.test/confidentialite' => 'politique de confidentialité, publiée après Q23 (L-23, L16)',
         'GET|HEAD client.aviator.test/contact' => 'coordonnées d\'Aviator et des agences (L-23, L16)',
+        'GET|HEAD client.aviator.test/compte-ferme' => 'confirmation après une demande de suppression, affichée une fois par la session (L-05, L17)',
         'GET|HEAD client.aviator.test/inscription' => 'création de compte, fermée tant que Q23 est ouverte',
         'POST client.aviator.test/inscription' => 'création de compte : anti-robots, limite par IP, réponse identique (D112)',
         'GET|HEAD client.aviator.test/verification' => 'saisie du code : adresse en attente lue dans la session',
@@ -135,6 +136,7 @@ function sweepScreens(): array
         'filament.admin.pages.rattachements-en-ligne' => [200, 200, 200], // demandes de l'agence de la fiche (AgencyScope)
         'filament.admin.pages.pieces-en-ligne' => [200, 200, 200], // pièces des clients dont l'utilisateur ouvre la fiche (CustomerRecordAccess)
         'filament.admin.pages.avis-clients' => [200, 200, 403], // avis (L-19, D117) : super admin et admin seulement
+        'filament.admin.pages.suppressions-de-compte' => [200, 403, 403], // suppressions de compte (L-05, D119) : super admin seulement
         // Facturation
         'filament.admin.resources.facturation.factures.index' => [200, 200, 200],
         'filament.admin.resources.facturation.encaissements.index' => [200, 200, 200],
