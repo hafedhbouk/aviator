@@ -5,7 +5,7 @@
 | Phase | 11. Espace client en ligne, module L du cahier des charges |
 | Branche | `phase/11-espace-client`, créée le 12/12/2026 depuis `main` (`2cd640b`) |
 | Dates | 12/12/2026 au 16/12/2026 (partie A, sur le poste) |
-| Statut | **En attente de validation** par le responsable technique |
+| Statut | **Validée avec réserves** par le responsable technique le 16/12/2026 (réserves du §9) |
 | Critère d'acceptation | **Scénarios 17, 18 et 20 verts en tests automatisés** : oui. **Revue de sécurité** : faite, 8 défauts corrigés. **Parcours complet sur smartphone** : fait au navigateur à la largeur d'un téléphone seulement ; **de vrais téléphones restent à essayer (réserve)** |
 | Valideur | Responsable technique |
 | Plan | `docs/plans/phase_11.md` (validé le 12/12/2026 ; suivi de la charge au §8) |
