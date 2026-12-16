@@ -225,5 +225,5 @@ it('liste les demandes au super admin seulement, avec leur échéance', function
 
     expect($this->account->refresh()->data_erased_at)->not->toBeNull();
 
-    $this->actingAs($this->admin, 'web')->get(AccountDeletionsPage::getUrl())->assertForbidden();
+    $this->actingAs($this->admin, 'web')->get(config('app.url').AccountDeletionsPage::getUrl(isAbsolute: false))->assertForbidden();
 });

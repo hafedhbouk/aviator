@@ -108,7 +108,7 @@ it('ouvre « Mon compte » au client connecté, avec les onglets livrés', funct
         ->get(clientUrl('/compte'))
         ->assertOk()
         ->assertSee('Amine Ben Salah')
-        ->assertSee('aria-label="Mon compte, Amine Ben Salah"', false)
+        ->assertSee('<span class="sr-only">Mon compte, Amine Ben Salah</span>', false)
         ->assertSeeInOrder(['Réserver', 'Compte'])
         ->assertDontSee('Se connecter');
 });

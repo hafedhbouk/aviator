@@ -221,8 +221,10 @@ it('sert le fichier au seul titulaire et à l\'agence qui peut ouvrir la fiche (
     auth('customer')->logout();
     $this->get(docUrl('/compte/pieces/fichier/'.$document->ulid))->assertRedirect();
 
-    $this->actingAs($this->agent, 'web')->get(route('filament.admin.private-files.customer-document', ['document' => $document->ulid]))->assertOk();
-    $this->actingAs($this->agentSousse, 'web')->get(route('filament.admin.private-files.customer-document', ['document' => $document->ulid]))->assertNotFound();
+    // Domaine du back-office : sur celui de l'espace client, /admin n'existe pas (L19).
+    $backOffice = config('app.url').route('filament.admin.private-files.customer-document', ['document' => $document->ulid], false);
+    $this->actingAs($this->agent, 'web')->get($backOffice)->assertOk();
+    $this->actingAs($this->agentSousse, 'web')->get($backOffice)->assertNotFound();
 });
 
 it('vérifie avec une fin de validité ; la pièce paraît alors sur la fiche, le client est prévenu', function () {
