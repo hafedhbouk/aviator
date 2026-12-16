@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Client;
 
 use App\Domain\CustomerPortal\Booking\SearchCriteria;
 use App\Domain\CustomerPortal\Catalogue\PublicCatalogue;
+use App\Domain\CustomerPortal\Pages\PublicPages;
 use App\Http\Client\ClientNavigation;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\View\View;
@@ -16,6 +17,7 @@ use Illuminate\Http\Request;
  * agence avec leur prix « à partir de » (PublicCatalogue). Agence inconnue ou absente :
  * la première agence active. Dates proposées : celles de l'adresse ou de la recherche
  * refusée, sinon demain 10:00 pour 3 jours (valeur d'affichage, sans règle métier).
+ * Site public ouvert seul (D126) : ni recherche ni réservation, le téléphone de l'agence.
  */
 class HomeController
 {
@@ -29,6 +31,8 @@ class HomeController
             'agency' => $agency,
             'categories' => $agency === null ? [] : $catalogue->categoriesAt($agency, CarbonImmutable::today()),
             'cities' => ClientNavigation::agencyCities(),
+            'bookable' => ClientNavigation::areaIsOpen(),
+            'phoneHref' => PublicPages::phoneHref($agency?->phone),
             'dates' => self::dates($request),
         ]);
     }

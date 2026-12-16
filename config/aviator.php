@@ -149,8 +149,8 @@ return [
     | Espace client (lot 2, phase 11, D109)
     |--------------------------------------------------------------------------
     |
-    | Même application que le back-office, sur son propre domaine (Q115, par
-    | exemple reservation.aviator.tn). Sans domaine (poste de développement), les
+    | Même application que le back-office, sur son propre domaine (Q115 :
+    | www.aviator.tn en production). Sans domaine (poste de développement), les
     | pages sont servies sous le chemin « path » du domaine du back-office. Le
     | cookie de session porte un autre nom que celui du back-office : un client et
     | un utilisateur ne partagent jamais de session, même sur un seul domaine.

@@ -14,6 +14,9 @@ class OnlineSettings extends Settings
     /** D109 : espace client ouvert au public ; fermé, toutes ses pages répondent 404 (false). */
     public bool $enabled;
 
+    /** D126 : site public ouvert, séparément de l'espace client (false). */
+    public bool $site_enabled;
+
     /** D114, L-09, Q22 : réservation en ligne confirmée sans l'agence (false : l'agence valide). */
     public bool $auto_confirm;
 

@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Client;
 
 use App\Domain\CustomerPortal\CustomerPortal;
 use App\Domain\CustomerPortal\Pages\PublicPages;
+use App\Http\Client\ClientNavigation;
 use Illuminate\Contracts\View\View;
 
 /**
@@ -43,7 +44,7 @@ class PublicPagesController
             'text' => $this->pages->contactText(),
             'company' => $this->pages->company(),
             'agencies' => $this->pages->agencies(),
-            'signedIn' => $portal->account() !== null,
+            'signedIn' => ClientNavigation::areaIsOpen() && $portal->account() !== null,
         ]);
     }
 }

@@ -6,6 +6,7 @@ namespace App\Http\Client;
 
 use App\Domain\CustomerPortal\Catalogue\PublicCatalogue;
 use App\Domain\CustomerPortal\Messages\MyMessages;
+use App\Settings\OnlineSettings;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Facades\Route;
 
@@ -17,6 +18,15 @@ use Illuminate\Support\Facades\Route;
  */
 final class ClientNavigation
 {
+    /**
+     * Espace client ouvert (D109) ? Faux quand seul le site public l'est (D126) : ni connexion,
+     * ni compte, ni réservation en ligne.
+     */
+    public static function areaIsOpen(): bool
+    {
+        return app(OnlineSettings::class)->enabled;
+    }
+
     /**
      * Barre d'onglets du client connecté : Réserver · Mes locations · Factures · Messages · Compte.
      *

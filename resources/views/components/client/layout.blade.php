@@ -5,7 +5,9 @@
      back : ['url' => …, 'label' => …] remplace le logo par un lien de retour (« ‹ Recherche »). --}}
 @props(['title', 'tabs' => true, 'back' => null])
 @php
-    $account = app(\App\Domain\CustomerPortal\CustomerPortal::class)->account();
+    // Espace client fermé, site public ouvert (D126) : aucun compte affiché, même connecté avant.
+    $areaOpen = \App\Http\Client\ClientNavigation::areaIsOpen();
+    $account = $areaOpen ? app(\App\Domain\CustomerPortal\CustomerPortal::class)->account() : null;
     $navigation = $account !== null && $tabs ? \App\Http\Client\ClientNavigation::tabs() : [];
     $initials = $account === null ? '' : collect(preg_split('/\s+/u', trim($account->name)) ?: [])
         ->filter()->take(2)->map(fn (string $part): string => mb_strtoupper(mb_substr($part, 0, 1)))->implode('');
@@ -60,6 +62,9 @@
             @if ($account !== null)
                 <a href="{{ route('client.account') }}"
                    class="mr-1 flex size-11 shrink-0 items-center justify-center rounded-pill bg-cuivre text-body font-bold text-marine-900"><span aria-hidden="true">{{ $initials }}</span><span class="sr-only">{{ __('Mon compte, :name', ['name' => $account->name]) }}</span></a>
+            @elseif (! $areaOpen)
+                <a href="{{ route('client.contact') }}"
+                   class="flex min-h-11 items-center rounded-md border border-on-marine/40 px-3 text-body font-semibold text-white hover:bg-marine">{{ __('Nous contacter') }}</a>
             @else
                 <a href="{{ route('client.login') }}"
                    class="flex min-h-11 items-center rounded-md border border-on-marine/40 px-3 text-body font-semibold text-white hover:bg-marine">{{ __('Se connecter') }}</a>

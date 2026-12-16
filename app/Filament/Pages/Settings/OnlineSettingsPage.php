@@ -40,6 +40,8 @@ class OnlineSettingsPage extends SettingsPage
             Section::make('Ouverture')->schema([
                 Toggle::make('enabled')->label('Espace client ouvert au public')
                     ->helperText('D109 : fermé, toutes ses pages répondent « page introuvable ».'),
+                Toggle::make('site_enabled')->label('Site public ouvert')
+                    ->helperText('D126 : accueil, agences, contact et pages publiées, même si l\'espace client est fermé. Dans ce cas, ni compte ni réservation en ligne : le visiteur voit le téléphone des agences. Contenus : « Site public : pages » et « Site public : offres ».'),
             ]),
             Section::make('Réservations en ligne')->columns(2)->schema([
                 Toggle::make('auto_confirm')->label('Confirmer sans l\'agence')->columnSpanFull()
