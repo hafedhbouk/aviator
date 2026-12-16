@@ -44,6 +44,7 @@ L'espace client est **fermé** après l'installation : toutes ses pages réponde
    ```
    Ligne « Espace client » attendue : OK, « Fermé, domaine reservation-recette.aviator.tn ». ERREUR si le domaine est mal écrit ou s'il est celui du back-office.
 5. **Réglages**, en super admin : *Paramétrage → Espace client*. Saisir les textes provisoires, cocher « Conditions et politique de confidentialité publiées » (recette seulement, protégée par mot de passe), puis « Espace client ouvert au public ».
+   Vérifier aussi la compression : `curl -sI -H 'Accept-Encoding: gzip' https://<adresse>/build/assets/<fichier>.css` doit répondre `Cache-Control: …immutable` et `Content-Encoding`.
 6. **Vérifier la séparation des deux domaines** :
 
    | Adresse | Attendu |
