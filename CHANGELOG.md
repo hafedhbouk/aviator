@@ -10,6 +10,23 @@ Numérotation (D107) :
 
 La version installée s'affiche en bas de la page « Mon profil » et dans la sortie de `php artisan aviator:check-environment`.
 
+## [Non numérotée] — lot 2, à paraître après la mise en service du lot 1
+
+Espace client en ligne (module L du cahier des charges, phase 11). **Fermé par défaut** : l'installer ne l'ouvre pas (`docs/mise_en_ligne_espace_client.md`). Le numéro est fixé par le responsable technique à la publication (D107).
+
+- Client :
+  - compte par e-mail ou téléphone, rattachement à une fiche existante après vérification par l'agence ;
+  - catalogue, recherche, devis et réservation sans paiement en ligne ;
+  - modification, annulation et prolongation ;
+  - locations, contrat, états des lieux, factures et cautions ;
+  - messages, avis, pièces envoyées, parrainage ;
+  - notifications push, export et suppression de ses données.
+- Agences : demandes en ligne sur « Aujourd'hui », messages dans « Suivi clients », pièces et rattachements à vérifier.
+- Siège : catalogue en ligne par catégorie, avis des clients.
+- Super admin : page de réglages « Espace client », suppressions de compte.
+- `aviator:check-environment` contrôle le domaine et l'ouverture de l'espace client.
+- **Changement pour le comptoir** : un départ est refusé tant qu'une pièce envoyée en ligne par le client n'est pas vérifiée.
+
 ## [1.0.0] — à paraître
 
 Lot 1, application de gestion (modules A à K du cahier des charges). Étiquette `v1.0.0` posée **après le procès-verbal de recette signé** (D106) ; versions de recette avant cela : `v1.0.0-rc.1`, `v1.0.0-rc.2`…

@@ -384,4 +384,20 @@ Les plafonds (reste dû, part non imputée, reste d'un avoir ou d'une caution) s
 
 ## 8. Lot 2 (phase 11)
 
-`customer_accounts` (1 pour 1 avec `customers`, garde `customer`), `customer_documents` (pièces envoyées par le client, statut de vérification, disque `private`), `reviews` (avis, distincts des recommandations). Définies en phase 11.
+Colonnes détaillées : `docs/plans/phase_11.md` §3 et migrations `2026_12_14_*` et `2026_12_15_*`.
+
+| Table | Rôle |
+| --- | --- |
+| `customer_accounts` | Compte de l'espace client, garde `customer` ; 1 pour 1 avec `customers`, rattachement facultatif ; `ulid` public ; parrainage et préférences de notification |
+| `customer_account_codes` | Codes de vérification et de réinitialisation (empreinte seule, durée et essais limités) |
+| `customer_requests` | Demandes transmises à l'agence : rattachement, modification, annulation, prolongation ; portée par agence |
+| `customer_documents` | Pièces envoyées par le client, disque `private`, statut de vérification |
+| `customer_messages`, `customer_message_replies` | Fils de messages entre le client et l'agence, liés aux interactions et aux réclamations |
+| `reviews` | Avis, un par contrat, distincts des recommandations |
+| `customer_reminders` | Rappels déjà envoyés : un par document et par compte |
+
+Colonnes ajoutées aux tables du lot 1 :
+
+- `contracts.ulid`, `invoices.ulid`, `reservations.ulid`, `drivers.ulid` : identifiant public non devinable, rempli aussi pour les lignes existantes (D110) ;
+- `vehicle_categories` : `photo_path`, `equipment`, `example_models`, `public_description` (D121) ;
+- `customer_interactions.user_id` devient facultatif : message écrit par le client.
