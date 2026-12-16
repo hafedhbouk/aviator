@@ -69,8 +69,9 @@ class RegisterController
         }
 
         $email = CustomerAccounts::normalizeEmail((string) $data['email']);
-        $accounts->registerWithEmail((string) $data['name'], $email, (string) $data['password'], $referrals->pull($request->session()));
+        $pending = $accounts->registerWithEmail((string) $data['name'], $email, (string) $data['password'], $referrals->pull($request->session()));
         $request->session()->put(VerifyEmailController::SESSION_KEY, $email);
+        $request->session()->put(VerifyEmailController::PENDING_KEY, $pending->toArray());
 
         // Même suite, que l'adresse soit nouvelle ou déjà inscrite (D112).
         return redirect()->route('client.verification');

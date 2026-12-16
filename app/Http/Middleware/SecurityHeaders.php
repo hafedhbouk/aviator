@@ -17,6 +17,7 @@ use Symfony\Component\HttpFoundation\Response;
  * docs/securite/revue_phase_9.md : les scripts gardent 'unsafe-inline' et 'unsafe-eval',
  * exigés par Livewire et Alpine dans Filament ; la protection contre l'injection de
  * scripts repose donc sur l'échappement des vues (test d'architecture des sorties brutes).
+ * L'espace client n'utilise ni l'un ni l'autre : aucun script en ligne n'y est autorisé (L19).
  */
 class SecurityHeaders
 {
@@ -32,7 +33,7 @@ class SecurityHeaders
         // Un fichier servi (PrivateFiles, PublicFileController) garde sa propre politique, plus
         // stricte (« sandbox », aucun script) : elle n'est jamais remplacée.
         if (! $headers->has('Content-Security-Policy')) {
-            $headers->set('Content-Security-Policy', $this->contentSecurityPolicy());
+            $headers->set('Content-Security-Policy', $this->contentSecurityPolicy($request->routeIs('client.*')));
         }
         $headers->set('X-Content-Type-Options', 'nosniff');
         $headers->set('X-Frame-Options', 'DENY');
@@ -48,7 +49,7 @@ class SecurityHeaders
         return $response;
     }
 
-    private function contentSecurityPolicy(): string
+    private function contentSecurityPolicy(bool $client): string
     {
         // Serveur de développement de Vite (npm run dev, poste seulement) : jamais en production,
         // où les ressources sont compilées avant le déploiement.
@@ -61,7 +62,7 @@ class SecurityHeaders
 
         return implode('; ', [
             "default-src 'self'",
-            "script-src 'self' 'unsafe-inline' 'unsafe-eval'".$hot,
+            "script-src 'self'".($client ? '' : " 'unsafe-inline' 'unsafe-eval'").$hot,
             "style-src 'self' 'unsafe-inline'".$hot,
             "img-src 'self' data: blob:",
             "font-src 'self' data:",

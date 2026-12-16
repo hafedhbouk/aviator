@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Client;
 
 use App\Domain\CustomerPortal\Accounts\CustomerAccounts;
+use App\Domain\CustomerPortal\Accounts\PendingRegistration;
 use App\Http\Controllers\Client\Concerns\StartsCustomerSession;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -20,6 +21,9 @@ class VerifyEmailController
     use StartsCustomerSession;
 
     public const SESSION_KEY = 'client.pending_email';
+
+    /** Inscription saisie dans cette session (PendingRegistration), reprise avec le bon code. */
+    public const PENDING_KEY = 'client.pending_registration';
 
     public function show(Request $request): View|RedirectResponse
     {
@@ -45,7 +49,11 @@ class VerifyEmailController
             'code.regex' => 'Le code compte 6 chiffres.',
         ]);
 
-        $account = $accounts->verifyEmail($email, (string) $data['code']);
+        $account = $accounts->verifyEmail(
+            $email,
+            (string) $data['code'],
+            PendingRegistration::fromSession($request->session()->get(self::PENDING_KEY), $email),
+        );
 
         if ($account === null) {
             throw ValidationException::withMessages([
@@ -53,7 +61,7 @@ class VerifyEmailController
             ]);
         }
 
-        $request->session()->forget(self::SESSION_KEY);
+        $request->session()->forget([self::SESSION_KEY, self::PENDING_KEY]);
         $this->startCustomerSession($request, $account);
 
         // Étape 3, facultative : « Déjà client d'une agence ? » (L-02), sauf retour à un devis.

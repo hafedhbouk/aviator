@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Client\Concerns;
 
 use App\Domain\CustomerPortal\CustomerPortal;
+use App\Http\Middleware\Client\ProtectCustomerSession;
 use App\Models\CustomerAccount;
 use Illuminate\Contracts\Auth\StatefulGuard;
 use Illuminate\Http\Request;
@@ -25,6 +26,7 @@ trait StartsCustomerSession
     {
         $this->customerGuard()->login($account);
         $request->session()->regenerate();
+        ProtectCustomerSession::stamp($request->session(), $account);
     }
 
     protected function endCustomerSession(Request $request): void

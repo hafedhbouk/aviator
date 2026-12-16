@@ -46,6 +46,8 @@ class LoginController
 
         if ($outcome->needsVerification && $outcome->account !== null) {
             $request->session()->put(VerifyEmailController::SESSION_KEY, $outcome->account->email);
+            // Mot de passe du compte prouvé à l'instant : une inscription saisie avant ne le remplace pas.
+            $request->session()->forget(VerifyEmailController::PENDING_KEY);
 
             return redirect()->route('client.verification')
                 ->with('status', 'Votre adresse e-mail n\'est pas encore vérifiée : un code vient de vous être envoyé.');

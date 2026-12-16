@@ -169,6 +169,7 @@ return [
         // Comptes (L-01, lot L2) : codes à 6 chiffres, mot de passe, verrouillage après échecs.
         'code_ttl_minutes' => 15,
         'code_max_attempts' => 5,
+        'emails_per_hour' => 5, // par compte et par sorte de courriel, quelle que soit l'adresse IP
         'password_min_length' => 10,
         'lockout_attempts' => 5,
         'lockout_minutes' => 15,

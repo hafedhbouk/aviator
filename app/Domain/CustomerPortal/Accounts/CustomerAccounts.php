@@ -16,6 +16,8 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 
+use function Illuminate\Support\defer;
+
 /**
  * Comptes de l'espace client (L-01, lot L2) : inscription, vérification de l'e-mail,
  * connexion, mot de passe oublié, changement de mot de passe.
@@ -36,22 +38,24 @@ final class CustomerAccounts
         private readonly RecordAuthenticationEvents $securityLog,
     ) {}
 
-    public function registerWithEmail(string $name, string $email, string $password, ?int $referredBy = null): void
+    public function registerWithEmail(string $name, string $email, string $password, ?int $referredBy = null): PendingRegistration
     {
         $email = self::normalizeEmail($email);
+        // Haché avant toute lecture : même durée, que l'adresse soit inscrite ou non.
+        $pending = new PendingRegistration($email, trim($name), Hash::make($password), $referredBy);
         $existing = CustomerAccount::query()->where('email', $email)->first();
 
         if ($existing !== null) {
             $this->noticeExisting($existing);
 
-            return;
+            return $pending;
         }
 
         try {
             $account = new CustomerAccount([
-                'name' => trim($name),
+                'name' => $pending->name,
                 'email' => $email,
-                'password' => $password,
+                'password' => $pending->passwordHash,
                 'terms_accepted_at' => now(),
             ]);
             // Parrainage (L-22) : compte arrivé par le lien d'un client.
@@ -64,10 +68,12 @@ final class CustomerAccounts
                 $this->noticeExisting($existing);
             }
 
-            return;
+            return $pending;
         }
 
         $this->sendCode($account, CustomerCodePurpose::EmailVerification);
+
+        return $pending;
     }
 
     /**
@@ -91,8 +97,11 @@ final class CustomerAccounts
     /**
      * Vérifie l'adresse avec le code reçu ; renvoie le compte vérifié, ou null (code erroné,
      * expiré, déjà utilisé, trop d'essais, ou adresse inconnue : même réponse).
+     *
+     * `$pending` : inscription saisie dans cette session. Le compte confirmé en prend le nom et
+     * le mot de passe : un tiers a pu inscrire l'adresse avant son titulaire.
      */
-    public function verifyEmail(string $email, string $code): ?CustomerAccount
+    public function verifyEmail(string $email, string $code, ?PendingRegistration $pending = null): ?CustomerAccount
     {
         $account = $this->unverifiedAccount($email);
 
@@ -100,7 +109,12 @@ final class CustomerAccounts
             return null;
         }
 
-        $account->forceFill(['email_verified_at' => now()])->save();
+        $account->forceFill(['email_verified_at' => now()] + ($pending === null ? [] : [
+            'name' => $pending->name,
+            'password' => $pending->passwordHash,
+            'referred_by_account_id' => $pending->referredBy,
+            'remember_token' => Str::random(60),
+        ]))->save();
 
         return $account;
     }
@@ -238,9 +252,8 @@ final class CustomerAccounts
     }
 
     /**
-     * Adresse déjà inscrite : compte pas encore vérifié, nouveau code (le mot de passe choisi
-     * la première fois reste valable, jamais remplacé par cette saisie) ; compte vérifié,
-     * courriel « vous avez déjà un compte ».
+     * Adresse déjà inscrite : compte pas encore vérifié, nouveau code (la saisie n'est reprise
+     * qu'avec ce code, par verifyEmail) ; compte vérifié, courriel « vous avez déjà un compte ».
      */
     private function noticeExisting(CustomerAccount $account): void
     {
@@ -254,13 +267,40 @@ final class CustomerAccounts
             return;
         }
 
-        $account->notify(new ExistingAccountNotification);
+        if ($this->mayEmail($account, 'existing')) {
+            defer(fn () => $account->notify(new ExistingAccountNotification), always: true);
+        }
     }
 
+    /**
+     * Envoi après la réponse : sa durée ne dit pas si l'adresse appartient à un compte (D112).
+     * Au-delà de la limite, aucun nouveau code : le dernier envoyé reste valable.
+     */
     private function sendCode(CustomerAccount $account, CustomerCodePurpose $purpose): void
     {
+        if (! $this->mayEmail($account, $purpose->value)) {
+            return;
+        }
+
         $code = $this->codes->issue($account, $purpose);
-        $account->notify(new AccountCodeNotification($purpose, $code));
+        defer(fn () => $account->notify(new AccountCodeNotification($purpose, $code)), always: true);
+    }
+
+    /**
+     * Courriels de sécurité par compte et par heure (`aviator.client.emails_per_hour`), quelle que
+     * soit l'adresse IP : ni boîte inondée, ni essais de codes sans fin (5 par code).
+     */
+    private function mayEmail(CustomerAccount $account, string $kind): bool
+    {
+        $key = "client-email:{$kind}:{$account->id}";
+
+        if (RateLimiter::tooManyAttempts($key, (int) config('aviator.client.emails_per_hour'))) {
+            return false;
+        }
+
+        RateLimiter::hit($key, 3600);
+
+        return true;
     }
 
     private static function dummyHash(): string

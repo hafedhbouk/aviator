@@ -7,6 +7,7 @@ namespace App\Http\Controllers\Client;
 use App\Domain\CustomerPortal\Accounts\CustomerAccounts;
 use App\Domain\CustomerPortal\Accounts\CustomerPasswordRules;
 use App\Domain\CustomerPortal\CustomerPortal;
+use App\Http\Middleware\Client\ProtectCustomerSession;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -36,6 +37,7 @@ class PasswordController
 
         $accounts->changePassword($account, (string) $data['password']);
         $request->session()->regenerate();
+        ProtectCustomerSession::stamp($request->session(), $account);
 
         return redirect()->route('client.account')->with('status', 'Votre mot de passe est changé.');
     }

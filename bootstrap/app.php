@@ -1,7 +1,10 @@
 <?php
 
 use App\Http\Middleware\Client\EnsureOnlineEnabled;
+use App\Http\Middleware\Client\ProtectCustomerSession;
+use App\Http\Middleware\Client\ScalarInput;
 use App\Http\Middleware\Client\UseClientSession;
+use App\Http\Middleware\HideBackOfficeOnClientDomain;
 use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
@@ -34,17 +37,20 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->append(SecurityHeaders::class);
+        $middleware->append(HideBackOfficeOnClientDomain::class);
 
         // Espace client (D109) : groupe propre, avec son cookie de session.
         // Fermé (online.enabled faux) : 404 avant toute session ou tout cookie.
         $middleware->group('client', [
             EnsureOnlineEnabled::class,
+            ScalarInput::class,
             UseClientSession::class,
             EncryptCookies::class,
             AddQueuedCookiesToResponse::class,
             StartSession::class,
             ShareErrorsFromSession::class,
             PreventRequestForgery::class,
+            ProtectCustomerSession::class,
             SubstituteBindings::class,
         ]);
         $middleware->prependToPriorityList(EncryptCookies::class, UseClientSession::class);
