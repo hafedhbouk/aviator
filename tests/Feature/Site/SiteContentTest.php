@@ -250,10 +250,11 @@ it('ne sert au public que l\'image d\'un contenu publié, et celle du brouillon 
     $image = storedSiteImage();
     $blocks = [['title' => 'A', 'text' => 'B', 'image' => $image]];
     $page = app(SaveSitePage::class)->handle(sitePage(SitePageKey::Services), pageData(['blocks' => $blocks]), $this->superAdmin);
+    $image = $page->draft['blocks'][0]['image']; // redessinée sous un autre nom (lot S7)
 
     $this->get(route('public-files.show', ['path' => $image]))->assertNotFound();
     $this->get(route('filament.admin.site.preview.image', ['path' => $image]))->assertRedirect();
-    $this->actingAs($this->superAdmin)->get(route('filament.admin.site.preview.image', ['path' => $image]))->assertOk()->assertHeader('Content-Type', 'image/jpeg');
+    $this->actingAs($this->superAdmin)->get(route('filament.admin.site.preview.image', ['path' => $image]))->assertOk()->assertHeader('Content-Type', 'image/webp');
 
     app(PublishSitePage::class)->publish($page, $this->superAdmin);
     $this->get(route('public-files.show', ['path' => $image]))->assertOk();
@@ -263,6 +264,7 @@ it('retire l\'image d\'une offre avec la fin de l\'offre', function () {
     $this->travelTo(CarbonImmutable::parse('2027-01-15 12:00'));
     $image = storedSiteImage();
     $offer = app(SaveSiteOffer::class)->handle(null, offerData(['image_path' => $image]), $this->superAdmin);
+    $image = (string) $offer->image_path;
     app(SaveSiteOffer::class)->setPublished($offer, true, $this->superAdmin);
     $this->get(route('public-files.show', ['path' => $image]))->assertOk();
 
@@ -274,6 +276,7 @@ it('efface une image seulement quand plus rien ne l\'utilise', function () {
     $image = storedSiteImage();
     $with = pageData(['blocks' => [['title' => 'A', 'text' => 'B', 'image' => $image]]]);
     $page = app(SaveSitePage::class)->handle(sitePage(SitePageKey::Services), $with, $this->superAdmin);
+    $image = $page->draft['blocks'][0]['image'];
     $page = app(PublishSitePage::class)->publish($page, $this->superAdmin);
 
     $page = app(SaveSitePage::class)->handle($page, pageData(), $this->superAdmin);

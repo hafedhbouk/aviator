@@ -247,10 +247,13 @@ it('sert la photo de la catégorie sur le domaine de l\'espace client, par une a
     catalogueGrid($this->admin, $category, $this->year, null, [[1, null, '95,000']]);
     catalogueVehicle($category, $this->sousse);
 
-    $relative = '/fichiers/public/'.$path;
+    // Dépôt PNG redessiné en WebP, l'original est effacé (lot S7).
+    expect($category->photo_path)->toEndWith('.webp');
+    Storage::disk(PublicFiles::DISK)->assertMissing($path);
+    $relative = '/fichiers/public/'.$category->photo_path;
 
     $this->get(clientHome('agence=SOU'))->assertOk()->assertSee('src="'.$relative.'"', false);
-    $this->get('http://'.config('aviator.client.domain').$relative)->assertOk()->assertHeader('Content-Type', 'image/png');
+    $this->get('http://'.config('aviator.client.domain').$relative)->assertOk()->assertHeader('Content-Type', 'image/webp');
 });
 
 it('ne sert pas une image du répertoire des catégories qui n\'est la photo d\'aucune catégorie', function () {
@@ -283,18 +286,19 @@ it('efface l\'ancienne photo du disque après le remplacement, et garde les cont
         'equipment' => ['Climatisation'], 'example_models' => 'Renault Clio',
     ], $this->admin);
 
+    $photo = $category->photo_path;
+
     // Saisie sans les contenus du catalogue : inchangés.
     app(SaveVehicleCategory::class)->handle($category, ['code' => 'CIT', 'name' => 'Citadine éco'], $this->admin);
     $category->refresh();
-    expect($category->photo_path)->toBe($first)
+    expect($category->photo_path)->toBe($photo)
         ->and($category->equipment)->toBe(['Climatisation'])
         ->and($category->example_models)->toBe('Renault Clio');
 
     app(SaveVehicleCategory::class)->handle($category, ['code' => 'CIT', 'name' => 'Citadine', 'photo_path' => [$second]], $this->admin);
 
-    expect($category->refresh()->photo_path)->toBe($second);
-    Storage::disk(PublicFiles::DISK)->assertMissing($first);
-    Storage::disk(PublicFiles::DISK)->assertExists($second);
+    expect($category->refresh()->photo_path)->not->toBe($photo);
+    expect(Storage::disk(PublicFiles::DISK)->files(PublicFiles::CATEGORY_DIRECTORY))->toBe([$category->photo_path]);
 });
 
 it('nettoie les équipements et en limite le nombre et la longueur', function () {

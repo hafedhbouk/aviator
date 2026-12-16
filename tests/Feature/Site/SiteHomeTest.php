@@ -9,6 +9,7 @@ use App\Domain\Site\Actions\SaveSitePage;
 use App\Enums\SitePageKey;
 use App\Models\Agency;
 use App\Models\CustomerAccount;
+use App\Models\SiteOffer;
 use App\Models\SitePage;
 use App\Models\Vehicle;
 use App\Models\VehicleCategory;
@@ -138,6 +139,7 @@ it('affiche les mêmes prix que le catalogue, avec ou sans offre en ligne', func
 it('retire l\'offre et son image le lendemain de la fin', function () {
     $image = UploadedFile::fake()->image('offre.jpg', 64, 40)->store(PublicFiles::SITE_DIRECTORY, PublicFiles::DISK);
     publishOffer(['image_path' => $image]);
+    $image = (string) SiteOffer::query()->sole()->image_path;
 
     $this->get(homeUrl())->assertSee('Offre de mars')->assertSee(basename($image), false);
 

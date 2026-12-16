@@ -109,6 +109,7 @@ it('affiche les blocs dans l\'ordre choisi, avec une image servie au visiteur', 
         ['title' => 'Zone aéroport', 'text' => 'Un.', 'image' => $image], ['title' => 'Entreprises', 'text' => 'Deux.'],
     ]), $this->superAdmin);
 
+    $image = presentationPage(SitePageKey::Services)->published['blocks'][0]['image'];
     $url = route('public-files.show', ['path' => $image], absolute: false);
     $this->get(presentationUrl('services'))->assertOk()->assertSeeInOrder([$url, 'Zone aéroport', 'Entreprises'], false);
     $this->get('http://'.config('aviator.client.domain').$url)->assertOk();
