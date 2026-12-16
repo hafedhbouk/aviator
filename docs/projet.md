@@ -133,6 +133,7 @@ Statuts : À démarrer · En cours · En attente de validation · Validée · Va
 | 12/12/2026 | **Plan de la phase 11 soumis** (`docs/plans/phase_11.md`) : démarrage du lot 2 avant la mise en service du lot 1, décision du responsable technique (D108) ; lots L0 à L20 (46 j pour 45 j, seuil 54 j) ; décisions D108 à D121 proposées ; Q115 à Q118 ouvertes ; mise en ligne de l'espace client après la recette signée du lot 1 |
 | 12/12/2026 | **Plan de la phase 11 validé** : D108 à D121 validées ; Q115 à Q118 appliquées par défaut. Demande nouvelle du responsable technique : site public de l'agence (marketing) en plus de l'espace client, chiffré en avenant (plan §9, D122, à valider) |
 | 16/12/2026 | **Phase 11 validée avec réserves** (`docs/rapports/phase_11.md`, 40,5 j estimés pour 45 j ; 41,5 j projetés) : réserves du rapport §9 ; espace client fermé par défaut, mise en ligne selon `docs/mise_en_ligne_espace_client.md` |
+| 16/12/2026 | **Plan du site public validé** (`docs/plans/site_public.md`, avenant D122) : lots S1 à S8, 9 j, budget séparé (seuil d'alerte 10,8 j), 4 000 DT HT, accord écrit du 01/12/2026 ; décisions D126 à D130 validées ; adresse `www.aviator.tn` pour le site et l'espace client (Q115). Branche `phase/11b-site-public`, après la fusion de la phase 11 |
 
 ## 7. Points à confirmer avec Oxahost avant commande
 

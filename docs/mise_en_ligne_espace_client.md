@@ -13,7 +13,7 @@ L'espace client est **fermé** après l'installation : toutes ses pages réponde
 | 2 | Phase 11 validée | Hafedh | Oui | `docs/projet.md` §5 | ☐ |
 | 3 | Conditions de réservation en ligne et politique de confidentialité validées (Q23) | Conseil juridique | **Oui** | Avis écrit | ☐ |
 | 4 | Déclaration INPDP couvrant les comptes, les pièces envoyées et les avis (Q67) | Direction | **Oui** | Récépissé | ☐ |
-| 5 | Adresse publique (Q115 ; par défaut `reservation.aviator.tn`) | Direction | Oui | Réponse écrite, DNS, certificat | ☐ |
+| 5 | Adresse publique : `www.aviator.tn` (Q115, répondue le 16/12/2026) | Direction | Oui | DNS, certificat | ☐ |
 | 6 | Recette du lot 2 (`docs/recette/cahier_de_recette_lot2.md`) sans anomalie bloquante | Agences, Hafedh | Oui | Cahier rempli | ☐ |
 | 7 | Décisions de fonctionnement (Q22, Q117, Q118, Q122) et contenu de l'export (Q123) | Direction, conseil juridique | Non (valeurs par défaut réglables) | Réponses écrites | ☐ |
 | 8 | Photos, équipements et modèles des catégories (Q116), logo (Q6) | Direction | Non | Catalogue rempli | ☐ |
