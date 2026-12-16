@@ -7,12 +7,17 @@ namespace App\Http\Controllers\Client;
 use App\Domain\CustomerPortal\CustomerPortal;
 use App\Domain\CustomerPortal\Pages\PublicPages;
 use App\Domain\Site\PublicSite;
+use App\Domain\Site\VisitorMessages;
 use App\Http\Client\ClientNavigation;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 
 /**
  * Pages publiques (L-23, D121, lot L16), liées du pied de page des visiteurs :
- * Agences et horaires, Conditions de location, Confidentialité, Contact.
+ * Agences et horaires, Conditions de location, Confidentialité, Contact. Formulaire de contact
+ * des visiteurs (D128, lot S5) : règles dans VisitorMessages ; un client connecté écrit depuis
+ * « Messages ».
  */
 class PublicPagesController
 {
@@ -39,13 +44,26 @@ class PublicPagesController
         ]);
     }
 
-    public function contact(CustomerPortal $portal): View
+    public function contact(CustomerPortal $portal, VisitorMessages $messages): View
     {
+        $signedIn = ClientNavigation::areaIsOpen() && $portal->account() !== null;
+
         return view('client.pages.contact', [
             'text' => $this->pages->contactText(),
             'company' => $this->pages->company(),
             'agencies' => $this->pages->agencies(),
-            'signedIn' => ClientNavigation::areaIsOpen() && $portal->account() !== null,
+            'signedIn' => $signedIn,
+            'formOpen' => $messages->isOpen() && ! $signedIn,
+            'retentionMonths' => $messages->retentionMonths(),
         ]);
+    }
+
+    public function send(Request $request, VisitorMessages $messages): RedirectResponse
+    {
+        abort_unless($messages->isOpen(), 404);
+
+        $messages->send($request->only(VisitorMessages::FIELDS));
+
+        return redirect()->route('client.contact')->with('status', 'Message envoyé. L\'agence vous répond par téléphone ou par e-mail.');
     }
 }

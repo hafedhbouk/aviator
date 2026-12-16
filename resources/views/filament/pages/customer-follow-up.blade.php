@@ -2,7 +2,8 @@
      admin seul : App\Domain\Crm\CustomerSegments) ; réclamations (K-15) dans la portée de
      l'utilisateur (RG-13) : App\Domain\Crm\ComplaintBoard ; rappels de suivi (K-17) :
      App\Domain\Crm\FollowUpBoard ; messages de l'espace client (L-18) :
-     App\Domain\Crm\CustomerMessageBoard. « Notifier (lot 2) » (K-18) absent. --}}
+     App\Domain\Crm\CustomerMessageBoard ; messages des visiteurs du site public (D128) :
+     App\Domain\Crm\SiteMessageBoard. « Notifier (lot 2) » (K-18) absent. --}}
 @php
     /** @var \App\Filament\Pages\CustomerFollowUpPage $this */
     $board = $this->board();
@@ -18,6 +19,7 @@
     $messageBoard = $this->messageBoard();
     $messages = $messageBoard->open();
     $waiting = $messageBoard->waitingCount();
+    $siteMessages = $this->siteMessageBoard();
 @endphp
 
 <x-filament-panels::page>
@@ -73,6 +75,34 @@
             </div>
         @endforelse
     </x-av.card>
+
+    @if ($siteMessages->isShown())
+        <x-av.card :title="'Messages du site public'" class="av-site-messages" flush>
+            <x-slot:aside><span class="tabular">{{ $siteMessages->waitingCount() }}</span> à traiter</x-slot:aside>
+            @forelse ($siteMessages->waiting() as $visitor)
+                <div wire:key="site-message-{{ $visitor->id }}" class="flex flex-wrap items-start justify-between gap-3 border-b border-line-soft px-5 py-3 last:border-b-0">
+                    <div class="flex min-w-0 flex-1 flex-col gap-1">
+                        <p class="text-body font-semibold text-ink">{{ $visitor->name }}</p>
+                        <p class="text-caption text-ink-700 tabular">Agence de {{ $visitor->agency->city }} · {{ \App\Support\Ui\Format::dateTime($visitor->created_at) }}</p>
+                        <p class="text-body break-words whitespace-pre-line text-ink-700">{{ $visitor->body }}</p>
+                        <p class="flex flex-wrap gap-x-4 gap-y-1 text-body">
+                            @if ($visitor->phone !== null)
+                                <a href="tel:{{ $visitor->phone }}" class="font-semibold text-lagon-700 underline tabular">{{ $visitor->phone }}</a>
+                            @endif
+                            @if ($visitor->email !== null)
+                                <a href="mailto:{{ $visitor->email }}" class="break-all font-semibold text-lagon-700 underline">{{ $visitor->email }}</a>
+                            @endif
+                        </p>
+                    </div>
+                    <x-filament::button size="sm" color="gray" wire:click="handleSiteMessage({{ $visitor->id }})" wire:loading.attr="disabled">Marquer traité</x-filament::button>
+                </div>
+            @empty
+                <div class="px-5 py-4">
+                    <x-av.state kind="empty" title="Aucun message à traiter">Les messages écrits sur la page Contact du site s'affichent ici. Répondez par téléphone ou depuis votre messagerie.</x-av.state>
+                </div>
+            @endforelse
+        </x-av.card>
+    @endif
 
     <div class="grid grid-cols-1 items-start gap-4 xl:grid-cols-2">
         <x-av.card :title="'Réclamations (K-15)'" class="av-complaints" flush>

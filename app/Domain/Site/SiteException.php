@@ -27,6 +27,11 @@ final class SiteException extends RuntimeException
         return new self("{$what} : remplacez d'abord tous les textes marqués « ".SiteContent::PLACEHOLDER.' ».');
     }
 
+    public static function contactClosed(): self
+    {
+        return new self('Le formulaire de contact est fermé.');
+    }
+
     public static function offerEnded(): self
     {
         return new self('Offre non publiée : sa date de fin est passée.');

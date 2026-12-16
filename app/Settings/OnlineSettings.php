@@ -17,6 +17,12 @@ class OnlineSettings extends Settings
     /** D126 : site public ouvert, séparément de l'espace client (false). */
     public bool $site_enabled;
 
+    /** D128, Q67 : formulaire de contact des visiteurs ouvert, site public ouvert (false). */
+    public bool $site_contact_enabled;
+
+    /** D128, Q124 : messages des visiteurs supprimés après cette durée, en mois (12). */
+    public int $site_message_months;
+
     /** D114, L-09, Q22 : réservation en ligne confirmée sans l'agence (false : l'agence valide). */
     public bool $auto_confirm;
 

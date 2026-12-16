@@ -10,6 +10,7 @@ use App\Domain\Fleet\StatusConsistencyCheck;
 use App\Domain\Notifications\CustomerRentalNotices;
 use App\Domain\Notifications\DailyReservationsAlert;
 use App\Domain\Rental\Alerts\LateReturnAlerts;
+use App\Domain\Site\SiteMessagePurge;
 use App\Domain\Statistics\MonthlyVehicleKpis;
 use App\Support\Scheduling\QueueDrainer;
 use App\Support\Scheduling\SchedulerHeartbeat;
@@ -83,6 +84,11 @@ Schedule::call(fn (LogPurge $purge) => $purge->run())
 Schedule::call(fn (StorageSpaceAlert $alert) => $alert->run())
     ->name('storage-alert')
     ->dailyAt('03:20');
+
+// Messages des visiteurs du site public au-delà de leur durée de conservation (D128, Q124).
+Schedule::call(fn (SiteMessagePurge $purge) => $purge->run())
+    ->name('site-messages-purge')
+    ->dailyAt('03:25');
 
 // Sauvegarde manquante (D101) : la sauvegarde tourne à 01:30 (cron de cPanel, scripts/backup.sh) ;
 // contrôle à 08:00, une alerte par épisode.

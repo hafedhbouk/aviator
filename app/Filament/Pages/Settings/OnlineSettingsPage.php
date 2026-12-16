@@ -42,6 +42,8 @@ class OnlineSettingsPage extends SettingsPage
                     ->helperText('D109 : fermé, toutes ses pages répondent « page introuvable ».'),
                 Toggle::make('site_enabled')->label('Site public ouvert')
                     ->helperText('D126 : accueil, agences, contact et pages publiées, même si l\'espace client est fermé. Dans ce cas, ni compte ni réservation en ligne : le visiteur voit le téléphone des agences. Contenus : « Site public : pages » et « Site public : offres ».'),
+                Toggle::make('site_contact_enabled')->label('Formulaire de contact des visiteurs ouvert')
+                    ->helperText('D128, Q67 : à cocher seulement après la déclaration à l\'INPDP et la publication de la politique de confidentialité. Site public ouvert nécessaire. Les messages arrivent dans « Suivi clients » de l\'agence choisie.'),
             ]),
             Section::make('Réservations en ligne')->columns(2)->schema([
                 Toggle::make('auto_confirm')->label('Confirmer sans l\'agence')->columnSpanFull()
@@ -56,6 +58,8 @@ class OnlineSettingsPage extends SettingsPage
             Section::make('Données personnelles')->columns(2)->schema([
                 TextInput::make('deletion_due_days')->label('Demande de suppression traitée sous')->required()->integer()->minValue(1)->maxValue(90)->suffix('jours')
                     ->helperText('L-05, D119, Q118 : 30 jours par défaut. Échéance affichée au super admin.'),
+                TextInput::make('site_message_months')->label('Messages des visiteurs supprimés après')->required()->integer()->minValue(1)->maxValue(60)->suffix('mois')
+                    ->helperText('D128, Q124 : 12 mois par défaut, messages traités ou non. Durée annoncée au visiteur sous le formulaire.'),
             ]),
             Section::make('Pages publiques')->schema([
                 Textarea::make('terms_text')->label('Conditions de réservation en ligne')->rows(14)->maxLength(30000)->helperText($format),

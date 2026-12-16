@@ -1,9 +1,12 @@
 {{-- Contact (L-23, lot L16) : mot d'accueil saisi par le super admin, coordonnées de la fiche
      société (A-01) et de chaque agence active. Un client connecté écrit depuis « Messages » ;
-     le formulaire des visiteurs relève du site public (avenant D122, non développé). --}}
+     un visiteur, par le formulaire du site public s'il est ouvert (D128, lot S5). --}}
 <x-client.layout :title="__('Contact')">
     <section class="flex flex-col gap-3.5 px-4 py-4">
         <h1 class="font-display text-title-1 font-extrabold text-marine">{{ __('Contact') }}</h1>
+        @if (session('status'))
+            <x-av.alert tone="success">{{ session('status') }}</x-av.alert>
+        @endif
         @if ($text !== null)
             <x-client.public-text :text="$text" />
         @endif
@@ -12,6 +15,9 @@
                 {{ __('Écrivez à l\'agence depuis votre espace : elle vous répond dans « Messages ».') }}
                 <a href="{{ route('client.messages') }}" class="inline-flex min-h-11 items-center font-semibold text-lagon-700 underline underline-offset-2">{{ __('Écrire un message') }}</a>
             </x-av.alert>
+        @endif
+        @if ($formOpen && $agencies !== [])
+            <x-client.visitor-form :agencies="$agencies" :months="$retentionMonths" />
         @endif
         @if ($company !== null && ($company['phone'] || $company['email']))
             <article class="flex flex-col gap-1 rounded-xl border border-line bg-surface p-3.5">
