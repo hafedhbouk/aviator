@@ -388,6 +388,19 @@ it('contrôle le domaine de l\'espace client', function (?string $domain, bool $
     'port dans le domaine' => ['client.aviator.example:443', false, false, CheckStatus::Error, 'invalide'],
 ]);
 
+it('distingue le site public ouvert de l\'espace client (D126)', function (?string $domain, CheckStatus $expected, string $finding) {
+    config(['aviator.client.domain' => $domain]);
+    onlineArea(false, false);
+    $online = app(OnlineSettings::class);
+    $online->site_enabled = true;
+    $online->save();
+
+    expect(checkResult('Espace client')->status)->toBe($expected)->and(checkResult('Espace client')->finding)->toContain($finding);
+})->with([
+    'avec son domaine' => ['www.aviator.example', CheckStatus::Ok, 'site public ouvert'],
+    'sans domaine propre' => [null, CheckStatus::Warning, 'sans domaine'],
+]);
+
 // --- Contrôle de mise en production (--go-live, phase 10, lot L8, D103) -------------------
 
 /**

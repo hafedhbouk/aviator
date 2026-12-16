@@ -190,6 +190,8 @@ function sweepScreens(): array
         'filament.admin.parametrage.pages.reglages.statistiques' => [200, 403, 403],
         'filament.admin.parametrage.pages.reglages.espace-client' => [200, 403, 403],
         'filament.admin.parametrage.pages.reglages.espace-de-stockage' => [200, 403, 403],
+        'filament.admin.parametrage.resources.site-pages.index' => [200, 403, 403], // site public (D122)
+        'filament.admin.parametrage.resources.site-offres.index' => [200, 403, 403],
         // Administration : super admin seul
         'filament.admin.resources.approbations.index' => [200, 403, 403],
         'filament.admin.resources.users.index' => [200, 403, 403],
