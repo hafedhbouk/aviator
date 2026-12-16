@@ -710,6 +710,7 @@ L'alerte d'espace de stockage (`Domain\Administration\StorageSpaceAlert`) compar
 
 - **Même application, deux domaines** (D109) : `AVIATOR_CLIENT_DOMAIN` sert l'espace client, celui d'`APP_URL` le back-office. `HideBackOfficeOnClientDomain` répond 404 au back-office sur le domaine client. Sans domaine (poste), l'espace client est sous `/client`. Garde `customer` et cookie de session propres.
 - **Fermé par défaut** : réglage `online.enabled`, contrôlé avant toute session (`EnsureOnlineEnabled`).
+- **Site public** (avenant D122, D126) : réglage séparé `online.site_enabled`. Ouvert seul, il sert uniquement les routes de `EnsureOnlineEnabled::SITE_ROUTES` ; une route absente de cette liste reste fermée. Contenus dans `app/Domain/Site` : les pages publiques ne lisent que `PublicSite` (versions publiées, offres en cours), jamais un brouillon.
 - **RG-19 par construction** (D110) : les contrôleurs `app/Http/Controllers/Client` n'utilisent aucun modèle métier ; ils passent par `app/Domain/CustomerPortal`, dont chaque lecture part de `CustomerPortal::owned`. Vérifié par `tests/Arch/CustomerPortalTest.php`.
 - **RG-18** : réservation, modification et prolongation passent par les actions du comptoir (`SaveReservation`, `CloseReservation`, `ExtendContract`) ; l'espace client ne calcule ni prix ni disponibilité.
 - **Demandes à l'agence** : `customer_requests`, décidées dans le back-office par `ReviewCustomerRequest` et `ReviewAccountLink`.

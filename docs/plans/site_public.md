@@ -3,7 +3,7 @@
 | Élément | Valeur |
 | --- | --- |
 | Périmètre | Site de présentation (marketing), en plus du module L ; D122 à D124, `docs/plans/phase_11.md` §9 |
-| Accord de la direction (Q121) | **Obtenu**, accord écrit daté du 01/12/2026 (date transmise par le responsable technique le 16/12/2026). Document à verser dans `docs/espace_client/` |
+| Accord de la direction (Q121) | **Obtenu**, accord écrit daté du 14/12/2026 (date transmise par le responsable technique le 16/12/2026). Document à verser dans `docs/espace_client/` |
 | Prix | **4 000 DT HT** convenus (4 478 DT HT proposés, soit −10,7 %) |
 | Budget | **9 j**, séparé de la phase 11. Seuil d'alerte : 10,8 j (+20 %) |
 | Branche | `phase/11b-site-public`, depuis `main` après la fusion de la phase 11 |
@@ -36,7 +36,7 @@ Prix et disponibilités viennent des services existants (RG-18). Les conditions 
 
 | Lot | Contenu | Tests principaux | Charge |
 | --- | --- | --- | ---: |
-| S1. Gestion des contenus | Tables des pages, blocs, questions et offres ; écran du super admin, aperçu, publication, journal ; images contrôlées ; réglage d'ouverture (D126) | Super admin seul ; brouillon invisible du public ; offre hors dates invisible ; image contrôlée sur son contenu réel | 3 j |
+| S1. Gestion des contenus | Tables des pages (blocs et questions compris) et des offres ; écran du super admin, aperçu, publication, journal ; images contrôlées ; réglage d'ouverture (D126) | Super admin seul ; brouillon invisible du public ; offre hors dates invisible ; image contrôlée sur son contenu réel | 3 j |
 | S2. Accueil | Sections sous la recherche | Section vide absente ; prix identiques au catalogue | 1 j |
 | S3. Catégories et agences | Une page par catégorie et par agence | Catégorie ou agence inactive : 404 ; nombre de requêtes fixe | 1 j |
 | S4. Pages de présentation | Services, À propos, questions, mentions légales | Page non publiée absente des menus | 1 j |
@@ -69,3 +69,4 @@ Lots S1 à S8 (9 j, 4 000 DT HT) et décisions D126 à D130 validés par le resp
 
 | Lot | Prévu (j) | Réel estimé (j) | Cumul (j) | Remarque |
 | --- | ---: | ---: | ---: | --- |
+| S1. Gestion des contenus | 3 | 2,5 | 2,5 | Tables `site_pages` (brouillon et version publiée, deux copies complètes ; blocs et questions dans la page, pour publier en une seule écriture) et `site_offers`. `app/Domain/Site` : enregistrement, publication, retrait, lecture publique ; écrans « Site public : pages » et « Site public : offres » (super admin seul, journal d'audit), aperçu du brouillon. Textes de départ marqués « [À remplacer] », impossibles à publier (Q119). Images contrôlées sur leur contenu réel, servies au public seulement si leur contenu est en ligne, effacées quand plus rien ne les utilise. Ouverture séparée (D126) : site ouvert seul, les autres routes de l'espace client répondent 404 ; accueil avec le téléphone de l'agence. Reste : photos redessinées sans leurs métadonnées (lot S7) ; les pages publiées n'ont leur adresse publique qu'aux lots S2 et S4 |
