@@ -1,7 +1,6 @@
 {{-- C-Locations (docs/ui/ecrans/18-espace-client.md) : « Mes locations », L-13, L-14.
      Onglets par lien (?onglet=…), sans JavaScript ; données de MyRentals, limitées à la fiche du
-     compte (RG-19). TODO(L9) : modification et annulation des réservations à venir (L-11).
-     TODO(L17) : « Donner mon avis » sur les locations passées (L-19). --}}
+     compte (RG-19). Modification et annulation (L-11) et avis (L-19) : liens des cartes. --}}
 @php($f = \App\Support\Ui\Format::class)
 <x-client.layout :title="__('Mes locations')">
     <section class="flex flex-col gap-3.5 px-4 py-4">

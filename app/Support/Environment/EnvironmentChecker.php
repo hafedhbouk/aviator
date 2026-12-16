@@ -7,6 +7,7 @@ namespace App\Support\Environment;
 use App\Domain\Administration\BackupStatus;
 use App\Domain\Tax\FiscalGuard;
 use App\Settings\NotificationSettings;
+use App\Settings\OnlineSettings;
 use App\Support\Scheduling\SchedulerHeartbeat;
 use App\Support\Ui\Format;
 use Throwable;
@@ -55,7 +56,7 @@ final class EnvironmentChecker
     public const GO_LIVE_STRICT = [
         'APP_ENV', 'APP_DEBUG', 'HTTPS (APP_URL)', 'Clés VAPID (notifications push)', 'Règles fiscales',
         'Sauvegarde quotidienne', 'Envoi des e-mails (MAIL_MAILER)', 'Adresse d\'expédition (MAIL_FROM_ADDRESS)',
-        'File (QUEUE_CONNECTION)', 'Cache (CACHE_STORE)', 'Sessions (SESSION_DRIVER)',
+        'File (QUEUE_CONNECTION)', 'Cache (CACHE_STORE)', 'Sessions (SESSION_DRIVER)', 'Espace client',
     ];
 
     /**
@@ -93,6 +94,7 @@ final class EnvironmentChecker
             ...$this->backup(),
             ...$this->keys(),
             ...$this->application(),
+            $this->clientArea(),
             ...$this->fiscal(),
             ...$this->filesystem(),
             ...$this->mail(),
@@ -406,6 +408,39 @@ final class EnvironmentChecker
         }
 
         return $results;
+    }
+
+    /**
+     * Espace client (phase 11, D109) : domaine distinct de celui du back-office et textes
+     * publiés avant l'ouverture. Fermé et sans domaine (lot 1 seul) : conforme.
+     */
+    private function clientArea(): CheckResult
+    {
+        $check = 'Espace client';
+        $domain = (string) config('aviator.client.domain');
+
+        if ($domain !== '' && filter_var($domain, FILTER_VALIDATE_DOMAIN, FILTER_FLAG_HOSTNAME) === false) {
+            return CheckResult::error($check, "Domaine invalide : {$domain}", 'AVIATOR_CLIENT_DOMAIN dans .env : le nom de domaine seul, sans https://, sans port ni chemin.');
+        }
+
+        if ($domain !== '' && strcasecmp($domain, (string) parse_url((string) config('app.url'), PHP_URL_HOST)) === 0) {
+            return CheckResult::error($check, "Domaine {$domain} : celui du back-office", 'AVIATOR_CLIENT_DOMAIN doit être un sous-domaine propre à l\'espace client, différent de celui d\'APP_URL (Q115).');
+        }
+
+        try {
+            $settings = app(OnlineSettings::class);
+            $enabled = $settings->enabled;
+            $published = $settings->public_texts_published;
+        } catch (Throwable) {
+            return CheckResult::error($check, 'Réglages illisibles', 'Lancer les migrations : php artisan migrate --force.');
+        }
+
+        return match (true) {
+            ! $enabled => CheckResult::ok($check, 'Fermé'.($domain === '' ? ', sans domaine' : ", domaine {$domain}")),
+            $domain === '' => CheckResult::warning($check, 'Ouvert, sans domaine propre : servi sur celui du back-office', 'Créer le sous-domaine dans cPanel et renseigner AVIATOR_CLIENT_DOMAIN dans .env (Q115).'),
+            ! $published => CheckResult::warning($check, 'Ouvert, conditions et confidentialité non publiés', 'Paramétrage › Espace client : publier les textes après validation par le conseil juridique (Q23) ; sans eux, la création de compte reste fermée.'),
+            default => CheckResult::ok($check, "Ouvert, domaine {$domain}, textes publiés"),
+        };
     }
 
     /**

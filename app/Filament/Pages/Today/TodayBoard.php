@@ -261,6 +261,7 @@ final class TodayBoard
     /**
      * Demandes de réservation en ligne en attente (D114, L-09), la plus proche de son
      * échéance d'abord : à confirmer ou refuser depuis la réservation. Portée par agence.
+     * Toutes affichées : une demande cachée expirerait sans réponse.
      *
      * @return list<array{number: string, customer: string, meta: string, expires: string, url: string}>
      */
@@ -270,7 +271,7 @@ final class TodayBoard
             ->where('status', ReservationStatus::Pending->value)
             ->where('channel', SaveReservation::CHANNEL_ONLINE)
             ->orderBy('expires_at')->orderBy('id')
-            ->limit(5)->get()
+            ->get()
             ->map(fn (Reservation $reservation): array => [
                 'number' => $reservation->number,
                 'customer' => $reservation->customer->displayName(),
@@ -294,7 +295,7 @@ final class TodayBoard
             ->where('status', CustomerRequestStatus::Open->value)
             ->whereHas('contract', fn ($query) => $query->where('status', ContractStatus::Active->value))
             ->orderBy('id')
-            ->limit(5)->get()
+            ->get()
             ->map(fn (CustomerRequest $request): array => [
                 'number' => $request->contract->number ?? '',
                 'customer' => $request->contract?->customer?->displayName() ?? '',
@@ -317,7 +318,7 @@ final class TodayBoard
             ->where('status', CustomerRequestStatus::Open->value)
             ->whereHas('reservation', fn ($query) => $query->whereIn('status', [ReservationStatus::Pending->value, ReservationStatus::Confirmed->value]))
             ->orderBy('id')
-            ->limit(5)->get()
+            ->get()
             ->map(fn (CustomerRequest $request): array => [
                 'number' => $request->reservation->number ?? '',
                 'customer' => $request->reservation?->customer?->displayName() ?? '',

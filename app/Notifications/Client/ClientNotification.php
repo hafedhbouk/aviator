@@ -25,6 +25,7 @@ use NotificationChannels\WebPush\WebPushMessage;
  * (RG-20), contrôlé par tests/Arch/PushTextTest.php. Lien relatif vers la page de l'espace
  * client, ouverte après connexion. Envoyée par la file `database`, après validation de la
  * transaction qui l'a déclenchée.
+ * Compte fermé : aucun push (CustomerPushPreferences) ; données effacées : plus aucun avis.
  */
 abstract class ClientNotification extends Notification implements ShouldQueueAfterCommit
 {
@@ -72,6 +73,11 @@ abstract class ClientNotification extends Notification implements ShouldQueueAft
      */
     public function via(object $notifiable): array
     {
+        // Données effacées (L-05) : aucune trace nouvelle dans le compte, ni push ni centre.
+        if ($notifiable instanceof CustomerAccount && $notifiable->data_erased_at !== null) {
+            return [];
+        }
+
         return $notifiable instanceof CustomerAccount && app(CustomerPushPreferences::class)->allows($notifiable, $this->preference())
             ? ['database', WebPushChannel::class]
             : ['database'];
