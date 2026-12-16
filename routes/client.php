@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\SitePageKey;
 use App\Http\Controllers\Client\AccountController;
 use App\Http\Controllers\Client\BillingController;
 use App\Http\Controllers\Client\BookingController;
@@ -69,6 +70,12 @@ $group->middleware(['client', 'throttle:'.ClientRateLimits::PAGES])
         // Site public (D122, lot S3) : 404 tant que online.site_enabled est faux, même espace client ouvert.
         Route::get('/categories/{code}', [SitePagesController::class, 'category'])->where('code', '[A-Za-z0-9_-]{2,16}')->name('category');
         Route::get('/agences/{code}', [SitePagesController::class, 'agency'])->where('code', '[A-Za-z0-9_-]{1,8}')->name('agency');
+
+        // Pages de présentation (D122, lot S4) : 404 tant que la page n'est pas publiée.
+        Route::get('/services', [SitePagesController::class, 'page'])->defaults('key', SitePageKey::Services->value)->name('services');
+        Route::get('/a-propos', [SitePagesController::class, 'page'])->defaults('key', SitePageKey::About->value)->name('about');
+        Route::get('/questions-frequentes', [SitePagesController::class, 'page'])->defaults('key', SitePageKey::Faq->value)->name('faq');
+        Route::get('/mentions-legales', [SitePagesController::class, 'page'])->defaults('key', SitePageKey::Legal->value)->name('legal-notice');
 
         // Lien de parrainage (L-22, lot L18) : code aléatoire, sans donnée personnelle.
         Route::get('/parrainage/{code}', ReferralController::class)->where('code', '[A-Za-z0-9]{1,16}')->name('referral');

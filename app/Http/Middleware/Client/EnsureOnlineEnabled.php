@@ -22,6 +22,7 @@ class EnsureOnlineEnabled
     /** Pages servies par le site public quand l'espace client est fermé. */
     public const SITE_ROUTES = [
         'client.home', 'client.category', 'client.agency', 'client.agencies', 'client.terms', 'client.privacy', 'client.contact',
+        'client.services', 'client.about', 'client.faq', 'client.legal-notice',
     ];
 
     public function __construct(private readonly OnlineSettings $settings) {}

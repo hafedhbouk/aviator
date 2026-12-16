@@ -36,6 +36,23 @@ final readonly class PublicSite
     }
 
     /**
+     * Pages en ligne, dans l'ordre du menu : une page non publiée n'y est jamais.
+     *
+     * @return list<SitePageKey>
+     */
+    public function publishedPages(): array
+    {
+        if (! $this->isOpen()) {
+            return [];
+        }
+
+        $published = SitePage::query()->whereNotNull('published')->get(['id', 'key'])
+            ->map(fn (SitePage $page): SitePageKey => $page->key)->all();
+
+        return array_values(array_filter(SitePageKey::cases(), fn (SitePageKey $key): bool => in_array($key, $published, true)));
+    }
+
+    /**
      * Offres en ligne ce jour, dans l'ordre choisi.
      *
      * @return list<PublicOffer>

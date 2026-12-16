@@ -6,6 +6,8 @@
     @if ($page->key === \App\Enums\SitePageKey::Home)
         <x-client.site-highlights :content="$content" class="pb-6" />
     @else
-        <x-client.site-content :content="$content" image-route="filament.admin.site.preview.image" />
+        <x-client.site-content :content="$content" image-route="filament.admin.site.preview.image" :collapsible="$page->key === \App\Enums\SitePageKey::Faq">
+            <h1 class="font-display text-title-1 font-extrabold text-marine">{{ $content->title }}</h1>
+        </x-client.site-content>
     @endif
 </x-client.layout>

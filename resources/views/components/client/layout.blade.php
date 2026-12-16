@@ -78,8 +78,16 @@
 
     @if ($account === null)
         @php($footerLinks = \App\Http\Client\ClientNavigation::footerLinks())
+        @php($siteLinks = \App\Http\Client\ClientNavigation::siteLinks())
         <footer class="bg-marine-900 text-label text-on-marine">
             <div class="mx-auto flex max-w-3xl flex-col gap-2.5 px-4 pt-5 pb-6">
+                @if ($siteLinks !== [])
+                    <nav aria-label="{{ __('Découvrir Aviator') }}" class="flex flex-wrap gap-x-4 gap-y-1.5">
+                        @foreach ($siteLinks as $link)
+                            <a href="{{ $link['url'] }}" class="inline-flex min-h-11 items-center text-white underline underline-offset-2">{{ $link['label'] }}</a>
+                        @endforeach
+                    </nav>
+                @endif
                 @if ($footerLinks !== [])
                     <nav aria-label="{{ __('Informations') }}" class="flex flex-wrap gap-x-4 gap-y-1.5">
                         @foreach ($footerLinks as $link)

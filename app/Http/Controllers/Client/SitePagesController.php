@@ -7,13 +7,15 @@ namespace App\Http\Controllers\Client;
 use App\Domain\CustomerPortal\Catalogue\PublicCatalogue;
 use App\Domain\CustomerPortal\Pages\PublicPages;
 use App\Domain\Site\PublicSite;
+use App\Enums\SitePageKey;
 use App\Http\Client\ClientNavigation;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\View\View;
 
 /**
- * Pages du site public (avenant D122, lot S3) : une page par catégorie et par agence, désignées
- * par leur code. Site fermé, code inconnu, catégorie ou agence inactive : 404, sans distinction.
+ * Pages du site public (avenant D122) : une page par catégorie et par agence (lot S3), désignées
+ * par leur code, et les pages de présentation publiées (lot S4). Site fermé, code inconnu,
+ * catégorie ou agence inactive, page non publiée : 404, sans distinction.
  * Espace client fermé (D126) : le téléphone de l'agence remplace « Réserver ».
  */
 class SitePagesController
@@ -23,6 +25,16 @@ class SitePagesController
         private readonly PublicCatalogue $catalogue,
         private readonly PublicPages $pages,
     ) {}
+
+    public function page(string $key): View
+    {
+        $page = SitePageKey::from($key);
+        $content = $this->site->page($page);
+
+        abort_if($content === null, 404);
+
+        return view('client.pages.site', ['content' => $content, 'collapsible' => $page === SitePageKey::Faq]);
+    }
 
     public function category(string $code): View
     {

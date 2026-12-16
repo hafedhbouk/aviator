@@ -27,6 +27,18 @@ enum SitePageKey: string
         };
     }
 
+    /** Route de la page publique ; null pour les atouts, affichés sur l'accueil. */
+    public function publicRoute(): ?string
+    {
+        return match ($this) {
+            self::Home => null,
+            self::Services => 'client.services',
+            self::About => 'client.about',
+            self::Faq => 'client.faq',
+            self::Legal => 'client.legal-notice',
+        };
+    }
+
     /** Nom d'un bloc de la page, dans le formulaire. */
     public function blockLabel(): string
     {

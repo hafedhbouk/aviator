@@ -6,6 +6,8 @@ namespace App\Http\Client;
 
 use App\Domain\CustomerPortal\Catalogue\PublicCatalogue;
 use App\Domain\CustomerPortal\Messages\MyMessages;
+use App\Domain\Site\PublicSite;
+use App\Enums\SitePageKey;
 use App\Settings\OnlineSettings;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Facades\Route;
@@ -97,6 +99,38 @@ final class ClientNavigation
         }
 
         return $links;
+    }
+
+    /**
+     * Pages de présentation du site public (D122, lot S4), au-dessus des liens du pied de page :
+     * seulement les pages publiées, site ouvert.
+     *
+     * @return list<array{label: string, url: string}>
+     */
+    public static function siteLinks(): array
+    {
+        $links = [];
+
+        foreach (app(PublicSite::class)->publishedPages() as $key) {
+            $route = $key->publicRoute();
+
+            if ($route !== null) {
+                $links[] = ['label' => self::sitePageLabel($key), 'url' => route($route)];
+            }
+        }
+
+        return $links;
+    }
+
+    private static function sitePageLabel(SitePageKey $key): string
+    {
+        return match ($key) {
+            SitePageKey::Home => __('Accueil'),
+            SitePageKey::Services => __('Nos services'),
+            SitePageKey::About => __('À propos'),
+            SitePageKey::Faq => __('Questions fréquentes'),
+            SitePageKey::Legal => __('Mentions légales'),
+        };
     }
 
     /**
