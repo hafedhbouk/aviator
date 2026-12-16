@@ -1,11 +1,11 @@
 {{-- client.agency-card : agence active (App\Domain\CustomerPortal\Pages\PublicAgency), adresse,
      téléphone, e-mail et, si detailed, ses lieux et horaires (A-02). Aucune carte intégrée (D123).
-     Props : agency (PublicAgency), detailed (lieux et horaires). --}}
-@props(['agency', 'detailed' => true])
+     Props : agency (PublicAgency), detailed (lieux et horaires), nested (titre h3, sous un titre de section). --}}
+@props(['agency', 'detailed' => true, 'nested' => false])
 <article id="{{ $agency->anchor() }}" {{ $attributes->class('flex scroll-mt-4 flex-col gap-3 rounded-xl border border-line bg-surface p-3.5') }}>
     <div class="flex items-start justify-between gap-3">
         <div class="flex min-w-0 flex-col gap-0.5">
-            <h2 class="font-display text-title-2 font-bold text-marine">{{ __('Agence de :city', ['city' => $agency->city]) }}</h2>
+            <{{ $nested ? 'h3' : 'h2' }} class="font-display text-title-2 font-bold text-marine">{{ __('Agence de :city', ['city' => $agency->city]) }}</{{ $nested ? 'h3' : 'h2' }}>
             @if ($agency->address)
                 <span class="text-label text-ink-700">{{ $agency->address }}</span>
             @endif

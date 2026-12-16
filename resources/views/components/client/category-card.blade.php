@@ -18,7 +18,7 @@
             <p class="text-caption text-muted">{{ $category->description }}</p>
         @endif
         <p class="text-body">{{ __('à partir de') }}
-            <strong class="text-title-3 font-extrabold text-marine tabular-nums">{{ \App\Support\Ui\Format::money($category->fromDailyAmount) }}</strong>
+            <strong class="text-title-3 font-extrabold whitespace-nowrap text-marine tabular-nums">{{ \App\Support\Ui\Format::money($category->fromDailyAmount) }}</strong>
             {{ __('/ jour') }}</p>
     </div>
 </article>

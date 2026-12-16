@@ -4,6 +4,8 @@
      ici : catégories et prix viennent de App\Domain\CustomerPortal\Catalogue\PublicCatalogue.
      La recherche (agence, départ, retour) s'envoie à C-Resultats ; changer d'agence recharge
      l'accueil en gardant les dates.
+     Site public ouvert (D122, lot S2) : atouts, offres du moment, agences, création de compte ;
+     une section vide n'est pas affichée.
      Site public ouvert seul (D126, bookable faux) : ni recherche ni réservation ; choix de
      l'agence et son téléphone.
      TODO(Q3) : interrupteur « Retour dans une autre agence », absent tant que Q3 est ouverte. --}}
@@ -84,8 +86,12 @@
         </form>
     @endif
 
+    @if ($highlights !== null)
+        <x-client.site-highlights :content="$highlights" />
+    @endif
+
     @if ($agency !== null)
-        <section aria-labelledby="categories" @class(['flex flex-col gap-3 px-4 pt-6', 'pb-6' => ! $bookable])>
+        <section aria-labelledby="categories" class="flex flex-col gap-3 px-4 pt-6 last:pb-6">
             <div class="flex items-baseline justify-between gap-3">
                 <h2 id="categories" class="font-display text-title-2 font-bold text-marine">{{ __('Nos catégories à :city', ['city' => $agency->city]) }}</h2>
                 @if ($categories !== [])
@@ -106,8 +112,19 @@
         </section>
     @endif
 
+    @if ($offers !== [])
+        <section aria-labelledby="offres" class="flex flex-col gap-3 px-4 pt-6 last:pb-6">
+            <h2 id="offres" class="font-display text-title-2 font-bold text-marine">{{ __('Offres du moment') }}</h2>
+            <div class="grid items-start gap-3 sm:grid-cols-2">
+                @foreach ($offers as $offer)
+                    <x-client.site-offer :offer="$offer" />
+                @endforeach
+            </div>
+        </section>
+    @endif
+
     @if ($bookable)
-        <section aria-labelledby="etapes" class="px-4 py-6">
+        <section aria-labelledby="etapes" class="px-4 pt-6 last:pb-6">
             <h2 id="etapes" class="sr-only">{{ __('Comment ça marche') }}</h2>
             <ol class="flex flex-col gap-3 rounded-xl border border-line bg-surface p-4">
                 @foreach ([
@@ -124,6 +141,28 @@
                     </li>
                 @endforeach
             </ol>
+        </section>
+    @endif
+
+    @if ($siteAgencies !== [])
+        <section aria-labelledby="agences" class="flex flex-col gap-3 px-4 pt-6 last:pb-6">
+            <h2 id="agences" class="font-display text-title-2 font-bold text-marine">{{ __('Nos agences') }}</h2>
+            <div class="grid gap-3 sm:grid-cols-2">
+                @foreach ($siteAgencies as $siteAgency)
+                    <x-client.agency-card :agency="$siteAgency" :detailed="false" :nested="true" />
+                @endforeach
+            </div>
+            <a href="{{ route('client.agencies') }}" class="inline-flex min-h-11 items-center self-start font-semibold text-lagon-700 underline underline-offset-2">{{ __('Voir les horaires des agences') }}</a>
+        </section>
+    @endif
+
+    @if ($canRegister)
+        <section aria-labelledby="compte" class="px-4 pt-6 last:pb-6">
+            <div class="flex flex-col gap-3 rounded-xl border border-line bg-surface p-4">
+                <h2 id="compte" class="font-display text-title-2 font-bold text-marine">{{ __('Créez votre compte') }}</h2>
+                <p class="text-body text-ink-700">{{ __('Retrouvez vos réservations, vos contrats et vos factures au même endroit.') }}</p>
+                <a href="{{ route('client.register') }}" class="flex h-12 items-center justify-center rounded-lg bg-lagon text-body font-semibold text-white hover:bg-lagon-700">{{ __('Créer mon compte') }}</a>
+            </div>
         </section>
     @endif
 </x-client.layout>
