@@ -1,7 +1,7 @@
 {{-- Contact (L-23, lot L16) : mot d'accueil saisi par le super admin, coordonnées de la fiche
      société (A-01) et de chaque agence active. Un client connecté écrit depuis « Messages » ;
      un visiteur, par le formulaire du site public s'il est ouvert (D128, lot S5). --}}
-<x-client.layout :title="__('Contact')">
+<x-client.layout :title="__('Contact')" :description="__('Joindre une agence Aviator Rent Car : téléphones, adresses et e-mails.')">
     <section class="flex flex-col gap-3.5 px-4 py-4">
         <h1 class="font-display text-title-1 font-extrabold text-marine">{{ __('Contact') }}</h1>
         @if (session('status'))

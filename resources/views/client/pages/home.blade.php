@@ -9,7 +9,8 @@
      Site public ouvert seul (D126, bookable faux) : ni recherche ni réservation ; choix de
      l'agence et son téléphone.
      TODO(Q3) : interrupteur « Retour dans une autre agence », absent tant que Q3 est ouverte. --}}
-<x-client.layout :title="__('Location de voitures')">
+<x-client.layout :title="__('Location de voitures')" :structured="\App\Http\Client\StructuredData::organization()"
+                 :description="__('Location de voitures en Tunisie : catégories, prix et agences Aviator Rent Car (:cities).', ['cities' => implode(', ', $cities)])">
     <section @class(['flex flex-col gap-2 bg-marine px-4 pt-5.5', 'pb-18' => $agency !== null && $bookable, 'pb-8' => $agency === null || ! $bookable])>
         @if ($cities !== [])
             <span class="text-caption font-bold tracking-widest text-cuivre-200">{{ mb_strtoupper(implode(' · ', $cities)) }}</span>

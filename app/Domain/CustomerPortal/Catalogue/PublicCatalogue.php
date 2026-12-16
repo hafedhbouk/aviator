@@ -146,6 +146,24 @@ final class PublicCatalogue
     }
 
     /**
+     * Codes des catégories qui ont une page (plan du site, lot S6) : présentées dans au moins une agence.
+     *
+     * @return list<string>
+     */
+    public function categoryCodes(CarbonImmutable $today): array
+    {
+        $codes = [];
+
+        foreach ($this->agencies() as $agency) {
+            foreach ($this->categoriesAt($agency, $today) as $category) {
+                $codes[$category->code] = $category->code;
+            }
+        }
+
+        return array_values($codes);
+    }
+
+    /**
      * Identifiant interne d'une agence active (usage du domaine seulement).
      */
     public function agencyId(CatalogueAgency $agency): ?int

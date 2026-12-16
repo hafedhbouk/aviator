@@ -2,8 +2,9 @@
      cuivre 3 px ; visiteur : « Se connecter » et pied de page ; client connecté : avatar aux
      initiales et barre d'onglets (smartphone) ou liens texte (ordinateur).
      tabs : false pour les parcours sans onglets (devis, confirmation).
-     back : ['url' => …, 'label' => …] remplace le logo par un lien de retour (« ‹ Recherche »). --}}
-@props(['title', 'tabs' => true, 'back' => null])
+     back : ['url' => …, 'label' => …] remplace le logo par un lien de retour (« ‹ Recherche »).
+     description, canonical, image, structured : pages du site public (client.meta, lot S6). --}}
+@props(['title', 'tabs' => true, 'back' => null, 'description' => null, 'canonical' => null, 'image' => null, 'structured' => null])
 @php
     // Espace client fermé, site public ouvert (D126) : aucun compte affiché, même connecté avant.
     $areaOpen = \App\Http\Client\ClientNavigation::areaIsOpen();
@@ -19,6 +20,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ __(':title - Aviator Rent Car', ['title' => $title]) }}</title>
+    @if (request()->routeIs(\App\Http\Client\SearchIndexing::PAGES))
+        <x-client.meta :title="$title" :description="$description" :canonical="$canonical" :image="$image" :structured="$structured" />
+    @endif
     @vite(['resources/css/app.css', 'resources/js/client.js'])
     @if ($account !== null)
         {{-- Notifications push du client connecté (L-20, D120) : service worker sans cache. --}}

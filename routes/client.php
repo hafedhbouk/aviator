@@ -24,6 +24,7 @@ use App\Http\Controllers\Client\RentalsController;
 use App\Http\Controllers\Client\ReservationChangesController;
 use App\Http\Controllers\Client\ReviewsController;
 use App\Http\Controllers\Client\SearchController;
+use App\Http\Controllers\Client\SitemapController;
 use App\Http\Controllers\Client\SitePagesController;
 use App\Http\Controllers\Client\VerifyEmailController;
 use App\Http\Middleware\Client\AuthenticateCustomer;
@@ -80,6 +81,9 @@ $group->middleware(['client', 'throttle:'.ClientRateLimits::PAGES])
         Route::get('/a-propos', [SitePagesController::class, 'page'])->defaults('key', SitePageKey::About->value)->name('about');
         Route::get('/questions-frequentes', [SitePagesController::class, 'page'])->defaults('key', SitePageKey::Faq->value)->name('faq');
         Route::get('/mentions-legales', [SitePagesController::class, 'page'])->defaults('key', SitePageKey::Legal->value)->name('legal-notice');
+
+        // Plan du site (D130, lot S6) : 404 tant que le site n'est pas indexable.
+        Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
 
         // Lien de parrainage (L-22, lot L18) : code aléatoire, sans donnée personnelle.
         Route::get('/parrainage/{code}', ReferralController::class)->where('code', '[A-Za-z0-9]{1,16}')->name('referral');

@@ -11,7 +11,7 @@ namespace App\Domain\CustomerPortal\Pages;
 final readonly class PublicAgency
 {
     /**
-     * @param  list<array{name: string, address: ?string, pickup: bool, return: bool, hours: list<string>}>  $locations
+     * @param  list<array{name: string, address: ?string, pickup: bool, return: bool, hours: list<string>, opening: array<string, list<array{open: string, close: string}>>|null}>  $locations
      */
     public function __construct(
         public string $code,

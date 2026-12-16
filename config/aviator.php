@@ -160,6 +160,10 @@ return [
     'client' => [
         'domain' => env('AVIATOR_CLIENT_DOMAIN') ?: null,
         'path' => 'client',
+
+        // Moteurs de recherche (D130) : vrai sur l'adresse de production seulement. La recette
+        // porte aussi APP_ENV=production : sans ce réglage, rien n'est indexé.
+        'indexable' => (bool) env('AVIATOR_SITE_INDEXABLE', false),
         'session_cookie' => 'aviator_client_session',
 
         // Formulaires publics (D111) : durée minimale de saisie et âge maximal d'un formulaire.

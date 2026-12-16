@@ -7,7 +7,8 @@
     $rules = $sheet->rules;
     $f = \App\Support\Ui\Format::class;
 @endphp
-<x-client.layout :title="__('Location :name', ['name' => $category->name])">
+<x-client.layout :title="__('Location :name', ['name' => $category->name])" :canonical="route('client.category', ['code' => $category->code])" :image="$category->photoUrl"
+                 :description="__('Location :name chez Aviator Rent Car : modèles, équipements, conditions et prix par agence.', ['name' => $category->name])">
     <article class="flex flex-col gap-5 px-4 py-4">
         <a href="{{ route('client.home') }}#categories" class="inline-flex min-h-11 items-center self-start font-semibold text-lagon-700 underline underline-offset-2">{{ __('Toutes nos catégories') }}</a>
 

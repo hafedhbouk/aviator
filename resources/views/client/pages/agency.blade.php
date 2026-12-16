@@ -1,6 +1,8 @@
 {{-- Page d'une agence (D122, lot S3), sans maquette : coordonnées, lieux et horaires (A-02),
      catégories proposées avec leur prix « à partir de » (PublicCatalogue). Aucune carte (D123). --}}
-<x-client.layout :title="__('Location de voitures à :city', ['city' => $agency->city])">
+<x-client.layout :title="__('Location de voitures à :city', ['city' => $agency->city])" :canonical="route('client.agency', ['code' => $agency->code])"
+                 :description="__('Louer une voiture à :city : adresse, horaires, téléphone et catégories de l\'agence Aviator Rent Car.', ['city' => $agency->city])"
+                 :structured="\App\Http\Client\StructuredData::agency($agency)">
     <div class="flex flex-col gap-4 px-4 py-4">
         <a href="{{ route('client.agencies') }}" class="inline-flex min-h-11 items-center self-start font-semibold text-lagon-700 underline underline-offset-2">{{ __('Toutes nos agences') }}</a>
         <h1 class="font-display text-title-1 font-extrabold text-marine">{{ __('Location de voitures à :city', ['city' => $agency->city]) }}</h1>

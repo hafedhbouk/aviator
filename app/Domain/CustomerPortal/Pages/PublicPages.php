@@ -74,6 +74,7 @@ final readonly class PublicPages
                     'pickup' => $location->is_pickup,
                     'return' => $location->is_return,
                     'hours' => self::hours($location->opening_hours),
+                    'opening' => OpeningHours::fromInput($location->opening_hours)->toArray(),
                 ])->values()->all(),
             ))
             ->values()
