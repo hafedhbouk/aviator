@@ -223,6 +223,7 @@ N'ouvrez pas l'espace avant l'accord du responsable technique : la liste des pr�
 
 - **Site public : pages** (même menu) : accueil, services, à propos, questions fréquentes et mentions légales. **Enregistrer** garde un brouillon, que les visiteurs ne voient pas ; **Aperçu du brouillon** le montre ; **Enregistrer et publier** le met en ligne. Une page qui contient encore « [À remplacer] » ne se publie pas.
 - **Site public : offres** : titre, texte, image, dates. Une offre publiée disparaît d'elle-même après sa date de fin. Elle **ne change aucun prix** : pour une vraie remise, modifiez d'abord la grille tarifaire. Modifier une offre déjà publiée change le site aussitôt.
+- **Pages des catégories et des agences** : elles se créent seules à partir du paramétrage. Une catégorie a sa page si elle est active, avec un prix en cours et au moins un véhicule au parc dans une agence active. Le kilométrage inclus et la franchise n'y figurent que s'ils sont saisis dans la catégorie.
 
 **Supprimer les données d'un client qui le demande.** Menu **Clients → Suivi clients**, bouton **Suppressions de compte**, avec le nombre de demandes en attente. Le compte est déjà fermé. Avant l'échéance affichée, cliquez sur **Effacer les données**. L'effacement est **définitif**. Les factures, les contrats et les cautions sont conservés, avec l'identité imprimée sur les contrats.
 
