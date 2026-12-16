@@ -7,20 +7,25 @@ namespace App\Domain\Site;
 use App\Models\SiteOffer;
 use App\Models\SitePage;
 use App\Support\Files\PublicFiles;
+use App\Support\Files\PublicPhotos;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
+use InvalidArgumentException;
 
 /**
  * Images du site public, sous PublicFiles::SITE_DIRECTORY du disque privé (D21).
  *
  * - Le public ne reçoit que celles d'une page publiée ou d'une offre en ligne ; celles d'un
  *   brouillon ne sont visibles que du super admin (aperçu).
+ * - Chaque dépôt est redessiné en WebP réduit, sans métadonnées (PublicPhotos, lot S7).
  * - Une image que plus aucun brouillon, page publiée ni offre n'utilise est effacée.
  */
-final class SiteImages
+final readonly class SiteImages
 {
+    public function __construct(private PublicPhotos $photos) {}
+
     /**
      * Chemin déposé par le formulaire, contrôlé sur le contenu réel du fichier.
      *
@@ -42,6 +47,31 @@ final class SiteImages
         }
 
         return $value;
+    }
+
+    /**
+     * Version redessinée d'une image acceptée, à appeler dans la transaction de l'enregistrement ;
+     * l'original est effacé ensuite, s'il ne sert plus.
+     *
+     * @throws ValidationException
+     */
+    public function optimize(?string $path, string $field): ?string
+    {
+        if ($path === null) {
+            return null;
+        }
+
+        try {
+            $optimized = $this->photos->optimize($path);
+        } catch (InvalidArgumentException) {
+            throw ValidationException::withMessages([$field => 'Image illisible ou trop grande : choisissez une photo de 40 millions de pixels au plus.']);
+        }
+
+        if ($optimized !== $path) {
+            $this->prune([$path]);
+        }
+
+        return $optimized;
     }
 
     public function isPublic(string $path, CarbonImmutable $today): bool

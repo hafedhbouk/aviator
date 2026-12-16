@@ -21,7 +21,7 @@ use Illuminate\Support\Facades\Validator;
  * - Nouvelle offre non publiée. La publication est une action distincte ; l'offre quitte le
  *   site d'elle-même après sa date de fin. Modifier une offre en ligne change le site aussitôt.
  * - Un texte provisoire ne se publie pas, et ne s'enregistre pas sur une offre publiée.
- * - Image contrôlée sur son contenu réel ; modifications journalisées (audit).
+ * - Image contrôlée sur son contenu réel, puis redessinée (S7) ; modifications journalisées (audit).
  */
 final readonly class SaveSiteOffer
 {
@@ -60,6 +60,7 @@ final readonly class SaveSiteOffer
         return DB::transaction(function () use ($offer, $values): SiteOffer {
             $offer = $offer === null ? new SiteOffer(['is_published' => false]) : SiteOffer::query()->lockForUpdate()->findOrFail($offer->id);
             $previous = $offer->image_path;
+            $values['image_path'] = $this->images->optimize($values['image_path'], 'image_path');
             $offer->fill($values);
 
             if ($offer->is_published) {

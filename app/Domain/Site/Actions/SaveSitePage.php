@@ -20,7 +20,7 @@ use Illuminate\Support\Facades\Validator;
  * - Super admin seulement (SitePagePolicy).
  * - Structure fixe : titre, introduction, blocs (titre, texte, image si la page en admet),
  *   dans l'ordre reçu ; nombre de blocs limité par page (SitePageKey).
- * - Texte simple ; image contrôlée sur son contenu réel ; modification journalisée (audit).
+ * - Texte simple ; image contrôlée sur son contenu réel, puis redessinée (S7) ; modification journalisée (audit).
  */
 final readonly class SaveSitePage
 {
@@ -40,7 +40,13 @@ final readonly class SaveSitePage
         return DB::transaction(function () use ($page, $content): SitePage {
             $page = SitePage::query()->lockForUpdate()->findOrFail($page->id);
             $previous = SiteContent::fromArray($page->draft)->images();
-            $page->fill(['draft' => $content->toArray()])->save();
+            $draft = $content->toArray();
+
+            foreach ($draft['blocks'] as $index => $block) {
+                $draft['blocks'][$index]['image'] = $this->images->optimize($block['image'], "blocks.{$index}.image");
+            }
+
+            $page->fill(['draft' => $draft])->save();
             $this->images->prune($previous);
 
             return $page;

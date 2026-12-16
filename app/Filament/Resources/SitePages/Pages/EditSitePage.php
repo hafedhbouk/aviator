@@ -113,6 +113,12 @@ class EditSitePage extends EditRecord
         }
     }
 
+    /** Les images déposées ont été redessinées sous un autre nom : le formulaire reprend le brouillon enregistré. */
+    protected function afterSave(): void
+    {
+        $this->fillForm();
+    }
+
     protected function getSavedNotificationTitle(): string
     {
         return 'Brouillon enregistré. Le site ne change pas avant la publication.';

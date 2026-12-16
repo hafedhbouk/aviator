@@ -1,3 +1,17 @@
+# Fichiers compilés (lot S7) : leur nom change avec leur contenu, le navigateur les garde un an.
+<IfModule mod_setenvif.c>
+    <IfModule mod_headers.c>
+        SetEnvIf Request_URI "^/build/assets/" AVIATOR_HASHED_ASSET
+        Header set Cache-Control "public, max-age=31536000, immutable" env=AVIATOR_HASHED_ASSET
+    </IfModule>
+</IfModule>
+
+# Compression des fichiers sans donnée personnelle ; les pages, qui portent un jeton de
+# formulaire, n'y sont volontairement pas (attaque BREACH).
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/css text/javascript application/javascript image/svg+xml
+</IfModule>
+
 <IfModule mod_rewrite.c>
     <IfModule mod_negotiation.c>
         Options -MultiViews -Indexes
