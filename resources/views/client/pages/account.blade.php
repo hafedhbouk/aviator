@@ -13,7 +13,7 @@
         $profile->hasRecord ? $profile->rentals.' '.($profile->rentals > 1 ? 'locations' : 'location') : null,
     ])->filter()->implode(' · ');
     $card = 'overflow-hidden rounded-xl border border-line bg-surface';
-    $row = 'flex items-center justify-between gap-3 border-t border-line-soft px-3.5 py-2.5 text-body';
+    $row = 'flex items-center justify-between gap-3 border-t border-line-soft min-h-11 px-3.5 py-2.5 text-body';
 @endphp
 <x-client.layout :title="__('Mon compte')">
     <section class="flex flex-col gap-4 px-4 py-5">
@@ -52,7 +52,7 @@
             </x-av.alert>
             @if ($account->customer_id === null)
                 <span class="flex flex-wrap items-center gap-2">
-                    <a href="{{ route('client.link') }}" class="text-body font-semibold text-lagon-700 underline underline-offset-2">{{ __('Déjà client d\'une agence ? Retrouver mes locations') }}</a>
+                    <a href="{{ route('client.link') }}" class="inline-flex min-h-11 items-center text-body font-semibold text-lagon-700 underline underline-offset-2">{{ __('Déjà client d\'une agence ? Retrouver mes locations') }}</a>
                     @if ($account->link_status !== \App\Enums\CustomerLinkStatus::None)
                         <x-av.badge :status="$account->link_status" />
                     @endif
@@ -85,7 +85,7 @@
                             </span>
                         </span>
                         @if ($driver->editable)
-                            <a href="{{ route('client.account.drivers.edit', ['driver' => $driver->publicId]) }}" class="text-label font-semibold text-lagon-700 underline underline-offset-2">{{ __('Modifier') }}</a>
+                            <a href="{{ route('client.account.drivers.edit', ['driver' => $driver->publicId]) }}" class="inline-flex min-h-11 items-center text-label font-semibold text-lagon-700 underline underline-offset-2">{{ __('Modifier') }}</a>
                         @else
                             <span class="text-caption text-muted">{{ __('à modifier à l\'agence') }}</span>
                         @endif
@@ -105,7 +105,7 @@
                         <span id="notification-{{ $type }}" class="text-ink">{{ $preference['label'] }}</span>
                         <button type="submit" role="switch" aria-checked="{{ $preference['enabled'] ? 'true' : 'false' }}" aria-labelledby="notification-{{ $type }}"
                                 @class([
-                                    'relative inline-flex h-7 w-12 shrink-0 items-center rounded-pill px-0.5 transition-colors',
+                                    'relative inline-flex h-7 w-12 shrink-0 items-center rounded-pill px-0.5 transition-colors before:absolute before:inset-x-0 before:-inset-y-2',
                                     'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lagon',
                                     'justify-end bg-lagon' => $preference['enabled'],
                                     'justify-start bg-line-strong' => ! $preference['enabled'],
@@ -132,7 +132,7 @@
                     </span>
                     <button type="submit" role="switch" aria-checked="{{ $profile->marketingConsent ? 'true' : 'false' }}" aria-labelledby="consentement"
                             @class([
-                                'relative inline-flex h-7 w-12 shrink-0 items-center rounded-pill px-0.5 transition-colors',
+                                'relative inline-flex h-7 w-12 shrink-0 items-center rounded-pill px-0.5 transition-colors before:absolute before:inset-x-0 before:-inset-y-2',
                                 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lagon',
                                 'justify-end bg-lagon' => $profile->marketingConsent,
                                 'justify-start bg-line-strong' => ! $profile->marketingConsent,
@@ -148,7 +148,7 @@
                         <span class="text-caption text-muted" data-push-status role="status">{{ __('Vérification…') }}</span>
                     </span>
                     <button type="button" hidden data-push-toggle
-                            class="flex min-h-10 shrink-0 items-center rounded-lg border border-line-strong px-3 text-label font-semibold text-ink hover:bg-bg"></button>
+                            class="flex min-h-11 shrink-0 items-center rounded-lg border border-line-strong px-3 text-label font-semibold text-ink hover:bg-bg"></button>
                 </div>
                 <a href="{{ route('client.notifications') }}" class="{{ $row }} font-semibold text-lagon-700">
                     <span>{{ __('Toutes mes notifications') }}</span>
@@ -167,7 +167,7 @@
                 <p class="px-3.5 pt-1 pb-2.5 text-label text-ink-700">{{ __('Partagez votre lien avec un proche : il crée son compte et réserve en ligne.') }}</p>
                 <div class="flex items-center gap-2 border-t border-line-soft px-3.5 py-2.5">
                     <label for="lien-parrainage" class="sr-only">{{ __('Votre lien de parrainage') }}</label>
-                    <input id="lien-parrainage" type="text" readonly value="{{ $referralUrl }}" class="min-w-0 flex-1 rounded-md border border-line bg-bg px-2.5 py-2 text-label text-ink" data-select-on-focus>
+                    <input id="lien-parrainage" type="text" readonly value="{{ $referralUrl }}" class="h-11 min-w-0 flex-1 rounded-md border border-line bg-bg px-2.5 py-2 text-label text-ink" data-select-on-focus>
                     <button type="button" data-share-url="{{ $referralUrl }}" data-share-title="{{ __('Aviator Rent Car') }}" data-copied="{{ __('Lien copié') }}"
                             class="flex min-h-11 shrink-0 items-center rounded-md border border-lagon px-3 text-label font-semibold text-lagon-700 hover:bg-lagon-50">{{ __('Partager') }}</button>
                 </div>
@@ -187,11 +187,11 @@
         <div class="flex items-center justify-between text-body">
             <span class="text-ink-700">{{ __('Langue') }}</span><strong class="text-ink">{{ __('Français') }}</strong>
         </div>
-        <div class="flex flex-col items-start gap-4">
-            <a href="{{ route('client.account.password') }}" class="text-body font-semibold text-lagon-700 underline underline-offset-2">{{ __('Changer mon mot de passe') }}</a>
+        <div class="flex flex-col items-start gap-1">
+            <a href="{{ route('client.account.password') }}" class="inline-flex min-h-11 items-center text-body font-semibold text-lagon-700 underline underline-offset-2">{{ __('Changer mon mot de passe') }}</a>
             <form method="POST" action="{{ route('client.logout') }}">
                 @csrf
-                <x-av.button type="submit" variant="link" class="text-ink-700">{{ __('Se déconnecter') }}</x-av.button>
+                <x-av.button type="submit" variant="link" class="min-h-11 text-ink-700">{{ __('Se déconnecter') }}</x-av.button>
             </form>
         </div>
     </section>

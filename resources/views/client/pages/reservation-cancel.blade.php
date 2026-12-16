@@ -23,6 +23,6 @@
                 <x-av.button type="submit" variant="danger" size="xl" block>{{ $direct ? __('Annuler la réservation') : __('Demander l\'annulation') }}</x-av.button>
             </form>
         @endif
-        <p class="text-center text-body"><a href="{{ route('client.rentals') }}" class="text-lagon-700 underline underline-offset-2">{{ __('Garder la réservation') }}</a></p>
+        <p class="text-center text-body"><a href="{{ route('client.rentals') }}" class="inline-flex min-h-11 items-center text-lagon-700 underline underline-offset-2">{{ __('Garder la réservation') }}</a></p>
     </x-client.form-card>
 </x-client.layout>

@@ -35,7 +35,7 @@
                                @error($field) aria-invalid="true" aria-describedby="modif-{{ $field }}-erreur" @enderror
                                @class([
                                    'h-12.5 w-full rounded-lg border bg-surface px-3 text-input tabular-nums text-ink',
-                                   'focus:outline-2 focus:outline-offset-0 focus:outline-lagon',
+                                   'focus-within:outline-2 focus-within:outline-offset-0 focus-within:outline-lagon',
                                    'border-danger' => $errors->has($field),
                                    'border-line-strong' => ! $errors->has($field),
                                ])>
@@ -92,6 +92,6 @@
                 </section>
             @endif
         @endif
-        <p class="text-center text-body"><a href="{{ route('client.rentals') }}" class="text-lagon-700 underline underline-offset-2">{{ __('Retour à mes locations') }}</a></p>
+        <p class="text-center text-body"><a href="{{ route('client.rentals') }}" class="inline-flex min-h-11 items-center text-lagon-700 underline underline-offset-2">{{ __('Retour à mes locations') }}</a></p>
     </x-client.form-card>
 </x-client.layout>

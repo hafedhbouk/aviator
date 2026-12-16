@@ -30,6 +30,6 @@
                 <x-av.button type="submit" variant="danger" size="xl" block>{{ __('Supprimer mon compte') }}</x-av.button>
             </form>
         @endif
-        <p class="text-center text-body"><a href="{{ route('client.account') }}" class="text-lagon-700 underline underline-offset-2">{{ __('Garder mon compte') }}</a></p>
+        <p class="text-center text-body"><a href="{{ route('client.account') }}" class="inline-flex min-h-11 items-center text-lagon-700 underline underline-offset-2">{{ __('Garder mon compte') }}</a></p>
     </x-client.form-card>
 </x-client.layout>

@@ -9,6 +9,6 @@
             <x-av.button type="submit" name="format" value="pdf" size="xl" block>{{ __('Télécharger en PDF') }}</x-av.button>
             <x-av.button type="submit" name="format" value="json" variant="secondary" size="xl" block>{{ __('Télécharger en JSON') }}</x-av.button>
         </form>
-        <p class="text-center text-body"><a href="{{ route('client.account') }}" class="text-lagon-700 underline underline-offset-2">{{ __('Retour à mon compte') }}</a></p>
+        <p class="text-center text-body"><a href="{{ route('client.account') }}" class="inline-flex min-h-11 items-center text-lagon-700 underline underline-offset-2">{{ __('Retour à mon compte') }}</a></p>
     </x-client.form-card>
 </x-client.layout>

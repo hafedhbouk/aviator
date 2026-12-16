@@ -10,7 +10,7 @@
                 <span class="text-label text-ink-700">{{ $agency->address }}</span>
             @endif
             @if ($agency->email)
-                <a href="mailto:{{ $agency->email }}" class="text-label text-lagon-700 underline underline-offset-2">{{ $agency->email }}</a>
+                <a href="mailto:{{ $agency->email }}" class="inline-flex min-h-11 items-center text-label text-lagon-700 underline underline-offset-2">{{ $agency->email }}</a>
             @endif
         </div>
         @if ($agency->phoneHref)

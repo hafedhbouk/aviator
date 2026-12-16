@@ -6,7 +6,7 @@
         @if ($text === null)
             <x-av.state kind="pending" :title="__('Bientôt disponible')" class="rounded-xl border border-line bg-surface">
                 {{ __('Ce texte est en préparation. Pour toute question, nos agences vous répondent par téléphone ou au comptoir.') }}
-                <a href="{{ route('client.contact') }}" class="font-semibold text-lagon-700 underline underline-offset-2">{{ __('Contacter une agence') }}</a>
+                <a href="{{ route('client.contact') }}" class="inline-flex min-h-11 items-center font-semibold text-lagon-700 underline underline-offset-2">{{ __('Contacter une agence') }}</a>
             </x-av.state>
         @else
             <article class="rounded-xl border border-line bg-surface p-4">

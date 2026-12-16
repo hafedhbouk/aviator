@@ -14,7 +14,7 @@
             @foreach ($tabs as $key => $label)
                 <a href="{{ route('client.rentals', ['onglet' => $key]) }}" @if ($tab === $key) aria-current="page" @endif
                    @class([
-                       'flex h-10 items-center justify-center rounded-md text-body font-semibold',
+                       'flex h-11 items-center justify-center rounded-md text-body font-semibold',
                        'bg-surface text-marine shadow-sm' => $tab === $key,
                        'text-ink-700 hover:text-marine' => $tab !== $key,
                    ])>{{ $label }}</a>
@@ -30,7 +30,7 @@
                 @endif
             @empty
                 <x-av.state kind="empty" :title="__('Aucune location en cours')">
-                    <x-slot:action><a href="{{ route('client.home') }}" class="font-semibold text-lagon-700 underline underline-offset-2">{{ __('Réserver un véhicule') }}</a></x-slot:action>
+                    <x-slot:action><a href="{{ route('client.home') }}" class="inline-flex min-h-11 items-center font-semibold text-lagon-700 underline underline-offset-2">{{ __('Réserver un véhicule') }}</a></x-slot:action>
                 </x-av.state>
             @endforelse
         @elseif ($tab === \App\Domain\CustomerPortal\Rentals\MyRentals::TAB_UPCOMING)
@@ -38,7 +38,7 @@
                 <x-client.rental-card :card="$card" />
             @empty
                 <x-av.state kind="empty" :title="__('Aucune réservation à venir')">
-                    <x-slot:action><a href="{{ route('client.home') }}" class="font-semibold text-lagon-700 underline underline-offset-2">{{ __('Réserver un véhicule') }}</a></x-slot:action>
+                    <x-slot:action><a href="{{ route('client.home') }}" class="inline-flex min-h-11 items-center font-semibold text-lagon-700 underline underline-offset-2">{{ __('Réserver un véhicule') }}</a></x-slot:action>
                 </x-av.state>
             @endforelse
         @else

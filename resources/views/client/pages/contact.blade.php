@@ -10,7 +10,7 @@
         @if ($signedIn)
             <x-av.alert tone="info" :title="__('Une question sur une réservation ?')">
                 {{ __('Écrivez à l\'agence depuis votre espace : elle vous répond dans « Messages ».') }}
-                <a href="{{ route('client.messages') }}" class="font-semibold text-lagon-700 underline underline-offset-2">{{ __('Écrire un message') }}</a>
+                <a href="{{ route('client.messages') }}" class="inline-flex min-h-11 items-center font-semibold text-lagon-700 underline underline-offset-2">{{ __('Écrire un message') }}</a>
             </x-av.alert>
         @endif
         @if ($company !== null && ($company['phone'] || $company['email']))
@@ -20,16 +20,16 @@
                     <span class="text-label text-ink-700">{{ $company['address'] }}</span>
                 @endif
                 @if ($company['phone_href'])
-                    <a href="{{ $company['phone_href'] }}" class="text-body font-semibold text-lagon-700 underline underline-offset-2 tabular-nums">{{ $company['phone'] }}</a>
+                    <a href="{{ $company['phone_href'] }}" class="inline-flex min-h-11 items-center text-body font-semibold text-lagon-700 underline underline-offset-2 tabular-nums">{{ $company['phone'] }}</a>
                 @endif
                 @if ($company['email'])
-                    <a href="mailto:{{ $company['email'] }}" class="text-label text-lagon-700 underline underline-offset-2">{{ $company['email'] }}</a>
+                    <a href="mailto:{{ $company['email'] }}" class="inline-flex min-h-11 items-center text-label text-lagon-700 underline underline-offset-2">{{ $company['email'] }}</a>
                 @endif
             </article>
         @endif
         @foreach ($agencies as $agency)
             <x-client.agency-card :agency="$agency" :detailed="false" />
         @endforeach
-        <a href="{{ route('client.agencies') }}" class="self-start font-semibold text-lagon-700 underline underline-offset-2">{{ __('Voir les horaires des agences') }}</a>
+        <a href="{{ route('client.agencies') }}" class="inline-flex min-h-11 items-center self-start font-semibold text-lagon-700 underline underline-offset-2">{{ __('Voir les horaires des agences') }}</a>
     </section>
 </x-client.layout>

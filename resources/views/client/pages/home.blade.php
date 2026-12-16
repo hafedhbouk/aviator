@@ -49,6 +49,7 @@
                                @error($field) aria-invalid="true" aria-describedby="recherche-{{ $field }}-erreur" @enderror
                                @class([
                                    'h-14 w-full min-w-0 rounded-md border bg-surface px-2.5 text-input font-semibold tabular-nums text-ink',
+                                   'focus-within:outline-2 focus-within:outline-offset-0 focus-within:outline-lagon',
                                    'border-danger' => $errors->has($field),
                                    'border-line-strong' => ! $errors->has($field),
                                ])>
@@ -71,7 +72,8 @@
             @if ($categories === [])
                 <p class="rounded-xl border border-line bg-surface p-4 text-body text-muted">{{ __('Aucune catégorie n\'est présentée pour l\'instant dans cette agence. Contactez l\'agence pour connaître ses véhicules.') }}</p>
             @else
-                <div class="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-1.5 md:mx-0 md:grid md:grid-cols-4 md:overflow-visible md:px-0">
+                {{-- Défilement au clavier (L19) : la bande est atteinte par Tab, puis défile avec les flèches. --}}
+                <div tabindex="0" role="region" aria-label="{{ __('Catégories de véhicules') }}" class="-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-1.5 md:mx-0 md:grid md:grid-cols-4 md:overflow-visible md:px-0">
                     @foreach ($categories as $category)
                         <x-client.category-card :category="$category" class="md:w-auto" />
                     @endforeach

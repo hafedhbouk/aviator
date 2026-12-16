@@ -17,7 +17,7 @@
                 <legend class="mb-1.5 text-label font-semibold text-ink-700">{{ __('Type de demande') }}</legend>
                 <div class="flex flex-wrap gap-2">
                     @foreach ($form->types as $value => $label)
-                        <label class="flex h-10 cursor-pointer items-center rounded-pill border border-line-strong bg-surface px-3 text-label font-semibold text-ink-700 has-checked:border-marine has-checked:bg-marine has-checked:text-white has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-lagon">
+                        <label class="flex h-11 cursor-pointer items-center rounded-pill border border-line-strong bg-surface px-3 text-label font-semibold text-ink-700 has-checked:border-marine has-checked:bg-marine has-checked:text-white has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-lagon">
                             <input type="radio" name="{{ $m::FIELD_TYPE }}" value="{{ $value }}" class="sr-only" @checked($selectedType === $value)>
                             {{ $label }}
                         </label>

@@ -82,7 +82,7 @@
                     <span class="text-caption text-muted">{{ $card->returnAgency->address }}</span>
                 @endif
                 {{-- Horaires sur « Agences et horaires » (L-23, lot L16) ; aucune carte intégrée (D123). --}}
-                <a href="{{ route('client.agencies') }}#{{ \App\Domain\CustomerPortal\Pages\PublicAgency::anchorFor($card->returnAgency->code) }}" class="text-caption font-semibold text-lagon-700 underline underline-offset-2">{{ __('Horaires de l\'agence') }}</a>
+                <a href="{{ route('client.agencies') }}#{{ \App\Domain\CustomerPortal\Pages\PublicAgency::anchorFor($card->returnAgency->code) }}" class="inline-flex min-h-11 items-center text-caption font-semibold text-lagon-700 underline underline-offset-2">{{ __('Horaires de l\'agence') }}</a>
             </div>
             @if ($tel)
                 <a href="tel:{{ $tel }}" aria-label="{{ __('Appeler l\'agence de :city', ['city' => $card->returnAgency->city]) }}"
@@ -117,14 +117,14 @@
                     <a href="{{ route('client.reservations.cancel', ['reservation' => $card->changeId]) }}" class="flex min-h-11 items-center font-semibold text-danger-700 underline underline-offset-2">{{ __('Annuler') }}</a>
                 @endif
                 @if ($card->hasContractPdf)
-                    <a href="{{ route('client.rentals.contract', ['rental' => $card->publicId]) }}" class="font-semibold text-lagon-700 underline underline-offset-2">{{ __('Contrat (PDF)') }}</a>
+                    <a href="{{ route('client.rentals.contract', ['rental' => $card->publicId]) }}" class="inline-flex min-h-11 items-center font-semibold text-lagon-700 underline underline-offset-2">{{ __('Contrat (PDF)') }}</a>
                 @endif
                 @if ($card->hasDepartureInspection)
-                    <a href="{{ route('client.rentals.inspection', ['rental' => $card->publicId]) }}" class="font-semibold text-lagon-700 underline underline-offset-2">{{ __('État des lieux de départ (PDF)') }}</a>
+                    <a href="{{ route('client.rentals.inspection', ['rental' => $card->publicId]) }}" class="inline-flex min-h-11 items-center font-semibold text-lagon-700 underline underline-offset-2">{{ __('État des lieux de départ (PDF)') }}</a>
                 @endif
                 {{-- Avis après location (L-19, lot L14) : contrat clôturé pas encore noté. --}}
                 @if ($card->canReview)
-                    <a href="{{ route('client.rentals.review', ['rental' => $card->publicId]) }}" class="font-semibold text-lagon-700 underline underline-offset-2"><span aria-hidden="true">★</span> {{ __('Donner mon avis') }}</a>
+                    <a href="{{ route('client.rentals.review', ['rental' => $card->publicId]) }}" class="inline-flex min-h-11 items-center font-semibold text-lagon-700 underline underline-offset-2"><span aria-hidden="true">★</span> {{ __('Donner mon avis') }}</a>
                 @endif
             </div>
         @endif

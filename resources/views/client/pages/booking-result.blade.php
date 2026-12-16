@@ -19,7 +19,7 @@
                 @endif
             </div>
         @else
-            <x-av.state :kind="$outcome === \App\Domain\CustomerPortal\Booking\BookingOutcome::Confirmed ? 'success' : 'pending'"
+            <x-av.state page :kind="$outcome === \App\Domain\CustomerPortal\Booking\BookingOutcome::Confirmed ? 'success' : 'pending'"
                         :title="$outcome === \App\Domain\CustomerPortal\Booking\BookingOutcome::Confirmed ? __('Réservation confirmée') : __('Demande envoyée à l\'agence')"
                         class="rounded-xl border border-line bg-surface">
                 @if ($outcome === \App\Domain\CustomerPortal\Booking\BookingOutcome::Pending)

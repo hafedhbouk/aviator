@@ -31,6 +31,6 @@
                 <x-av.button type="submit" variant="link" class="text-danger-700">{{ __('Retirer ce conducteur') }}</x-av.button>
             </form>
         @endif
-        <p class="text-center text-body"><a href="{{ route('client.account') }}" class="text-lagon-700 underline underline-offset-2">{{ __('Annuler') }}</a></p>
+        <p class="text-center text-body"><a href="{{ route('client.account') }}" class="inline-flex min-h-11 items-center text-lagon-700 underline underline-offset-2">{{ __('Annuler') }}</a></p>
     </x-client.form-card>
 </x-client.layout>

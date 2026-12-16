@@ -58,8 +58,8 @@
             @endif
 
             @if ($account !== null)
-                <a href="{{ route('client.account') }}" aria-label="{{ __('Mon compte, :name', ['name' => $account->name]) }}"
-                   class="mr-1 flex size-10 shrink-0 items-center justify-center rounded-pill bg-cuivre text-body font-bold text-marine-900">{{ $initials }}</a>
+                <a href="{{ route('client.account') }}"
+                   class="mr-1 flex size-11 shrink-0 items-center justify-center rounded-pill bg-cuivre text-body font-bold text-marine-900"><span aria-hidden="true">{{ $initials }}</span><span class="sr-only">{{ __('Mon compte, :name', ['name' => $account->name]) }}</span></a>
             @else
                 <a href="{{ route('client.login') }}"
                    class="flex min-h-11 items-center rounded-md border border-on-marine/40 px-3 text-body font-semibold text-white hover:bg-marine">{{ __('Se connecter') }}</a>
@@ -78,7 +78,7 @@
                 @if ($footerLinks !== [])
                     <nav aria-label="{{ __('Informations') }}" class="flex flex-wrap gap-x-4 gap-y-1.5">
                         @foreach ($footerLinks as $link)
-                            <a href="{{ $link['url'] }}" class="text-white underline underline-offset-2">{{ $link['label'] }}</a>
+                            <a href="{{ $link['url'] }}" class="inline-flex min-h-11 items-center text-white underline underline-offset-2">{{ $link['label'] }}</a>
                         @endforeach
                     </nav>
                 @endif

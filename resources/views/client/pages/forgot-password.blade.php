@@ -9,6 +9,6 @@
             <x-av.button type="submit" size="xl" block>{{ __('Recevoir un code') }}</x-av.button>
         </form>
         <p class="text-body text-muted">{{ __('Compte créé avec un numéro de téléphone seulement : adressez-vous à votre agence, qui vérifie votre identité.') }}</p>
-        <p class="text-center text-body"><a href="{{ route('client.login') }}" class="text-lagon-700 underline underline-offset-2">{{ __('Retour à la connexion') }}</a></p>
+        <p class="text-center text-body"><a href="{{ route('client.login') }}" class="inline-flex min-h-11 items-center text-lagon-700 underline underline-offset-2">{{ __('Retour à la connexion') }}</a></p>
     </x-client.form-card>
 </x-client.layout>

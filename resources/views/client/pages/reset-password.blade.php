@@ -9,6 +9,6 @@
             <x-client.password name="password_confirmation" :label="__('Confirmez le mot de passe')" autocomplete="new-password" />
             <x-av.button type="submit" size="xl" block>{{ __('Changer le mot de passe') }}</x-av.button>
         </form>
-        <p class="text-center text-body"><a href="{{ route('client.password.request') }}" class="text-lagon-700 underline underline-offset-2">{{ __('Demander un nouveau code') }}</a></p>
+        <p class="text-center text-body"><a href="{{ route('client.password.request') }}" class="inline-flex min-h-11 items-center text-lagon-700 underline underline-offset-2">{{ __('Demander un nouveau code') }}</a></p>
     </x-client.form-card>
 </x-client.layout>

@@ -16,6 +16,6 @@
             <x-client.field name="city" :label="__('Ville')" autocomplete="address-level2" :value="$form['city']" maxlength="100" />
             <x-av.button type="submit" size="xl" block>{{ __('Enregistrer') }}</x-av.button>
         </form>
-        <p class="text-center text-body"><a href="{{ route('client.account') }}" class="text-lagon-700 underline underline-offset-2">{{ __('Annuler') }}</a></p>
+        <p class="text-center text-body"><a href="{{ route('client.account') }}" class="inline-flex min-h-11 items-center text-lagon-700 underline underline-offset-2">{{ __('Annuler') }}</a></p>
     </x-client.form-card>
 </x-client.layout>

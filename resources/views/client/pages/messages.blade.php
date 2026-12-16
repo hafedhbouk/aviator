@@ -27,7 +27,7 @@
             <h2 class="text-title-3 font-semibold text-ink">{{ __('Mes demandes') }}</h2>
             @if ($canSend)
                 <a href="{{ route('client.messages.create') }}"
-                   class="flex h-10 items-center rounded-lg bg-lagon px-3.5 text-body font-semibold text-white hover:bg-lagon-700">{{ __('+ Nouveau message') }}</a>
+                   class="flex h-11 items-center rounded-lg bg-lagon px-3.5 text-body font-semibold text-white hover:bg-lagon-700">{{ __('+ Nouveau message') }}</a>
             @endif
         </div>
 
