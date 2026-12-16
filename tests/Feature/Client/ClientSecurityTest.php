@@ -206,7 +206,7 @@ describe('réponses', function () {
             'name', 'email', 'phone', 'password', 'password_confirmation', 'current_password', 'terms', 'login', 'code', 'website', '_form_started',
             'active', 'endpoint', 'marketing', 'format', 'confirm', 'address', 'city', 'license_number', 'subject', 'body', 'rating', 'comment'];
         $arrays = array_fill_keys($names, [['x']]);
-        config(['aviator.client.rate_limits' => array_fill_keys(['pages', 'login_per_ip', 'register_per_hour', 'forms'], 10000)]);
+        config(['aviator.client.rate_limits' => array_fill_keys(['pages', 'login_per_ip', 'register_per_hour', 'forms', 'contact_per_hour'], 10000)]);
         $account = CustomerAccount::factory()->linked(Customer::factory()->create())->create();
         $failures = [];
 

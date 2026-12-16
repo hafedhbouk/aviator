@@ -83,6 +83,8 @@ function linkPage(CustomerAccount $account): string
 }
 
 it('donne la même réponse qu\'une fiche corresponde ou non, sans révéler la fiche', function () {
+    // Un écran du back-office rendu juste avant, dans le même processus, laisserait Livewire ajouter ses scripts.
+    Livewire::flushState();
     $other = CustomerAccount::factory()->create(['name' => 'Amel Trabelsi', 'email_verified_at' => now()]);
 
     $matched = linkSubmit($this->account, '0841 2456');

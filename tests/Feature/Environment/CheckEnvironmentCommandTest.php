@@ -401,6 +401,17 @@ it('distingue le site public ouvert de l\'espace client (D126)', function (?stri
     'sans domaine propre' => [null, CheckStatus::Warning, 'sans domaine'],
 ]);
 
+it('signale un formulaire de contact ouvert sans politique de confidentialité publiée (D128)', function () {
+    config(['aviator.client.domain' => 'www.aviator.example']);
+    onlineArea(false, false);
+    app(OnlineSettings::class)->fill(['site_enabled' => true, 'site_contact_enabled' => true])->save();
+    expect(checkResult('Espace client')->status)->toBe(CheckStatus::Warning)
+        ->and(checkResult('Espace client')->finding)->toContain('confidentialité non publiée');
+
+    app(OnlineSettings::class)->fill(['public_texts_published' => true])->save();
+    expect(checkResult('Espace client')->status)->toBe(CheckStatus::Ok);
+});
+
 // --- Contrôle de mise en production (--go-live, phase 10, lot L8, D103) -------------------
 
 /**

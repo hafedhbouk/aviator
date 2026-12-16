@@ -135,6 +135,14 @@ it('refuse les robots et les saisies incomplètes', function (array $input, stri
     'message vide' => [['message' => ''], 'message'],
 ]);
 
+it('supporte un tableau à la place de chaque champ, sans erreur 500', function () {
+    foreach (['agence', 'nom', 'telephone', 'email', 'message'] as $field) {
+        writeToAgency([$field => [['x']]])->assertRedirect(contactUrl());
+    }
+
+    expect(visitorMessages()->whereIn('name', ['x'])->count())->toBe(0);
+});
+
 it('refuse une agence inactive', function () {
     $this->sfax->update(['is_active' => false]);
 
@@ -143,7 +151,7 @@ it('refuse une agence inactive', function () {
 });
 
 it('limite les envois d\'une même adresse IP', function () {
-    $limit = (int) config('aviator.client.rate_limits.forms');
+    $limit = (int) config('aviator.client.rate_limits.contact_per_hour');
     $statuses = [];
 
     $token = app(HumanCheck::class)->token();
@@ -156,6 +164,13 @@ it('limite les envois d\'une même adresse IP', function () {
     }
 
     expect(end($statuses))->toBe(429)->and(visitorMessages()->count())->toBe($limit);
+
+    // Limite par heure, pas par minute (revue S8) : chaque message alerte l'agence.
+    $this->travel(5)->minutes();
+    writeToAgency()->assertStatus(429);
+    $this->travel(1)->hours();
+    writeToAgency()->assertRedirect(contactUrl());
+    expect(visitorMessages()->count())->toBe($limit + 1);
 });
 
 it('montre le message dans « Suivi clients » de son agence seulement, jusqu\'à son traitement', function () {
