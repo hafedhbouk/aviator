@@ -3,6 +3,7 @@
      initiales et barre d'onglets (smartphone) ou liens texte (ordinateur).
      tabs : false pour les parcours sans onglets (devis, confirmation).
      back : ['url' => …, 'label' => …] remplace le logo par un lien de retour (« ‹ Recherche »).
+     banner (emplacement) : bandeau en tête du contenu, sur toute la largeur de l'écran.
      description, canonical, image, structured : pages du site public (client.meta, lot S6). --}}
 @props(['title', 'tabs' => true, 'back' => null, 'description' => null, 'canonical' => null, 'image' => null, 'structured' => null])
 @php
@@ -76,8 +77,11 @@
         </div>
     </header>
 
-    <main id="contenu" @class(['mx-auto flex w-full max-w-3xl flex-1 flex-col', 'pb-20 md:pb-0' => $navigation !== []])>
-        {{ $slot }}
+    <main id="contenu" @class(['flex w-full flex-1 flex-col', 'pb-20 md:pb-0' => $navigation !== []])>
+        {{ $banner ?? '' }}
+        <div class="mx-auto flex w-full max-w-3xl flex-1 flex-col">
+            {{ $slot }}
+        </div>
     </main>
 
     @if ($account === null)

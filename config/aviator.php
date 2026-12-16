@@ -184,6 +184,7 @@ return [
             'login_per_ip' => 10,
             'register_per_hour' => 5,
             'forms' => 10,
+            'contact_per_hour' => 10, // chaque message alerte l'agence (D128, revue S8)
         ],
     ],
 

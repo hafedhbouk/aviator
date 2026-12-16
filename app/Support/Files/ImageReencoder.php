@@ -76,16 +76,20 @@ final class ImageReencoder
      */
     public function webPhoto(string $bytes): array
     {
-        $image = $this->upright($this->decode($bytes), $bytes);
+        $image = $this->decode($bytes);
         [$width, $height] = $this->fit(imagesx($image), imagesy($image), self::WEB_MAX_SIDE);
 
         $canvas = $this->canvas($width, $height, transparent: false);
         imagecopyresampled($canvas, $image, 0, 0, 0, 0, $width, $height, imagesx($image), imagesy($image));
 
+        // Tournée une fois réduite : une photo entière tournée doublerait la mémoire (mutualisé).
+        unset($image);
+        $canvas = $this->upright($canvas, $bytes);
+
         ob_start();
         imagewebp($canvas, null, self::WEBP_QUALITY);
 
-        return ['bytes' => (string) ob_get_clean(), 'width' => $width, 'height' => $height];
+        return ['bytes' => (string) ob_get_clean(), 'width' => imagesx($canvas), 'height' => imagesy($canvas)];
     }
 
     /**

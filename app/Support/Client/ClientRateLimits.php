@@ -23,6 +23,8 @@ final class ClientRateLimits
 
     public const FORMS = 'client-forms';
 
+    public const CONTACT = 'client-contact';
+
     public static function register(): void
     {
         RateLimiter::for(self::PAGES, fn (Request $request): Limit => Limit::perMinute(self::limit('pages'))
@@ -33,6 +35,9 @@ final class ClientRateLimits
             ->by('ip:'.$request->ip()));
 
         RateLimiter::for(self::REGISTER, fn (Request $request): Limit => Limit::perHour(self::limit('register_per_hour'))
+            ->by('ip:'.$request->ip()));
+
+        RateLimiter::for(self::CONTACT, fn (Request $request): Limit => Limit::perHour(self::limit('contact_per_hour'))
             ->by('ip:'.$request->ip()));
 
         RateLimiter::for(self::FORMS, fn (Request $request): Limit => Limit::perMinute(self::limit('forms'))

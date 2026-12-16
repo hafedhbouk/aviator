@@ -70,7 +70,7 @@ $group->middleware(['client', 'throttle:'.ClientRateLimits::PAGES])
 
         // Formulaire des visiteurs (D128, lot S5) : 404 tant que online.site_contact_enabled est faux.
         Route::post('/contact', [PublicPagesController::class, 'send'])
-            ->middleware([RejectBots::class, 'throttle:'.ClientRateLimits::FORMS])->name('contact.store');
+            ->middleware([RejectBots::class, 'throttle:'.ClientRateLimits::CONTACT])->name('contact.store');
 
         // Site public (D122, lot S3) : 404 tant que online.site_enabled est faux, même espace client ouvert.
         Route::get('/categories/{code}', [SitePagesController::class, 'category'])->where('code', '[A-Za-z0-9_-]{2,16}')->name('category');
