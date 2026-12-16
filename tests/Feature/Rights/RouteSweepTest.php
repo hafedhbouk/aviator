@@ -63,6 +63,8 @@ function sweepPublicRoutes(): array
         'GET|HEAD client.aviator.test/sw.js' => 'service worker des notifications du client : sans donnée ni cache (L-20, L15)',
         'GET|HEAD client.aviator.test/manifest.webmanifest' => 'manifeste de l\'espace client : sans donnée (push sur iPhone, L15)',
         'GET|HEAD client.aviator.test/agences' => 'agences et horaires : agences actives du paramétrage (L-23, L16)',
+        'GET|HEAD client.aviator.test/agences/{code}' => 'page d\'une agence active, site public ouvert (D122, S3)',
+        'GET|HEAD client.aviator.test/categories/{code}' => 'page d\'une catégorie du catalogue, site public ouvert (D122, S3)',
         'GET|HEAD client.aviator.test/conditions' => 'conditions de réservation en ligne, publiées après Q23 (L-23, L16)',
         'GET|HEAD client.aviator.test/confidentialite' => 'politique de confidentialité, publiée après Q23 (L-23, L16)',
         'GET|HEAD client.aviator.test/contact' => 'coordonnées d\'Aviator et des agences (L-23, L16)',
