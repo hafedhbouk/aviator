@@ -5,13 +5,16 @@ declare(strict_types=1);
 namespace App\Support\Files;
 
 use App\Models\Company;
+use App\Models\VehicleCategory;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * Fichiers publics de l'application (D21) : sans lien symbolique, ils restent sur le
  * disque privé et ne sont servis que par la route « public-files.show », en lecture
  * seule. Un fichier n'est servi que s'il remplit toutes les conditions :
  *
- * - il est dans la liste blanche (aujourd'hui : le logo enregistré sur la fiche société) ;
+ * - il est dans la liste blanche : le logo enregistré sur la fiche société, ou la photo
+ *   enregistrée sur une catégorie de véhicules (catalogue public, L-06) ;
  * - son chemin commence par DIRECTORY, sans « .. » ni barre oblique inverse ;
  * - son extension et son type réel (lu dans le contenu) sont des images PNG, JPEG ou WebP.
  *
@@ -25,6 +28,8 @@ final class PublicFiles
     public const DIRECTORY = 'public-files';
 
     public const COMPANY_DIRECTORY = self::DIRECTORY.'/company';
+
+    public const CATEGORY_DIRECTORY = self::DIRECTORY.'/categories';
 
     /** Extensions servies et type de contenu envoyé. SVG exclu (scripts possibles). */
     public const TYPES = [
@@ -62,17 +67,32 @@ final class PublicFiles
      */
     public static function isListed(string $path): bool
     {
-        return in_array($path, self::listed(), true);
+        if (! self::hasAllowedShape($path)) {
+            return false;
+        }
+
+        if (Company::current()?->logo_path === $path) {
+            return true;
+        }
+
+        return str_starts_with($path, self::CATEGORY_DIRECTORY.'/')
+            && VehicleCategory::query()->where('photo_path', $path)->exists();
     }
 
     /**
-     * @return list<string>
+     * Le fichier déposé sous ce répertoire est-il une image acceptable (forme du chemin,
+     * présence sur le disque, type réel lu dans le contenu) ? Contrôle des enregistrements :
+     * un fichier renommé en .png est refusé.
      */
-    public static function listed(): array
+    public static function isStoredImage(?string $path, string $directory): bool
     {
-        $logo = Company::current()?->logo_path;
+        if ($path === null || ! str_starts_with($path, $directory.'/') || ! self::hasAllowedShape($path)) {
+            return false;
+        }
 
-        return $logo !== null && self::hasAllowedShape($logo) ? [$logo] : [];
+        $disk = Storage::disk(self::DISK);
+
+        return $disk->exists($path) && $disk->mimeType($path) === self::contentType($path);
     }
 
     public static function url(string $path): string

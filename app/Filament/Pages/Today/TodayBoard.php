@@ -4,11 +4,16 @@ declare(strict_types=1);
 
 namespace App\Filament\Pages\Today;
 
+use App\Domain\Availability\Actions\SaveReservation;
+use App\Domain\Crm\AccountLinkBoard;
+use App\Domain\Crm\CustomerDocumentBoard;
 use App\Domain\Crm\CustomerRiskGate;
 use App\Domain\Fleet\DepartureGuard;
 use App\Enums\ApprovalStatus;
 use App\Enums\ApprovalType;
 use App\Enums\ContractStatus;
+use App\Enums\CustomerRequestStatus;
+use App\Enums\CustomerRequestType;
 use App\Enums\DepositStatus;
 use App\Enums\RecommendationLevel;
 use App\Enums\ReservationStatus;
@@ -20,6 +25,7 @@ use App\Models\Agency;
 use App\Models\ApprovalRequest;
 use App\Models\Contract;
 use App\Models\Customer;
+use App\Models\CustomerRequest;
 use App\Models\Deposit;
 use App\Models\Reservation;
 use App\Models\User;
@@ -250,6 +256,87 @@ final class TodayBoard
             'available' => $vehicles->where('status', VehicleStatus::Available)->count(),
             'fleet' => $vehicles->count(),
         ];
+    }
+
+    /**
+     * Demandes de réservation en ligne en attente (D114, L-09), la plus proche de son
+     * échéance d'abord : à confirmer ou refuser depuis la réservation. Portée par agence.
+     * Toutes affichées : une demande cachée expirerait sans réponse.
+     *
+     * @return list<array{number: string, customer: string, meta: string, expires: string, url: string}>
+     */
+    public function onlineRequests(): array
+    {
+        return Reservation::query()->with(['customer', 'category'])
+            ->where('status', ReservationStatus::Pending->value)
+            ->where('channel', SaveReservation::CHANNEL_ONLINE)
+            ->orderBy('expires_at')->orderBy('id')
+            ->get()
+            ->map(fn (Reservation $reservation): array => [
+                'number' => $reservation->number,
+                'customer' => $reservation->customer->displayName(),
+                'meta' => ($reservation->category->name ?? '—').' · '.Format::dateTime($reservation->starts_at).' → '.Format::dateTime($reservation->ends_at),
+                'expires' => $reservation->expires_at === null ? '' : 'Échéance '.Format::dateTime($reservation->expires_at),
+                'url' => ReservationResource::getUrl('view', ['record' => $reservation]),
+            ])->values()->all();
+    }
+
+    /**
+     * Demandes de prolongation de l'espace client à traiter (L-15, D116), les plus anciennes
+     * d'abord ; portée de l'agence (AgencyScope sur la demande).
+     *
+     * @return list<array{number: string, customer: string, meta: string, url: string}>
+     */
+    public function extensionRequests(): array
+    {
+        return CustomerRequest::query()
+            ->with(['contract.customer'])
+            ->where('type', CustomerRequestType::Extension->value)
+            ->where('status', CustomerRequestStatus::Open->value)
+            ->whereHas('contract', fn ($query) => $query->where('status', ContractStatus::Active->value))
+            ->orderBy('id')
+            ->get()
+            ->map(fn (CustomerRequest $request): array => [
+                'number' => $request->contract->number ?? '',
+                'customer' => $request->contract?->customer?->displayName() ?? '',
+                'meta' => 'Retour demandé le '.Format::dateTime($request->requestedEndsAt()).' (prévu le '.Format::dateTime($request->contract?->ends_at).')',
+                'url' => ContractResource::getUrl('view', ['record' => $request->contract_id]),
+            ])->values()->all();
+    }
+
+    /**
+     * Modifications et annulations de réservations demandées en ligne après le délai (L-11,
+     * D116), agences de l'utilisateur : accepter ou refuser depuis la réservation.
+     *
+     * @return list<array{number: string, customer: string, meta: string, url: string}>
+     */
+    public function reservationChangeRequests(): array
+    {
+        return CustomerRequest::query()
+            ->with(['reservation.customer'])
+            ->whereIn('type', [CustomerRequestType::Change->value, CustomerRequestType::Cancel->value])
+            ->where('status', CustomerRequestStatus::Open->value)
+            ->whereHas('reservation', fn ($query) => $query->whereIn('status', [ReservationStatus::Pending->value, ReservationStatus::Confirmed->value]))
+            ->orderBy('id')
+            ->get()
+            ->map(fn (CustomerRequest $request): array => [
+                'number' => $request->reservation->number ?? '',
+                'customer' => $request->reservation?->customer?->displayName() ?? '',
+                'meta' => $request->type->label().' demandée le '.Format::dateTime($request->created_at).' · départ le '.Format::dateTime($request->reservation?->starts_at),
+                'url' => ReservationResource::getUrl('view', ['record' => $request->reservation_id]),
+            ])->values()->all();
+    }
+
+    /** Rattachements de comptes en ligne à vérifier (L-02, D112), agences de l'utilisateur. */
+    public function linkRequests(): int
+    {
+        return app(AccountLinkBoard::class)->count();
+    }
+
+    /** Pièces envoyées en ligne à vérifier (L-04, D118), clients dont l'utilisateur ouvre la fiche. */
+    public function documentsToVerify(): int
+    {
+        return app(CustomerDocumentBoard::class)->count($this->user);
     }
 
     /**

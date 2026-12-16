@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Support\Audit;
 
+use App\Models\CustomerAccount;
 use App\Models\User;
 use Illuminate\Auth\Events\Failed;
 use Illuminate\Auth\Events\Login;
@@ -89,6 +90,11 @@ final class RecordAuthenticationEvents
 
         if ($user instanceof User) {
             $logger->causedBy($user)->performedOn($user);
+        }
+
+        // Espace client (phase 11) : le compte client est désigné par son identifiant public.
+        if ($user instanceof CustomerAccount) {
+            $logger->withProperties($properties + ['ip' => request()->ip(), 'customer_account' => $user->ulid]);
         }
 
         $logger->log($description);

@@ -3,6 +3,8 @@
 Pour : l'admin du siège d'Aviator.
 Version de l'application : v1.0.0. Captures prises sur des données fictives.
 
+Le [§16](#16-lespace-client-en-ligne) décrit l'espace client en ligne (lot 2). Il ne s'applique qu'après son ouverture au public.
+
 Vous agissez sur **les 4 agences** :
 
 - vous gérez le parc, la maintenance, les dépenses ;
@@ -31,6 +33,7 @@ Les tâches du comptoir (réservation, départ, retour, facture, encaissement, c
 13. [Votre menu](#13-votre-menu)
 14. [Vos droits](#14-vos-droits)
 15. [En cas de problème](#15-en-cas-de-problème)
+16. [L'espace client en ligne](#16-lespace-client-en-ligne)
 
 ---
 
@@ -225,3 +228,20 @@ Les droits ci-dessous sont ceux du profil « Admin du siège », tels qu'ils son
 - **Clôture impossible** : un contrôle est **Bloquant**. Ouvrez le document signalé et corrigez-le, par exemple une caisse non clôturée.
 - **Un véhicule n'apparaît pas dans une réservation** : il est occupé (contrat, réservation, intervention, délai de préparation compris) ou indisponible (document échu). Consultez le **Planning**.
 - **Autre problème** : notez l'heure, l'écran et le message, puis prévenez le responsable technique.
+
+## 16. L'espace client en ligne
+
+**Traiter les demandes.** Elles se traitent comme en agence : voir le [guide de l'utilisateur d'agence, §18](guide_utilisateur_agence.md#18-les-demandes-de-lespace-client). Votre menu n'a pas la page « Aujourd'hui » : ouvrez une demande depuis votre notification, ou depuis la liste des réservations avec le filtre **Canal**, valeur **En ligne**.
+
+**Remplir le catalogue.** Menu **Administration → Paramétrage**, fiche d'une catégorie, section **Catalogue en ligne** :
+
+- **Photo** : PNG, JPEG ou WebP, 2 Mo au plus, en format paysage. Sans photo, une illustration neutre s'affiche ;
+- **Exemples de modèles**, affichés suivis de « ou similaire » ;
+- **Équipements** : 8 au plus ;
+- **Présentation** : un texte court.
+
+Une catégorie apparaît en ligne pour une agence si elle est active, si un véhicule de cette catégorie s'y trouve et si un tarif existe. Une catégorie manquante ? Vérifiez ces trois points.
+
+**Horaires et téléphones.** Les clients lisent ceux du paramétrage des agences. Tenez-les à jour.
+
+**Lire les avis.** Menu **Clients → Suivi clients**, bouton **Avis clients** : note moyenne, répartition et commentaires. Les avis ne sont pas publiés et ne comptent pas dans les recommandations.

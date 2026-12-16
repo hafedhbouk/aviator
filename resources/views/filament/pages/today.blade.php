@@ -10,6 +10,11 @@
     $late = array_values(array_filter($returns, fn ($row) => $row->late));
     $all = collect([...$departures, ...$returns])->sortBy(fn ($row) => [! $row->late, $row->at->getTimestamp()])->values();
     $requests = $board->myRequests();
+    $onlineRequests = $board->onlineRequests();
+    $extensionRequests = $board->extensionRequests();
+    $changeRequests = $board->reservationChangeRequests();
+    $linkRequests = $board->linkRequests();
+    $documentsToVerify = $board->documentsToVerify();
     $deposits = $board->depositsToRefund();
     $elsewhere = $board->availableElsewhere();
     $activity = $this->agencyActivity();
@@ -73,6 +78,68 @@
                 <x-av.state kind="empty" title="Aucun mouvement aujourd’hui" />
             @endforelse
         </x-av.card>
+
+        @if ($onlineRequests !== [])
+            {{-- Demandes de l'espace client en attente (D114) : confirmer ou refuser depuis la réservation. --}}
+            <x-av.card title="Demandes de réservation en ligne">
+                <x-slot:aside><span class="tabular">{{ count($onlineRequests) }}</span></x-slot:aside>
+                @foreach ($onlineRequests as $online)
+                    <a href="{{ $online['url'] }}" class="flex items-start justify-between gap-3 border-b border-line-soft py-2 last:border-0 hover:bg-bg">
+                        <span class="min-w-0">
+                            <span class="block text-label font-semibold text-ink">{{ $online['number'] }} · {{ $online['customer'] }}</span>
+                            <span class="block text-caption text-muted tabular">{{ $online['meta'] }}</span>
+                        </span>
+                        <span class="shrink-0 text-caption font-semibold text-warning tabular">{{ $online['expires'] }}</span>
+                    </a>
+                @endforeach
+            </x-av.card>
+        @endif
+
+        @if ($extensionRequests !== [])
+            {{-- Prolongations demandées depuis l'espace client (L-15) : accepter ou refuser depuis le contrat. --}}
+            <x-av.card title="Prolongations demandées en ligne">
+                <x-slot:aside><span class="tabular">{{ count($extensionRequests) }}</span></x-slot:aside>
+                @foreach ($extensionRequests as $extension)
+                    <a href="{{ $extension['url'] }}" class="flex flex-col border-b border-line-soft py-2 last:border-0 hover:bg-bg">
+                        <span class="text-label font-semibold text-ink">{{ $extension['number'] }} · {{ $extension['customer'] }}</span>
+                        <span class="text-caption text-muted tabular">{{ $extension['meta'] }}</span>
+                    </a>
+                @endforeach
+            </x-av.card>
+        @endif
+
+        @if ($changeRequests !== [])
+            {{-- Modifications et annulations demandées en ligne après le délai (L-11) : décider depuis la réservation. --}}
+            <x-av.card title="Modifications et annulations demandées en ligne">
+                <x-slot:aside><span class="tabular">{{ count($changeRequests) }}</span></x-slot:aside>
+                @foreach ($changeRequests as $change)
+                    <a href="{{ $change['url'] }}" class="flex flex-col border-b border-line-soft py-2 last:border-0 hover:bg-bg">
+                        <span class="text-label font-semibold text-ink">{{ $change['number'] }} · {{ $change['customer'] }}</span>
+                        <span class="text-caption text-muted tabular">{{ $change['meta'] }}</span>
+                    </a>
+                @endforeach
+            </x-av.card>
+        @endif
+
+        @if ($linkRequests > 0)
+            {{-- Rattachements de comptes en ligne (L-02, D112) : à vérifier puis valider ou refuser. --}}
+            <x-av.card title="Rattachements de comptes en ligne">
+                <x-slot:aside><span class="tabular">{{ $linkRequests }}</span></x-slot:aside>
+                <a href="{{ \App\Filament\Pages\CustomerLinkRequestsPage::getUrl() }}" class="text-label font-semibold text-lagon-700 underline">
+                    {{ $linkRequests > 1 ? 'Des clients demandent' : 'Un client demande' }} à retrouver ses locations dans l'espace en ligne · vérifier et décider
+                </a>
+            </x-av.card>
+        @endif
+
+        @if ($documentsToVerify > 0)
+            {{-- Pièces envoyées en ligne (L-04, D118) : à vérifier avant le départ. --}}
+            <x-av.card title="Pièces envoyées en ligne">
+                <x-slot:aside><span class="tabular">{{ $documentsToVerify }}</span></x-slot:aside>
+                <a href="{{ \App\Filament\Pages\CustomerDocumentsPage::getUrl() }}" class="text-label font-semibold text-lagon-700 underline">
+                    {{ $documentsToVerify > 1 ? 'Des pièces envoyées par vos clients attendent' : 'Une pièce envoyée par un client attend' }} votre vérification · à faire avant le départ
+                </a>
+            </x-av.card>
+        @endif
 
         <div class="grid gap-4 xl:grid-cols-3">
             <x-av.card title="Mes demandes au super admin">

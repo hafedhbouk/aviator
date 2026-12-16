@@ -7,6 +7,7 @@ namespace App\Domain\Billing\Actions;
 use App\Domain\Billing\ClosedPeriodGuard;
 use App\Domain\Billing\Documents\InvoiceDocuments;
 use App\Domain\Billing\Exceptions\InvoiceValidationException;
+use App\Domain\Notifications\CustomerRentalNotices;
 use App\Enums\InvoiceStatus;
 use App\Models\Invoice;
 use App\Models\User;
@@ -26,6 +27,7 @@ final class IssueInvoice
     public function __construct(
         private readonly InvoiceDocuments $documents,
         private readonly ClosedPeriodGuard $periods,
+        private readonly CustomerRentalNotices $notices,
     ) {}
 
     public function handle(Invoice $invoice, User $actor): Invoice
@@ -34,7 +36,7 @@ final class IssueInvoice
             throw InvoiceValidationException::notAllowed();
         }
 
-        return DB::transaction(function () use ($invoice, $actor): Invoice {
+        $issued = DB::transaction(function () use ($invoice, $actor): Invoice {
             $locked = Invoice::query()->withoutGlobalScopes()->lockForUpdate()->findOrFail($invoice->id);
 
             if ($locked->status !== InvoiceStatus::Validated) {
@@ -58,5 +60,10 @@ final class IssueInvoice
 
             return $locked->refresh();
         });
+
+        // « Facture disponible » aux comptes en ligne du client (L-20, D120), texte générique.
+        $this->notices->invoiceIssued($issued);
+
+        return $issued;
     }
 }

@@ -11,9 +11,12 @@ use App\Models\Agency;
 use App\Models\VehicleCategory;
 use App\Settings\ReservationSettings;
 use App\Support\Authorization\Role;
+use App\Support\Files\PublicFiles;
 use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use Livewire\Livewire;
 use Spatie\Activitylog\Models\Activity;
@@ -148,6 +151,37 @@ it('crée et modifie une catégorie depuis l\'interface, montants à la françai
         ->assertHasNoFormErrors();
 
     expect($category->fresh()?->deposit_amount?->toDecimalString())->toBe('900.500');
+});
+
+it('enregistre depuis l\'interface la photo et les contenus du catalogue en ligne (L-06)', function () {
+    Storage::fake(PublicFiles::DISK);
+    $this->actingAs($this->admin);
+
+    Livewire::test(CreateVehicleCategory::class)
+        ->fillForm(categoryData([
+            'photo_path' => UploadedFile::fake()->image('citadine.jpg', 320, 200),
+            'equipment' => ['Climatisation', '5 places'],
+            'example_models' => 'Renault Clio, Hyundai i10',
+            'public_description' => 'Idéale en ville.',
+        ]))
+        ->call('create')
+        ->assertHasNoFormErrors();
+
+    $category = VehicleCategory::query()->sole();
+
+    expect($category->photo_path)->toStartWith(PublicFiles::CATEGORY_DIRECTORY.'/')
+        ->and($category->equipment)->toBe(['Climatisation', '5 places'])
+        ->and($category->example_models)->toBe('Renault Clio, Hyundai i10')
+        ->and($category->public_description)->toBe('Idéale en ville.');
+    Storage::disk(PublicFiles::DISK)->assertExists((string) $category->photo_path);
+
+    Livewire::test(EditVehicleCategory::class, ['record' => $category->getRouteKey()])
+        ->fillForm(['equipment' => ['Climatisation']])
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    expect($category->fresh()?->equipment)->toBe(['Climatisation'])
+        ->and($category->fresh()?->photo_path)->toBe($category->photo_path);
 });
 
 it('signale un montant mal saisi dans le formulaire', function () {

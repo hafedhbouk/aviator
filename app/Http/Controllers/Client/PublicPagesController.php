@@ -1,0 +1,49 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Controllers\Client;
+
+use App\Domain\CustomerPortal\CustomerPortal;
+use App\Domain\CustomerPortal\Pages\PublicPages;
+use Illuminate\Contracts\View\View;
+
+/**
+ * Pages publiques (L-23, D121, lot L16), liées du pied de page des visiteurs :
+ * Agences et horaires, Conditions de location, Confidentialité, Contact.
+ */
+class PublicPagesController
+{
+    public function __construct(private readonly PublicPages $pages) {}
+
+    public function agencies(): View
+    {
+        return view('client.pages.agencies', ['agencies' => $this->pages->agencies()]);
+    }
+
+    public function terms(): View
+    {
+        return view('client.pages.legal', [
+            'heading' => __('Conditions de location'),
+            'text' => $this->pages->legalText(PublicPages::TERMS),
+        ]);
+    }
+
+    public function privacy(): View
+    {
+        return view('client.pages.legal', [
+            'heading' => __('Politique de confidentialité'),
+            'text' => $this->pages->legalText(PublicPages::PRIVACY),
+        ]);
+    }
+
+    public function contact(CustomerPortal $portal): View
+    {
+        return view('client.pages.contact', [
+            'text' => $this->pages->contactText(),
+            'company' => $this->pages->company(),
+            'agencies' => $this->pages->agencies(),
+            'signedIn' => $portal->account() !== null,
+        ]);
+    }
+}

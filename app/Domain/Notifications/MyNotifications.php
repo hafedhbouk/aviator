@@ -20,8 +20,9 @@ use NotificationChannels\WebPush\PushSubscription;
  * « Mes notifications » (J-13, D87), dans le profil et dans BO-Outils : interrupteurs push
  * par groupe de types, limités à ce que l'utilisateur peut recevoir, et appareils abonnés.
  * Groupes et libellés de la maquette BO-Outils, plus deux groupes pour les types reçus hors
- * maquette (réponse à mes demandes d'approbation, limite de recherches) : sans eux, ces
- * pushs ne pourraient pas être coupés. Le centre de notifications reçoit toujours tout.
+ * maquette (réponse à mes demandes d'approbation, limite de recherches) et un pour les
+ * demandes de réservation en ligne (phase 11, D114) : sans eux, ces pushs ne pourraient
+ * pas être coupés. Le centre de notifications reçoit toujours tout.
  */
 final class MyNotifications
 {
@@ -34,6 +35,7 @@ final class MyNotifications
         'recommendations' => ['Alertes de recommandation', [NotificationType::RecommendationAlert]],
         'approval_decisions' => ['Réponses à mes demandes d\'approbation', [NotificationType::ApprovalDecision]],
         'search_limit' => ['Limite de recherches de clients atteinte', [NotificationType::CustomerSearchLimit]],
+        'online_reservations' => ['Demandes en ligne (réservations, prolongations, rattachements)', [NotificationType::OnlineReservation, NotificationType::CustomerRequest]],
     ];
 
     public function __construct(private readonly NotificationSettings $settings) {}
@@ -122,6 +124,8 @@ final class MyNotifications
             NotificationType::ApprovalRequest => $user->can(Permission::ApprovalsDecide->value),
             NotificationType::ApprovalDecision => ! $user->can(Permission::ApprovalsDecide->value),
             NotificationType::CustomerSearchLimit => $user->hasRole(Role::SuperAdmin->value),
+            // Tout profil traite les réservations de ses agences (ReservationPolicy, D114).
+            NotificationType::OnlineReservation, NotificationType::CustomerRequest => true,
             default => $this->alertReaches($user, $type->value),
         };
     }

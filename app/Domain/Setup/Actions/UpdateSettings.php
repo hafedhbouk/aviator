@@ -9,6 +9,7 @@ use App\Domain\Setup\SettingsCatalog;
 use App\Models\User;
 use App\Models\VehicleCategory;
 use App\Settings\NotificationSettings;
+use App\Settings\OnlineSettings;
 use App\Settings\PricingSettings;
 use App\Support\Authorization\Permission;
 use App\Support\Money\AmountInput;
@@ -62,6 +63,10 @@ final class UpdateSettings
             $this->assertHourlyLateRates();
         }
 
+        if ($settings instanceof OnlineSettings) {
+            $this->assertPublishableTexts($settings, $fields, $validated);
+        }
+
         $old = [];
         $new = [];
 
@@ -94,6 +99,24 @@ final class UpdateSettings
         });
 
         return $settings;
+    }
+
+    /**
+     * Conditions et confidentialité publiées (Q23, D121) : seulement si les deux textes sont
+     * saisis. On ne fait pas accepter, à l'inscription, un texte vide.
+     *
+     * @param  array<string, array{rules: list<mixed>, cast: string}>  $fields
+     * @param  array<string, mixed>  $validated
+     */
+    private function assertPublishableTexts(OnlineSettings $settings, array $fields, array $validated): void
+    {
+        $value = fn (string $key): mixed => array_key_exists($key, $validated) ? self::cast($fields[$key]['cast'], $validated[$key]) : $settings->{$key};
+
+        if ($value('public_texts_published') === true && ($value('terms_text') === null || $value('privacy_text') === null)) {
+            throw ValidationException::withMessages([
+                'public_texts_published' => 'Saisissez les conditions de réservation en ligne et la politique de confidentialité avant de les publier (Q23).',
+            ]);
+        }
     }
 
     /**

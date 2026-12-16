@@ -3,6 +3,8 @@
 Pour : le super admin d'Aviator (direction).
 Version de l'application : v1.0.0. Captures prises sur des données fictives.
 
+Le [§14](#14-lespace-client-en-ligne) décrit l'espace client en ligne (lot 2). Il ne s'applique qu'après son ouverture au public.
+
 Vous avez tous les droits de l'admin du siège : parc, maintenance, dépenses, avoirs, exports, statistiques, paramétrage courant. Ils sont décrits dans le [guide de l'admin du siège](guide_admin_siege.md). Les tâches du comptoir sont décrites dans le [guide de l'utilisateur d'agence](guide_utilisateur_agence.md).
 
 Ce guide décrit ce qui vous est **réservé** :
@@ -31,6 +33,7 @@ Ce guide décrit ce qui vous est **réservé** :
 11. [Votre menu](#11-votre-menu)
 12. [Vos droits](#12-vos-droits)
 13. [En cas de problème](#13-en-cas-de-problème)
+14. [L'espace client en ligne](#14-lespace-client-en-ligne)
 
 ---
 
@@ -196,7 +199,7 @@ Les droits ci-dessous sont ceux du profil « Super admin », tels qu'ils sont r�
 | Reprendre les données de l’ancien système (véhicules, financements, contrats en cours, cautions, impayés) | Oui |
 <!-- droits:fin -->
 
-« Envoyer des notifications groupées aux clients » est un droit prévu pour l'espace client (lot 2). Le lot 1 n'envoie aucune notification aux clients.
+« Envoyer des notifications groupées aux clients » est un droit réservé pour plus tard : aucun écran ne permet encore d'envoi groupé. Les seules notifications reçues par les clients sont celles de leurs propres locations, une fois l'espace client ouvert (§14).
 
 ## 13. En cas de problème
 
@@ -204,3 +207,18 @@ Les droits ci-dessous sont ceux du profil « Super admin », tels qu'ils sont r�
 - **Alerte « Sauvegarde manquante »** : prévenez le responsable technique le jour même.
 - **Un utilisateur a perdu son téléphone de double authentification** : il se connecte avec un code de récupération. Sinon, le responsable technique réinitialise sa double authentification, après vérification de son identité.
 - **Autre problème** : notez l'heure, l'écran et le message, puis prévenez le responsable technique.
+
+## 14. L'espace client en ligne
+
+**Ouvrir ou fermer.** Menu **Administration → Paramétrage**, page **Espace client** :
+
+- **Espace client ouvert au public** : décochée, toutes les pages répondent « page introuvable ». C'est aussi la façon la plus rapide de fermer en cas de problème ;
+- **Confirmer sans l'agence** : décochée, l'agence valide chaque demande ;
+- **Demande en attente expirée après**, **Modification et annulation en ligne jusqu'à**, **Heure des rappels de la veille** : délais et heure appliqués aux clients ;
+- **Conditions de réservation en ligne** et **Politique de confidentialité** : les deux textes. Cochez **Conditions et politique de confidentialité publiées** seulement **après validation écrite du conseil juridique**. Tant que la case est décochée, personne ne peut créer de compte.
+
+N'ouvrez pas l'espace avant l'accord du responsable technique : la liste des préalables est dans `docs/mise_en_ligne_espace_client.md`.
+
+**Supprimer les données d'un client qui le demande.** Menu **Clients → Suivi clients**, bouton **Suppressions de compte**, avec le nombre de demandes en attente. Le compte est déjà fermé. Avant l'échéance affichée, cliquez sur **Effacer les données**. L'effacement est **définitif**. Les factures, les contrats et les cautions sont conservés, avec l'identité imprimée sur les contrats.
+
+**Demandes et avis.** Le traitement des demandes est décrit dans le [guide de l'utilisateur d'agence, §18](guide_utilisateur_agence.md#18-les-demandes-de-lespace-client) ; le catalogue et les avis, dans le [guide de l'admin du siège, §16](guide_admin_siege.md#16-lespace-client-en-ligne).

@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Models\Vehicle;
 use App\Settings\ContractSettings;
 use App\Settings\NotificationSettings;
+use App\Settings\OnlineSettings;
 use App\Settings\StorageSettings;
 use App\Support\Authorization\Role;
 use App\Support\Environment\CheckResult;
@@ -359,6 +360,34 @@ it('exige les clés VAPID en production, sans les afficher', function () {
     expect(checkResult('Clés VAPID (notifications push)')->status)->toBe(CheckStatus::Ok);
 });
 
+// --- Espace client (phase 11, L20) ---------------------------------------------------------
+
+function onlineArea(bool $enabled, bool $published): void
+{
+    $online = app(OnlineSettings::class);
+    $online->enabled = $enabled;
+    $online->public_texts_published = $published;
+    $online->save();
+}
+
+it('contrôle le domaine de l\'espace client', function (?string $domain, bool $enabled, bool $published, CheckStatus $expected, string $finding) {
+    config(['aviator.client.domain' => $domain]);
+    onlineArea($enabled, $published);
+
+    $result = checkResult('Espace client');
+
+    expect($result->status)->toBe($expected)->and($result->finding)->toContain($finding);
+})->with([
+    'fermé, sans domaine (lot 1 seul)' => [null, false, false, CheckStatus::Ok, 'Fermé'],
+    'fermé, domaine prêt' => ['client.aviator.example', false, false, CheckStatus::Ok, 'Fermé'],
+    'ouvert et complet' => ['client.aviator.example', true, true, CheckStatus::Ok, 'client.aviator.example'],
+    'ouvert sans domaine propre' => [null, true, true, CheckStatus::Warning, 'sans domaine'],
+    'ouvert sans textes publiés' => ['client.aviator.example', true, false, CheckStatus::Warning, 'non publiés'],
+    'domaine du back-office' => ['Recette.aviator.example', false, false, CheckStatus::Error, 'celui du back-office'],
+    'adresse au lieu d\'un domaine' => ['https://client.aviator.example', false, false, CheckStatus::Error, 'invalide'],
+    'port dans le domaine' => ['client.aviator.example:443', false, false, CheckStatus::Error, 'invalide'],
+]);
+
 // --- Contrôle de mise en production (--go-live, phase 10, lot L8, D103) -------------------
 
 /**
@@ -449,6 +478,10 @@ it('passe en ERREUR, pour la mise en production, ce qui n\'est qu\'un avertissem
     'e-mails non configurés' => [fn () => config(['mail.default' => 'log']), 'Envoi des e-mails (MAIL_MAILER)'],
     'sauvegarde jamais faite' => [fn () => config(['aviator.backup.status_file' => storage_path('framework/testing/absent.json')]), 'Sauvegarde quotidienne'],
     'cache en fichiers' => [fn () => config(['cache.default' => 'file']), 'Cache (CACHE_STORE)'],
+    'espace client ouvert sans domaine' => [function () {
+        config(['aviator.client.domain' => null]);
+        onlineArea(true, true);
+    }, 'Espace client'],
 ]);
 
 it('signale chaque manque de la base de production', function (Closure $degrade, string $check) {

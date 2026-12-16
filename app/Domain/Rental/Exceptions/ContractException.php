@@ -74,6 +74,11 @@ final class ContractException extends RuntimeException
         return new self("Départ impossible : la caution prévue ({$amount}) n'est pas enregistrée (D58).");
     }
 
+    public static function documentsPending(): self
+    {
+        return new self('Départ impossible : le client a envoyé une pièce depuis son espace en ligne. Vérifiez-la ou refusez-la d\'abord, depuis « Aujourd\'hui » ou la fiche du client.');
+    }
+
     public static function overrideNotApproved(): self
     {
         return new self('Départ impossible : la dérogation du super admin pour ce client n\'est pas approuvée.');

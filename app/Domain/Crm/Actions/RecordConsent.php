@@ -15,7 +15,8 @@ use Carbon\CarbonImmutable;
  * Consentement d'un client aux messages commerciaux (K-07, D66) : notification push
  * seulement (ni SMS ni e-mail commercial, hors périmètre). Ajout seul : une nouvelle
  * entrée remplace la précédente, l'historique reste. Tout profil qui a accès à la fiche
- * (D60) ; source « comptoir » depuis le back-office.
+ * (D60) ; source « comptoir » depuis le back-office ; « espace client » quand le titulaire du
+ * compte rattaché le donne ou le retire lui-même (L-03, lot L4 de la phase 11).
  */
 final class RecordConsent
 {
@@ -44,6 +45,28 @@ final class RecordConsent
             'recorded_at' => CarbonImmutable::now(),
             'source' => $source,
             'recorded_by' => $actor->id,
+        ]);
+    }
+
+    /**
+     * Choix du client dans son espace (L-03) : daté, sans auteur du back-office ; rien n'est
+     * écrit si le choix ne change pas.
+     */
+    public function fromPortal(Customer $customer, bool $granted): ?CustomerConsent
+    {
+        $current = self::current($customer);
+
+        if (($current->granted ?? false) === $granted && ($current !== null || ! $granted)) {
+            return null;
+        }
+
+        return CustomerConsent::query()->create([
+            'customer_id' => $customer->id,
+            'channel' => CustomerConsent::CHANNEL_PUSH,
+            'granted' => $granted,
+            'recorded_at' => CarbonImmutable::now(),
+            'source' => 'customer_portal',
+            'recorded_by' => null,
         ]);
     }
 

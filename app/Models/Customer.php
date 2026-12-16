@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Carbon;
 
 /**
@@ -142,6 +143,16 @@ class Customer extends Model
     public function referrer(): BelongsTo
     {
         return $this->belongsTo(Customer::class, 'referrer_customer_id');
+    }
+
+    /**
+     * Compte de l'espace client rattaché à la fiche (L-02), s'il y en a un.
+     *
+     * @return HasOne<CustomerAccount, $this>
+     */
+    public function onlineAccount(): HasOne
+    {
+        return $this->hasOne(CustomerAccount::class);
     }
 
     /**

@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Reservations\Tables;
 
+use App\Domain\Availability\Actions\SaveReservation;
 use App\Filament\Tables\StatusColumn;
 use App\Filament\Tables\VehicleColumn;
 use App\Models\Agency;
@@ -28,7 +29,9 @@ class ReservationsTable
             ->defaultPaginationPageOption(25)
             ->columns([
                 TextColumn::make('number')->label('N°')->searchable()->sortable()
-                    ->weight('semibold')->color('primary')->extraAttributes(['class' => 'av-tabular']),
+                    ->weight('semibold')->color('primary')->extraAttributes(['class' => 'av-tabular'])
+                    // Demande de l'espace client (D114) : à traiter depuis la réservation.
+                    ->description(fn (Reservation $record): ?string => $record->channel === SaveReservation::CHANNEL_ONLINE ? 'En ligne' : null),
                 TextColumn::make('customer_name')->label('Client')
                     ->state(fn (Reservation $record): string => $record->customer->displayName()),
                 VehicleColumn::make('vehicle_or_category', 'Véhicule ou catégorie', fn (Reservation $record): Vehicle|string => $record->vehicle
@@ -46,6 +49,8 @@ class ReservationsTable
             ->filters([
                 SelectFilter::make('agency_id')->label('Agence')
                     ->options(fn (): array => Agency::query()->orderBy('name')->pluck('name', 'id')->all()),
+                SelectFilter::make('channel')->label('Canal')
+                    ->options(['counter' => 'Comptoir', SaveReservation::CHANNEL_ONLINE => 'En ligne']),
             ])
             ->recordActions([
                 ViewAction::make()->iconButton(),

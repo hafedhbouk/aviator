@@ -9,6 +9,7 @@ use App\Support\Documents\HasSequenceNumber;
 use App\Support\Money\Money;
 use App\Support\Money\MoneyCast;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -25,6 +26,7 @@ use LogicException;
  * kilométrage et de carburant sont figés à la création (D-05, D48).
  *
  * @property int $id
+ * @property string $ulid identifiant public, adresse des documents de l'espace client (D110)
  * @property string $number
  * @property string|null $legacy_reference numéro du contrat dans l'ancien système (reprise, phase 10, D97)
  * @property int $agency_id
@@ -68,6 +70,7 @@ class Contract extends Model
     use AuditsChanges;
     use BelongsToAgency;
     use HasSequenceNumber;
+    use HasUlids;
 
     public const MILEAGE_UNLIMITED = 'unlimited';
 
@@ -85,6 +88,16 @@ class Contract extends Model
                 throw new LogicException('Un contrat clôturé ne se modifie pas : passez par un avenant.');
             }
         });
+    }
+
+    /**
+     * La clé primaire reste numérique : seule la colonne « ulid » reçoit un ULID (D110).
+     *
+     * @return list<string>
+     */
+    public function uniqueIds(): array
+    {
+        return ['ulid'];
     }
 
     protected $fillable = [

@@ -37,6 +37,11 @@ $html = (string) preg_replace_callback('/<h([1-3])>(.*?)<\/h\1>/s', function (ar
 $title = preg_match('/^# (.+)$/m', $markdown, $heading) === 1 ? $heading[1] : basename($source);
 $base = 'file:///'.ltrim(str_replace('\\', '/', (string) realpath(dirname($source))), '/').'/';
 
+// « <!-- une-page --> » : mise en page serrée, pour un guide à remettre sur une seule feuille.
+$compact = str_contains($markdown, '<!-- une-page -->')
+    ? '@page { margin: 12mm 14mm; } body { font-size: 9.5pt; line-height: 1.32; } h2 { font-size: 12pt; margin: 8pt 0 3pt; padding-top: 3pt; } p, ol, ul { margin: 3pt 0; }'
+    : '';
+
 $page = <<<HTML
 <!DOCTYPE html>
 <html lang="fr">
@@ -57,6 +62,7 @@ $page = <<<HTML
   code { font-family: Consolas, monospace; font-size: 9.5pt; }
   a { color: #0b5d63; text-decoration: none; }
   hr { display: none; }
+  {$compact}
 </style>
 </head>
 <body>

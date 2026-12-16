@@ -1,6 +1,8 @@
 <?php
 
+use App\Http\Middleware\Client\AuthenticateCustomer;
 use App\Models\Agency;
+use App\Settings\OnlineSettings;
 use App\Support\Authorization\Role;
 use Filament\Actions\Http\Middleware\AuthenticateDownload;
 use Filament\Http\Middleware\Authenticate;
@@ -51,12 +53,39 @@ function sweepPublicRoutes(): array
         'GET|HEAD livewire/preview-file/{filename}' => 'aperçu d\'un dépôt temporaire : lien signé par Livewire',
         'POST livewire/update' => 'requêtes Livewire : chaque composant rejoue l\'authentification de sa page',
         'POST livewire/upload-file' => 'dépôt temporaire : lien signé par Livewire, limité à 60 par minute',
+        // Espace client (phase 11, D109), sur son domaine : pages publiques, fermées (404) tant
+        // que online.enabled est faux.
+        'GET|HEAD client.aviator.test/' => 'accueil de l\'espace client',
+        'GET|HEAD client.aviator.test/connexion' => 'connexion de l\'espace client',
+        'POST client.aviator.test/connexion' => 'connexion : anti-robots, limite par IP, verrouillage par identifiant (L2)',
+        'GET|HEAD client.aviator.test/devis' => 'devis public, en lecture seule (L7)',
+        'GET|HEAD client.aviator.test/vehicules' => 'catégories disponibles, en lecture seule (L7)',
+        'GET|HEAD client.aviator.test/sw.js' => 'service worker des notifications du client : sans donnée ni cache (L-20, L15)',
+        'GET|HEAD client.aviator.test/manifest.webmanifest' => 'manifeste de l\'espace client : sans donnée (push sur iPhone, L15)',
+        'GET|HEAD client.aviator.test/agences' => 'agences et horaires : agences actives du paramétrage (L-23, L16)',
+        'GET|HEAD client.aviator.test/conditions' => 'conditions de réservation en ligne, publiées après Q23 (L-23, L16)',
+        'GET|HEAD client.aviator.test/confidentialite' => 'politique de confidentialité, publiée après Q23 (L-23, L16)',
+        'GET|HEAD client.aviator.test/contact' => 'coordonnées d\'Aviator et des agences (L-23, L16)',
+        'GET|HEAD client.aviator.test/parrainage/{code}' => 'lien de parrainage : code aléatoire retenu en session, même suite si inconnu (L-22, L18)',
+        'GET|HEAD client.aviator.test/compte-ferme' => 'confirmation après une demande de suppression, affichée une fois par la session (L-05, L17)',
+        'GET|HEAD client.aviator.test/inscription' => 'création de compte, fermée tant que Q23 est ouverte',
+        'POST client.aviator.test/inscription' => 'création de compte : anti-robots, limite par IP, réponse identique (D112)',
+        'GET|HEAD client.aviator.test/verification' => 'saisie du code : adresse en attente lue dans la session',
+        'POST client.aviator.test/verification' => 'code à 6 chiffres : 15 min, une fois, 5 essais',
+        'POST client.aviator.test/verification/renvoyer' => 'nouveau code : limite par IP, réponse identique',
+        'GET|HEAD client.aviator.test/mot-de-passe-oublie' => 'mot de passe oublié',
+        'POST client.aviator.test/mot-de-passe-oublie' => 'envoi du code : anti-robots, limite par IP, réponse identique',
+        'GET|HEAD client.aviator.test/mot-de-passe-oublie/code' => 'saisie du code : adresse lue dans la session',
+        'POST client.aviator.test/mot-de-passe-oublie/code' => 'nouveau mot de passe : code à 6 chiffres, limite par IP',
     ];
 }
 
 function sweepUri(RoutingRoute $route): string
 {
-    return (string) preg_replace('/^livewire-[a-z0-9]+/', 'livewire', $route->uri());
+    $uri = (string) preg_replace('/^livewire-[a-z0-9]+/', 'livewire', $route->uri());
+
+    // Route d'un autre domaine (espace client) : le domaine fait partie de l'adresse.
+    return $route->getDomain() === null ? $uri : $route->getDomain().'/'.ltrim($uri, '/');
 }
 
 function sweepIsAuthenticated(RoutingRoute $route): bool
@@ -64,6 +93,7 @@ function sweepIsAuthenticated(RoutingRoute $route): bool
     return collect($route->gatherMiddleware())->contains(fn (mixed $middleware): bool => is_string($middleware) && (
         $middleware === 'auth' || str_starts_with($middleware, 'auth:')
         || $middleware === Authenticate::class || $middleware === AuthenticateDownload::class
+        || $middleware === AuthenticateCustomer::class
     ));
 }
 
@@ -104,6 +134,10 @@ function sweepScreens(): array
         'filament.admin.resources.clients.index' => [200, 200, 200], // état « accès refusé » hors super admin
         'filament.admin.resources.recommandations.index' => [200, 200, 200],
         'filament.admin.pages.suivi-clients' => [200, 200, 200],
+        'filament.admin.pages.rattachements-en-ligne' => [200, 200, 200], // demandes de l'agence de la fiche (AgencyScope)
+        'filament.admin.pages.pieces-en-ligne' => [200, 200, 200], // pièces des clients dont l'utilisateur ouvre la fiche (CustomerRecordAccess)
+        'filament.admin.pages.avis-clients' => [200, 200, 403], // avis (L-19, D117) : super admin et admin seulement
+        'filament.admin.pages.suppressions-de-compte' => [200, 403, 403], // suppressions de compte (L-05, D119) : super admin seulement
         // Facturation
         'filament.admin.resources.facturation.factures.index' => [200, 200, 200],
         'filament.admin.resources.facturation.encaissements.index' => [200, 200, 200],
@@ -154,6 +188,7 @@ function sweepScreens(): array
         'filament.admin.parametrage.pages.reglages.reservation' => [200, 403, 403],
         'filament.admin.parametrage.pages.reglages.securite' => [200, 403, 403],
         'filament.admin.parametrage.pages.reglages.statistiques' => [200, 403, 403],
+        'filament.admin.parametrage.pages.reglages.espace-client' => [200, 403, 403],
         'filament.admin.parametrage.pages.reglages.espace-de-stockage' => [200, 403, 403],
         // Administration : super admin seul
         'filament.admin.resources.approbations.index' => [200, 403, 403],
@@ -190,7 +225,8 @@ it('ne laisse sans authentification que les routes publiques déclarées', funct
 
 it('renvoie le visiteur non connecté vers la connexion sur chaque route protégée en lecture', function () {
     $routes = collect(sweepRoutes())
-        ->filter(fn (RoutingRoute $route): bool => in_array('GET', $route->methods(), true) && sweepIsAuthenticated($route));
+        ->filter(fn (RoutingRoute $route): bool => in_array('GET', $route->methods(), true) && sweepIsAuthenticated($route)
+            && $route->getDomain() === null);
     $failures = [];
 
     foreach ($routes as $route) {
@@ -200,6 +236,30 @@ it('renvoie le visiteur non connecté vers la connexion sur chaque route protég
         $login = $response->isRedirect() && parse_url((string) $response->headers->get('Location'), PHP_URL_PATH) === '/admin/login';
 
         if (! $login && ! in_array($response->getStatusCode(), [401, 403], true)) {
+            $failures[] = "{$uri} : {$response->getStatusCode()}";
+        }
+    }
+
+    expect($routes)->not->toBeEmpty()
+        ->and($failures)->toBe([]);
+});
+
+it('renvoie le visiteur non connecté vers la connexion client sur chaque route client protégée', function () {
+    $settings = app(OnlineSettings::class);
+    $settings->enabled = true;
+    $settings->save();
+
+    $routes = collect(sweepRoutes())
+        ->filter(fn (RoutingRoute $route): bool => in_array('GET', $route->methods(), true) && sweepIsAuthenticated($route)
+            && $route->getDomain() !== null);
+    $failures = [];
+
+    foreach ($routes as $route) {
+        $uri = 'http://'.$route->getDomain().'/'.ltrim((string) preg_replace('/\{[^}]+\}/', '1', $route->uri()), '/');
+        $response = $this->get($uri)->baseResponse;
+        $login = $response->isRedirect() && $response->headers->get('Location') === route('client.login');
+
+        if (! $login) {
             $failures[] = "{$uri} : {$response->getStatusCode()}";
         }
     }

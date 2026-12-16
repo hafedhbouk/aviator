@@ -105,6 +105,24 @@ final class ReservationHold
     }
 
     /**
+     * Capacité restante d'une catégorie, en lecture seule et sans verrou (recherche de
+     * l'espace client, L-07) : même décompte que l'étape 3, véhicules disponibles moins
+     * réservations sans véhicule qui chevauchent la période. Indicatif : le contrôle qui
+     * fait foi reste check(), sous verrou, au moment de réserver (RG-02, scénario 17).
+     */
+    public function freeUnits(VehicleCategory $category, int $agencyId, Period $period): int
+    {
+        $buffer = CategoryRules::for($category)->preparationBufferMinutes;
+        $available = count($this->availability->vehicles($agencyId, $category->id, $period));
+
+        if ($available === 0) {
+            return 0;
+        }
+
+        return max(0, $available - $this->unassignedOverlapping($category, $agencyId, $period, $buffer, null, locking: false));
+    }
+
+    /**
      * Étape 5, après l'enregistrement : occupe ou libère selon le véhicule de la réservation.
      */
     public function apply(Reservation $reservation, int $buffer): void
@@ -126,7 +144,7 @@ final class ReservationHold
         $this->blocks->release($reservation);
     }
 
-    private function unassignedOverlapping(VehicleCategory $category, int $agencyId, Period $period, int $buffer, ?int $except): int
+    private function unassignedOverlapping(VehicleCategory $category, int $agencyId, Period $period, int $buffer, ?int $except, bool $locking = true): int
     {
         return Reservation::query()->withoutGlobalScopes()
             ->where('vehicle_category_id', $category->id)
@@ -136,7 +154,7 @@ final class ReservationHold
             ->where('starts_at', '<', $period->endsWithBuffer($buffer))
             ->where('ends_at', '>', $period->startsAt->subMinutes($buffer))
             ->when($except !== null, fn ($query) => $query->whereKeyNot($except))
-            ->sharedLock()
+            ->when($locking, fn ($query) => $query->sharedLock())
             ->count();
     }
 

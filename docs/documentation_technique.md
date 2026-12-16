@@ -2,7 +2,7 @@
 
 Pour : le responsable technique d'Aviator et toute équipe qui reprend l'application.
 
-Index de la documentation technique remise avec le lot 1 (cahier des charges §7.3, D106). Chaque document est tenu à jour dans le dépôt, à côté du code.
+Index de la documentation technique remise avec le lot 1 (cahier des charges §7.3, D106), complétée par celle de l'espace client (lot 2). Chaque document est tenu à jour dans le dépôt, à côté du code.
 
 ## Installation
 
@@ -38,6 +38,7 @@ Index de la documentation technique remise avec le lot 1 (cahier des charges §7
 | --- | --- |
 | [installation_hebergement_oxahost.md](installation_hebergement_oxahost.md), annexe A | Archive de version (D25), installation, retour arrière |
 | [mise_en_production.md](mise_en_production.md) | Liste de contrôle de mise en production, `aviator:check-environment --go-live`, commandes |
+| [mise_en_ligne_espace_client.md](mise_en_ligne_espace_client.md) | Lot 2 : domaine, essais, ouverture et fermeture de l'espace client |
 | [../CHANGELOG.md](../CHANGELOG.md) | Journal des versions et numérotation (D107) |
 
 ## Sauvegarde et restauration
@@ -63,15 +64,16 @@ Index de la documentation technique remise avec le lot 1 (cahier des charges §7
 | Contrôle de l'environnement | `php artisan aviator:check-environment` ([mise_en_production.md](mise_en_production.md) §2) |
 | Sauvegardes et alerte « Sauvegarde manquante » | [sauvegarde.md](sauvegarde.md) §3 et §4 |
 | Notifications push sur les appareils | [essai_push_appareils.md](essai_push_appareils.md) |
-| Sécurité | [securite/revue_phase_9.md](securite/revue_phase_9.md) |
+| Sécurité | [securite/revue_phase_9.md](securite/revue_phase_9.md) (back-office), [securite/revue_phase_11.md](securite/revue_phase_11.md) (espace client) |
 | Paramétrage initial | [guide_saisie_parametrage.md](guide_saisie_parametrage.md) |
 
 ## Utilisateurs et recette
 
 | Document | Contenu |
 | --- | --- |
-| [guides/README.md](guides/README.md) | Guides par profil (super admin, admin du siège, utilisateur d'agence), export en PDF |
+| [guides/README.md](guides/README.md) | Guides par profil (super admin, admin du siège, utilisateur d'agence), guide d'une page pour les clients, export en PDF |
 | [recette/cahier_de_recette_lot1.md](recette/cahier_de_recette_lot1.md) | Cahier de recette : scénarios et parcours |
+| [recette/cahier_de_recette_lot2.md](recette/cahier_de_recette_lot2.md) | Cahier de recette de l'espace client (lot 2) |
 | [recette/anomalies.md](recette/anomalies.md) | Registre des anomalies |
 | [recette/pv_recette_lot1.md](recette/pv_recette_lot1.md) | Modèle de procès-verbal de recette |
 | [rapports/](rapports/) | Rapports de fin de phase |

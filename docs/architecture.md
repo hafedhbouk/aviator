@@ -706,9 +706,13 @@ L'alerte d'espace de stockage (`Domain\Administration\StorageSpaceAlert`) compar
 
 ---
 
-## 11. Préparation du lot 2
+## 11. Lot 2 : espace client (phase 11)
 
-- Les actions de `Availability`, `Pricing` et `Deposits` ne dépendent pas de Filament et reçoivent un **acteur** (utilisateur ou client) : l'espace client les appellera telles quelles (RG-18).
-- Les colonnes `reservations.channel` et le statut `pending` existent dès le lot 1.
-- `push_subscriptions` est polymorphe ; la garde `customer` et la table `customer_accounts` sont créées en phase 11.
+- **Même application, deux domaines** (D109) : `AVIATOR_CLIENT_DOMAIN` sert l'espace client, celui d'`APP_URL` le back-office. `HideBackOfficeOnClientDomain` répond 404 au back-office sur le domaine client. Sans domaine (poste), l'espace client est sous `/client`. Garde `customer` et cookie de session propres.
+- **Fermé par défaut** : réglage `online.enabled`, contrôlé avant toute session (`EnsureOnlineEnabled`).
+- **RG-19 par construction** (D110) : les contrôleurs `app/Http/Controllers/Client` n'utilisent aucun modèle métier ; ils passent par `app/Domain/CustomerPortal`, dont chaque lecture part de `CustomerPortal::owned`. Vérifié par `tests/Arch/CustomerPortalTest.php`.
+- **RG-18** : réservation, modification et prolongation passent par les actions du comptoir (`SaveReservation`, `CloseReservation`, `ExtendContract`) ; l'espace client ne calcule ni prix ni disponibilité.
+- **Demandes à l'agence** : `customer_requests`, décidées dans le back-office par `ReviewCustomerRequest` et `ReviewAccountLink`.
+- **Vues** : Blade et Tailwind, composants `x-client.*` et `x-av.*`, sans Livewire ni script en ligne ; libellés dans `lang/fr.json`.
+- **Tâche planifiée** `customer-reminders`, toutes les heures : rappels de la veille du départ et du retour.
 - Le paiement en ligne reste hors périmètre : `payments.method` accepte une future méthode « en ligne », sans code dans le lot 1.

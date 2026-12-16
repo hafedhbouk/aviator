@@ -7,6 +7,7 @@ use App\Domain\Availability\Actions\CloseReservation;
 use App\Domain\Fleet\Alerts\DueDateAlerts;
 use App\Domain\Fleet\ReservedStatusSync;
 use App\Domain\Fleet\StatusConsistencyCheck;
+use App\Domain\Notifications\CustomerRentalNotices;
 use App\Domain\Notifications\DailyReservationsAlert;
 use App\Domain\Rental\Alerts\LateReturnAlerts;
 use App\Domain\Statistics\MonthlyVehicleKpis;
@@ -61,6 +62,12 @@ Schedule::call(fn (LateReturnAlerts $alerts) => $alerts->run())
 Schedule::call(fn (DailyReservationsAlert $alert) => $alert->run())
     ->name('daily-reservations')
     ->dailyAt('07:00');
+
+// Rappels au client la veille du départ et du retour (L-20, D120) : toutes les heures, à
+// partir de l'heure réglée (online.reminder_hour, Q122) ; un rappel par document et par compte.
+Schedule::call(fn (CustomerRentalNotices $notices) => $notices->remindTomorrow())
+    ->name('customer-reminders')
+    ->hourly();
 
 // Agrégat des statistiques (phase 9, D79) : mois marqués, mois en cours et précédent.
 Schedule::call(fn (MonthlyVehicleKpis $kpis) => $kpis->recomputeDirty())

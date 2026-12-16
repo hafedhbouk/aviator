@@ -9,6 +9,7 @@ use App\Support\Documents\HasSequenceNumber;
 use App\Support\Money\Money;
 use App\Support\Money\MoneyCast;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -21,6 +22,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * App\Domain\Rental\Actions\OpenContract pour sa conversion en contrat.
  *
  * @property int $id
+ * @property string $ulid identifiant public de l'espace client (D110)
  * @property string $number
  * @property int $agency_id
  * @property int $return_agency_id
@@ -49,6 +51,17 @@ class Reservation extends Model
     use AuditsChanges;
     use BelongsToAgency;
     use HasSequenceNumber;
+    use HasUlids;
+
+    /**
+     * La clé primaire reste numérique : seule la colonne « ulid » reçoit un ULID (D110).
+     *
+     * @return list<string>
+     */
+    public function uniqueIds(): array
+    {
+        return ['ulid'];
+    }
 
     protected $fillable = [
         'number', 'agency_id', 'return_agency_id', 'pickup_location_id', 'return_location_id', 'customer_id',

@@ -11,6 +11,7 @@ use App\Domain\Approvals\Exceptions\ApprovalException;
 use App\Domain\Availability\Exceptions\ReservationException;
 use App\Domain\Availability\Period;
 use App\Domain\Availability\ReservationHold;
+use App\Domain\Availability\ReservationRules;
 use App\Domain\Crm\CustomerRecordAccess;
 use App\Domain\Crm\CustomerRiskGate;
 use App\Domain\Crm\Exceptions\CustomerBlocked;
@@ -49,8 +50,8 @@ use InvalidArgumentException;
  * 2. Client sur liste noire (RG-15, D46) : seulement un brouillon, avec une demande
  *    de dérogation motivée au super admin ; la confirmation exige la dérogation
  *    approuvée pour cette réservation. Le refus ne donne jamais le motif.
- * 3. Règles de réservation facultatives (Q90 : vides = désactivées) : durée minimale,
- *    préavis ; départ jamais dans le passé.
+ * 3. Règles de réservation facultatives (ReservationRules, Q90 : vides = désactivées) :
+ *    durée minimale, préavis ; départ jamais dans le passé.
  * 4. Devis calculé côté serveur (QuoteCalculator) et figé avec la réservation. Une
  *    remise au-delà du seuil (RG-10, D46) ouvre une demande d'approbation motivée ; la
  *    réservation est enregistrée, le départ attendra l'approbation (ApprovalGate).
@@ -60,10 +61,17 @@ use InvalidArgumentException;
  *    refus), occupation du véhicule. Brouillon : devis enregistré, sans véhicule ni
  *    capacité retenus ; il expire si `reservations.draft_expiry_hours` est renseigné.
  * 6. Statut « Réservé » du véhicule mis à jour (Q28).
+ *
+ * Réservation en ligne (D114, D125) : createOnline() et confirmOnline(), mêmes étapes 3 à 5
+ * sans utilisateur du back-office ni remise ; la capacité est retenue sous verrou dès
+ * « En attente » (RG-21), si bien qu'une réservation en ligne et une réservation au
+ * comptoir simultanées n'ont qu'un gagnant (scénario 17).
  */
 final class SaveReservation
 {
     public const SEQUENCE_PREFIX = 'RES';
+
+    public const CHANNEL_ONLINE = 'online';
 
     public function __construct(
         private readonly ReservationHold $hold,
@@ -77,6 +85,7 @@ final class SaveReservation
         private readonly RequestApproval $requestApproval,
         private readonly CancelPendingApprovals $cancelApprovals,
         private readonly CustomerRecordAccess $records,
+        private readonly ReservationRules $rules,
     ) {}
 
     /**
@@ -113,7 +122,7 @@ final class SaveReservation
         $needsOverride = $this->risk->isBlacklisted($customer) && $this->assertOverride($reservation, $values);
 
         $period = new Period($values['starts_at'], $values['ends_at']);
-        $this->assertReservationRules($period, $reservation);
+        $this->rules->assert($period, isNew: $reservation === null);
 
         $quote = $this->quotes->quote($values['vehicle_category_id'], $values['agency_id'], $period, $values['options'], $values['discount_amount'], allowApproval: true);
         $keepDiscountApproval = $this->keepsDiscountApproval($reservation, $quote);
@@ -165,6 +174,161 @@ final class SaveReservation
 
         foreach (array_unique(array_filter([$previousVehicleId, $saved->vehicle_id])) as $vehicleId) {
             $this->reserved->sync(Vehicle::query()->withoutGlobalScopes()->findOrFail($vehicleId));
+        }
+
+        return $saved->refresh();
+    }
+
+    /**
+     * Réservation de l'espace client (D114) : canal `online`, sans véhicule, au prix du
+     * devis du comptoir sans remise, statut « En attente » (avec son échéance, RG-21) ou
+     * « Confirmée » selon l'appelant. Capacité contrôlée et retenue sous verrou dans les
+     * deux cas. Liste noire refusée sans motif ; une fiche à compléter (D125) n'est
+     * acceptée qu'en attente : l'agence la complète avant de confirmer.
+     *
+     * @param  array<int, int>  $options  identifiant de l'option => quantité
+     *
+     * @throws CustomerBlocked
+     * @throws ReservationException
+     */
+    public function createOnline(Customer $customer, int $agencyId, int $categoryId, Period $period, array $options, ReservationStatus $status, ?CarbonImmutable $expiresAt): Reservation
+    {
+        if (! in_array($status, [ReservationStatus::Pending, ReservationStatus::Confirmed], true)) {
+            throw ReservationException::invalidStatus($status->label(), 'réservation en ligne');
+        }
+
+        $this->risk->assertCanRent($customer);
+
+        if ($status === ReservationStatus::Confirmed) {
+            $this->risk->assertComplete($customer);
+        }
+
+        $this->rules->assert($period, isNew: true);
+        $quote = $this->quotes->quote($categoryId, $agencyId, $period, $options);
+
+        return DB::transaction(function () use ($customer, $agencyId, $categoryId, $period, $quote, $status, $expiresAt): Reservation {
+            $buffer = $this->hold->check($categoryId, $agencyId, $period, null, null);
+
+            $reservation = new Reservation([
+                'number' => $this->sequences->next(new SequenceDefinition(self::SEQUENCE_PREFIX, SequencePeriod::Year, 5)),
+                'channel' => self::CHANNEL_ONLINE,
+                'created_by' => null,
+            ]);
+            $reservation->fill([
+                'agency_id' => $agencyId,
+                'return_agency_id' => $agencyId,
+                'customer_id' => $customer->id,
+                'vehicle_category_id' => $categoryId,
+                'vehicle_id' => null,
+                'starts_at' => $period->startsAt,
+                'ends_at' => $period->endsAt,
+                'status' => $status,
+                'quote' => $quote->toArray(),
+                'estimated_total_amount' => $quote->totalExcludingTax,
+                'discount_amount' => $quote->discountAmount,
+                'expires_at' => $status === ReservationStatus::Pending ? $expiresAt : null,
+            ]);
+            $reservation->save();
+
+            $this->saveOptions($reservation, $quote);
+            $this->hold->apply($reservation, $buffer);
+
+            return $reservation->refresh();
+        });
+    }
+
+    /**
+     * Confirmation par l'agence d'une réservation en ligne en attente (D114) : droits sur
+     * l'agence, fiche complète (D125), client hors liste noire, capacité contrôlée de
+     * nouveau sous verrou. Le devis figé est conservé : le client paie le prix annoncé.
+     *
+     * @throws CustomerBlocked
+     * @throws ReservationException
+     */
+    public function confirmOnline(Reservation $reservation, User $actor): Reservation
+    {
+        if (! $actor->can('update', $reservation)) {
+            throw ReservationException::notAllowed('les réservations de cette agence');
+        }
+
+        $customer = Customer::query()->withoutGlobalScopes()->findOrFail($reservation->customer_id);
+        $this->risk->assertCanRent($customer);
+        $this->risk->assertComplete($customer);
+
+        $confirmed = DB::transaction(function () use ($reservation): Reservation {
+            $locked = Reservation::query()->withoutGlobalScopes()->lockForUpdate()->findOrFail($reservation->id);
+
+            if ($locked->status !== ReservationStatus::Pending || $locked->channel !== self::CHANNEL_ONLINE) {
+                throw ReservationException::invalidStatus($locked->status->label(), 'confirmation');
+            }
+
+            $buffer = $this->hold->check($locked->vehicle_category_id, $locked->agency_id, new Period($locked->starts_at, $locked->ends_at), $locked->vehicle_id, $locked->id);
+
+            $locked->fill(['status' => ReservationStatus::Confirmed, 'expires_at' => null]);
+            $locked->save();
+            $this->hold->apply($locked, $buffer);
+
+            return $locked;
+        });
+
+        if ($confirmed->vehicle_id !== null) {
+            $this->reserved->sync(Vehicle::query()->withoutGlobalScopes()->findOrFail($confirmed->vehicle_id));
+        }
+
+        return $confirmed->refresh();
+    }
+
+    /**
+     * Modification par le client dans le délai en ligne (L-11, D116) : nouvelles dates et
+     * options, même agence et même catégorie. Liste noire ou vigilance refusées sans motif
+     * (D115) ; règles de période du comptoir ; devis recalculé par le comptoir, sans remise
+     * (une réservation remisée se modifie par une demande à l'agence, voir l'appelant) ;
+     * capacité et véhicule affecté contrôlés sous verrou, sans compter la réservation
+     * elle-même. Une demande « En attente » garde son échéance, au plus tard le départ.
+     *
+     * @param  array<int, int>  $options  identifiant de l'option => quantité
+     *
+     * @throws CustomerBlocked
+     * @throws ReservationException
+     */
+    public function changeOnline(Reservation $reservation, Period $period, array $options): Reservation
+    {
+        $customer = Customer::query()->withoutGlobalScopes()->findOrFail($reservation->customer_id);
+        $this->risk->assertCanRent($customer);
+        $this->rules->assert($period, isNew: true);
+        $quote = $this->quotes->quote($reservation->vehicle_category_id, $reservation->agency_id, $period, $options);
+
+        $saved = DB::transaction(function () use ($reservation, $period, $quote): Reservation {
+            $locked = Reservation::query()->withoutGlobalScopes()->lockForUpdate()->findOrFail($reservation->id);
+
+            if (! in_array($locked->status, [ReservationStatus::Pending, ReservationStatus::Confirmed], true)) {
+                throw ReservationException::invalidStatus($locked->status->label(), 'modification');
+            }
+
+            $buffer = $this->hold->check($locked->vehicle_category_id, $locked->agency_id, $period, $locked->vehicle_id, $locked->id);
+
+            $expiresAt = $locked->status === ReservationStatus::Pending && $locked->expires_at !== null
+                ? ($locked->expires_at->greaterThan($period->startsAt) ? $period->startsAt : $locked->expires_at)
+                : $locked->expires_at;
+
+            $locked->fill([
+                'starts_at' => $period->startsAt,
+                'ends_at' => $period->endsAt,
+                'quote' => $quote->toArray(),
+                'estimated_total_amount' => $quote->totalExcludingTax,
+                'discount_amount' => $quote->discountAmount,
+                'expires_at' => $expiresAt,
+            ]);
+            $locked->save();
+
+            $this->saveOptions($locked, $quote);
+            $this->hold->apply($locked, $buffer);
+
+            return $locked;
+        });
+
+        if ($saved->vehicle_id !== null) {
+            $this->reserved->sync(Vehicle::query()->withoutGlobalScopes()->findOrFail($saved->vehicle_id));
         }
 
         return $saved->refresh();
@@ -328,26 +492,6 @@ final class SaveReservation
 
         if ($discountApprovalId !== $reservation->discount_approval_id || $overrideApprovalId !== $reservation->override_approval_id) {
             $reservation->forceFill(['discount_approval_id' => $discountApprovalId, 'override_approval_id' => $overrideApprovalId])->save();
-        }
-    }
-
-    private function assertReservationRules(Period $period, ?Reservation $reservation): void
-    {
-        $now = CarbonImmutable::now();
-
-        // Une réservation déjà commencée peut être prolongée ; une nouvelle ne part pas dans le passé.
-        if ($reservation === null && $period->startsAt->lessThan($now->subMinutes(15))) {
-            throw ReservationException::startInPast();
-        }
-
-        if ($this->settings->min_rental_days !== null
-            && $period->startsAt->diffInMinutes($period->endsAt) < $this->settings->min_rental_days * 1440) {
-            throw ReservationException::minRentalDays($this->settings->min_rental_days);
-        }
-
-        if ($reservation === null && $this->settings->min_notice_hours !== null
-            && $period->startsAt->lessThan($now->addHours($this->settings->min_notice_hours))) {
-            throw ReservationException::minNotice($this->settings->min_notice_hours);
         }
     }
 

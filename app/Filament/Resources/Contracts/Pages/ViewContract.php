@@ -2,6 +2,8 @@
 
 namespace App\Filament\Resources\Contracts\Pages;
 
+use App\Domain\Availability\Actions\CloseReservation;
+use App\Domain\CustomerPortal\Rentals\ExtensionRequests;
 use App\Domain\Maintenance\Actions\OpenOrderFromReturn;
 use App\Domain\Maintenance\Actions\PlanMaintenanceOrder;
 use App\Domain\Rental\Actions\AmendContract;
@@ -10,6 +12,7 @@ use App\Domain\Rental\Actions\CloseContract;
 use App\Domain\Rental\Actions\ExtendContract;
 use App\Domain\Rental\Actions\ManageDamageFile;
 use App\Domain\Rental\Actions\RemoveContractDriver;
+use App\Domain\Rental\Actions\ReviewCustomerRequest;
 use App\Domain\Rental\Actions\SaveContractDriver;
 use App\Domain\Rental\ContractCustomerPhone;
 use App\Domain\Rental\Exceptions\ContractException;
@@ -28,6 +31,7 @@ use App\Filament\Resources\MaintenanceOrders\MaintenanceScreens;
 use App\Filament\Resources\Reservations\ReservationScreens;
 use App\Models\Contract;
 use App\Models\ContractAmendment;
+use App\Models\CustomerRequest;
 use App\Models\Driver;
 use App\Models\Incident;
 use App\Models\InspectionDamage;
@@ -156,6 +160,61 @@ class ViewContract extends ViewRecord
                         $extension->total_amount->format(),
                     ))->send();
                     $this->record->refresh();
+                }),
+            // Demande de prolongation de l'espace client (L-15, D116) : décision par la prolongation du comptoir.
+            Action::make('acceptExtensionRequest')
+                ->label('Accepter la prolongation demandée')
+                ->icon(Heroicon::OutlinedCheckCircle)
+                ->color('primary')
+                ->visible(fn (Contract $record): bool => self::extensionRequest($record) !== null && (auth()->user()?->can('update', $record) ?? false))
+                ->requiresConfirmation()
+                ->modalHeading('Accepter la prolongation demandée en ligne ?')
+                ->modalDescription(fn (Contract $record): string => 'Retour repoussé au '.Format::dateTime(self::extensionRequest($record)?->requestedEndsAt())
+                    .' : disponibilité contrôlée de nouveau, jours ajoutés au tarif journalier du contrat, sans remise. Le client est prévenu.')
+                ->modalSubmitActionLabel('Accepter')
+                ->action(function (Contract $record): void {
+                    /** @var User $actor */
+                    $actor = auth()->user();
+                    $request = self::extensionRequest($record);
+
+                    if ($request === null) {
+                        return;
+                    }
+
+                    $extension = ReservationScreens::run(fn () => app(ReviewCustomerRequest::class)->acceptExtension($request, $actor));
+
+                    Notification::make()->success()->title(sprintf(
+                        'Prolongation acceptée jusqu\'au %s : %d jour(s) ajouté(s), %s HT. Client prévenu.',
+                        $extension->new_ends_at->timezone((string) config('app.timezone'))->format('d/m/Y H:i'),
+                        $extension->added_days,
+                        $extension->total_amount->format(),
+                    ))->send();
+                    $this->record->refresh();
+                }),
+            Action::make('refuseExtensionRequest')
+                ->label('Refuser la prolongation demandée')
+                ->icon(Heroicon::OutlinedXCircle)
+                ->color('danger')
+                ->outlined()
+                ->visible(fn (Contract $record): bool => self::extensionRequest($record) !== null && (auth()->user()?->can('update', $record) ?? false))
+                ->schema([
+                    Textarea::make('reason')->label('Motif (obligatoire, non communiqué au client)')->required()
+                        ->minLength(CloseReservation::MIN_REASON_LENGTH)->maxLength(1000),
+                ])
+                ->modalHeading('Refuser la prolongation demandée en ligne ?')
+                ->modalDescription('Le client lit seulement que l\'agence n\'a pas pu accepter sa demande.')
+                ->modalSubmitActionLabel('Refuser')
+                ->action(function (Contract $record, array $data): void {
+                    /** @var User $actor */
+                    $actor = auth()->user();
+                    $request = self::extensionRequest($record);
+
+                    if ($request === null) {
+                        return;
+                    }
+
+                    ReservationScreens::run(fn () => app(ReviewCustomerRequest::class)->refuse($request, (string) $data['reason'], $actor));
+                    Notification::make()->success()->title('Prolongation refusée, client prévenu.')->send();
                 }),
             Action::make('addDriver')
                 ->label('Ajouter un conducteur')
@@ -327,6 +386,12 @@ class ViewContract extends ViewRecord
         return self::arrange($actions);
     }
 
+    /** Demande de prolongation ouverte de l'espace client, sur un contrat en cours (L-15). */
+    private static function extensionRequest(Contract $record): ?CustomerRequest
+    {
+        return $record->status === ContractStatus::Active ? ExtensionRequests::openRequest($record) : null;
+    }
+
     /**
      * En-tête de BO-Contrat-Detail : actions fréquentes au premier niveau, les autres dans
      * « Plus d'actions ». Seule la présentation change : chaque action garde sa visibilité.
@@ -336,7 +401,7 @@ class ViewContract extends ViewRecord
      */
     private static function arrange(array $actions): array
     {
-        $primary = ['restitution', 'departureInspection', 'returnInspection', 'extend', 'receiveDeposit', 'invoice', 'close'];
+        $primary = ['restitution', 'departureInspection', 'returnInspection', 'extend', 'acceptExtensionRequest', 'refuseExtensionRequest', 'receiveDeposit', 'invoice', 'close'];
         $top = [];
         $more = [];
 

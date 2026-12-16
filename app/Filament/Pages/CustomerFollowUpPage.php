@@ -4,19 +4,24 @@ declare(strict_types=1);
 
 namespace App\Filament\Pages;
 
+use App\Domain\Crm\AccountErasure;
+use App\Domain\Crm\Actions\ReplyToCustomerMessage;
 use App\Domain\Crm\Actions\ScheduleFollowUp;
 use App\Domain\Crm\Actions\UpdateComplaint;
 use App\Domain\Crm\ComplaintAssignees;
 use App\Domain\Crm\ComplaintBoard;
+use App\Domain\Crm\CustomerMessageBoard;
 use App\Domain\Crm\CustomerRecordAccess;
 use App\Domain\Crm\CustomerSegments;
 use App\Domain\Crm\Exceptions\CrmException;
 use App\Domain\Crm\FollowUpBoard;
+use App\Domain\Crm\ReviewBoard;
 use App\Enums\ComplaintStatus;
 use App\Enums\CustomerSegment;
 use App\Filament\Resources\Customers\CustomerResource;
 use App\Models\Complaint;
 use App\Models\CustomerFollowUp;
+use App\Models\CustomerMessage;
 use App\Models\User;
 use App\Policies\ComplaintPolicy;
 use App\Support\Authorization\Permission;
@@ -26,6 +31,7 @@ use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Schemas\Components\Grid;
@@ -37,7 +43,8 @@ use Illuminate\Validation\ValidationException;
  * « Suivi clients » (BO-CRM, K-14 à K-18) : segments (K-16, super admin seul, D15, D64),
  * réclamations (K-15) dans la portée de chacun (RG-13), rappels de suivi (K-17) de
  * l'utilisateur. Règles : CustomerSegments, ComplaintBoard, UpdateComplaint, FollowUpBoard,
- * ScheduleFollowUp. Notifications groupées (K-18) : lot 2 ; tuiles d'indicateurs, meilleurs
+ * ScheduleFollowUp ; messages de l'espace client (L-18) : CustomerMessageBoard,
+ * ReplyToCustomerMessage. Notifications groupées (K-18) : lot 2 ; tuiles d'indicateurs, meilleurs
  * clients et répartition (I-18, I-19) : statistiques (phase 9).
  */
 class CustomerFollowUpPage extends Page
@@ -135,10 +142,20 @@ class CustomerFollowUpPage extends Page
         return app(ComplaintBoard::class);
     }
 
-    /** Lien vers la fiche, seulement si l'utilisateur peut l'ouvrir (D60). */
-    public function customerUrl(Complaint $complaint): ?string
+    public function messageBoard(): CustomerMessageBoard
     {
-        $customer = $complaint->customer;
+        return app(CustomerMessageBoard::class);
+    }
+
+    public function canReply(CustomerMessage $message): bool
+    {
+        return app(ReplyToCustomerMessage::class)->canReply($this->actor(), $message);
+    }
+
+    /** Lien vers la fiche, seulement si l'utilisateur peut l'ouvrir (D60). */
+    public function customerUrl(Complaint|CustomerMessage $record): ?string
+    {
+        $customer = $record->customer;
 
         return $customer !== null && app(CustomerRecordAccess::class)->canOpen($this->actor(), $customer)
             ? CustomerResource::getUrl('view', ['record' => $customer])
@@ -157,6 +174,13 @@ class CustomerFollowUpPage extends Page
     {
         return [
             $this->segmentFollowUpAction(),
+            Action::make('reviews')->label('Avis clients')->color('gray')
+                ->url(fn (): string => ReviewsPage::getUrl())
+                ->visible(fn (): bool => ReviewBoard::allowed($this->actor())),
+            // Demandes de suppression de compte (L-05, D119, lot L17) : super admin, nombre en attente.
+            Action::make('accountDeletions')->label(fn (): string => 'Suppressions de compte ('.app(AccountErasure::class)->count().')')->color('gray')
+                ->url(fn (): string => AccountDeletionsPage::getUrl())
+                ->visible(fn (): bool => AccountErasure::allowed($this->actor())),
             Action::make('addressBook')->label('Ouvrir le carnet d\'adresses')->color('gray')
                 ->url(fn (): string => CustomerResource::getUrl())
                 ->visible(fn (): bool => $this->actor()->checkPermissionTo(Permission::CustomersAddressBook->value)),
@@ -248,6 +272,54 @@ class CustomerFollowUpPage extends Page
 
                 Notification::make()->success()->title('Réclamation mise à jour.')->send();
             });
+    }
+
+    /**
+     * « Répondre » à un message de l'espace client (L-18) : le client lit la réponse signée
+     * « Agence de … » ; « Clore la demande » traite aussi la réclamation liée.
+     */
+    public function replyAction(): Action
+    {
+        return Action::make('reply')->label('Répondre')->link()->size('sm')
+            ->modalHeading(fn (array $arguments): string => 'Message en ligne · '.($this->message($arguments)->customer->displayName()))
+            ->modalDescription(fn (array $arguments): string => $this->message($arguments)->subject)
+            ->modalSubmitActionLabel('Envoyer la réponse')
+            ->schema(fn (array $arguments): array => [
+                Textarea::make('transcript')->label('Échanges')->rows(6)->disabled()->dehydrated(false)
+                    ->default(app(CustomerMessageBoard::class)->transcript($this->message($arguments))),
+                Textarea::make('body')->label('Votre réponse')->required()->rows(4)
+                    ->minLength(ReplyToCustomerMessage::MIN_BODY)->maxLength(ReplyToCustomerMessage::MAX_BODY)
+                    ->helperText('Lue par le client, signée « Agence de … ». Des faits seulement.'),
+                Toggle::make('resolve')->label('Clore la demande')
+                    ->helperText('Le client ne pourra plus répondre dans ce fil. Une réclamation liée passe « Traitée ».'),
+            ])
+            ->action(function (array $data, array $arguments, Action $action): void {
+                try {
+                    app(ReplyToCustomerMessage::class)->handle($this->message($arguments), (string) ($data['body'] ?? ''), (bool) ($data['resolve'] ?? false), $this->actor());
+                } catch (CrmException $exception) {
+                    Notification::make()->danger()->title($exception->getMessage())->send();
+                    $action->halt();
+
+                    return;
+                } catch (ValidationException $exception) {
+                    Notification::make()->danger()->title(collect($exception->errors())->flatten()->first() ?? 'Saisie invalide.')->send();
+                    $action->halt();
+
+                    return;
+                }
+
+                Notification::make()->success()->title('Réponse envoyée au client.')->send();
+            });
+    }
+
+    /**
+     * Message dans la portée de l'utilisateur (AgencyScope) ; 404 sinon.
+     *
+     * @param  array<string, mixed>  $arguments
+     */
+    private function message(array $arguments): CustomerMessage
+    {
+        return CustomerMessage::query()->with(['customer', 'replies.author'])->findOrFail((int) ($arguments['message'] ?? 0));
     }
 
     /**

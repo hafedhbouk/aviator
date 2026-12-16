@@ -12,6 +12,7 @@ use App\Domain\Crm\Actions\UpdateCustomer;
 use App\Domain\Crm\AddressBook;
 use App\Domain\Crm\ComplaintAssignees;
 use App\Domain\Crm\CustomerCard;
+use App\Domain\Crm\CustomerDocumentBoard;
 use App\Domain\Crm\CustomerOverview;
 use App\Domain\Crm\CustomerProfile;
 use App\Domain\Crm\CustomerRecordAccess;
@@ -28,6 +29,7 @@ use App\Filament\Resources\Invoices\InvoiceResource;
 use App\Filament\Resources\Reservations\ReservationResource;
 use App\Models\Contract;
 use App\Models\Customer;
+use App\Models\CustomerDocument;
 use App\Models\CustomerInteraction;
 use App\Models\Invoice;
 use App\Models\LegacyReceivable;
@@ -50,6 +52,7 @@ use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
 use Illuminate\Contracts\Support\Htmlable;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\HtmlString;
 use Illuminate\Validation\ValidationException;
@@ -147,6 +150,20 @@ class ViewCustomer extends ViewRecord
     public function figures(): array
     {
         return app(CustomerOverview::class)->figures($this->customer(), $this->actor());
+    }
+
+    /**
+     * Pièces envoyées en ligne (L-04, D118) : vérifiées seulement ; `pending` dit si une pièce
+     * attend la vérification (file « Pièces envoyées en ligne »).
+     *
+     * @return array{verified: Collection<int, CustomerDocument>, pending: bool}
+     */
+    public function onlinePieces(): array
+    {
+        return [
+            'verified' => app(CustomerDocumentBoard::class)->verified($this->customer()),
+            'pending' => CustomerDocumentBoard::hasPending($this->customer()->id),
+        ];
     }
 
     /**
@@ -338,7 +355,7 @@ class ViewCustomer extends ViewRecord
             ])
             ->schema(fn (): array => [
                 Radio::make('type')->label('Type')->required()->live()->inline()
-                    ->options(collect(InteractionType::cases())->mapWithKeys(fn (InteractionType $type): array => [$type->value => $type->label()])->all()),
+                    ->options(collect(InteractionType::counterTypes())->mapWithKeys(fn (InteractionType $type): array => [$type->value => $type->label()])->all()),
                 Grid::make(['default' => 1, 'md' => 2])->schema([
                     TextInput::make('subject')->label('Objet')->required()->maxLength(255)
                         ->helperText('Court : il apparaît dans les listes.'),

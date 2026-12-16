@@ -34,6 +34,7 @@ it('cite comme preuves des tests et du code qui existent (cahier de recette, rè
     }
 })->with([
     'cahier de recette' => ['docs/recette/cahier_de_recette_lot1.md', '', 'app/'],
+    'cahier de recette du lot 2' => ['docs/recette/cahier_de_recette_lot2.md', '', 'app/'],
     'règles de gestion' => ['docs/regles_de_gestion.md', 'tests/', 'app/'],
 ]);
 
