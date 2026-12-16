@@ -32,6 +32,8 @@ L'espace client est **fermé** après l'installation : toutes ses pages réponde
    ```text
    AVIATOR_CLIENT_DOMAIN=reservation-recette.aviator.tn
    ```
+   Ne pas ajouter `AVIATOR_SITE_INDEXABLE` en recette : sans ce réglage, aucun moteur de recherche n'indexe l'adresse (D130).
+
    Puis, car la configuration **et les routes** sont en cache :
    ```bash
    cd ~/apps/recette/current && php artisan optimize
@@ -82,6 +84,8 @@ Après l'**autorisation** du §6.
    ```
    « 0 erreur(s) » attendu. Ligne « Espace client » : ERREUR si l'espace est ouvert sans domaine propre ou sans textes publiés.
 9. **Essai réel** : créer un compte, réserver, refuser la demande depuis l'agence, supprimer le compte.
+
+10. **Moteurs de recherche** (D130), une fois le **site public** ouvert et ses textes publiés : `AVIATOR_SITE_INDEXABLE=true` dans `~/apps/prod/shared/.env`, puis `cd ~/apps/prod/current && php artisan optimize`. Ouvrir ensuite `https://<adresse publique>/robots.txt` : il cite le plan du site, et `/sitemap.xml` liste les pages. Pour retirer le site des moteurs, remettre `false` et relancer `php artisan optimize`.
 
 **Les premiers jours**, chaque matin : demandes expirées sans réponse (liste des réservations, filtre Canal « En ligne »), messages sans réponse, connexions bloquées au journal d'audit.
 
