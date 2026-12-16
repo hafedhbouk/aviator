@@ -90,6 +90,18 @@ Après l'**autorisation** du §6.
 
 **Les premiers jours**, chaque matin : demandes expirées sans réponse (liste des réservations, filtre Canal « En ligne »), messages sans réponse, connexions bloquées au journal d'audit.
 
+## 4 bis. Ouvrir le site public seul
+
+Le site de présentation peut ouvrir avant l'espace client (D126). Étapes 1 à 4 du §4, puis :
+
+1. **Contenus** saisis et publiés par le super admin (Q119), mentions légales comprises (Q23).
+2. **Montants publics validés par la direction** : caution, kilométrage, franchise, prix « à partir de » (Q14, Q43, Q45). Téléphones et horaires des agences vérifiés.
+3. **Ouvrir** : cocher « Site public ouvert ». Laisser « Espace client ouvert au public » décoché.
+4. **Formulaire de contact** : seulement après la déclaration INPDP (Q67) et la publication de la politique de confidentialité (Q23).
+5. **Contrôle** : `php artisan aviator:check-environment`. Ligne « Espace client » : « Fermé ; site public ouvert ». Un AVERTISSEMENT signale un formulaire ouvert sans politique de confidentialité publiée.
+6. **Compression** : dans les outils de développement du navigateur, onglet Réseau, les fichiers CSS et JavaScript portent `content-encoding` (`gzip` ou `br`). Sinon, le signaler : le site fonctionne, plus lentement.
+7. **Moteurs de recherche** : étape 10 du §4.
+
 ## 5. Retour arrière
 
 | Besoin | Geste | Effet |
