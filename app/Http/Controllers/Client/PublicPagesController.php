@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Client;
 
 use App\Domain\CustomerPortal\CustomerPortal;
 use App\Domain\CustomerPortal\Pages\PublicPages;
+use App\Domain\Site\PublicSite;
 use App\Http\Client\ClientNavigation;
 use Illuminate\Contracts\View\View;
 
@@ -17,9 +18,9 @@ class PublicPagesController
 {
     public function __construct(private readonly PublicPages $pages) {}
 
-    public function agencies(): View
+    public function agencies(PublicSite $site): View
     {
-        return view('client.pages.agencies', ['agencies' => $this->pages->agencies()]);
+        return view('client.pages.agencies', ['agencies' => $this->pages->agencies(), 'siteOpen' => $site->isOpen()]);
     }
 
     public function terms(): View

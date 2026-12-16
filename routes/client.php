@@ -23,6 +23,7 @@ use App\Http\Controllers\Client\RentalsController;
 use App\Http\Controllers\Client\ReservationChangesController;
 use App\Http\Controllers\Client\ReviewsController;
 use App\Http\Controllers\Client\SearchController;
+use App\Http\Controllers\Client\SitePagesController;
 use App\Http\Controllers\Client\VerifyEmailController;
 use App\Http\Middleware\Client\AuthenticateCustomer;
 use App\Http\Middleware\Client\RejectBots;
@@ -64,6 +65,10 @@ $group->middleware(['client', 'throttle:'.ClientRateLimits::PAGES])
         Route::get('/conditions', [PublicPagesController::class, 'terms'])->name('terms');
         Route::get('/confidentialite', [PublicPagesController::class, 'privacy'])->name('privacy');
         Route::get('/contact', [PublicPagesController::class, 'contact'])->name('contact');
+
+        // Site public (D122, lot S3) : 404 tant que online.site_enabled est faux, même espace client ouvert.
+        Route::get('/categories/{code}', [SitePagesController::class, 'category'])->where('code', '[A-Za-z0-9_-]{2,16}')->name('category');
+        Route::get('/agences/{code}', [SitePagesController::class, 'agency'])->where('code', '[A-Za-z0-9_-]{1,8}')->name('agency');
 
         // Lien de parrainage (L-22, lot L18) : code aléatoire, sans donnée personnelle.
         Route::get('/parrainage/{code}', ReferralController::class)->where('code', '[A-Za-z0-9]{1,16}')->name('referral');

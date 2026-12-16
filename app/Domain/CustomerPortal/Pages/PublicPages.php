@@ -81,6 +81,20 @@ final readonly class PublicPages
     }
 
     /**
+     * Agence active de ce code (page de l'agence, lot S3).
+     */
+    public function agency(string $code): ?PublicAgency
+    {
+        foreach ($this->agencies() as $agency) {
+            if ($agency->code === $code) {
+                return $agency;
+            }
+        }
+
+        return null;
+    }
+
+    /**
      * Coordonnées générales d'Aviator (fiche société, A-01) ; null tant qu'elle n'est pas saisie.
      *
      * @return array{name: string, address: ?string, phone: ?string, phone_href: ?string, email: ?string}|null

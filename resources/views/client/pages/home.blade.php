@@ -104,7 +104,7 @@
                 {{-- Défilement au clavier (L19) : la bande est atteinte par Tab, puis défile avec les flèches. --}}
                 <div tabindex="0" role="region" aria-label="{{ __('Catégories de véhicules') }}" class="-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-1.5 md:mx-0 md:grid md:grid-cols-4 md:overflow-visible md:px-0">
                     @foreach ($categories as $category)
-                        <x-client.category-card :category="$category" class="md:w-auto" />
+                        <x-client.category-card :category="$category" :url="$siteOpen ? route('client.category', ['code' => $category->code]) : null" class="md:w-auto" />
                     @endforeach
                 </div>
                 <p class="text-caption text-muted">{{ $bookable ? __('Prix indicatifs hors taxes en basse saison ; le prix exact s\'affiche dans votre devis.') : __('Prix indicatifs hors taxes en basse saison ; l\'agence vous donne le prix exact.') }}</p>
@@ -149,7 +149,7 @@
             <h2 id="agences" class="font-display text-title-2 font-bold text-marine">{{ __('Nos agences') }}</h2>
             <div class="grid gap-3 sm:grid-cols-2">
                 @foreach ($siteAgencies as $siteAgency)
-                    <x-client.agency-card :agency="$siteAgency" :detailed="false" :nested="true" />
+                    <x-client.agency-card :agency="$siteAgency" :detailed="false" :nested="true" :url="route('client.agency', ['code' => $siteAgency->code])" />
                 @endforeach
             </div>
             <a href="{{ route('client.agencies') }}" class="inline-flex min-h-11 items-center self-start font-semibold text-lagon-700 underline underline-offset-2">{{ __('Voir les horaires des agences') }}</a>

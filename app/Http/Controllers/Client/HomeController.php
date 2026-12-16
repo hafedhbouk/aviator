@@ -51,6 +51,7 @@ class HomeController
             'dates' => self::dates($request),
             'highlights' => $this->site->page(SitePageKey::Home),
             'offers' => $this->site->offers(CarbonImmutable::today()),
+            'siteOpen' => $this->site->isOpen(),
             'siteAgencies' => $this->site->isOpen() ? $this->pages->agencies() : [],
             'canRegister' => $this->canRegister(),
         ]);
