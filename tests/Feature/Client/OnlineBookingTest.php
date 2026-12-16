@@ -10,6 +10,7 @@ use App\Domain\CustomerPortal\Booking\Exceptions\CategoryUnavailable;
 use App\Domain\CustomerPortal\Booking\OnlineBooking;
 use App\Domain\CustomerPortal\Booking\PlaceOnlineReservation;
 use App\Domain\Notifications\MyNotifications;
+use App\Enums\CustomerAccountStatus;
 use App\Enums\RecommendationLevel;
 use App\Enums\RecommendationStatus;
 use App\Enums\ReservationStatus;
@@ -278,6 +279,20 @@ it('fait expirer une demande sans réponse, libère la capacité et prévient le
     $this->get(searchUrl('/vehicules'))->assertOk()->assertSee('Citadine');
 });
 
+it('n\'enregistre plus aucun avis dans un compte dont les données sont effacées (revue de branche, L20)', function () {
+    bookOnline($this->account);
+    $this->account->forceFill(['status' => CustomerAccountStatus::Closed, 'deletion_requested_at' => now(), 'data_erased_at' => now()])->save();
+    $notification = new ReservationUpdateNotification(ReservationUpdateNotification::EXPIRED, onlineReservation()->number);
+
+    expect($notification->via($this->account->refresh()))->toBe([]);
+
+    // Par le vrai chemin : la demande expire, aucun canal ne reçoit l'avis.
+    CarbonImmutable::setTestNow('2027-03-02 08:01');
+    expect(app(CloseReservation::class)->expireDue())->toBe(1);
+    Notification::assertNotSentTo($this->account, ReservationUpdateNotification::class,
+        fn (ReservationUpdateNotification $sent): bool => $sent->event === ReservationUpdateNotification::EXPIRED);
+});
+
 // --- Traitement par l'agence -------------------------------------------------------
 
 it('confirme une demande une fois la fiche complétée, au prix annoncé, et prévient le client', function () {
@@ -373,4 +388,15 @@ it('inscrit le parrain sur la fiche créée à la première réservation d\'un c
 
     // Le client ne voit nulle part son parrain.
     $this->actingAs($this->account, 'customer')->get(route('client.account'))->assertOk()->assertDontSee($parrain->displayName());
+});
+
+it('montre à l\'agence toutes les demandes en attente, sans en cacher au-delà de cinq (revue de branche, L20)', function () {
+    foreach (range(1, 7) as $day) {
+        $start = CarbonImmutable::parse('2027-03-05 10:00')->addDays($day * 2);
+        bookOnline($this->account, from: $start->format('Y-m-d\TH:i'), to: $start->addDay()->format('Y-m-d\TH:i'));
+    }
+
+    $this->actingAs($this->agent);
+
+    expect((new TodayBoard($this->agent))->onlineRequests())->toHaveCount(7);
 });

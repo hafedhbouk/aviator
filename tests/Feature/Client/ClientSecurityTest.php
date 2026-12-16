@@ -194,6 +194,13 @@ describe('réponses', function () {
         $this->get('http://localhost/admin/login')->assertOk();
     });
 
+    it('garde le back-office joignable si le domaine client est par erreur le sien', function () {
+        // Sans cette garde, personne ne pourrait plus ouvrir le back-office (revue de branche, L20).
+        config(['aviator.client.domain' => 'localhost', 'app.url' => 'http://localhost']);
+
+        $this->get('http://localhost/admin/login')->assertOk();
+    });
+
     it('supporte un tableau à la place de chaque paramètre attendu, sans erreur 500', function () {
         $names = ['agence', 'depart', 'retour', 'categorie', 'options', 'mode', 'etape', 'onglet', 'fil', 'type', 'location',
             'name', 'email', 'phone', 'password', 'password_confirmation', 'current_password', 'terms', 'login', 'code', 'website', '_form_started',
