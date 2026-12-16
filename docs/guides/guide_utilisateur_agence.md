@@ -3,6 +3,8 @@
 Pour : les agents des agences d'Aviator (comptoir).
 Version de l'application : v1.0.0. Captures prises sur des données fictives.
 
+Le [§18](#18-les-demandes-de-lespace-client) décrit l'espace client en ligne (lot 2). Il ne s'applique qu'après son ouverture au public.
+
 Vous travaillez pour **votre agence**. Vous voyez ses réservations, ses contrats, sa caisse et ses véhicules. Les autres agences n'apparaissent qu'en lecture : les véhicules disponibles chez elles et le planning.
 
 ## Sommaire
@@ -24,6 +26,7 @@ Vous travaillez pour **votre agence**. Vous voyez ses réservations, ses contrat
 15. [Votre menu](#15-votre-menu)
 16. [Vos droits](#16-vos-droits)
 17. [En cas de problème](#17-en-cas-de-problème)
+18. [Les demandes de l'espace client](#18-les-demandes-de-lespace-client)
 
 ---
 
@@ -262,3 +265,27 @@ Les droits ci-dessous sont ceux du profil « Utilisateur d'agence », tels qu'il
 - **« Page introuvable » sur une fiche** : elle appartient à une autre agence, ou vous n'y avez pas accès. L'essai est journalisé.
 - **Un départ refusé** : lisez le message. Il dit ce qui manque (§5).
 - **Autre problème** : notez l'heure, l'écran et le message affiché, puis prévenez l'admin du siège. N'envoyez jamais de copie d'écran contenant des données de clients hors de l'entreprise.
+
+## 18. Les demandes de l'espace client
+
+Vos clients peuvent réserver et vous écrire en ligne. Leurs demandes arrivent sur **Aujourd'hui**, dans des cartes qui n'apparaissent que s'il y a quelque chose à traiter, et dans vos notifications.
+
+| Carte d'« Aujourd'hui » | Ce que vous faites |
+| --- | --- |
+| **Demandes de réservation en ligne** | Ouvrez la réservation, puis **Confirmer la demande** ou **Refuser la demande**. L'échéance est affichée : sans réponse, la demande expire et le véhicule est libéré |
+| **Modifications et annulations demandées en ligne** | Ouvrez la réservation, puis **Accepter la modification demandée** ou **Accepter l'annulation demandée**, ou **Refuser la demande** |
+| **Prolongations demandées en ligne** | Ouvrez le contrat, puis **Accepter la prolongation demandée** ou **Refuser la prolongation demandée** |
+| **Rattachements de comptes en ligne** | Vérifiez l'identité du client, au comptoir ou par téléphone, puis **Valider** ou **Refuser** |
+| **Pièces envoyées en ligne** | Comparez la photo à l'original, puis **Vérifiée** ou **Refuser** |
+
+À savoir :
+
+- **Première réservation en ligne** : la fiche du client est créée « à compléter ». Complétez-la (pièce d'identité ou permis) avant de confirmer : la confirmation est refusée tant qu'elle ne l'est pas.
+- **Prix** : le client paie le prix du devis qu'il a accepté, même si les tarifs ont changé depuis. Une modification ou une prolongation est recalculée au moment où vous l'acceptez.
+- **Motif d'un refus** : il est obligatoire. Le client ne le lit pas, **sauf pour une pièce refusée** : écrivez alors un motif utile, par exemple « photo floue ».
+- **Retenue sur caution** : le client lit en ligne le montant, le motif et le justificatif. Rédigez le motif en conséquence.
+- **Rattachement** : validez seulement si vous êtes sûr de l'identité. Le client verra ensuite ses locations, ses factures et ses cautions.
+- **Départ bloqué** : tant qu'une pièce envoyée en ligne attend la vérification, le départ est refusé.
+- **Messages et réclamations** : menu **Clients → Suivi clients**, carte **Messages en ligne**. **Répondre** envoie votre réponse au client ; **Clore la demande** la termine. Votre nom n'est pas affiché au client : il lit « Agence de » suivi de votre ville.
+- **Client sous vigilance ou sur liste noire** : il ne peut pas réserver en ligne. Son écran lui dit seulement d'appeler l'agence. Ne lui donnez pas la raison ; suivez le §3.
+- **Retrouver ces réservations** : dans la liste des réservations, filtre **Canal**, valeur **En ligne**.

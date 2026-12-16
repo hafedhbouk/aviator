@@ -3,6 +3,8 @@
 > Phase 10 (D103). §1 : inventaire des préalables (lot L0, état au 11/12/2026). §2 et §3 : contrôle de mise en production et commandes préparées (lot L8). Le numéro de version et l'archive sont précisés au lot L12.
 > Règle (§6.5 du cahier) : **aucun déploiement en production sans sauvegarde vérifiée, tests réussis et autorisation explicite.** Claude Code ne déploie pas : Hafedh exécute les commandes.
 
+> Espace client (lot 2) : liste propre, `docs/mise_en_ligne_espace_client.md`. Le lot 1 se met en production avec l'espace client fermé (ligne « Espace client » de `check-environment` : OK, « Fermé »).
+
 ## 1. Préalables hors développement
 
 **Bloquant** : la mise en production est refusée tant que la case n'est pas cochée, preuve à l'appui.
