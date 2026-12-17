@@ -42,9 +42,9 @@ class PaymentMethodResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBanknotes;
 
-    protected static ?string $modelLabel = 'mode de paiement';
+    protected static ?string $modelLabel = 'moyen de paiement';
 
-    protected static ?string $pluralModelLabel = 'modes de paiement';
+    protected static ?string $pluralModelLabel = 'moyens de paiement';
 
     protected static bool $isGloballySearchable = false;
 

@@ -183,7 +183,7 @@
                             <li class="flex items-center justify-between gap-2 border-b border-line-soft py-2 last:border-0">
                                 <span class="flex flex-wrap items-center gap-2 text-body">
                                     <x-av.badge :tone="$damage->is_new ? 'danger' : 'neutral'" :glyph="$damage->is_new ? '■' : '○'" :label="$damage->is_new ? 'Nouveau' : 'Déjà présent'" />
-                                    {{ $damage->zone->label() }}{{ $damage->x === null ? ' (hors schéma)' : '' }} : {{ $damage->description }} ({{ mb_strtolower($damage->severity->label()) }})
+                                    {{ $damage->zone->label() }}{{ $damage->x === null ? ' (hors schéma)' : '' }} : {{ $damage->description }} · {{ $damage->severity->label() }}
                                 </span>
                                 @if ($editable && $damage->is_new)
                                     <x-av.button size="lg" variant="danger-soft" wire:click="removeDamage({{ $damage->id }})">Retirer</x-av.button>

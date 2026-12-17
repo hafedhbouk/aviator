@@ -5,6 +5,11 @@
 
 return [
     'builder' => [
+        'actions' => [
+            'edit' => [
+                'modal' => ['actions' => ['save' => ['label' => 'Enregistrer les modifications']]],
+            ],
+        ],
         'reordering' => [
             'item' => 'Bloc',
             'position' => ':label, position :position sur :count',
@@ -49,6 +54,7 @@ return [
             ],
         ],
         'editor' => [
+            'actions' => ['save' => ['label' => 'Enregistrer']],
             'label' => 'Éditeur d\'image',
         ],
     ],
@@ -95,6 +101,13 @@ return [
             'close_panel' => [
                 'label' => 'Fermer le panneau',
             ],
+            'custom_block' => [
+                'modal' => ['actions' => ['save' => ['label' => 'Enregistrer']]],
+            ],
+        ],
+        'mentions' => [
+            'search_prompt' => 'Commencez à taper pour rechercher',
+            'searching_message' => 'Recherche en cours…',
         ],
         'custom_blocks' => [
             'actions' => [
@@ -119,10 +132,16 @@ return [
             'clear' => [
                 'label' => 'Effacer la sélection',
             ],
+            'edit_option' => [
+                'modal' => ['actions' => ['save' => ['label' => 'Enregistrer']]],
+            ],
             'remove_option' => [
                 'label' => 'Retirer :label',
             ],
         ],
+        'loading_message' => 'Chargement…',
+        'searching_message' => 'Recherche en cours…',
+        'search_prompt' => 'Commencez à taper pour rechercher',
         'error_message' => 'Les options n\'ont pas pu être chargées. Réessayez.',
         'required_description' => 'Sélectionnez une option.',
         'search_label' => 'Rechercher',

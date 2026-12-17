@@ -11,6 +11,7 @@ export default defineConfig({
                 'resources/js/app.js',
                 'resources/js/inspection.js',
                 'resources/js/push.js',
+                'resources/js/session-expired.js',
                 'resources/js/client.js',
             ],
             refresh: true,

@@ -50,6 +50,16 @@ enum SitePageKey: string
         };
     }
 
+    public function addBlockLabel(): string
+    {
+        return match ($this) {
+            self::Home => 'Ajouter un atout',
+            self::Services => 'Ajouter un service',
+            self::Faq => 'Ajouter une question',
+            self::About, self::Legal => 'Ajouter une partie',
+        };
+    }
+
     public function maxBlocks(): int
     {
         return match ($this) {

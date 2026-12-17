@@ -29,7 +29,7 @@ class EditSitePage extends EditRecord
 
     public function getTitle(): string
     {
-        return 'Site public : '.$this->record->key->label();
+        return 'Site public · '.$this->record->key->label();
     }
 
     public function getSubheading(): string

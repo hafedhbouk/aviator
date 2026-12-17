@@ -92,7 +92,7 @@ it('filtre sur le mois, l’année et la catégorie choisis, jamais dans le futu
         ->assertSee("2\u{202F}000,000 DT");
 
     Livewire::withQueryParams(['categorie' => $this->city->id])->test(Dashboard::class)
-        ->assertSee('Comparaison des 1 agences')
+        ->assertSee('Activité par agence')
         ->assertSeeInOrder(['Chiffre d’affaires HT', "1\u{202F}000,000 DT"])
         ->assertSee('1 véhicule');
 

@@ -126,7 +126,7 @@ final class PlaceOnlineReservation
                 'email' => $locked->email,
                 'phone' => $locked->phone,
                 'origin_agency_id' => $agencyId,
-                'acquisition_source' => 'online',
+                'acquisition_source' => 'réservation en ligne',
                 // Parrainage (L-22, K-13) : compte inscrit par le lien d'un client.
                 'referrer_customer_id' => Referrals::referrerCustomerId($locked),
                 'needs_completion' => true,

@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Users\Pages;
 
 use App\Domain\Administration\Actions\SaveUser;
 use App\Domain\Administration\Exceptions\UserManagementException;
+use App\Filament\Concerns\FrenchCreateTitle;
 use App\Filament\Resources\Users\UserResource;
 use App\Models\User;
 use App\Support\Auth\PasswordResetLinkSender;
@@ -14,6 +15,8 @@ use Illuminate\Database\Eloquent\Model;
 
 class CreateUser extends CreateRecord
 {
+    use FrenchCreateTitle;
+
     protected static string $resource = UserResource::class;
 
     /**

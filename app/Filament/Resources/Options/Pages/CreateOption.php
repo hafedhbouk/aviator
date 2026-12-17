@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Options\Pages;
 
 use App\Domain\Setup\Actions\SaveOption;
 use App\Domain\Setup\Exceptions\SetupException;
+use App\Filament\Concerns\FrenchCreateTitle;
 use App\Filament\Resources\Options\OptionResource;
 use App\Models\User;
 use Filament\Notifications\Notification;
@@ -13,6 +14,8 @@ use Illuminate\Database\Eloquent\Model;
 
 class CreateOption extends CreateRecord
 {
+    use FrenchCreateTitle;
+
     protected static string $resource = OptionResource::class;
 
     /**

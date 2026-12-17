@@ -125,7 +125,7 @@
         @if ($agencies === null)
             @include('filament.pages.dashboard-error', ['title' => 'Comparaison des agences'])
         @else
-            <x-av.card :title="'Comparaison des '.count($agencies).' agences'" :aside="$month->isoFormat('MMMM YYYY')" flush>
+            <x-av.card :title="count($agencies) > 1 ? 'Comparaison des '.count($agencies).' agences' : 'Activité par agence'" :aside="$month->isoFormat('MMMM YYYY')" flush>
                 <div class="overflow-x-auto">
                     <table class="av-agencies w-full text-label">
                         <thead>

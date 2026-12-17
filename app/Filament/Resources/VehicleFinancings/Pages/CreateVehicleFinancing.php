@@ -4,6 +4,7 @@ namespace App\Filament\Resources\VehicleFinancings\Pages;
 
 use App\Domain\Fleet\Exceptions\FleetException;
 use App\Domain\Fleet\Financing\Actions\SaveFinancing;
+use App\Filament\Concerns\FrenchCreateTitle;
 use App\Filament\Resources\VehicleFinancings\VehicleFinancingResource;
 use App\Models\User;
 use App\Models\Vehicle;
@@ -14,6 +15,8 @@ use Illuminate\Database\Eloquent\Model;
 
 class CreateVehicleFinancing extends CreateRecord
 {
+    use FrenchCreateTitle;
+
     protected static string $resource = VehicleFinancingResource::class;
 
     /**
