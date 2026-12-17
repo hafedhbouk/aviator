@@ -30,7 +30,7 @@
     $fileMeta = $import === null ? '' : collect([
         $fmt($import->total_rows).' lignes',
         $columns !== null ? $columns['recognized'].' colonnes reconnues sur '.$columns['total'] : null,
-        'format du modèle, fichier réel à confirmer (Q18)',
+        'format du modèle, fichier réel à confirmer',
         $done ? 'importé le '.\App\Support\Ui\Format::date($import->imported_at) : 'contrôlé le '.\App\Support\Ui\Format::date($import->simulated_at),
     ])->filter()->implode(' · ');
 @endphp

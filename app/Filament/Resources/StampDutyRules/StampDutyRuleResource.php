@@ -36,19 +36,6 @@ class StampDutyRuleResource extends Resource
 
     protected static ?string $slug = 'timbre-fiscal';
 
-    /**
-     * Référence du module A dans la navigation des sections (BO-Parametres).
-     */
-    public static function getNavigationBadge(): ?string
-    {
-        return 'A-08';
-    }
-
-    public static function getNavigationBadgeColor(): ?string
-    {
-        return 'gray';
-    }
-
     protected static ?string $model = StampDutyRule::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedTicket;

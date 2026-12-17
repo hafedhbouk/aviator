@@ -133,7 +133,7 @@ it('propose l\'état à signer sur la page des outils au super admin seulement',
     $superAdmin = withTwoFactor(userWithProfile(Role::SuperAdmin));
 
     Livewire::actingAs($superAdmin)->test(ToolsPage::class)
-        ->assertSee('Rapprochement (D104)')
+        ->assertSee('Rapprochement')
         ->assertActionVisible('migrationReconciliation')
         ->callAction('migrationReconciliation')
         ->assertFileDownloaded();

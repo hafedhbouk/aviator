@@ -61,7 +61,7 @@ it('affiche au super admin les tuiles, les agences, le parc et la rentabilité d
         ->assertSee('Part du CA du mois')
         ->assertSee("Sfax 75,0\u{202F}%", false)
         ->assertSeeInOrder(['Parc aujourd’hui', '2 véhicules', 'Ouvrir le planning'])
-        ->assertSeeInOrder(['Rentabilité par véhicule', 'Plus rentables', 'Hyundai Tucson', 'À revoir (I-10)', 'VW Golf · 219 TU 7720', 'Marge négative sur 12 mois'])
+        ->assertSeeInOrder(['Rentabilité par véhicule', 'Plus rentables', 'Hyundai Tucson', 'À revoir', 'VW Golf · 219 TU 7720', 'Marge négative sur 12 mois'])
         ->assertSee('Estimation de gestion, pas un résultat comptable')
         ->assertSee('Retards et échéances')
         ->assertSee('Chiffre d’affaires HT par mois')

@@ -6,7 +6,7 @@
     <h1>Conditions générales de location</h1>
 
     @if (blank($terms))
-        <p><strong>Conditions générales non saisies.</strong> Le super admin les saisit dans Réglages, Contrats ; elles seront validées par le conseil juridique (Q15).</p>
+        <p><strong>Conditions générales non saisies.</strong> Le super admin les saisit dans Réglages, Contrats ; elles seront validées par le conseil juridique.</p>
     @else
         @foreach (preg_split("/\n\s*\n/", (string) $terms) as $block)
             @if (str_starts_with(trim($block), '#'))

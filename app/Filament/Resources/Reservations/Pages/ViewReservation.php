@@ -177,7 +177,7 @@ class ViewReservation extends ViewRecord
                     TextInput::make('reference')->label('Référence (chèque, virement, autorisation)')->maxLength(64),
                     TextInput::make('bank_name')->label('Banque (chèque, virement)')->maxLength(120),
                 ])
-                ->modalDescription('Acompte non imputé, rattaché à la réservation, puis imputé sur la facture du contrat. Aucun document fiscal n’est émis (Q40).')
+                ->modalDescription('Acompte non imputé, rattaché à la réservation, puis imputé sur la facture du contrat. Aucun document fiscal n’est émis.')
                 ->action(function (Reservation $record, array $data): void {
                     BillingScreens::perform(fn (User $actor) => app(RecordPayment::class)->handle([
                         ...$data, 'agency_id' => $record->agency_id, 'customer_id' => $record->customer_id, 'reservation_id' => $record->id,

@@ -35,9 +35,9 @@ class ApprovalSettingsPage extends SettingsPage
         return [
             Section::make('Approbations')->columns(2)->schema([
                 TextInput::make('discount_threshold_percent')->label('Remise sans approbation jusqu\'à (%)')->required()->suffix('%')
-                    ->helperText('Q10, Q52 : 0 %, toute remise passe par le super admin.'),
+                    ->helperText('À 0 %, toute remise passe par le super admin.'),
                 Toggle::make('delegate_to_admin')->label('L\'admin du siège peut approuver')->inline(false)
-                    ->helperText('Q52 : non par défaut.'),
+                    ->helperText('Non par défaut.'),
             ]),
         ];
     }

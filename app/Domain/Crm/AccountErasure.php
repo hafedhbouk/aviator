@@ -192,7 +192,7 @@ final readonly class AccountErasure
                         $customer !== null && ! $keepsIdentity ? 'identité de la fiche' : null,
                     ])),
                 ])
-                ->log('Données du compte client effacées sur demande (L-05, D119)');
+                ->log('Données du compte client effacées sur demande');
         });
 
         // Fichiers retirés après l'enregistrement : un échec de la base ne perd aucune pièce.

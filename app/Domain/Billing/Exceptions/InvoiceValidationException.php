@@ -65,7 +65,7 @@ final class InvoiceValidationException extends RuntimeException
 
     public static function issuedNeedsCreditNote(): self
     {
-        return new self('Une facture émise ne s\'annule pas : elle se corrige par un avoir total ou partiel (Q79).');
+        return new self('Une facture émise ne s\'annule pas : elle se corrige par un avoir total ou partiel.');
     }
 
     public static function cancelWithAllocations(): self
@@ -75,6 +75,6 @@ final class InvoiceValidationException extends RuntimeException
 
     public static function closedPeriod(string $operation, string $period): self
     {
-        return new self("La période {$period} est clôturée : {$operation} refusée (RG-12).");
+        return new self("La période {$period} est clôturée : {$operation} refusée.");
     }
 }

@@ -36,14 +36,14 @@ class PricingSettingsPage extends SettingsPage
         return [
             Section::make('Tarification')->columns(2)->schema([
                 Select::make('day_mode')->label('Décompte des jours')->options(PricingSettings::DAY_MODES)->required()
-                    ->helperText('Q32 : tranches de 24 h glissantes.'),
+                    ->helperText('Tranches de 24 h glissantes.'),
                 TextInput::make('late_tolerance_minutes')->label('Tolérance de retard (minutes)')->integer()->required()->minValue(0)
-                    ->helperText('Q14 : 60 min.'),
+                    ->helperText('60 min par défaut.'),
                 Select::make('late_unit')->label('Retard au-delà de la tolérance')->options(PricingSettings::LATE_UNITS)->required()
-                    ->helperText('Q14 : une journée au tarif du contrat. À l\'heure : tarif horaire de chaque catégorie obligatoire (Q91).'),
+                    ->helperText('Par défaut, une journée au tarif du contrat. À l\'heure : tarif horaire de chaque catégorie obligatoire.'),
             ]),
             Section::make('Carburant manquant au retour')->columns(2)
-                ->description('Vide = aucun frais de carburant calculé (Q44). Frais = huitièmes manquants × capacité du réservoir ÷ 8 × prix du litre + frais de service.')
+                ->description('Vide = aucun frais de carburant calculé. Frais = huitièmes manquants × capacité du réservoir ÷ 8 × prix du litre + frais de service.')
                 ->schema([
                     AmountField::make('fuel_liter_amount')->label('Prix du litre HT'),
                     AmountField::make('fuel_service_amount')->label('Frais de service HT'),

@@ -71,7 +71,7 @@ final class ContractException extends RuntimeException
 
     public static function depositMissing(string $amount): self
     {
-        return new self("Départ impossible : la caution prévue ({$amount}) n'est pas enregistrée (D58).");
+        return new self("Départ impossible : la caution prévue ({$amount}) n'est pas enregistrée.");
     }
 
     public static function documentsPending(): self

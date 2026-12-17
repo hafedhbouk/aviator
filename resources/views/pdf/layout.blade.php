@@ -43,7 +43,7 @@
 
     <div class="footer">
         @yield('title') — édité le {{ now()->timezone(config('app.timezone'))->format('d/m/Y à H:i') }}
-        @if ($unvalidated) — Modèle non validé par le conseil juridique (Q15) @endif
+        @if ($unvalidated) — Modèle non validé par le conseil juridique @endif
         @if (! empty($fiscalNotice)) — Règles fiscales non confirmées : document sans valeur fiscale (E6) @endif
     </div>
 

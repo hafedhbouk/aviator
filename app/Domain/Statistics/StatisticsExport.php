@@ -84,7 +84,7 @@ final class StatisticsExport
                 implode(' ; ', array_filter([$row->repairsAboveThreshold ? 'réparations > seuil' : null, $row->negativeMargin ? 'marge négative' : null])),
             ];
         }
-        self::rows($writer, ['Rang', 'Véhicule', 'Agence', 'CA HT', 'Charges', 'Marge', 'Rentabilité (%)', 'Point mort (j/mois)', 'Alerte (I-10)'], $rows);
+        self::rows($writer, ['Rang', 'Véhicule', 'Agence', 'CA HT', 'Charges', 'Marge', 'Rentabilité (%)', 'Point mort (j/mois)', 'Alerte'], $rows);
     }
 
     /**
@@ -172,7 +172,7 @@ final class StatisticsExport
         foreach ($data['natures'] as $nature => $amount) {
             $rows[] = [ChargesReport::NATURES[$nature], $amount->toDecimalString()];
         }
-        self::rows($writer, ['Nature (I-01)', 'Montant HT'], $rows);
+        self::rows($writer, ['Nature', 'Montant HT'], $rows);
 
         $writer->addNewSheetAndMakeItCurrent()->setName('Engagements');
         $rows = [];
@@ -202,7 +202,7 @@ final class StatisticsExport
             $vehicle = $row['vehicle'];
             $rows[] = [$vehicle->label(), $row['paid']->toDecimalString(), self::money($row['spread'])];
         }
-        self::rows($writer, ['Apport initial (I-02)', 'Versé', 'Réparti sur la période (estimation, Q19)'], $rows);
+        self::rows($writer, ['Apport initial', 'Versé', 'Réparti sur la période (estimation)'], $rows);
     }
 
     /**
@@ -213,7 +213,7 @@ final class StatisticsExport
     private function customers(Writer $writer, array $data): void
     {
         $customers = $data['customers'];
-        self::rows($writer, ['Clients (I-18)', 'Valeur', 'Variation N-1 (%)'], [
+        self::rows($writer, ['Clients', 'Valeur', 'Variation N-1 (%)'], [
             ['Nouveaux clients', $customers['new'], $data['variations']['new'] ?? '—'],
             ['Clients actifs', $customers['active'], $data['variations']['active'] ?? '—'],
             ['Clients qui reviennent', $customers['returning'], ''],
@@ -228,7 +228,7 @@ final class StatisticsExport
             $rows[] = [$bucket, $row['count'], $row['amount']->toDecimalString()];
         }
         $rows[] = ['Total', $data['unpaid']['count'], $data['unpaid']['total']->toDecimalString()];
-        self::rows($writer, ['Ancienneté (I-20)', 'Factures', 'Reste dû'], $rows);
+        self::rows($writer, ['Ancienneté', 'Factures', 'Reste dû'], $rows);
         $writer->addRow(Row::fromValues([]));
         $rows = [];
         foreach ($data['unpaid']['agencies'] as $row) {
@@ -240,13 +240,13 @@ final class StatisticsExport
         $risks = $data['risks'];
         $due = $data['due'];
         self::rows($writer, ['Indicateur', 'Valeur'], [
-            ['Retenues sur caution (I-21)', $risks['retentions']],
+            ['Retenues sur caution', $risks['retentions']],
             ['Montant retenu', $risks['retained']->toDecimalString()],
             ['Sinistres', $risks['incidents']],
             ['Coût estimé des sinistres', $risks['estimated']->toDecimalString()],
             ['Indemnisé', $risks['indemnified']->toDecimalString()],
             ['Part non couverte', $risks['uncovered']->toDecimalString()],
-            ['Retours en retard (I-22)', $due['late_returns']],
+            ['Retours en retard', $due['late_returns']],
             ['Assurances à renouveler sous 30 j', $due['insurance']],
             ['Visites techniques sous 30 j', $due['technical_inspection']],
             ['Entretiens en retard', $due['maintenance_overdue']],

@@ -74,7 +74,7 @@ class CustomerFollowUpPage extends Page
     {
         return $this->actor()->canActOnAllAgencies()
             ? 'Réclamations des 4 agences et rappels de suivi · jamais visibles par le client'
-            : 'Réclamations de vos agences (RG-13) et vos rappels de suivi · jamais visibles par le client';
+            : 'Réclamations de vos agences et vos rappels de suivi · jamais visibles par le client';
     }
 
     public function showsSegments(): bool
@@ -277,7 +277,7 @@ class CustomerFollowUpPage extends Page
                 Textarea::make('resolution')->label('Suite donnée')->rows(3)
                     ->required(fn (Get $get): bool => $get('status') === ComplaintStatus::Resolved->value && $this->complaint($arguments)->status !== ComplaintStatus::Resolved)
                     ->minLength(UpdateComplaint::MIN_RESOLUTION)
-                    ->helperText('Inscrite au journal des interactions du client (K-14). Des faits seulement.')
+                    ->helperText('Inscrite au journal des interactions du client. Des faits seulement.')
                     ->visible(fn (Get $get): bool => $get('status') === ComplaintStatus::Resolved->value),
             ])
             ->action(function (array $data, array $arguments, Action $action): void {

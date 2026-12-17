@@ -69,7 +69,7 @@ it('affiche les cartes d’un brouillon sans état des lieux', function (): void
         ->assertSee('Amel Trabelsi (seul conducteur)')
         ->assertSee('À réaliser avant la remise des clés.')
         ->assertSeeInOrder(['Conditions et montants', 'Kilométrage', 'Location · 3 jours', 'Avenants', 'aucun', 'Total HT'])
-        ->assertSee('Documents (D-10)')
+        ->assertSee('Documents')
         ->assertSee('Contrat de location '.$this->contract->number)
         ->assertSee(route('filament.admin.documents.terms'), false)
         ->assertSee('Créé au comptoir');

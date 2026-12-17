@@ -375,7 +375,7 @@ it('n\'ouvre le retour que d\'un contrat en cours, avec les dommages du départ 
     $return = $this->record->open($this->contract->fresh(), InspectionType::Return, $this->agent);
 
     expect($return->damages()->sole()->is_new)->toBeFalse()
-        ->and(fn () => $this->record->update($return, ['mileage' => 42149], $this->agent))->toThrow(ContractException::class, 'RG-04');
+        ->and(fn () => $this->record->update($return, ['mileage' => 42149], $this->agent))->toThrow(ContractException::class, 'kilométrage de départ');
 
     $this->record->update($return, ['mileage' => 42150], $this->agent);
     $this->record->markCustomerAbsent($return, 'Retour en boîte à clés à 22 h', $this->agent);

@@ -37,7 +37,7 @@ class CreditInvoice extends Page
         'not_performed' => 'Prestation non effectuée',
         'rate_error' => 'Erreur de tarif',
         'goodwill' => 'Geste commercial',
-        'early_return' => 'Restitution anticipée (D-08)',
+        'early_return' => 'Restitution anticipée',
     ];
 
     protected static string $resource = InvoiceResource::class;
@@ -89,7 +89,7 @@ class CreditInvoice extends Page
             'Sur la facture validée '.$invoice->number,
             $invoice->customer->displayName(),
             $invoice->contract === null ? null : 'contrat '.$invoice->contract->number,
-            'l\'avoir reste lié à la facture d\'origine (E-04)',
+            'l\'avoir reste lié à la facture d\'origine',
         ])->filter()->implode(' · ');
     }
 
@@ -199,7 +199,7 @@ class CreditInvoice extends Page
             ->disabled(fn (): bool => $this->blocker() !== null)
             ->requiresConfirmation()
             ->modalHeading('Valider l’avoir ?')
-            ->modalDescription('Le numéro définitif sera attribué à la validation, dans la série AV-, sans trou (RG-07). L’avoir sera verrouillé comme la facture ; la facture d’origine n’est pas modifiée.')
+            ->modalDescription('Le numéro définitif sera attribué à la validation, dans la série AV-, sans trou. L’avoir sera verrouillé comme la facture ; la facture d’origine n’est pas modifiée.')
             ->modalSubmitActionLabel('Valider l’avoir')
             ->action(function (): void {
                 $amounts = array_map(fn (Money $amount): string => $amount->toDecimalString(), $this->requested() ?? []);
@@ -207,7 +207,7 @@ class CreditInvoice extends Page
 
                 Notification::make()->success()
                     ->title('Avoir '.$note->number.' validé.')
-                    ->body('Numéro attribué à la validation, sans trou (RG-07). Il est verrouillé comme la facture.')
+                    ->body('Numéro attribué à la validation, sans trou. Il est verrouillé comme la facture.')
                     ->send();
 
                 $this->redirect(InvoiceResource::getUrl('view', ['record' => $note]));

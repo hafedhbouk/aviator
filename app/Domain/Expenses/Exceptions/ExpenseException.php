@@ -18,7 +18,7 @@ final class ExpenseException extends RuntimeException
 
     public static function duplicate(string $document): self
     {
-        return new self("Dépense déjà enregistrée : même fournisseur, même pièce ({$document}), même taux et même montant (RG-17).");
+        return new self("Dépense déjà enregistrée : même fournisseur, même pièce ({$document}), même taux et même montant.");
     }
 
     public static function includingTaxMismatch(string $expected): self
@@ -28,7 +28,7 @@ final class ExpenseException extends RuntimeException
 
     public static function documentAlreadyRecorded(): self
     {
-        return new self('Une dépense est déjà rattachée à ce document du véhicule (D67) : une charge n\'est comptée qu\'une fois.');
+        return new self('Une dépense est déjà rattachée à ce document du véhicule : une charge n\'est comptée qu\'une fois.');
     }
 
     public static function documentWithoutVehicle(): self
@@ -56,6 +56,6 @@ final class ExpenseException extends RuntimeException
      */
     public static function closedPeriod(string $month): self
     {
-        return new self("La période {$month} est clôturée : aucune dépense ne peut y être imputée ni annulée (RG-12).");
+        return new self("La période {$month} est clôturée : aucune dépense ne peut y être imputée ni annulée.");
     }
 }

@@ -50,7 +50,7 @@ final class FiscalConfigurationReport
             'as_of' => $asOf->format('d/m/Y'),
             'rounding_mode' => $this->billing->vat_rounding_mode === 'half_even'
                 ? 'Demi pair (half_even)'
-                : 'Demi supérieur (half_up), à confirmer par le cabinet (Q86)',
+                : 'Demi supérieur (half_up), à confirmer par le cabinet',
             'references' => FiscalReference::query()->orderBy('validated_at')->get()->map(fn (FiscalReference $r): array => [
                 'version' => $r->version,
                 'title' => $r->title,

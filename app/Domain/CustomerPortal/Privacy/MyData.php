@@ -182,7 +182,7 @@ final readonly class MyData
             ->causedBy($account)
             ->event('customer_data_exported')
             ->withProperties(['format' => $format])
-            ->log('Données personnelles exportées par le client (L-05)');
+            ->log('Données personnelles exportées par le client');
 
         return $data;
     }
@@ -243,7 +243,7 @@ final readonly class MyData
                 ->performedOn($account)
                 ->causedBy($account)
                 ->event('customer_deletion_requested')
-                ->log('Suppression du compte demandée par le client (L-05)');
+                ->log('Suppression du compte demandée par le client');
         });
     }
 

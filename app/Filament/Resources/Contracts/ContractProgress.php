@@ -37,7 +37,7 @@ final class ContractProgress
             ['Conducteurs', $primary, $primary ? $drivers->count().' conducteur'.($drivers->count() > 1 ? 's' : '') : 'Ajoutez le conducteur principal (« Ajouter un conducteur »)'],
             ['Véhicule', true, $contract->vehicle->label()],
             ['Tarif et options', $discount === null || $discount->status === ApprovalStatus::Approved, $discount !== null && $discount->status === ApprovalStatus::Pending
-                ? 'Remise en attente d’approbation du super admin (RG-10)' : 'Grille appliquée ; taxes calculées à la facture'],
+                ? 'Remise en attente d’approbation du super admin' : 'Grille appliquée ; taxes calculées à la facture'],
             ['Caution', $deposit, $deposit ? 'Caution reçue' : 'Recevez la caution (« Recevoir la caution »)'],
             ['Récapitulatif', true, 'Contrat et conditions générales en PDF (« Imprimer »)'],
             ['État des lieux et signature', $departure?->validated_at !== null, $departure?->validated_at !== null

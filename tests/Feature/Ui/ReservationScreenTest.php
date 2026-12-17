@@ -57,7 +57,7 @@ it('affiche les cartes et l’historique de la réservation', function (): void 
         ->assertSee('Assurance et visite technique valides à la date de départ')
         ->assertSee('Période et agences')
         ->assertSee('AT')
-        ->assertSee('Estimation (C-06)')
+        ->assertSee('Estimation')
         ->assertSee('Total HT estimé')
         ->assertSee('Historique')
         ->assertSee('Créée');

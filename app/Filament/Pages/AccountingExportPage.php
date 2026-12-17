@@ -215,7 +215,7 @@ class AccountingExportPage extends Page
     {
         return array_map(fn (AccountingJournal $journal): array => [
             'value' => $journal->value,
-            'label' => $journal->label().' ('.ExportOverview::requirement($journal).')',
+            'label' => $journal->label(),
             'selected' => $journal->value === $this->journal,
         ], AccountingJournal::cases());
     }
@@ -335,7 +335,7 @@ class AccountingExportPage extends Page
         }
 
         $this->confirmed = false;
-        Notification::make()->success()->title('Période '.$this->monthLabel().' clôturée : plus aucune écriture datée du mois (RG-12).')->send();
+        Notification::make()->success()->title('Période '.$this->monthLabel().' clôturée : plus aucune écriture datée du mois.')->send();
     }
 
     public function reopenAction(): Action
@@ -343,7 +343,7 @@ class AccountingExportPage extends Page
         return Action::make('reopen')->label('Rouvrir la période')->color('danger')->outlined()
             ->visible(fn (): bool => ($period = $this->period()) !== null && (auth()->user()?->can('reopen', $period) ?? false))
             ->modalHeading(fn (): string => 'Rouvrir '.$this->monthLabel())
-            ->modalDescription('Réouverture exceptionnelle (Q83), journalisée : les écritures du mois sont de nouveau acceptées. Une erreur se corrige d\'ordinaire par un avoir dans la période ouverte.')
+            ->modalDescription('Réouverture exceptionnelle, journalisée : les écritures du mois sont de nouveau acceptées. Une erreur se corrige d\'ordinaire par un avoir dans la période ouverte.')
             ->schema([
                 Textarea::make('reason')->label('Motif')->required()->minLength(ReopenPeriod::MIN_REASON_LENGTH)->maxLength(500)->rows(3),
             ])

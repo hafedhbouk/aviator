@@ -70,7 +70,7 @@ class CustomerSearchPage extends Page
 
     public function getSubheading(): string
     {
-        return 'Recherche exacte uniquement : aucune liste complète ni export pour les agences (K-04, RG-14)';
+        return 'Recherche exacte uniquement : aucune liste complète ni export pour les agences';
     }
 
     public function search(): void

@@ -117,7 +117,7 @@
         </div>
 
         <x-slot:footer>
-            Sur iPhone, les notifications exigent iOS 16.4 ou plus et l'application ajoutée à l'écran d'accueil (J-11).
+            Sur iPhone, les notifications exigent iOS 16.4 ou plus et l'application ajoutée à l'écran d'accueil.
             Le centre de notifications garde toutes les alertes, même coupées ici.
         </x-slot:footer>
     </x-av.card>

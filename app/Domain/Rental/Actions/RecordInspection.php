@@ -305,7 +305,7 @@ final class RecordInspection
         $departure = Inspection::query()->where('contract_id', $contract->id)->where('type', InspectionType::Departure->value)->value('mileage');
 
         if ($departure !== null && $mileage < (int) $departure) {
-            throw ContractException::mileageBelow((int) $departure, 'kilométrage de départ (RG-04)');
+            throw ContractException::mileageBelow((int) $departure, 'kilométrage de départ');
         }
     }
 

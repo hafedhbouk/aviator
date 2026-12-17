@@ -38,8 +38,8 @@ class CustomerRecommendation extends Model
     {
         // Alerte aux agences des réservations à venir du client (D88).
         static::created(fn (self $recommendation) => app(RecommendationAlerts::class)->created($recommendation));
-        static::updating(fn () => throw new LogicException('Recommandations en ajout seul (RG-16) : aucune modification.'));
-        static::deleting(fn () => throw new LogicException('Recommandations en ajout seul (RG-16) : aucune suppression.'));
+        static::updating(fn () => throw new LogicException('Recommandations en ajout seul : aucune modification.'));
+        static::deleting(fn () => throw new LogicException('Recommandations en ajout seul : aucune suppression.'));
     }
 
     /**

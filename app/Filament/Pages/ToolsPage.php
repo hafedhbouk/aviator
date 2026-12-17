@@ -93,7 +93,7 @@ class ToolsPage extends Page
 
     public function getSubheading(): string
     {
-        return 'Reprise des clients existants (K-06) : contrôle du fichier, puis import ; aucune donnée écrite avant l\'import';
+        return 'Reprise des clients existants : contrôle du fichier, puis import ; aucune donnée écrite avant l\'import';
     }
 
     /**

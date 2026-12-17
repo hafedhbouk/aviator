@@ -70,7 +70,6 @@ class RecommendationDecisions extends ApprovalQueue
                         ($proposal ? 'Proposée' : 'Demandée').' par l\'agence de '.($request->agency->name ?? '—')
                             .' le '.Format::date($request->created_at).' à '.Format::time($request->created_at),
                         $request->payload['document_number'] ?? null,
-                        $proposal ? null : 'RG-15',
                     ])->filter()->implode(' · '),
                 ];
             })->values()->all();
@@ -82,7 +81,7 @@ class RecommendationDecisions extends ApprovalQueue
             ->label(fn (array $arguments): string => ($arguments['type'] ?? null) === ApprovalType::Blacklist->value ? 'Valider la liste noire' : 'Accorder la dérogation')
             ->modalHeading(fn (array $arguments): string => ($arguments['type'] ?? null) === ApprovalType::Blacklist->value ? 'Valider la liste noire ?' : 'Accorder la dérogation ?')
             ->modalDescription(fn (array $arguments): string => ($arguments['type'] ?? null) === ApprovalType::Blacklist->value
-                ? 'Le client est aussitôt bloqué dans les 4 agences : réservation et contrat impossibles sans dérogation (RG-15). Décision tracée au journal d\'audit.'
+                ? 'Le client est aussitôt bloqué dans les 4 agences : réservation et contrat impossibles sans dérogation. Décision tracée au journal d\'audit.'
                 : 'L\'agence peut poursuivre la réservation ou le contrat de ce client. Décision tracée au journal d\'audit.')
             ->modalSubmitActionLabel(fn (array $arguments): string => ($arguments['type'] ?? null) === ApprovalType::Blacklist->value ? 'Valider la liste noire' : 'Accorder la dérogation');
     }

@@ -63,19 +63,6 @@ class NumberingSettingsPage extends Page
      */
     public array $forms = [];
 
-    /**
-     * Référence du module A dans la navigation des sections (BO-Parametres).
-     */
-    public static function getNavigationBadge(): ?string
-    {
-        return 'A-07';
-    }
-
-    public static function getNavigationBadgeColor(): ?string
-    {
-        return 'gray';
-    }
-
     public static function canAccess(): bool
     {
         return auth()->user()?->can(Permission::FiscalManage->value) ?? false;

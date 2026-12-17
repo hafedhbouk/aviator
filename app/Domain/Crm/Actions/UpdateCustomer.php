@@ -183,7 +183,7 @@ final class UpdateCustomer
                 || Driver::query()->where('id_document_hash', $hash)->where('customer_id', '!=', $customer->id)->exists();
 
             if ($taken) {
-                throw ValidationException::withMessages(['id_document_number' => 'Cette pièce d\'identité figure déjà sur une autre fiche : aucun doublon (K-05). Recherchez le client par sa pièce.']);
+                throw ValidationException::withMessages(['id_document_number' => 'Cette pièce d\'identité figure déjà sur une autre fiche : aucun doublon. Recherchez le client par sa pièce.']);
             }
         }
 
@@ -193,7 +193,7 @@ final class UpdateCustomer
             if ($driver !== null) {
                 throw ValidationException::withMessages(['license_number' => $driver->customer_id === $customer->id
                     ? 'Ce permis est déjà enregistré pour ce client.'
-                    : 'Ce permis figure déjà sur une autre fiche : aucun doublon (K-05). Recherchez le client par son permis.']);
+                    : 'Ce permis figure déjà sur une autre fiche : aucun doublon. Recherchez le client par son permis.']);
             }
         }
     }

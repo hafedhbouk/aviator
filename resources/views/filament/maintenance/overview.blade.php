@@ -22,7 +22,7 @@
         @endforeach
     </section>
 
-    <x-av.card title="Véhicules immobilisés (G-07)" aside="jours comptés dans le taux d'utilisation et les statistiques (I-15)" flush>
+    <x-av.card title="Véhicules immobilisés" aside="jours comptés dans le taux d'utilisation et les statistiques" flush>
         @forelse ($immobilised as $row)
             <div @class(['flex flex-wrap items-center gap-4 px-5 py-3', 'border-t border-line' => ! $loop->first])>
                 <x-av.vehicle-image :kind="$row['image']['kind']" :color="$row['image']['color']" :alt="$row['image']['alt']" format="planning" class="bg-bg" />
@@ -46,7 +46,7 @@
     </x-av.card>
 
     <div class="grid items-start gap-4 xl:grid-cols-2">
-        <x-av.card title="Entretiens planifiés (G-01)" aside="par kilométrage ou par date" flush>
+        <x-av.card title="Entretiens planifiés" aside="par kilométrage ou par date" flush>
             @forelse ($plans as $row)
                 <div @class(['flex flex-col gap-1.5 px-5 py-3', 'border-t border-line' => ! $loop->first])>
                     <div class="flex justify-between gap-3 text-label">

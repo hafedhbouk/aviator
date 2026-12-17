@@ -67,7 +67,7 @@
 
     <section aria-labelledby="by-vehicle" class="av-card min-w-0 rounded-lg border border-line bg-surface">
         <header class="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-4">
-            <h2 id="by-vehicle" class="text-title-3 font-semibold text-ink">Par véhicule · coût total (G-08)</h2>
+            <h2 id="by-vehicle" class="text-title-3 font-semibold text-ink">Par véhicule · coût total</h2>
             <p class="text-label text-muted">trié du plus coûteux au moins coûteux</p>
         </header>
         <div class="overflow-x-auto">
@@ -113,8 +113,8 @@
             </table>
         </div>
         <footer class="border-t border-line px-5 py-3 text-caption text-muted">
-            @if ($this->repairAlertEnabled())▲ réparations au-dessus du seuil de 12 mois paramétré (I-10) · @endif
-            leasing HT et intérêts de crédit au mois de l'échéance (scénario 15) · chaque dépense est rattachée à un seul mois (RG-17)
+            @if ($this->repairAlertEnabled())▲ réparations au-dessus du seuil de 12 mois paramétré · @endif
+            leasing HT et intérêts de crédit au mois de l'échéance · chaque dépense est rattachée à un seul mois
         </footer>
     </section>
 
@@ -122,7 +122,7 @@
 
     <section class="av-card min-w-0 rounded-lg border border-line bg-surface">
         <header class="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-4">
-            <h2 class="text-title-3 font-semibold text-ink">Fournisseurs (G-05)</h2>
+            <h2 class="text-title-3 font-semibold text-ink">Fournisseurs</h2>
             {{ $this->createSupplierAction }}
         </header>
         @forelse ($suppliers as $row)
@@ -139,6 +139,6 @@
         @empty
             <p class="px-5 py-4 text-body text-muted">Aucun fournisseur.</p>
         @endforelse
-        <footer class="border-t border-line px-5 py-3 text-caption text-muted">Total HT des dépenses enregistrées sur la période · chaque dépense est rattachée à un seul mois (RG-17)</footer>
+        <footer class="border-t border-line px-5 py-3 text-caption text-muted">Total HT des dépenses enregistrées sur la période · chaque dépense est rattachée à un seul mois</footer>
     </section>
 </x-filament-panels::page>

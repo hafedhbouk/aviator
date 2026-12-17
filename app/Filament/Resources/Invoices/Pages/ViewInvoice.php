@@ -98,7 +98,7 @@ class ViewInvoice extends ViewRecord
                     Select::make('tax_code_id')->label('Code fiscal (choisi, jamais déduit du libellé)')->options(fn (): array => self::taxCodes())->searchable(),
                     TextInput::make('label')->label('Nouveau libellé (facultatif)')->maxLength(255),
                 ])
-                ->modalDescription('Aucun code n\'est proposé pour les frais du retour : choisissez-le selon la nature réelle (référentiel, N2).')
+                ->modalDescription('Aucun code n\'est proposé pour les frais du retour : choisissez-le selon la nature réelle (référentiel).')
                 ->action(function (array $data): void {
                     $values = ['tax_code_id' => $data['tax_code_id'] ?? null];
 
@@ -149,7 +149,7 @@ class ViewInvoice extends ViewRecord
                         ->options(fn (): array => DamageFile::query()->where('contract_id', $this->invoice()->contract_id)->where('status', DamageFile::COMPLETE)
                             ->get()->mapWithKeys(fn (DamageFile $file): array => [$file->id => "Dossier n° {$file->id}"])->all()),
                 ])
-                ->modalDescription('Exigé pour une ligne exonérée ou hors champ, et pour toute règle conditionnelle (N2, D55). Il ne change jamais le code fiscal.')
+                ->modalDescription('Exigé pour une ligne exonérée ou hors champ, et pour toute règle conditionnelle. Il ne change jamais le code fiscal.')
                 ->action(function (array $data): void {
                     $this->perform(function (User $actor) use ($data): void {
                         $line = $this->line((int) $data['line_id']);
@@ -207,7 +207,7 @@ class ViewInvoice extends ViewRecord
                 ->visible(fn (): bool => $this->invoice()->status === InvoiceStatus::Validated && ! $isNote() && $can('cancel')
                     && ! InvoiceBalance::paid($this->invoice())->isPositive())
                 ->schema([Textarea::make('reason')->label('Motif (obligatoire)')->required()->minLength(CancelInvoice::MIN_REASON_LENGTH)->maxLength(500)])
-                ->modalDescription('Seulement une facture jamais émise (Q79) : le numéro est conservé, la période redevient facturable.')
+                ->modalDescription('Seulement une facture jamais émise : le numéro est conservé, la période redevient facturable.')
                 ->action(function (array $data): void {
                     $this->refreshRecord(BillingScreens::perform(fn (User $actor) => app(CancelInvoice::class)->handle($this->invoice(), (string) $data['reason'], $actor), 'Facture annulée.'));
                 }),
@@ -244,7 +244,7 @@ class ViewInvoice extends ViewRecord
                     Select::make('payment_id')->label('Acompte')->required()->options(fn (): array => $this->deposits()),
                     AmountField::make('amount')->label('Montant à imputer')->required(),
                 ])
-                ->modalDescription('Acomptes de la réservation du contrat proposés en premier (D37).')
+                ->modalDescription('Acomptes de la réservation du contrat proposés en premier.')
                 ->action(function (array $data): void {
                     $this->perform(fn (User $actor) => app(PaymentAllocator::class)->allocate(
                         Payment::query()->findOrFail((int) $data['payment_id']),

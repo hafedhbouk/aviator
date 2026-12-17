@@ -63,7 +63,7 @@
 
         @if (! $available)
             <x-av.state kind="empty" title="Reprise pas encore disponible" class="rounded-lg border border-dashed border-line-strong">
-                La reprise « {{ $type->label() }} » arrive dans un prochain lot de la phase 10. Préparez le fichier « {{ $type->fileName() }} » au format du modèle de colonnes.
+                La reprise « {{ $type->label() }} » n'est pas encore disponible. Préparez le fichier « {{ $type->fileName() }} » au format du modèle de colonnes.
             </x-av.state>
         @else
             @if ($missing !== [])
@@ -173,7 +173,7 @@
         <section aria-labelledby="reconciliation-title" class="flex flex-col gap-3 border-t border-line pt-4">
             <div class="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
                 <div>
-                    <h3 id="reconciliation-title" class="text-label font-semibold text-ink">Rapprochement (D104)</h3>
+                    <h3 id="reconciliation-title" class="text-label font-semibold text-ink">Rapprochement</h3>
                     <p class="text-caption text-muted">À comparer aux totaux de l’ancien système, puis à faire signer par la direction. Un écart non expliqué suspend la bascule.</p>
                 </div>
                 {{ $this->migrationReconciliationAction }}

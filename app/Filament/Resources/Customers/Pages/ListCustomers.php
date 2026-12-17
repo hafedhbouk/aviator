@@ -81,7 +81,7 @@ class ListCustomers extends ListRecords
     public function getSubheading(): ?string
     {
         return $this->allowed()
-            ? number_format(Customer::query()->count(), 0, ',', "\u{202F}").' clients · réservé au super admin (K-03)'
+            ? number_format(Customer::query()->count(), 0, ',', "\u{202F}").' clients · réservé au super admin'
             : null;
     }
 

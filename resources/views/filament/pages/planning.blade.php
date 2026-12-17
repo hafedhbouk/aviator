@@ -66,7 +66,7 @@
                     </li>
                 @endforeach
             </ul>
-            <p class="mt-1 text-caption text-ink-700">Affectation au plus tard au départ (C-05).</p>
+            <p class="mt-1 text-caption text-ink-700">Affectation au plus tard au départ.</p>
         </section>
     @endif
 

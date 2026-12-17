@@ -27,7 +27,7 @@
                 </div>
             </x-av.card>
 
-            <x-av.card title="Véhicule et circonstances (G-06)">
+            <x-av.card title="Véhicule et circonstances">
                 <dl class="grid gap-4 text-body md:grid-cols-3">
                     @foreach ([
                         'Date et heure' => \App\Support\Ui\Format::dateTime($incident->occurred_at),
@@ -67,7 +67,7 @@
                         'N° de déclaration' => $incident->report_reference ?? 'À recevoir',
                         'Montant estimé' => \App\Support\Ui\Format::money($incident->estimated_amount),
                         'Montant indemnisé' => \App\Support\Ui\Format::money($incident->indemnified_amount),
-                        'Part non couverte (I-21)' => \App\Support\Ui\Format::money($uncovered),
+                        'Part non couverte' => \App\Support\Ui\Format::money($uncovered),
                     ] as $label => $value)
                         <div class="flex flex-col gap-1">
                             <dt class="text-label text-ink-700">{{ $label }}</dt>
@@ -77,7 +77,7 @@
                 </dl>
                 <p class="mt-4 text-caption text-ink-700">
                     La franchise ou les dégâts facturés au client passent par la facturation ; le coût non couvert est saisi en
-                    dépense « Sinistre non couvert » (D76).
+                    dépense « Sinistre non couvert ».
                 </p>
             </x-av.card>
         </div>
@@ -86,9 +86,9 @@
             <x-av.card title="Effet sur les réservations">
                 <p class="text-body text-ink-700">
                     @if ($incident->status === \App\Enums\IncidentStatus::Open && $vehicle->status === \App\Enums\VehicleStatus::Rented)
-                        Véhicule en location : il passera « Indisponible » à son retour, jusqu'à l'expertise (D69).
+                        Véhicule en location : il passera « Indisponible » à son retour, jusqu'à l'expertise.
                     @else
-                        Jusqu'à l'expertise, le véhicule est « Indisponible » et ne peut pas être réservé (5.1).
+                        Jusqu'à l'expertise, le véhicule est « Indisponible » et ne peut pas être réservé.
                     @endif
                 </p>
                 @include('filament.maintenance.partials.affected-reservations', ['open' => $this->immobilises(), 'affected' => $affected])

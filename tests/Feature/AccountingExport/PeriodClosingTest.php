@@ -177,7 +177,7 @@ it('shows the refusal in BO-Depenses for a forged expense in a closed month', fu
 
     Livewire::test(ListExpenses::class)
         ->callAction('record', ['agency_id' => $this->sfax->id, 'nature' => 'other', 'spent_on' => '2027-04-01', 'amount_excl_tax' => '5,000', 'tax_rate' => '0', 'amount_incl_tax' => '5,000', 'charge_month' => '2027-03-01'])
-        ->assertNotified('La période 03/2027 est clôturée : aucune dépense ne peut y être imputée ni annulée (RG-12).');
+        ->assertNotified('La période 03/2027 est clôturée : aucune dépense ne peut y être imputée ni annulée.');
 
     expect(Expense::query()->count())->toBe(1);
 });

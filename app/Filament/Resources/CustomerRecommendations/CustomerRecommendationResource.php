@@ -54,7 +54,7 @@ class CustomerRecommendationResource extends Resource
         return $table
             ->query(fn () => app(RecommendationBoard::class)->latest())
             ->heading('Dernières recommandations · 4 agences')
-            ->description('historique en ajout seul (RG-16)')
+            ->description('historique en ajout seul')
             ->columns([
                 StatusColumn::make('level', 'Niveau'),
                 TextColumn::make('customer_name')->label('Client')->weight('semibold')

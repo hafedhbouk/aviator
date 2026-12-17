@@ -40,7 +40,7 @@ class ListInvoices extends ListRecords
 
     public function getSubheading(): ?string
     {
-        return 'Numérotation unique pour les agences, continue et sans trou · série distincte pour les avoirs (A-07)';
+        return 'Numérotation unique pour les agences, continue et sans trou · série distincte pour les avoirs';
     }
 
     protected function getHeaderActions(): array

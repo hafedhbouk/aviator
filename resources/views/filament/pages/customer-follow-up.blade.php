@@ -26,8 +26,8 @@
     @if ($segments !== [])
         <section class="flex flex-col gap-3" aria-labelledby="segments-title">
             <div class="flex flex-wrap items-baseline justify-between gap-2">
-                <h2 id="segments-title" class="text-title-3 font-semibold text-ink">Segments (K-16)</h2>
-                <p class="text-caption text-muted">réservés au super admin en attendant la décision D15</p>
+                <h2 id="segments-title" class="text-title-3 font-semibold text-ink">Segments</h2>
+                <p class="text-caption text-muted">réservés au super admin</p>
             </div>
             <div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-5">
                 @foreach ($segments as $item)
@@ -46,7 +46,7 @@
         </section>
     @endif
 
-    <x-av.card :title="'Messages en ligne (L-18)'" class="av-online-messages" flush>
+    <x-av.card :title="'Messages en ligne'" class="av-online-messages" flush>
         <x-slot:aside><span class="tabular">{{ $waiting }}</span> en attente de réponse</x-slot:aside>
         @forelse ($messages as $message)
             @php($url = $this->customerUrl($message))
@@ -105,7 +105,7 @@
     @endif
 
     <div class="grid grid-cols-1 items-start gap-4 xl:grid-cols-2">
-        <x-av.card :title="'Réclamations (K-15)'" class="av-complaints" flush>
+        <x-av.card :title="'Réclamations'" class="av-complaints" flush>
             <x-slot:aside>{{ $board->averageDelayLabel() }}</x-slot:aside>
             @if ($overdue > 0)
                 <p class="border-b border-line-soft bg-warning-50 px-5 py-2 text-caption font-semibold text-warning-700">
@@ -140,7 +140,7 @@
             @endforelse
         </x-av.card>
 
-        <x-av.card :title="'Rappels de suivi (K-17)'" class="av-follow-ups" flush>
+        <x-av.card :title="'Rappels de suivi'" class="av-follow-ups" flush>
             <x-slot:aside><span class="tabular">{{ $toDo }}</span> à faire</x-slot:aside>
             @forelse ($followUps as $followUp)
                 <div wire:key="follow-up-{{ $followUp->id }}" class="flex items-start gap-3 border-b border-line-soft px-5 py-3 last:border-b-0">

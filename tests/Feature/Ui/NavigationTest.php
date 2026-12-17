@@ -156,7 +156,7 @@ it('range les sections du paramétrage dans l’ordre de la maquette, avec leur 
         'Société et mentions', 'Agences et horaires', 'Catégories', 'Grilles tarifaires', 'Saisons',
         'Options facturables', 'Règles de réservation',
     ])
-        ->and($page)->toContain('A-01')->toContain('A-04')->toContain('A-09');
+        ->and($page)->not->toMatch('/\bA-0\d\b/');
 });
 
 it('ouvre les impayés comme la liste des factures filtrée', function (): void {

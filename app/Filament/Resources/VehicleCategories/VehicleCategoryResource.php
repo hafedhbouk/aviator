@@ -33,19 +33,6 @@ class VehicleCategoryResource extends Resource
 
     protected static ?string $slug = 'categories';
 
-    /**
-     * Référence du module A dans la navigation des sections (BO-Parametres).
-     */
-    public static function getNavigationBadge(): ?string
-    {
-        return 'A-03';
-    }
-
-    public static function getNavigationBadgeColor(): ?string
-    {
-        return 'gray';
-    }
-
     protected static ?string $model = VehicleCategory::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedTruck;

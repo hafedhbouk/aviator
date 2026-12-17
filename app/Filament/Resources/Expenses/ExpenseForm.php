@@ -68,7 +68,7 @@ final class ExpenseForm
                 ->helperText('Contrôlé : doit être égal à HT + TVA.'),
             Select::make('payment_method_id')->label('Mode de paiement')
                 ->options(fn (): array => PaymentMethod::query()->where('is_active', true)->orderBy('name')->pluck('name', 'id')->all()),
-            DatePicker::make('charge_month')->label('Mois d\'imputation (RG-17)')->required()
+            DatePicker::make('charge_month')->label('Mois d\'imputation')->required()
                 ->helperText('Un seul mois : le premier jour du mois choisi est retenu.'),
             FileUpload::make('file')->label('Justificatif (facture, quittance)')
                 ->disk(PrivateFiles::DISK)

@@ -16,7 +16,7 @@ class ListContracts extends ListRecords
 
     public function getSubheading(): ?string
     {
-        return 'Un contrat clôturé n’est plus modifiable : correction par avenant ou facture complémentaire (D-11).';
+        return 'Un contrat clôturé n’est plus modifiable : correction par avenant ou facture complémentaire.';
     }
 
     /**

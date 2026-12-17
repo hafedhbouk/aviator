@@ -162,7 +162,7 @@ it('shows the nature bars, the vehicle table and the export on the expenses page
     Livewire::test(ListExpenses::class)
         ->assertSee("Total HT · mars 2027 <span class=\"ms-1\">1\u{202F}935,000 DT</span>", escape: false)
         ->assertSeeInOrder(['Par nature · mars 2027', 'Loyers de leasing', "1\u{202F}000,000 DT", '52 %', 'Intérêts de crédit', '225,000 DT'])
-        ->assertSeeInOrder(['Par véhicule · coût total (G-08)', 'Tucson Test', "1\u{202F}500,000 DT", 'Logan Test', '395,000 DT', 'Clio Test', '3 j'])
+        ->assertSeeInOrder(['Par véhicule · coût total', 'Tucson Test', "1\u{202F}500,000 DT", 'Logan Test', '395,000 DT', 'Clio Test', '3 j'])
         ->assertSee('dont 40,000 DT de frais d\'agence sans véhicule', escape: false)
         ->assertDontSee('au-dessus du seuil de 12 mois')
         ->callAction('exportReport')

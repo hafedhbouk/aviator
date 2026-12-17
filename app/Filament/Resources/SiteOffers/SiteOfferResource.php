@@ -60,7 +60,7 @@ class SiteOfferResource extends Resource
         return $schema->columns(2)->components([
             TextInput::make('title')->label('Titre')->required()->maxLength(120)->columnSpanFull(),
             Textarea::make('text')->label('Texte')->required()->rows(4)->maxLength(1000)->columnSpanFull()
-                ->helperText('Une offre ne change aucun tarif (D124) : pour une remise réelle, modifiez d\'abord la grille tarifaire.'),
+                ->helperText('Une offre ne change aucun tarif : pour une remise réelle, modifiez d\'abord la grille tarifaire.'),
             DatePicker::make('starts_on')->label('Du (inclus)')->required(),
             DatePicker::make('ends_on')->label('Au (inclus)')->required()->afterOrEqual('starts_on')
                 ->helperText('L\'offre quitte le site d\'elle-même le lendemain.'),

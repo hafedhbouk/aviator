@@ -14,7 +14,7 @@
 
 <section aria-labelledby="agencies-title" class="av-card min-w-0 rounded-lg border border-line bg-surface px-5 py-4">
     <header class="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <h2 id="agencies-title" class="text-title-3 font-semibold text-ink">Comparaison des agences (I-14)</h2>
+        <h2 id="agencies-title" class="text-title-3 font-semibold text-ink">Comparaison des agences</h2>
         <div role="radiogroup" aria-label="Indicateur" class="flex flex-wrap gap-1.5">
             @foreach (StatisticsView::AGENCY_METRICS as $key => $label)
                 <button type="button" role="radio" aria-checked="{{ $this->metric === $key ? 'true' : 'false' }}" wire:click="$set('metric', '{{ $key }}')"
@@ -31,13 +31,13 @@
     @else
         <x-av.chart type="bars" :items="$agencies" label="Comparaison des agences : {{ StatisticsView::AGENCY_METRICS[$this->metric] ?? '' }}"
             :head="['Agence', $period->label(), 'N-1']"
-            :caption="($compare ? 'Trait noir : même période de l’année précédente · ' : '').'couleur fixe par agence · utilisation = jours loués ÷ jours disponibles (I-11)'" />
+            :caption="($compare ? 'Trait noir : même période de l’année précédente · ' : '').'couleur fixe par agence · utilisation = jours loués ÷ jours disponibles'" />
     @endif
 </section>
 
 <div class="grid grid-cols-1 items-start gap-6 xl:grid-cols-2">
     <section aria-labelledby="categories-title" class="av-card min-w-0 overflow-hidden rounded-lg border border-line bg-surface">
-        <h2 id="categories-title" class="px-5 py-4 text-title-3 font-semibold text-ink">Prix moyen et durée par catégorie (I-13)</h2>
+        <h2 id="categories-title" class="px-5 py-4 text-title-3 font-semibold text-ink">Prix moyen et durée par catégorie</h2>
         <div class="overflow-x-auto">
             <table class="w-full min-w-[460px] text-body">
                 <thead>
@@ -83,11 +83,11 @@
                 </ul>
             </div>
         @endif
-        <p class="border-t border-line px-5 py-3 text-caption text-muted">Revenu par jour disponible = CA HT ÷ jours où le véhicule était louable (I-12) · prix et durées des contrats partis dans la période, avant remise.</p>
+        <p class="border-t border-line px-5 py-3 text-caption text-muted">Revenu par jour disponible = CA HT ÷ jours où le véhicule était louable · prix et durées des contrats partis dans la période, avant remise.</p>
     </section>
 
     <section aria-labelledby="reservations-title" class="av-card flex min-w-0 flex-col gap-4 rounded-lg border border-line bg-surface px-5 py-4">
-        <h2 id="reservations-title" class="text-title-3 font-semibold text-ink">Réservations (I-17)</h2>
+        <h2 id="reservations-title" class="text-title-3 font-semibold text-ink">Réservations</h2>
         @if ($reservations['total'] > 0)
             <x-av.chart type="split" :items="StatisticsView::reservationSplit($reservations)" label="Répartition des réservations" :head="['Réservations', 'Nombre', 'Part']" />
         @else
@@ -104,17 +104,17 @@
             </div>
         </div>
 
-        <h2 class="text-title-3 font-semibold text-ink">Immobilisations (I-15)</h2>
+        <h2 class="text-title-3 font-semibold text-ink">Immobilisations</h2>
         <x-av.chart type="bars" :items="StatisticsView::immobilisationBars($data['immobilisations'])" label="Jours d'immobilisation par motif" :head="['Motif', 'Jours']" />
 
-        <h2 class="text-title-3 font-semibold text-ink">Parc (I-16)</h2>
+        <h2 class="text-title-3 font-semibold text-ink">Parc</h2>
         <dl class="grid grid-cols-3 gap-3 text-label">
             <div><dt class="text-caption text-ink-700">Véhicules</dt><dd class="font-semibold text-ink tabular">{{ $fleet['vehicles'] }}</dd></div>
             <div><dt class="text-caption text-ink-700">Âge moyen</dt><dd class="font-semibold text-ink tabular">{{ $fleet['average_age_months'] !== null ? Format::number($fleet['average_age_months']).' mois' : '—' }}</dd></div>
             <div><dt class="text-caption text-ink-700">Kilométrage moyen</dt><dd class="font-semibold text-ink tabular">{{ Format::km($fleet['average_mileage']) }}</dd></div>
         </dl>
         @if (! $fleet['thresholds_set'])
-            <p class="text-caption text-muted">Seuils de renouvellement non réglés (Paramétrage › Statistiques, Q62) : aucun véhicule signalé.</p>
+            <p class="text-caption text-muted">Seuils de renouvellement non réglés (Paramétrage › Statistiques) : aucun véhicule signalé.</p>
         @elseif ($fleet['renewal'] !== [])
             <ul class="flex flex-col gap-1 text-label" role="list">
                 @foreach ($fleet['renewal'] as $row)

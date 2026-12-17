@@ -40,7 +40,7 @@ class VehicleCategoryForm
                             ->helperText('Une catégorie ne se supprime pas : elle se désactive.'),
                     ]),
                 Section::make('Catalogue en ligne')
-                    ->description('Affiché aux clients sur l\'espace client (L-06). Sans photo, une illustration neutre '
+                    ->description('Affiché aux clients sur l\'espace client. Sans photo, une illustration neutre '
                         .'de la catégorie est affichée ; sans équipement, aucun n\'est affiché.')
                     ->columns(2)
                     ->schema([
@@ -72,19 +72,19 @@ class VehicleCategoryForm
                         TextInput::make('min_driver_age')->label('Âge minimum (ans)')->integer()
                             ->minValue(18)->maxValue(99)
                             ->placeholder((string) $settings->min_driver_age)
-                            ->helperText("Général : {$settings->min_driver_age} ans (Q42)."),
+                            ->helperText("Général : {$settings->min_driver_age} ans."),
                         TextInput::make('min_license_years')->label('Ancienneté du permis (ans)')->integer()
                             ->minValue(0)->maxValue(60)
                             ->placeholder((string) $settings->min_license_years)
-                            ->helperText("Général : {$settings->min_license_years} ans (Q42)."),
+                            ->helperText("Général : {$settings->min_license_years} ans."),
                         TextInput::make('preparation_buffer_minutes')->label('Délai de préparation (min)')->integer()
                             ->minValue(0)->maxValue(1440)
                             ->placeholder((string) $settings->preparation_buffer_minutes)
-                            ->helperText("Général : {$settings->preparation_buffer_minutes} min (Q41)."),
+                            ->helperText("Général : {$settings->preparation_buffer_minutes} min."),
                     ]),
                 Section::make('Caution, kilométrage et franchise')
-                    ->description('Vide = non fixé : caution saisie à chaque contrat (Q14), kilométrage illimité (Q43), '
-                        .'franchise sans plafond (Q45).')
+                    ->description('Vide = non fixé : caution saisie à chaque contrat, kilométrage illimité, '
+                        .'franchise sans plafond.')
                     ->columns(2)
                     ->schema([
                         AmountField::make('deposit_amount')->label('Caution'),
@@ -93,7 +93,7 @@ class VehicleCategoryForm
                             ->minValue(1)->placeholder('Illimité'),
                         AmountField::make('extra_km_amount')->label('Prix du km supplémentaire'),
                         AmountField::make('late_hour_amount')->label('Tarif horaire du retard')
-                            ->helperText('Seulement si le retard est facturé à l\'heure (Q91) ; vide sinon.'),
+                            ->helperText('Seulement si le retard est facturé à l\'heure ; vide sinon.'),
                     ]),
             ]);
     }

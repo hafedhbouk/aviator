@@ -141,7 +141,7 @@ it('range les contrôles selon les 12 points du référentiel, devises sans obje
 
     expect(collect($checks)->pluck('topic')->unique()->values()->all())->toBe(array_keys(ClosingChecks::TOPICS))
         ->and(monthlyCheck(ClosingChecks::FOREIGN_CURRENCY)->state())->toBe(ClosingCheckState::NotApplicable)
-        ->and(monthlyCheck(ClosingChecks::FOREIGN_CURRENCY)->text())->toContain('dinar uniquement (D26)')
+        ->and(monthlyCheck(ClosingChecks::FOREIGN_CURRENCY)->text())->toContain('dinar uniquement')
         ->and(collect($checks)->every(fn (ClosingCheck $check): bool => $check->passed()))->toBeTrue();
 });
 

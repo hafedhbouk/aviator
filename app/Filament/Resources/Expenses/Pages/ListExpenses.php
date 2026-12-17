@@ -76,7 +76,7 @@ class ListExpenses extends ListRecords
 
     public function getSubheading(): string
     {
-        return 'Suivi de gestion (G-04, G-08) · la comptabilisation reste faite par l\'expert-comptable à partir des exports';
+        return 'Suivi de gestion · la comptabilisation reste faite par l\'expert-comptable à partir des exports';
     }
 
     /**

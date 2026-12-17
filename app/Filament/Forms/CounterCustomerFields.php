@@ -16,7 +16,7 @@ use Filament\Schemas\Components\Utilities\Get;
  */
 final class CounterCustomerFields
 {
-    public const DESCRIPTION = 'Pièce d\'identité ou permis obligatoire (D40). Un document déjà connu renvoie à la fiche existante, sans doublon.';
+    public const DESCRIPTION = 'Pièce d\'identité ou permis obligatoire. Un document déjà connu renvoie à la fiche existante, sans doublon.';
 
     /**
      * @return list<Radio|Grid>

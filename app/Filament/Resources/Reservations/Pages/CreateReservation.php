@@ -128,7 +128,7 @@ class CreateReservation extends CreateRecord
                         DateTimePicker::make('ends_at')->label('Retour')->seconds(false)->required()->after('starts_at')->live(onBlur: true),
                     ]),
                     Section::make('2. Véhicule')
-                        ->description('Le véhicule est bloqué dès la confirmation ; sans véhicule précis, affectation au plus tard au départ (C-05).')
+                        ->description('Le véhicule est bloqué dès la confirmation ; sans véhicule précis, affectation au plus tard au départ.')
                         ->schema([
                             Select::make('vehicle_id')->label('Véhicule')
                                 ->placeholder('Sans véhicule précis : affectation au plus tard au départ')
@@ -178,7 +178,7 @@ class CreateReservation extends CreateRecord
                             ->minLength(RequestApproval::MIN_REASON_LENGTH)->maxLength(1000),
                     ]),
                 ])->columnSpan(['default' => 1, 'xl' => 2]),
-                Section::make('Estimation (C-06)')
+                Section::make('Estimation')
                     ->extraAttributes(['class' => 'xl:sticky xl:top-20'])
                     ->schema([
                         TextEntry::make('quote_preview')->label('Devis')->state(fn (Get $get): string => $this->quotePreview($get)),

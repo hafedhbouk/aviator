@@ -23,7 +23,7 @@ final class CustomerBlocked extends RuntimeException
      */
     public static function incomplete(): self
     {
-        return new self('Fiche client à compléter : saisissez la pièce d\'identité ou le permis sur la fiche avant de réserver ou de louer (D40).');
+        return new self('Fiche client à compléter : saisissez la pièce d\'identité ou le permis sur la fiche avant de réserver ou de louer.');
     }
 
     public static function overridePending(): self

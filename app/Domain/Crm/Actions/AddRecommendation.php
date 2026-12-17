@@ -72,7 +72,7 @@ final class AddRecommendation
             $pending = $this->risk->pendingProposal($customer);
 
             if (! $superAdmin && $this->risk->isBlacklisted($customer)) {
-                throw new CrmException('Client sur liste noire : seul le super admin peut changer son niveau (Q66).');
+                throw new CrmException('Client sur liste noire : seul le super admin peut changer son niveau.');
             }
 
             if ($superAdmin && $pending !== null) {

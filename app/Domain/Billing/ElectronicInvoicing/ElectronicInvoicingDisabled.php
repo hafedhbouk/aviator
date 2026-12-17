@@ -14,6 +14,6 @@ final class ElectronicInvoicingDisabled extends RuntimeException
 {
     public static function make(): self
     {
-        return new self('Facturation électronique non activée : aucune facture n\'est transmise à TTN tant que le connecteur n\'est pas livré (Q16, Q84).');
+        return new self('Facturation électronique non activée : aucune facture n\'est transmise à TTN tant que le connecteur n\'est pas livré.');
     }
 }

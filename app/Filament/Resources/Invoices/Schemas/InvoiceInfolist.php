@@ -105,7 +105,7 @@ class InvoiceInfolist
                             ->visible(fn (Invoice $record): bool => $record->status === InvoiceStatus::Draft)
                             ->state('Total HT provisoire : la TVA, le timbre et le numéro sont attribués à la validation.'),
                     ]),
-                    Section::make('Encaissements (E-06)')->columnSpanFull()->schema([
+                    Section::make('Encaissements')->columnSpanFull()->schema([
                         TextEntry::make('settlements_list')->label('Règlements')->hiddenLabel()->listWithLineBreaks()->bulleted()->placeholder('Aucun règlement')
                             ->state(fn (Invoice $record): array => self::settlements($record)),
                     ])->visible(fn (Invoice $record): bool => $record->status !== InvoiceStatus::Draft),
@@ -114,7 +114,7 @@ class InvoiceInfolist
                             ->state(fn (Invoice $record): array => $record->creditNotes()->whereNotNull('number')->get()
                                 ->map(fn (Invoice $note): string => "{$note->number} : {$note->total_due_amount->format()} — {$note->credit_reason}")->all()),
                     ])->visible(fn (Invoice $record): bool => $record->type !== InvoiceType::CreditNote && $record->status !== InvoiceStatus::Draft),
-                    Section::make('Relances (E-08)')->columnSpanFull()->schema([
+                    Section::make('Relances')->columnSpanFull()->schema([
                         TextEntry::make('reminders_list')->label('Relances')->hiddenLabel()->listWithLineBreaks()->bulleted()->placeholder('Aucune relance')
                             ->state(fn (Invoice $record): array => app(RecordReminder::class)->history($record)
                                 ->map(fn (PaymentReminder $reminder): string => $at($reminder->reminded_at).' — '.$reminder->channel->label()

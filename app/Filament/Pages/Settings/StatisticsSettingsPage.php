@@ -39,12 +39,12 @@ class StatisticsSettingsPage extends SettingsPage
                 ->description('La rentabilité est une estimation de gestion, pas un résultat comptable.')
                 ->schema([
                     Toggle::make('spread_annual_costs')->label('Répartir l\'assurance et la vignette sur leur période de couverture')
-                        ->helperText('Sinon, la charge compte en entier au mois d\'imputation de la dépense (Q58).'),
+                        ->helperText('Sinon, la charge compte en entier au mois d\'imputation de la dépense.'),
                     TextInput::make('default_holding_months')->label('Durée de détention par défaut (mois)')->integer()->required()
-                        ->helperText('Prix d\'achat comptant réparti sur cette durée, sauf durée saisie sur la fiche du véhicule (Q19).'),
+                        ->helperText('Prix d\'achat comptant réparti sur cette durée, sauf durée saisie sur la fiche du véhicule.'),
                 ]),
             Section::make('Seuils d\'alerte')
-                ->description('Vide = alerte désactivée (Q62).')
+                ->description('Vide = alerte désactivée.')
                 ->schema([
                     AmountField::make('repair_alert_threshold')->label('Réparations sur 12 mois au-delà desquelles le véhicule est « à revoir » (HT)'),
                     TextInput::make('renewal_age_months')->label('Âge de renouvellement (mois)')->integer(),

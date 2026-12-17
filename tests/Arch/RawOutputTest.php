@@ -44,7 +44,6 @@ function reviewedHtmlBuilders(): array
         'Filament/Resources/Customers/Pages/ViewCustomer.php',
         'Filament/Resources/Customers/Tables/CustomersTable.php',
         'Filament/Resources/VehicleFinancings/Pages/ViewVehicleFinancing.php',
-        'Filament/Resources/Vehicles/Schemas/VehicleForm.php',
         'Filament/Support/LocalFontProvider.php',
         'Filament/Tables/StatusColumn.php',
         'Providers/Filament/AdminPanelProvider.php',

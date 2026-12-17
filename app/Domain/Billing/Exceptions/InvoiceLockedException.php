@@ -39,7 +39,7 @@ final class InvoiceLockedException extends LogicException
 
     public static function createdAsDraft(): self
     {
-        return new self('Une facture se crée en brouillon, sans numéro : le numéro est attribué à la validation (RG-07).');
+        return new self('Une facture se crée en brouillon, sans numéro : le numéro est attribué à la validation.');
     }
 
     public static function incompleteValidation(): self
@@ -49,7 +49,7 @@ final class InvoiceLockedException extends LogicException
 
     public static function creditNoteWithoutOrigin(): self
     {
-        return new self('Un avoir est toujours lié à sa facture d\'origine (E-04).');
+        return new self('Un avoir est toujours lié à sa facture d\'origine.');
     }
 
     public static function cancellationReasonRequired(): self

@@ -5,7 +5,7 @@
     $roles = \App\Support\Authorization\Role::cases();
 @endphp
 <div class="mt-2 flex flex-col gap-6">
-    <p class="text-caption text-muted">Un utilisateur est désactivé, jamais supprimé : son historique reste dans le journal d'audit · compte de secours du super admin : à décider (Q2)</p>
+    <p class="text-caption text-muted">Un utilisateur est désactivé, jamais supprimé : son historique reste dans le journal d'audit · compte de secours du super admin : à décider</p>
 
     <section aria-labelledby="matrix" class="av-card min-w-0 overflow-hidden rounded-lg border border-line bg-surface">
         <header class="flex flex-wrap items-center justify-between gap-3 px-5 py-4">

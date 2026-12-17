@@ -50,7 +50,7 @@ it('ouvre la page aux trois profils, avec l\'état initial et sans liste de clie
     $this->actingAs($this->{$who})->get(CustomerSearchPage::getUrl())
         ->assertOk()
         ->assertSee('Rechercher un client')
-        ->assertSee('Recherche exacte uniquement : aucune liste complète ni export pour les agences (K-04, RG-14)')
+        ->assertSee('Recherche exacte uniquement : aucune liste complète ni export pour les agences')
         ->assertSee('Saisissez un numéro de pièce, de permis, un téléphone ou le nom exact')
         ->assertSee('+ Nouveau client')
         ->assertSee('role="radiogroup"', false)
@@ -137,7 +137,7 @@ it('affiche l\'alerte de vigilance saisie par une autre agence, dans toutes les 
         ->call('search')
         ->assertSee('Client en vigilance')
         ->assertSee('Motif factuel saisi par l\'agence de Sfax le 10/03/2027', false)
-        ->assertSee('Alerte visible dans les 4 agences (K-10)')
+        ->assertSee('Alerte visible dans les 4 agences')
         ->assertSee('Vigilance');
 });
 
@@ -176,7 +176,7 @@ it('refuse la création sans pièce ni permis (D40)', function () {
 
     Livewire::test(CustomerSearchPage::class)
         ->callAction('newCustomer', ['type' => 'individual', 'first_name' => 'Sans', 'last_name' => 'Papiers', 'phone' => '22 000 000'])
-        ->assertNotified('Création refusée : saisissez au moins le numéro de la pièce d\'identité ou celui du permis (D40).');
+        ->assertNotified('Création refusée : saisissez au moins le numéro de la pièce d\'identité ou celui du permis.');
 
     expect(Customer::query()->count())->toBe(1);
 });

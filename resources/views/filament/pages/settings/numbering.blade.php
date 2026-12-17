@@ -9,11 +9,11 @@
 @endphp
 
 <x-filament-panels::page>
-    <p class="text-body text-muted">Numérotation unique pour les 4 agences, continue et sans trou ; série distincte pour les avoirs (A-07). Un changement vaut pour les prochains numéros seulement : les numéros attribués ne changent jamais et le compteur n'est jamais remis à zéro.</p>
+    <p class="text-body text-muted">Numérotation unique pour les 4 agences, continue et sans trou ; série distincte pour les avoirs. Un changement vaut pour les prochains numéros seulement : les numéros attribués ne changent jamais et le compteur n'est jamais remis à zéro.</p>
 
     @if ($confirmations === [])
         <x-av.alert tone="info">
-            Format avec l'année et remise à zéro annuelle indisponibles : le référentiel fiscal v1.0 retient une numérotation continue sans l'année (§4.1). Ils s'ouvrent avec une nouvelle version du référentiel, confirmée par écrit par le cabinet (Q11).
+            Format avec l'année et remise à zéro annuelle indisponibles : le référentiel fiscal v1.0 retient une numérotation continue sans l'année (§4.1). Ils s'ouvrent avec une nouvelle version du référentiel, confirmée par écrit par le cabinet.
         </x-av.alert>
     @endif
 

@@ -34,7 +34,7 @@ final class DepositException extends RuntimeException
 
     public static function cardData(): self
     {
-        return new self('Aucune donnée de carte n\'est enregistrée : saisissez la référence d\'autorisation de l\'empreinte, jamais le numéro de la carte (Q54).');
+        return new self('Aucune donnée de carte n\'est enregistrée : saisissez la référence d\'autorisation de l\'empreinte, jamais le numéro de la carte.');
     }
 
     public static function invalidMethod(string $reason): self
@@ -49,7 +49,7 @@ final class DepositException extends RuntimeException
 
     public static function exceeded(string $remaining): self
     {
-        return new self("Il reste {$remaining} sur cette caution : restitué + retenu ne dépasse jamais le reçu (RG-08).");
+        return new self("Il reste {$remaining} sur cette caution : restitué + retenu ne dépasse jamais le reçu.");
     }
 
     public static function pendingRetention(string $pending): self

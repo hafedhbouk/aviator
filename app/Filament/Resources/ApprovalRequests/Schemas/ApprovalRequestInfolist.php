@@ -60,7 +60,7 @@ class ApprovalRequestInfolist
                     TextEntry::make('payload.invoice_number')->label('Facture des frais')->placeholder('—')
                         ->url(fn (ApprovalRequest $record): ?string => is_int($record->payload['invoice_id'] ?? null)
                             ? InvoiceResource::getUrl('view', ['record' => $record->payload['invoice_id']]) : null),
-                    TextEntry::make('justification')->label('Justificatif (F-04)')
+                    TextEntry::make('justification')->label('Justificatif')
                         ->state(fn (ApprovalRequest $record): string => is_string($record->payload['file_path'] ?? null) ? 'Ouvrir le justificatif' : 'Aucun')
                         ->url(fn (ApprovalRequest $record): ?string => is_string($record->payload['file_path'] ?? null)
                             ? route('filament.admin.private-files.approval-file', ['approval' => $record->id]) : null, shouldOpenInNewTab: true)

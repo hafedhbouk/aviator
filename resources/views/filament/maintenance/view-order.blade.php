@@ -27,7 +27,7 @@
                 </div>
             </x-av.card>
 
-            <x-av.card title="Intervention (G-02)">
+            <x-av.card title="Intervention">
                 <dl class="grid gap-4 text-body md:grid-cols-3">
                     @foreach ([
                         'Type' => $order->type->label(),
@@ -58,7 +58,7 @@
                         </dd>
                     </div>
                     <div class="flex flex-col gap-1">
-                        <dt class="text-label text-ink-700">Mois d'imputation (RG-17)</dt>
+                        <dt class="text-label text-ink-700">Mois d'imputation</dt>
                         <dd class="font-semibold text-ink">{{ $order->charge_month !== null ? ucfirst($order->charge_month->locale('fr')->translatedFormat('F Y')) : '—' }}</dd>
                         <dd class="text-caption text-muted">La dépense n'est comptée qu'une fois, dans ce mois.</dd>
                     </div>
@@ -86,7 +86,7 @@
 
         <div class="flex flex-col gap-5">
             <x-av.card title="Effet sur les réservations">
-                <p class="text-body text-ink-700">Pendant l'intervention, le véhicule est retiré du planning et ne peut pas être réservé (G-03).</p>
+                <p class="text-body text-ink-700">Pendant l'intervention, le véhicule est retiré du planning et ne peut pas être réservé.</p>
                 @include('filament.maintenance.partials.affected-reservations', ['open' => $open, 'affected' => $affected])
             </x-av.card>
 

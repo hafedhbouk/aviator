@@ -15,7 +15,7 @@
 <div class="grid grid-cols-1 items-start gap-6 xl:grid-cols-2">
     <section aria-labelledby="top-title" class="av-card min-w-0 overflow-hidden rounded-lg border border-line bg-surface">
         <header class="flex flex-wrap items-baseline justify-between gap-2 px-5 py-4">
-            <h2 id="top-title" class="text-title-3 font-semibold text-ink">Meilleurs clients · {{ $period->shortLabel() }} (I-19)</h2>
+            <h2 id="top-title" class="text-title-3 font-semibold text-ink">Meilleurs clients · {{ $period->shortLabel() }}</h2>
             <span class="text-caption text-muted">CA HT net des avoirs</span>
         </header>
         <table class="w-full text-body">
@@ -43,11 +43,11 @@
                 @endforelse
             </tbody>
         </table>
-        <p class="px-5 py-3 text-caption text-muted">Nom seulement, aucune coordonnée · l’export nominatif est réservé au super admin et inscrit au journal (D83).</p>
+        <p class="px-5 py-3 text-caption text-muted">Nom seulement, aucune coordonnée · l’export nominatif est réservé au super admin et inscrit au journal.</p>
     </section>
 
     <section aria-labelledby="unpaid-title" class="av-card flex min-w-0 flex-col gap-4 rounded-lg border border-line bg-surface px-5 py-4">
-        <h2 id="unpaid-title" class="text-title-3 font-semibold text-ink">Impayés par ancienneté (I-20)</h2>
+        <h2 id="unpaid-title" class="text-title-3 font-semibold text-ink">Impayés par ancienneté</h2>
         @if ($unpaid['count'] === 0)
             <p class="text-label text-muted">Aucun impayé au jour du calcul.</p>
         @else
@@ -72,7 +72,7 @@
 
 <div class="grid grid-cols-1 items-start gap-6 xl:grid-cols-2">
     <section aria-labelledby="risks-title" class="av-card min-w-0 rounded-lg border border-line bg-surface px-5 py-4">
-        <h2 id="risks-title" class="mb-3 text-title-3 font-semibold text-ink">Cautions et sinistres (I-21)</h2>
+        <h2 id="risks-title" class="mb-3 text-title-3 font-semibold text-ink">Cautions et sinistres</h2>
         <dl class="grid grid-cols-2 gap-3 text-label">
             <div class="rounded-md bg-bg px-3 py-2.5"><dt class="text-caption text-ink-700">Retenues sur caution</dt><dd class="font-semibold text-ink tabular">{{ $risks['retentions'] }} · {{ Format::money($risks['retained']) }}</dd></div>
             <div class="rounded-md bg-bg px-3 py-2.5"><dt class="text-caption text-ink-700">Sinistres</dt><dd class="font-semibold text-ink tabular">{{ $risks['incidents'] }}</dd></div>
@@ -82,7 +82,7 @@
     </section>
 
     <section aria-labelledby="due-title" class="av-card min-w-0 rounded-lg border border-line bg-surface px-5 py-4">
-        <h2 id="due-title" class="mb-3 text-title-3 font-semibold text-ink">Retards et échéances (I-22)</h2>
+        <h2 id="due-title" class="mb-3 text-title-3 font-semibold text-ink">Retards et échéances</h2>
         <ul class="flex flex-col text-label" role="list">
             @foreach ([
                 'Retours en retard' => $due['late_returns'],

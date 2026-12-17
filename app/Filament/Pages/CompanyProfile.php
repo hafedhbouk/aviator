@@ -40,19 +40,6 @@ class CompanyProfile extends Page
 
     protected static ?string $slug = 'societe';
 
-    /**
-     * Référence du module A dans la navigation des sections (BO-Parametres).
-     */
-    public static function getNavigationBadge(): ?string
-    {
-        return 'A-01';
-    }
-
-    public static function getNavigationBadgeColor(): ?string
-    {
-        return 'gray';
-    }
-
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBuildingOffice2;
 
     protected static ?string $title = 'Fiche société';
@@ -95,7 +82,7 @@ class CompanyProfile extends Page
                             ->formatStateUsing(fn (): string => Company::CURRENCY.' (dinar tunisien)')
                             ->disabled()
                             ->dehydrated(false)
-                            ->helperText('Dinar tunisien uniquement (D26).'),
+                            ->helperText('Dinar tunisien uniquement.'),
                     ]),
                 Section::make('Coordonnées')
                     ->columns(2)

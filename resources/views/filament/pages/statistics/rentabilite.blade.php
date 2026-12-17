@@ -13,7 +13,7 @@
 
 <section aria-labelledby="ranking-title" class="av-card min-w-0 overflow-hidden rounded-lg border border-line bg-surface">
     <header class="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
-        <h2 id="ranking-title" class="text-title-3 font-semibold text-ink">Classement des véhicules · {{ $period->shortLabel() }} (I-08)</h2>
+        <h2 id="ranking-title" class="text-title-3 font-semibold text-ink">Classement des véhicules · {{ $period->shortLabel() }}</h2>
         <div class="flex items-center gap-2">
             <span class="text-caption text-muted">Trier par</span>
             <div role="radiogroup" aria-label="Trier par" class="flex flex-wrap gap-1.5">
@@ -73,7 +73,7 @@
                         <th scope="col" class="px-3 py-2.5 text-right">Marge</th>
                         <th scope="col" class="px-3 py-2.5">Rentabilité</th>
                         <th scope="col" class="px-3 py-2.5 text-right">Point mort</th>
-                        <th scope="col" class="px-5 py-2.5">Alerte (I-10)</th>
+                        <th scope="col" class="px-5 py-2.5">Alerte</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -126,6 +126,6 @@
     @endif
 
     <footer class="px-5 py-3 text-caption text-muted">
-        Rentabilité = marge ÷ coût total engagé (apport, loyers, mensualités, charges). Point mort = jours de location par mois pour couvrir les charges (I-09). Répartition de l'apport et du prix d'achat : méthode à valider (Q19) · {{ StatisticsView::plural(count($ranking), 'véhicule affiché', 'véhicules affichés') }}.
+        Rentabilité = marge ÷ coût total engagé (apport, loyers, mensualités, charges). Point mort = jours de location par mois pour couvrir les charges. Répartition de l'apport et du prix d'achat : méthode à valider · {{ StatisticsView::plural(count($ranking), 'véhicule affiché', 'véhicules affichés') }}.
     </footer>
 </section>
