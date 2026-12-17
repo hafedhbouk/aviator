@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Filament\Pages;
 
 use App\Domain\Crm\AccountErasure;
+use App\Domain\Crm\Actions\HandleSiteMessage;
 use App\Domain\Crm\Actions\ReplyToCustomerMessage;
 use App\Domain\Crm\Actions\ScheduleFollowUp;
 use App\Domain\Crm\Actions\UpdateComplaint;
@@ -16,12 +17,14 @@ use App\Domain\Crm\CustomerSegments;
 use App\Domain\Crm\Exceptions\CrmException;
 use App\Domain\Crm\FollowUpBoard;
 use App\Domain\Crm\ReviewBoard;
+use App\Domain\Crm\SiteMessageBoard;
 use App\Enums\ComplaintStatus;
 use App\Enums\CustomerSegment;
 use App\Filament\Resources\Customers\CustomerResource;
 use App\Models\Complaint;
 use App\Models\CustomerFollowUp;
 use App\Models\CustomerMessage;
+use App\Models\SiteMessage;
 use App\Models\User;
 use App\Policies\ComplaintPolicy;
 use App\Support\Authorization\Permission;
@@ -44,7 +47,8 @@ use Illuminate\Validation\ValidationException;
  * réclamations (K-15) dans la portée de chacun (RG-13), rappels de suivi (K-17) de
  * l'utilisateur. Règles : CustomerSegments, ComplaintBoard, UpdateComplaint, FollowUpBoard,
  * ScheduleFollowUp ; messages de l'espace client (L-18) : CustomerMessageBoard,
- * ReplyToCustomerMessage. Notifications groupées (K-18) : lot 2 ; tuiles d'indicateurs, meilleurs
+ * ReplyToCustomerMessage ; messages des visiteurs du site public (D128) : SiteMessageBoard,
+ * HandleSiteMessage. Notifications groupées (K-18) : lot 2 ; tuiles d'indicateurs, meilleurs
  * clients et répartition (I-18, I-19) : statistiques (phase 9).
  */
 class CustomerFollowUpPage extends Page
@@ -145,6 +149,27 @@ class CustomerFollowUpPage extends Page
     public function messageBoard(): CustomerMessageBoard
     {
         return app(CustomerMessageBoard::class);
+    }
+
+    public function siteMessageBoard(): SiteMessageBoard
+    {
+        return app(SiteMessageBoard::class);
+    }
+
+    /**
+     * « Marquer traité » un message de visiteur (D128), dans la portée de l'utilisateur ; 404 sinon.
+     */
+    public function handleSiteMessage(int $messageId): void
+    {
+        try {
+            app(HandleSiteMessage::class)->handle(SiteMessage::query()->findOrFail($messageId), $this->actor());
+        } catch (CrmException $exception) {
+            Notification::make()->danger()->title($exception->getMessage())->send();
+
+            return;
+        }
+
+        Notification::make()->success()->title('Message traité.')->send();
     }
 
     public function canReply(CustomerMessage $message): bool

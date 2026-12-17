@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\CustomerPortal\Catalogue;
 
 use App\Domain\Pricing\StartingPrice;
+use App\Domain\Setup\CategoryRules;
 use App\Enums\VehicleStatus;
 use App\Models\Agency;
 use App\Models\Vehicle;
@@ -38,7 +39,7 @@ final class PublicCatalogue
             ->where('is_active', true)
             ->orderBy('name')
             ->get()
-            ->map(fn (Agency $agency): CatalogueAgency => new CatalogueAgency($agency->code, $agency->name, $agency->city, $agency->phone))
+            ->map(self::presentAgency(...))
             ->values()
             ->all();
     }
@@ -50,13 +51,73 @@ final class PublicCatalogue
     {
         $agencies = $this->agencies();
 
+        return self::withCode($agencies, $code) ?? $agencies[0] ?? null;
+    }
+
+    /**
+     * Agence active de ce code exactement (casse ignorée), sans agence de repli.
+     */
+    public function findAgency(string $code): ?CatalogueAgency
+    {
+        return self::withCode($this->agencies(), $code);
+    }
+
+    /**
+     * Page d'une catégorie (lot S3) : active, avec un véhicule au parc et un prix dans au moins
+     * une agence active ; sinon null, comme dans le catalogue de l'agence.
+     */
+    public function category(string $code, CarbonImmutable $today): ?CategorySheet
+    {
+        $category = VehicleCategory::query()->where('code', $code)->where('is_active', true)->first();
+
+        if ($category === null) {
+            return null;
+        }
+
+        $agencyIds = Vehicle::query()
+            ->withoutGlobalScope(AgencyScope::class)
+            ->where('vehicle_category_id', $category->id)
+            ->where('status', '!=', VehicleStatus::Retired->value)
+            ->distinct()
+            ->pluck('current_agency_id');
+
+        $agencies = Agency::query()->whereIn('id', $agencyIds)->where('is_active', true)->orderBy('name')->get();
+        $prices = $this->prices->forAgencies($category->id, $agencies->map(fn (Agency $agency): int => $agency->id)->values()->all(), $today);
+
+        $rows = [];
+        $lowest = null;
+
+        foreach ($agencies as $agency) {
+            $amount = $prices[$agency->id] ?? null;
+
+            if ($amount !== null) {
+                $rows[] = ['agency' => self::presentAgency($agency), 'amount' => $amount];
+                $lowest = $lowest === null || $amount->isLessThan($lowest) ? $amount : $lowest;
+            }
+        }
+
+        return $lowest === null || $rows === []
+            ? null
+            : new CategorySheet($this->present($category, $lowest), CategoryRules::for($category), $rows);
+    }
+
+    private static function presentAgency(Agency $agency): CatalogueAgency
+    {
+        return new CatalogueAgency($agency->code, $agency->name, $agency->city, $agency->phone);
+    }
+
+    /**
+     * @param  list<CatalogueAgency>  $agencies
+     */
+    private static function withCode(array $agencies, ?string $code): ?CatalogueAgency
+    {
         foreach ($agencies as $agency) {
             if ($code !== null && strcasecmp($agency->code, $code) === 0) {
                 return $agency;
             }
         }
 
-        return $agencies[0] ?? null;
+        return null;
     }
 
     /**
@@ -82,6 +143,24 @@ final class PublicCatalogue
         }
 
         return $result;
+    }
+
+    /**
+     * Codes des catégories qui ont une page (plan du site, lot S6) : présentées dans au moins une agence.
+     *
+     * @return list<string>
+     */
+    public function categoryCodes(CarbonImmutable $today): array
+    {
+        $codes = [];
+
+        foreach ($this->agencies() as $agency) {
+            foreach ($this->categoriesAt($agency, $today) as $category) {
+                $codes[$category->code] = $category->code;
+            }
+        }
+
+        return array_values($codes);
     }
 
     /**

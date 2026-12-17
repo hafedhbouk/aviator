@@ -32,6 +32,8 @@ L'espace client est **fermé** après l'installation : toutes ses pages réponde
    ```text
    AVIATOR_CLIENT_DOMAIN=reservation-recette.aviator.tn
    ```
+   Ne pas ajouter `AVIATOR_SITE_INDEXABLE` en recette : sans ce réglage, aucun moteur de recherche n'indexe l'adresse (D130).
+
    Puis, car la configuration **et les routes** sont en cache :
    ```bash
    cd ~/apps/recette/current && php artisan optimize
@@ -42,6 +44,7 @@ L'espace client est **fermé** après l'installation : toutes ses pages réponde
    ```
    Ligne « Espace client » attendue : OK, « Fermé, domaine reservation-recette.aviator.tn ». ERREUR si le domaine est mal écrit ou s'il est celui du back-office.
 5. **Réglages**, en super admin : *Paramétrage → Espace client*. Saisir les textes provisoires, cocher « Conditions et politique de confidentialité publiées » (recette seulement, protégée par mot de passe), puis « Espace client ouvert au public ».
+   Vérifier aussi la compression : `curl -sI -H 'Accept-Encoding: gzip' https://<adresse>/build/assets/<fichier>.css` doit répondre `Cache-Control: …immutable` et `Content-Encoding`.
 6. **Vérifier la séparation des deux domaines** :
 
    | Adresse | Attendu |
@@ -83,7 +86,21 @@ Après l'**autorisation** du §6.
    « 0 erreur(s) » attendu. Ligne « Espace client » : ERREUR si l'espace est ouvert sans domaine propre ou sans textes publiés.
 9. **Essai réel** : créer un compte, réserver, refuser la demande depuis l'agence, supprimer le compte.
 
+10. **Moteurs de recherche** (D130), une fois le **site public** ouvert et ses textes publiés : `AVIATOR_SITE_INDEXABLE=true` dans `~/apps/prod/shared/.env`, puis `cd ~/apps/prod/current && php artisan optimize`. Ouvrir ensuite `https://<adresse publique>/robots.txt` : il cite le plan du site, et `/sitemap.xml` liste les pages. Pour retirer le site des moteurs, remettre `false` et relancer `php artisan optimize`.
+
 **Les premiers jours**, chaque matin : demandes expirées sans réponse (liste des réservations, filtre Canal « En ligne »), messages sans réponse, connexions bloquées au journal d'audit.
+
+## 4 bis. Ouvrir le site public seul
+
+Le site de présentation peut ouvrir avant l'espace client (D126). Étapes 1 à 4 du §4, puis :
+
+1. **Contenus** saisis et publiés par le super admin (Q119), mentions légales comprises (Q23).
+2. **Montants publics validés par la direction** : caution, kilométrage, franchise, prix « à partir de » (Q14, Q43, Q45). Téléphones et horaires des agences vérifiés.
+3. **Ouvrir** : cocher « Site public ouvert ». Laisser « Espace client ouvert au public » décoché.
+4. **Formulaire de contact** : seulement après la déclaration INPDP (Q67) et la publication de la politique de confidentialité (Q23).
+5. **Contrôle** : `php artisan aviator:check-environment`. Ligne « Espace client » : « Fermé ; site public ouvert ». Un AVERTISSEMENT signale un formulaire ouvert sans politique de confidentialité publiée.
+6. **Compression** : dans les outils de développement du navigateur, onglet Réseau, les fichiers CSS et JavaScript portent `content-encoding` (`gzip` ou `br`). Sinon, le signaler : le site fonctionne, plus lentement.
+7. **Moteurs de recherche** : étape 10 du §4.
 
 ## 5. Retour arrière
 

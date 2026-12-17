@@ -74,10 +74,25 @@ final readonly class PublicPages
                     'pickup' => $location->is_pickup,
                     'return' => $location->is_return,
                     'hours' => self::hours($location->opening_hours),
+                    'opening' => OpeningHours::fromInput($location->opening_hours)->toArray(),
                 ])->values()->all(),
             ))
             ->values()
             ->all();
+    }
+
+    /**
+     * Agence active de ce code (page de l'agence, lot S3).
+     */
+    public function agency(string $code): ?PublicAgency
+    {
+        foreach ($this->agencies() as $agency) {
+            if ($agency->code === $code) {
+                return $agency;
+            }
+        }
+
+        return null;
     }
 
     /**

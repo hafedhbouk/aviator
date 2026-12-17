@@ -8,6 +8,7 @@ use App\Domain\Setup\Exceptions\SetupException;
 use App\Models\User;
 use App\Models\VehicleCategory;
 use App\Support\Files\PublicFiles;
+use App\Support\Files\PublicPhotos;
 use App\Support\Money\AmountInput;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -26,8 +27,8 @@ use InvalidArgumentException;
  * - Âge minimum de 18 à 99 ans ; ancienneté du permis de 0 à 60 ans ; délai de
  *   préparation de 0 à 1 440 minutes ; kilométrage inclus d'au moins 1 km par jour.
  * - Catalogue public (L-06, D121) : photo PNG, JPEG ou WebP déposée sous
- *   PublicFiles::CATEGORY_DIRECTORY (type réel contrôlé), au plus 8 équipements de
- *   40 caractères, exemples de modèles et présentation courts. L'ancienne photo est
+ *   PublicFiles::CATEGORY_DIRECTORY (type réel contrôlé), puis redessinée en WebP réduit, sans
+ *   métadonnées (PublicPhotos) ; au plus 8 équipements de 40 caractères, exemples de modèles et présentation courts. L'ancienne photo est
  *   effacée du disque après la validation de la transaction.
  * - Aucune catégorie supprimée (désactivation). Modification journalisée (audit).
  */
@@ -57,13 +58,21 @@ final class SaveVehicleCategory
 
         return DB::transaction(function () use ($category, $values): VehicleCategory {
             $category ??= new VehicleCategory;
-            $previousPhoto = $category->photo_path;
+            $replaced = [$category->photo_path];
+
+            if (isset($values['photo_path'])) {
+                $replaced[] = $values['photo_path'];
+                $values['photo_path'] = $this->optimizedPhoto($values['photo_path']);
+            }
+
             $category->fill($values);
             $category->save();
 
-            if ($previousPhoto !== null && $previousPhoto !== $category->photo_path
-                && str_starts_with($previousPhoto, PublicFiles::CATEGORY_DIRECTORY.'/')) {
-                DB::afterCommit(fn () => Storage::disk(PublicFiles::DISK)->delete($previousPhoto));
+            // Ancienne photo et original du dépôt, une fois la version redessinée enregistrée.
+            foreach (array_unique(array_filter($replaced)) as $path) {
+                if ($path !== $category->photo_path && str_starts_with($path, PublicFiles::CATEGORY_DIRECTORY.'/')) {
+                    DB::afterCommit(fn () => Storage::disk(PublicFiles::DISK)->delete($path));
+                }
             }
 
             return $category;
@@ -198,6 +207,15 @@ final class SaveVehicleCategory
         }
 
         return $path;
+    }
+
+    private function optimizedPhoto(string $path): string
+    {
+        try {
+            return app(PublicPhotos::class)->optimize($path);
+        } catch (InvalidArgumentException) {
+            throw ValidationException::withMessages(['photo_path' => 'Photo illisible ou trop grande : choisissez une image de 40 millions de pixels au plus.']);
+        }
     }
 
     private static function text(mixed $value): ?string

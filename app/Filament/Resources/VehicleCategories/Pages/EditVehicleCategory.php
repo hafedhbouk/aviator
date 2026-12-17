@@ -16,6 +16,12 @@ class EditVehicleCategory extends EditRecord
 {
     protected static string $resource = VehicleCategoryResource::class;
 
+    /** Une photo déposée a été redessinée sous un autre nom (PublicPhotos) : le formulaire la reprend. */
+    protected function afterSave(): void
+    {
+        $this->fillForm();
+    }
+
     /**
      * @param  array<string, mixed>  $data
      */

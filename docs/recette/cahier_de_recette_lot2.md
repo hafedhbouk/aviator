@@ -36,6 +36,19 @@ Mode d'emploi : celui du cahier du lot 1 (`docs/recette/cahier_de_recette_lot1.m
 | P11 | Télécharge facture et reçu de caution ; donne son avis | L'admin lit l'avis | PDF lisibles sur le téléphone ; avis absent des pages publiques | ☐ Conforme ☐ Anomalie n° … | |
 | P12 | Télécharge ses données, puis supprime son compte | Le super admin efface les données | Compte fermé tout de suite ; factures et contrats conservés | ☐ Conforme ☐ Anomalie n° … | |
 
+## 2 bis. Site public de présentation
+
+À faire **espace client fermé**, puis à reprendre espace client ouvert. Sur un téléphone et sur un ordinateur.
+
+| N° | Geste | Résultat attendu | Résultat | Date, testeur |
+| --- | --- | --- | --- | --- |
+| W1 | Le super admin complète « À propos », l'enregistre, puis la publie | Invisible au public avant la publication, visible à la visite suivante | ☐ Conforme ☐ Anomalie n° … | |
+| W2 | Le super admin publie une offre avec une photo prise au téléphone, puis la retire | Photo dans le bon sens ; l'offre apparaît, puis disparaît ; aucun prix ne change | ☐ Conforme ☐ Anomalie n° … | |
+| W3 | Un visiteur cherche une catégorie, puis une agence | Prix, téléphone, adresse et horaires exacts | ☐ Conforme ☐ Anomalie n° … | |
+| W4 | Un visiteur écrit à Sfax | Message et alerte à l'agence de Sfax, pas aux autres agences ; « Marquer traité » le classe | ☐ Conforme ☐ Anomalie n° … | |
+| W5 | Le super admin ferme le site | Pages introuvables aussitôt | ☐ Conforme ☐ Anomalie n° … | |
+| W6 | Sur un téléphone en 4G, ouvrir l'accueil et une catégorie | Moins de 3 secondes | ☐ Conforme ☐ Anomalie n° … | |
+
 ## 3. Téléphones et notifications
 
 Sur l'adresse de l'espace client en HTTPS. Sur iPhone (iOS 16.4 ou plus), ajouter d'abord le site à l'écran d'accueil et l'ouvrir depuis l'icône.

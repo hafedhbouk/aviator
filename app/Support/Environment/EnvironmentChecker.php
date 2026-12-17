@@ -430,14 +430,18 @@ final class EnvironmentChecker
         try {
             $settings = app(OnlineSettings::class);
             $enabled = $settings->enabled;
+            $site = $settings->site_enabled;
             $published = $settings->public_texts_published;
+            $contact = $site && $settings->site_contact_enabled;
         } catch (Throwable) {
             return CheckResult::error($check, 'Réglages illisibles', 'Lancer les migrations : php artisan migrate --force.');
         }
 
         return match (true) {
-            ! $enabled => CheckResult::ok($check, 'Fermé'.($domain === '' ? ', sans domaine' : ", domaine {$domain}")),
+            ! $enabled && ! $site => CheckResult::ok($check, 'Fermé'.($domain === '' ? ', sans domaine' : ", domaine {$domain}")),
             $domain === '' => CheckResult::warning($check, 'Ouvert, sans domaine propre : servi sur celui du back-office', 'Créer le sous-domaine dans cPanel et renseigner AVIATOR_CLIENT_DOMAIN dans .env (Q115).'),
+            $contact && ! $published => CheckResult::warning($check, 'Formulaire de contact ouvert, confidentialité non publiée', 'Paramétrage › Espace client : publier la politique de confidentialité (Q23) ou fermer le formulaire des visiteurs (D128, Q67).'),
+            ! $enabled => CheckResult::ok($check, "Fermé ; site public ouvert, domaine {$domain}"),
             ! $published => CheckResult::warning($check, 'Ouvert, conditions et confidentialité non publiés', 'Paramétrage › Espace client : publier les textes après validation par le conseil juridique (Q23) ; sans eux, la création de compte reste fermée.'),
             default => CheckResult::ok($check, "Ouvert, domaine {$domain}, textes publiés"),
         };

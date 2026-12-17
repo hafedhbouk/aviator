@@ -2,10 +2,14 @@
      cuivre 3 px ; visiteur : « Se connecter » et pied de page ; client connecté : avatar aux
      initiales et barre d'onglets (smartphone) ou liens texte (ordinateur).
      tabs : false pour les parcours sans onglets (devis, confirmation).
-     back : ['url' => …, 'label' => …] remplace le logo par un lien de retour (« ‹ Recherche »). --}}
-@props(['title', 'tabs' => true, 'back' => null])
+     back : ['url' => …, 'label' => …] remplace le logo par un lien de retour (« ‹ Recherche »).
+     banner (emplacement) : bandeau en tête du contenu, sur toute la largeur de l'écran.
+     description, canonical, image, structured : pages du site public (client.meta, lot S6). --}}
+@props(['title', 'tabs' => true, 'back' => null, 'description' => null, 'canonical' => null, 'image' => null, 'structured' => null])
 @php
-    $account = app(\App\Domain\CustomerPortal\CustomerPortal::class)->account();
+    // Espace client fermé, site public ouvert (D126) : aucun compte affiché, même connecté avant.
+    $areaOpen = \App\Http\Client\ClientNavigation::areaIsOpen();
+    $account = $areaOpen ? app(\App\Domain\CustomerPortal\CustomerPortal::class)->account() : null;
     $navigation = $account !== null && $tabs ? \App\Http\Client\ClientNavigation::tabs() : [];
     $initials = $account === null ? '' : collect(preg_split('/\s+/u', trim($account->name)) ?: [])
         ->filter()->take(2)->map(fn (string $part): string => mb_strtoupper(mb_substr($part, 0, 1)))->implode('');
@@ -17,6 +21,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ __(':title - Aviator Rent Car', ['title' => $title]) }}</title>
+    @if (request()->routeIs(\App\Http\Client\SearchIndexing::PAGES))
+        <x-client.meta :title="$title" :description="$description" :canonical="$canonical" :image="$image" :structured="$structured" />
+    @endif
     @vite(['resources/css/app.css', 'resources/js/client.js'])
     @if ($account !== null)
         {{-- Notifications push du client connecté (L-20, D120) : service worker sans cache. --}}
@@ -60,6 +67,9 @@
             @if ($account !== null)
                 <a href="{{ route('client.account') }}"
                    class="mr-1 flex size-11 shrink-0 items-center justify-center rounded-pill bg-cuivre text-body font-bold text-marine-900"><span aria-hidden="true">{{ $initials }}</span><span class="sr-only">{{ __('Mon compte, :name', ['name' => $account->name]) }}</span></a>
+            @elseif (! $areaOpen)
+                <a href="{{ route('client.contact') }}"
+                   class="flex min-h-11 items-center rounded-md border border-on-marine/40 px-3 text-body font-semibold text-white hover:bg-marine">{{ __('Nous contacter') }}</a>
             @else
                 <a href="{{ route('client.login') }}"
                    class="flex min-h-11 items-center rounded-md border border-on-marine/40 px-3 text-body font-semibold text-white hover:bg-marine">{{ __('Se connecter') }}</a>
@@ -67,14 +77,25 @@
         </div>
     </header>
 
-    <main id="contenu" @class(['mx-auto flex w-full max-w-3xl flex-1 flex-col', 'pb-20 md:pb-0' => $navigation !== []])>
-        {{ $slot }}
+    <main id="contenu" @class(['flex w-full flex-1 flex-col', 'pb-20 md:pb-0' => $navigation !== []])>
+        {{ $banner ?? '' }}
+        <div class="mx-auto flex w-full max-w-3xl flex-1 flex-col">
+            {{ $slot }}
+        </div>
     </main>
 
     @if ($account === null)
         @php($footerLinks = \App\Http\Client\ClientNavigation::footerLinks())
+        @php($siteLinks = \App\Http\Client\ClientNavigation::siteLinks())
         <footer class="bg-marine-900 text-label text-on-marine">
             <div class="mx-auto flex max-w-3xl flex-col gap-2.5 px-4 pt-5 pb-6">
+                @if ($siteLinks !== [])
+                    <nav aria-label="{{ __('Découvrir Aviator') }}" class="flex flex-wrap gap-x-4 gap-y-1.5">
+                        @foreach ($siteLinks as $link)
+                            <a href="{{ $link['url'] }}" class="inline-flex min-h-11 items-center text-white underline underline-offset-2">{{ $link['label'] }}</a>
+                        @endforeach
+                    </nav>
+                @endif
                 @if ($footerLinks !== [])
                     <nav aria-label="{{ __('Informations') }}" class="flex flex-wrap gap-x-4 gap-y-1.5">
                         @foreach ($footerLinks as $link)

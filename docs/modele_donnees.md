@@ -395,6 +395,9 @@ Colonnes détaillées : `docs/plans/phase_11.md` §3 et migrations `2026_12_14_*
 | `customer_messages`, `customer_message_replies` | Fils de messages entre le client et l'agence, liés aux interactions et aux réclamations |
 | `reviews` | Avis, un par contrat, distincts des recommandations |
 | `customer_reminders` | Rappels déjà envoyés : un par document et par compte |
+| `site_pages` | Site public (D127) : cinq pages fixes ; `draft` et `published`, deux copies JSON complètes (titre, introduction, blocs ordonnés) |
+| `site_offers` | Offres du moment (D129) : contenu, image, dates incluses, publication ; aucun montant (D124) |
+| `site_messages` | Messages des visiteurs du site public (D128) : agence choisie, nom, téléphone ou e-mail, texte, traitement ; sans fiche client ; supprimés après `online.site_message_months` (Q124) |
 
 Colonnes ajoutées aux tables du lot 1 :
 

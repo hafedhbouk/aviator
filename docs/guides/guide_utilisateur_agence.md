@@ -287,5 +287,6 @@ Vos clients peuvent réserver et vous écrire en ligne. Leurs demandes arrivent 
 - **Rattachement** : validez seulement si vous êtes sûr de l'identité. Le client verra ensuite ses locations, ses factures et ses cautions.
 - **Départ bloqué** : tant qu'une pièce envoyée en ligne attend la vérification, le départ est refusé.
 - **Messages et réclamations** : menu **Clients → Suivi clients**, carte **Messages en ligne**. **Répondre** envoie votre réponse au client ; **Clore la demande** la termine. Votre nom n'est pas affiché au client : il lit « Agence de » suivi de votre ville.
+- **Messages du site public** : menu **Clients → Suivi clients**, carte **Messages du site public**, si le formulaire est ouvert. Répondez au visiteur par téléphone ou depuis votre messagerie, car l'application n'envoie pas d'e-mail, puis cliquez sur **Marquer traité**. Aucune fiche client n'est créée.
 - **Client sous vigilance ou sur liste noire** : il ne peut pas réserver en ligne. Son écran lui dit seulement d'appeler l'agence. Ne lui donnez pas la raison ; suivez le §3.
 - **Retrouver ces réservations** : dans la liste des réservations, filtre **Canal**, valeur **En ligne**.

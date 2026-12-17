@@ -219,6 +219,18 @@ Les droits ci-dessous sont ceux du profil « Super admin », tels qu'ils sont r�
 
 N'ouvrez pas l'espace avant l'accord du responsable technique : la liste des préalables est dans `docs/mise_en_ligne_espace_client.md`.
 
+**Le site public.** Il présente Aviator aux visiteurs et s'ouvre séparément, par la case **Site public ouvert** de la même page. Si l'espace client est fermé, le site affiche les agences, leurs téléphones et les catégories, sans compte ni réservation en ligne.
+
+Pour ouvrir le site la première fois, dans cet ordre : complétez et publiez les pages, dont les mentions légales ; vérifiez dans le paramétrage les téléphones et horaires des agences, les cautions et les franchises, qui deviennent publics ; puis cochez **Site public ouvert**. Pour le fermer, décochez la case : l'effet est immédiat.
+
+- **Site public : pages** (même menu) : accueil, services, à propos, questions fréquentes et mentions légales. **Enregistrer** garde un brouillon, que les visiteurs ne voient pas ; **Aperçu du brouillon** le montre ; **Enregistrer et publier** le met en ligne. Une page qui contient encore « [À remplacer] » ne se publie pas.
+- **Site public : offres** : titre, texte, image, dates. Une offre publiée disparaît d'elle-même après sa date de fin. Elle **ne change aucun prix** : pour une vraie remise, modifiez d'abord la grille tarifaire. Modifier une offre déjà publiée change le site aussitôt.
+- **Texte dans une image** : une personne qui utilise un lecteur d'écran ne l'entend pas. Écrivez aussi le prix, les dates ou les conditions d'une affiche dans le texte de la page ou de l'offre.
+- **Photos** (catégories, pages, offres) : déposez un JPEG, PNG ou WebP de 2 Mo au plus. L'application la réduit, la met dans le bon sens et retire ses informations cachées, dont le lieu de prise de vue. Les photos déposées avant cette version sont converties au prochain enregistrement de leur fiche.
+- **Formulaire de contact** : case **Formulaire de contact des visiteurs ouvert**, décochée par défaut. Ne la cochez qu'après la déclaration à l'INPDP et la publication de la politique de confidentialité. Les messages arrivent dans **Clients → Suivi clients** de l'agence choisie et sont supprimés après la durée réglée (12 mois par défaut).
+- **Adresses des pages** : Nos services (`/services`), À propos (`/a-propos`), Questions fréquentes (`/questions-frequentes`) et Mentions légales (`/mentions-legales`). Le lien d'une page apparaît en bas du site quand elle est publiée, et disparaît quand vous la retirez.
+- **Pages des catégories et des agences** : elles se créent seules à partir du paramétrage. Une catégorie a sa page si elle est active, avec un prix en cours et au moins un véhicule au parc dans une agence active. Le kilométrage inclus et la franchise n'y figurent que s'ils sont saisis dans la catégorie.
+
 **Supprimer les données d'un client qui le demande.** Menu **Clients → Suivi clients**, bouton **Suppressions de compte**, avec le nombre de demandes en attente. Le compte est déjà fermé. Avant l'échéance affichée, cliquez sur **Effacer les données**. L'effacement est **définitif**. Les factures, les contrats et les cautions sont conservés, avec l'identité imprimée sur les contrats.
 
 **Demandes et avis.** Le traitement des demandes est décrit dans le [guide de l'utilisateur d'agence, §18](guide_utilisateur_agence.md#18-les-demandes-de-lespace-client) ; le catalogue et les avis, dans le [guide de l'admin du siège, §16](guide_admin_siege.md#16-lespace-client-en-ligne).

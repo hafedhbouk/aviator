@@ -22,6 +22,7 @@ use App\Http\Controllers\InspectionFileController;
 use App\Http\Controllers\MaintenanceFileController;
 use App\Http\Controllers\PrintFiscalConfigurationReport;
 use App\Http\Controllers\PushSubscriptionController;
+use App\Http\Controllers\SitePreviewController;
 use App\Http\Controllers\VehicleDocumentFileController;
 use App\Http\Middleware\EnsurePrivilegedTwoFactor;
 use App\Models\User;
@@ -174,6 +175,12 @@ class AdminPanelProvider extends PanelProvider
                     ->whereNumber('approval')
                     ->middleware(EnsurePrivilegedTwoFactor::class)
                     ->name('private-files.approval-file');
+                // Aperçu du site public avant publication (D127), après la policy du contenu.
+                Route::middleware(EnsurePrivilegedTwoFactor::class)->prefix('site/apercu')->name('site.preview.')->group(function (): void {
+                    Route::get('pages/{page}', [SitePreviewController::class, 'page'])->whereNumber('page')->name('page');
+                    Route::get('offres/{offer}', [SitePreviewController::class, 'offer'])->whereNumber('offer')->name('offer');
+                    Route::get('images/{path}', [SitePreviewController::class, 'image'])->where('path', '[A-Za-z0-9/_.\-]+')->name('image');
+                });
                 // Documents du contrat en PDF (D-10, D43), après la policy du contrat.
                 Route::get('documents/contrats/{contract}', [ContractDocumentController::class, 'contract'])
                     ->whereNumber('contract')

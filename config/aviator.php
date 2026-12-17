@@ -149,8 +149,8 @@ return [
     | Espace client (lot 2, phase 11, D109)
     |--------------------------------------------------------------------------
     |
-    | Même application que le back-office, sur son propre domaine (Q115, par
-    | exemple reservation.aviator.tn). Sans domaine (poste de développement), les
+    | Même application que le back-office, sur son propre domaine (Q115 :
+    | www.aviator.tn en production). Sans domaine (poste de développement), les
     | pages sont servies sous le chemin « path » du domaine du back-office. Le
     | cookie de session porte un autre nom que celui du back-office : un client et
     | un utilisateur ne partagent jamais de session, même sur un seul domaine.
@@ -160,6 +160,10 @@ return [
     'client' => [
         'domain' => env('AVIATOR_CLIENT_DOMAIN') ?: null,
         'path' => 'client',
+
+        // Moteurs de recherche (D130) : vrai sur l'adresse de production seulement. La recette
+        // porte aussi APP_ENV=production : sans ce réglage, rien n'est indexé.
+        'indexable' => (bool) env('AVIATOR_SITE_INDEXABLE', false),
         'session_cookie' => 'aviator_client_session',
 
         // Formulaires publics (D111) : durée minimale de saisie et âge maximal d'un formulaire.
@@ -180,6 +184,7 @@ return [
             'login_per_ip' => 10,
             'register_per_hour' => 5,
             'forms' => 10,
+            'contact_per_hour' => 10, // chaque message alerte l'agence (D128, revue S8)
         ],
     ],
 

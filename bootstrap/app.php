@@ -5,6 +5,7 @@ use App\Http\Middleware\Client\ProtectCustomerSession;
 use App\Http\Middleware\Client\ScalarInput;
 use App\Http\Middleware\Client\UseClientSession;
 use App\Http\Middleware\HideBackOfficeOnClientDomain;
+use App\Http\Middleware\SearchEngineHeaders;
 use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
@@ -37,6 +38,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->append(SecurityHeaders::class);
+        $middleware->append(SearchEngineHeaders::class);
         $middleware->append(HideBackOfficeOnClientDomain::class);
 
         // Espace client (D109) : groupe propre, avec son cookie de session.

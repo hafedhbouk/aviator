@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Support\Files;
 
+use App\Domain\Site\SiteImages;
 use App\Models\Company;
 use App\Models\VehicleCategory;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Storage;
 
 /**
@@ -13,8 +15,9 @@ use Illuminate\Support\Facades\Storage;
  * disque privé et ne sont servis que par la route « public-files.show », en lecture
  * seule. Un fichier n'est servi que s'il remplit toutes les conditions :
  *
- * - il est dans la liste blanche : le logo enregistré sur la fiche société, ou la photo
- *   enregistrée sur une catégorie de véhicules (catalogue public, L-06) ;
+ * - il est dans la liste blanche : le logo enregistré sur la fiche société, la photo
+ *   enregistrée sur une catégorie de véhicules (catalogue public, L-06), ou l'image d'une
+ *   page publiée ou d'une offre en ligne du site public (D122, SiteImages) ;
  * - son chemin commence par DIRECTORY, sans « .. » ni barre oblique inverse ;
  * - son extension et son type réel (lu dans le contenu) sont des images PNG, JPEG ou WebP.
  *
@@ -30,6 +33,8 @@ final class PublicFiles
     public const COMPANY_DIRECTORY = self::DIRECTORY.'/company';
 
     public const CATEGORY_DIRECTORY = self::DIRECTORY.'/categories';
+
+    public const SITE_DIRECTORY = self::DIRECTORY.'/site';
 
     /** Extensions servies et type de contenu envoyé. SVG exclu (scripts possibles). */
     public const TYPES = [
@@ -73,6 +78,10 @@ final class PublicFiles
 
         if (Company::current()?->logo_path === $path) {
             return true;
+        }
+
+        if (str_starts_with($path, self::SITE_DIRECTORY.'/')) {
+            return app(SiteImages::class)->isPublic($path, CarbonImmutable::today());
         }
 
         return str_starts_with($path, self::CATEGORY_DIRECTORY.'/')
