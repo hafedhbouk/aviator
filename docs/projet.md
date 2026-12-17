@@ -3,7 +3,7 @@
 > Lue par Claude Code au début de chaque session. Mettez-la à jour à chaque validation de phase.
 > Les valeurs `[À COMPLÉTER]` sont demandées au moment de la phase qui en a besoin.
 
-Dernière mise à jour : 16/12/2026 (phase 11 fusionnée ; site public, lots S1 à S8 écrits, en attente de validation)
+Dernière mise à jour : 17/12/2026 (phase 11 fusionnée ; site public validé avec réserves)
 
 ## 1. Projet
 
@@ -134,7 +134,7 @@ Statuts : À démarrer · En cours · En attente de validation · Validée · Va
 | 12/12/2026 | **Plan de la phase 11 validé** : D108 à D121 validées ; Q115 à Q118 appliquées par défaut. Demande nouvelle du responsable technique : site public de l'agence (marketing) en plus de l'espace client, chiffré en avenant (plan §9, D122, à valider) |
 | 16/12/2026 | **Phase 11 validée avec réserves** (`docs/rapports/phase_11.md`, 40,5 j estimés pour 45 j ; 41,5 j projetés) : réserves du rapport §9 ; espace client fermé par défaut, mise en ligne selon `docs/mise_en_ligne_espace_client.md` |
 | 16/12/2026 | **Plan du site public validé** (`docs/plans/site_public.md`, avenant D122) : lots S1 à S8, 9 j, budget séparé (seuil d'alerte 10,8 j), 4 000 DT HT, accord écrit du 14/12/2026 ; décisions D126 à D130 validées ; adresse `www.aviator.tn` pour le site et l'espace client (Q115). Branche `phase/11b-site-public`, créée le 16/12/2026 depuis `main` (`6c804e0`) ; suivi de la charge : §7 du plan |
-| 16/12/2026 | **Avenant « site public » terminé, en attente de validation** (`docs/rapports/site_public.md`) : 7 j estimés pour 9 j ; site, formulaire et indexation fermés par défaut ; réserves au §6 du rapport |
+| 17/12/2026 | **Avenant « site public » validé avec réserves** (`docs/rapports/site_public.md`, pull request n° 18) : 7 j estimés pour 9 j ; site, formulaire et indexation fermés par défaut ; réserves au §6 du rapport |
 
 ## 7. Points à confirmer avec Oxahost avant commande
 

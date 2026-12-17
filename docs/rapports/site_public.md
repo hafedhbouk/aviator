@@ -5,7 +5,7 @@
 | Objet | Site public de présentation, en plus de l'espace client (D122) |
 | Plan | `docs/plans/site_public.md`, validé le 16/12/2026 ; accord écrit du 14/12/2026, 4 000 DT HT |
 | Branche | `phase/11b-site-public`, créée depuis `main` (`6c804e0`) |
-| Statut | **En attente de validation** par le responsable technique |
+| Statut | **Validé avec réserves** par le responsable technique le 17/12/2026 (réserves du §6) ; pull request n° 18 |
 | Critère d'acceptation | **Page et offre publiées sans développeur** : oui, depuis le back-office (tests). **Un visiteur trouve une catégorie, une agence et lui écrit** : oui (tests et navigateur). **Aucune ressource étrangère** : oui. **Revue de sécurité et d'accessibilité** : faite, 3 défauts corrigés |
 
 **En bref** :
@@ -54,7 +54,7 @@ Le site s'ouvre séparément de l'espace client (D126). Une offre ne change jama
 
 Les trois de la revue : limite du formulaire trop large, formulaire ouvert sans politique de confidentialité, mémoire des photos (`docs/securite/revue_site_public.md` §1).
 
-Aussi corrigés : une faille publiée pendant l'avenant dans une bibliothèque (`nette/php-generator`, mise à jour), et un test de l'espace client qui échouait selon l'ordre d'exécution.
+Aussi corrigés : deux failles publiées pendant l'avenant dans des bibliothèques (`nette/php-generator`, puis `guzzlehttp/guzzle` le 17/12/2026, mises à jour), et un test de l'espace client qui échouait selon l'ordre d'exécution.
 
 ## 4. Écarts au plan
 
@@ -98,7 +98,7 @@ git push origin phase/11b-site-public
 
 Après la validation : pull request vers `main`, CI verte, fusion. Essais en recette : `docs/recette/cahier_de_recette_lot2.md` §2 bis. Ouverture : `docs/mise_en_ligne_espace_client.md` §4 bis.
 
-## 8. À valider
+## 8. Validé le 17/12/2026
 
 1. L'avenant **avec les réserves** du §6.
 2. L'absence de cache (§4).
