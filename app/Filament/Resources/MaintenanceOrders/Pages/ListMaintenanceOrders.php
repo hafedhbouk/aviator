@@ -57,7 +57,7 @@ class ListMaintenanceOrders extends ListRecords
             ? Agency::query()->count().' agences'
             : 'Agence de '.implode(', ', Agency::query()->whereIn('id', $actor instanceof User ? $actor->authorizedAgencyIds() : [])->orderBy('name')->pluck('name')->all());
 
-        return $scope.' · un véhicule en intervention n\'est pas réservable (G-03)';
+        return $scope.' · un véhicule en intervention n\'est pas réservable';
     }
 
     /**

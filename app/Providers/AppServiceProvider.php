@@ -11,6 +11,7 @@ use App\Domain\Migration\Types\FinancingMigration;
 use App\Domain\Migration\Types\ReceivableMigration;
 use App\Domain\Migration\Types\VehicleMigration;
 use App\Domain\Statistics\KpiDirtyMarker;
+use App\Filament\FrenchTexts;
 use App\Models\User;
 use App\Policies\ActivityPolicy;
 use App\Support\Audit\RecordActivityOrigin;
@@ -68,6 +69,9 @@ class AppServiceProvider extends ServiceProvider
         // Toasts en bas au centre (docs/ui/02-composants.md §2, x-av.toast).
         Notifications::alignment(Alignment::Center);
         Notifications::verticalAlignment(VerticalAlignment::End);
+
+        // Titres et messages génériques de Filament accordés en français.
+        FrenchTexts::register();
 
         // D79 : chaque écriture qui alimente un indicateur marque les mois de l'agrégat à recalculer.
         KpiDirtyMarker::register();

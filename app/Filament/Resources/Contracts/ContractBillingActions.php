@@ -70,7 +70,7 @@ final class ContractBillingActions
                     AmountField::make('amount')->label('Montant reçu')->required()->default($record->deposit_expected_amount?->toDecimalString()),
                     Select::make('payment_method_id')->label('Mode')->required()->options(fn (): array => self::methods()),
                     TextInput::make('reference')->label('Référence (chèque, virement, autorisation de l\'empreinte)')->maxLength(64)
-                        ->helperText('Jamais le numéro de la carte : seulement la référence d\'autorisation (Q54).'),
+                        ->helperText('Jamais le numéro de la carte : seulement la référence d\'autorisation.'),
                     TextInput::make('bank_name')->label('Banque (chèque, virement)')->maxLength(120),
                     Textarea::make('difference_reason')->label('Motif si le montant diffère de la caution prévue')->maxLength(500),
                 ])
@@ -114,7 +114,7 @@ final class ContractBillingActions
                         ->acceptedFileTypes(array_keys(PrivateFiles::TYPES))->maxSize(intdiv(PrivateFiles::MAX_BYTES, 1024))
                         ->previewable(false)->downloadable(false)->openable(false),
                 ])
-                ->modalDescription('Toute retenue est soumise au super admin (D46). Approuvée, elle règle la facture de frais ; la caution n\'entre jamais en chiffre d\'affaires.')
+                ->modalDescription('Toute retenue est soumise au super admin. Approuvée, elle règle la facture de frais ; la caution n\'entre jamais en chiffre d\'affaires.')
                 ->action(function (Contract $record, array $data, Component $livewire) use ($deposit): void {
                     BillingScreens::perform(fn (User $actor) => app(DepositDesk::class)->requestRetention($deposit($record) ?? new Deposit, $data, $actor), 'Retenue soumise au super admin.');
                     $livewire->dispatch('$refresh');

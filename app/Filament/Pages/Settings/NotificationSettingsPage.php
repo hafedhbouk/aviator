@@ -27,19 +27,6 @@ class NotificationSettingsPage extends SettingsPage
 
     protected static ?string $slug = 'reglages/notifications';
 
-    /**
-     * Référence du module A dans la navigation des sections (BO-Parametres).
-     */
-    public static function getNavigationBadge(): ?string
-    {
-        return 'A-09';
-    }
-
-    public static function getNavigationBadgeColor(): ?string
-    {
-        return 'gray';
-    }
-
     protected static ?string $title = 'Notifications';
 
     protected static function settingsClass(): string
@@ -58,7 +45,7 @@ class NotificationSettingsPage extends SettingsPage
             $sections[] = Section::make($label)->columns(3)->schema(array_values(array_filter([
                 Toggle::make("alerts.{$event}.enabled")->label('Active')->inline(false),
                 $dated ? TextInput::make("alerts.{$event}.days_before")->label('Jours avant l\'échéance')->integer()->minValue(1)
-                    ->placeholder('Non fixé')->helperText('Exigé pour activer l\'alerte (Q90).') : null,
+                    ->placeholder('Non fixé')->helperText('Exigé pour activer l\'alerte.') : null,
                 CheckboxList::make("alerts.{$event}.recipients")->label('Destinataires')->options($roles),
             ])));
         }
@@ -66,7 +53,7 @@ class NotificationSettingsPage extends SettingsPage
         return [
             Section::make('Envoi')->schema([
                 Toggle::make('send_urgent_in_request')->label('Envoyer les notifications urgentes pendant la requête')
-                    ->helperText('À activer si le cron ne tourne que toutes les 5 minutes (D20).'),
+                    ->helperText('À activer si le cron ne tourne que toutes les 5 minutes.'),
             ]),
             ...$sections,
         ];

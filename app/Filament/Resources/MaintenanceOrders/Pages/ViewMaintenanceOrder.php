@@ -154,7 +154,7 @@ class ViewMaintenanceOrder extends ViewRecord
             Action::make('start')->label('Démarrer l\'intervention')
                 ->visible(fn (MaintenanceOrder $record): bool => $actor()->can('start', $record))
                 ->requiresConfirmation()
-                ->modalDescription('Le véhicule passe « En maintenance » et ne peut plus être réservé (G-03).')
+                ->modalDescription('Le véhicule passe « En maintenance » et ne peut plus être réservé.')
                 ->action(function (MaintenanceOrder $record) use ($actor): void {
                     MaintenanceScreens::run(fn () => app(StartMaintenanceOrder::class)->handle($record, $actor()));
                     Notification::make()->success()->title('Intervention démarrée : véhicule en maintenance.')->send();
@@ -194,7 +194,7 @@ class ViewMaintenanceOrder extends ViewRecord
                     Radio::make('amount_kind')->label('Montant')->inline()->required()
                         ->options(collect(MaintenanceAmountKind::cases())->mapWithKeys(fn (MaintenanceAmountKind $kind): array => [$kind->value => $kind->label()])->all()),
                     AmountField::make('amount')->label('Montant HT')->required(),
-                    DatePicker::make('charge_month')->label('Mois d\'imputation (RG-17)')->required()
+                    DatePicker::make('charge_month')->label('Mois d\'imputation')->required()
                         ->helperText('La dépense n\'est comptée qu\'une fois, dans ce mois.'),
                     self::fileField()->label('Devis ou facture du fournisseur'),
                 ])
@@ -214,7 +214,7 @@ class ViewMaintenanceOrder extends ViewRecord
                 }),
             Action::make('complete')->label('Terminer l\'intervention')
                 ->visible(fn (MaintenanceOrder $record): bool => $actor()->can('complete', $record))
-                ->modalDescription('Le véhicule redevient « Disponible » ; la facture devient une dépense du mois d\'imputation (RG-17).')
+                ->modalDescription('Le véhicule redevient « Disponible » ; la facture devient une dépense du mois d\'imputation.')
                 ->fillForm(fn (MaintenanceOrder $record): array => [
                     'without_cost' => false,
                     'amount_excl_tax' => $record->amount_kind === MaintenanceAmountKind::Invoice ? $record->amount?->toDecimalString() : null,
@@ -235,7 +235,7 @@ class ViewMaintenanceOrder extends ViewRecord
                         ->helperText('Vide : HT × taux, arrondi au millime.')->hidden(fn (Get $get): bool => (bool) $get('without_cost')),
                     DatePicker::make('spent_on')->label('Date de la facture')->required(fn (Get $get): bool => ! $get('without_cost'))
                         ->hidden(fn (Get $get): bool => (bool) $get('without_cost')),
-                    DatePicker::make('charge_month')->label('Mois d\'imputation (RG-17)')->required(fn (Get $get): bool => ! $get('without_cost'))
+                    DatePicker::make('charge_month')->label('Mois d\'imputation')->required(fn (Get $get): bool => ! $get('without_cost'))
                         ->hidden(fn (Get $get): bool => (bool) $get('without_cost')),
                     Select::make('payment_method_id')->label('Mode de paiement')
                         ->options(fn (): array => PaymentMethod::query()->where('is_active', true)->orderBy('name')->pluck('name', 'id')->all())

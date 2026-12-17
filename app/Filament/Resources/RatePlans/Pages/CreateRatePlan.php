@@ -4,6 +4,7 @@ namespace App\Filament\Resources\RatePlans\Pages;
 
 use App\Domain\Setup\Actions\SaveRatePlan;
 use App\Domain\Setup\Exceptions\SetupException;
+use App\Filament\Concerns\FrenchCreateTitle;
 use App\Filament\Resources\RatePlans\RatePlanResource;
 use App\Models\User;
 use Filament\Notifications\Notification;
@@ -13,6 +14,8 @@ use Illuminate\Database\Eloquent\Model;
 
 class CreateRatePlan extends CreateRecord
 {
+    use FrenchCreateTitle;
+
     protected static string $resource = RatePlanResource::class;
 
     /**

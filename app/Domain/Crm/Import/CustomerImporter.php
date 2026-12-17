@@ -386,7 +386,7 @@ final class CustomerImporter
         }
 
         return $parsed['incomplete']
-            ? [CustomerImportOutcome::Incomplete, 'Ni pièce ni permis : fiche à compléter avant toute location (D40)', $keys]
+            ? [CustomerImportOutcome::Incomplete, 'Ni pièce ni permis : fiche à compléter avant toute location', $keys]
             : [CustomerImportOutcome::Imported, null, $keys];
     }
 

@@ -29,7 +29,7 @@ final class CreditNoteException extends RuntimeException
 
     public static function notIssued(): self
     {
-        return new self('Cette facture n\'a pas été émise : elle s\'annule sans avoir (Q79).');
+        return new self('Cette facture n\'a pas été émise : elle s\'annule sans avoir.');
     }
 
     public static function fullyCredited(): self

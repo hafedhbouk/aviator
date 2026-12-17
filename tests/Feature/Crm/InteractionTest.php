@@ -221,7 +221,7 @@ it('saisit une interaction depuis la fiche et l\'affiche dans la carte K-14', fu
     $this->actingAs($this->agentTunis);
 
     Livewire::test(ViewCustomer::class, ['record' => $this->customer->getRouteKey()])
-        ->assertSee('Interactions (K-14)')
+        ->assertSee('Interactions')
         ->assertSee('Aucune interaction')
         ->callAction('interact', ['type' => 'complaint', 'subject' => 'Siège enfant non fourni', 'body' => 'Réservé, absent au départ.'])
         ->assertHasNoActionErrors()
@@ -239,7 +239,7 @@ it('affiche « Suivi clients » à chaque profil dans sa portée et traite une r
 
     $this->actingAs($this->agentDjerba);
     Livewire::test(CustomerFollowUpPage::class)
-        ->assertSee('Réclamations (K-15)')
+        ->assertSee('Réclamations')
         ->assertSee('Aucune réclamation')
         ->assertDontSee('Frais de retard contestés');
 

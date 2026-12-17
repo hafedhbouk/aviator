@@ -40,20 +40,6 @@ final class ExportOverview
         'expenses' => ['columns' => ['Date dépense', 'Numéro pièce', 'Fournisseur', 'Catégorie', 'Montant HT', 'Montant TVA', 'Montant TTC'], 'total' => 'Montant HT'],
     ];
 
-    /** Exigence du cahier affichée sur l'onglet du journal. */
-    private const REQUIREMENTS = [
-        'sales' => 'H-01',
-        'credit_notes' => 'H-01',
-        'payments' => 'H-02',
-        'deposits' => 'H-03',
-        'expenses' => 'H-04',
-    ];
-
-    public static function requirement(AccountingJournal $journal): string
-    {
-        return self::REQUIREMENTS[$journal->value];
-    }
-
     /**
      * Les trois derniers mois terminés, du plus ancien au plus récent (sélecteur de l'en-tête).
      *

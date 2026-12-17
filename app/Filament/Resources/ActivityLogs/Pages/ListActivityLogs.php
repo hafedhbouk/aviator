@@ -50,7 +50,7 @@ class ListActivityLogs extends Page
 
     public function getSubheading(): string
     {
-        return 'Opérations sensibles et historique des modifications (J-04, J-05) · en lecture seule, rien ne peut y être effacé';
+        return 'Opérations sensibles et historique des modifications · en lecture seule, rien ne peut y être effacé';
     }
 
     protected function getHeaderActions(): array
@@ -156,7 +156,7 @@ class ListActivityLogs extends Page
             'origin' => implode(' · ', array_filter([
                 $entry->getAttribute('ip_address'),
                 $entry->getAttribute('device'),
-            ])) ?: 'Non enregistrés (console, file, ou entrée antérieure à la phase 9)',
+            ])) ?: 'Non enregistrés (opération automatique ou entrée ancienne)',
         ];
     }
 

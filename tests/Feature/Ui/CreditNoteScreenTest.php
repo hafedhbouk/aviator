@@ -73,7 +73,7 @@ it('affiche les lignes, les motifs et l’aperçu de l’avoir', function (): vo
         ->assertSee('Sur la facture validée '.$this->invoice->number)
         ->assertSee('Lignes de la facture à créditer')
         ->assertSee('Retard de restitution')
-        ->assertSee('Restitution anticipée (D-08)')
+        ->assertSee('Restitution anticipée')
         ->assertSee('attribué à la validation')
         ->assertSee('Choisissez un motif.');
 });

@@ -19,7 +19,7 @@
 
     @if ($this->provisionalFormat())
         <x-av.alert tone="warning">
-            <strong>Format provisoire.</strong> Colonnes et codes à valider avec l'expert-comptable (Q1, H-05). La correspondance avec son plan comptable (H-07) sera ajoutée si elle est demandée.
+            <strong>Format provisoire.</strong> Colonnes et codes à valider avec l'expert-comptable. La correspondance avec son plan comptable sera ajoutée si elle est demandée.
         </x-av.alert>
     @endif
 
@@ -136,14 +136,14 @@
 
     <div class="grid items-start gap-4 xl:grid-cols-2">
         <section aria-labelledby="close" class="av-card flex min-w-0 flex-col gap-3 rounded-lg border border-line bg-surface px-5 py-4">
-            <h2 id="close" class="text-title-3 font-semibold text-ink">3. Clôture de la période (H-06)</h2>
+            <h2 id="close" class="text-title-3 font-semibold text-ink">3. Clôture de la période</h2>
             @if ($closed)
                 <x-av.state kind="locked" title="{{ ucfirst($monthLabel) }} est clôturée">
-                    Clôturée le {{ \App\Support\Ui\Format::dateTime($period->closed_at) }} par {{ $period->closedBy->name ?? '—' }}. Plus aucune facture, aucun avoir, aucun encaissement, aucune caution ni aucune dépense ne peut y être ajouté ou modifié (RG-12). Une erreur se corrige dans une période ouverte, par avoir.
+                    Clôturée le {{ \App\Support\Ui\Format::dateTime($period->closed_at) }} par {{ $period->closedBy->name ?? '—' }}. Plus aucune facture, aucun avoir, aucun encaissement, aucune caution ni aucune dépense ne peut y être ajouté ou modifié. Une erreur se corrige dans une période ouverte, par avoir.
                 </x-av.state>
                 <div>{{ $this->reopenAction }}</div>
             @else
-                <p class="text-label text-ink-700">Après la clôture, plus aucune facture, aucun avoir, aucun encaissement, aucune caution ni aucune dépense ne peut être ajouté ou modifié en {{ $monthLabel }} (RG-12). Une erreur se corrige dans une période ouverte, par avoir.</p>
+                <p class="text-label text-ink-700">Après la clôture, plus aucune facture, aucun avoir, aucun encaissement, aucune caution ni aucune dépense ne peut être ajouté ou modifié en {{ $monthLabel }}. Une erreur se corrige dans une période ouverte, par avoir.</p>
                 @if ($period?->reopened_at !== null)
                     <p class="text-caption text-muted">Rouverte le {{ \App\Support\Ui\Format::dateTime($period->reopened_at) }} par {{ $period->reopenedBy->name ?? '—' }} : {{ $period->reopen_reason }}</p>
                 @endif

@@ -23,6 +23,7 @@ use App\Models\PaymentAllocation;
 use App\Models\PaymentReminder;
 use App\Models\User;
 use App\Models\VehicleFinancing;
+use App\Support\Audit\SubjectNames;
 use App\Support\Authorization\Permission;
 use Carbon\CarbonImmutable;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -195,7 +196,11 @@ final class AuditTrail
         $writer->addRow(Row::fromValues(['Date', 'Utilisateur', 'Type', 'Opération', 'Objet', 'Adresse IP', 'Appareil']));
         $count = 0;
 
-        foreach ($this->query($category, $causerId, $day)->limit(self::EXPORT_MAX)->cursor() as $entry) {
+        // Par lots : cursor() ignore with(), donc une requête par ligne pour l'auteur (60 s pour
+        // 17 000 lignes). L'objet n'est pas lu : son type et son numéro suffisent.
+        $entries = $this->query($category, $causerId, $day)->without('subject')->lazyByIdDesc(1000)->take(self::EXPORT_MAX);
+
+        foreach ($entries as $entry) {
             $writer->addRow(Row::fromValues([
                 $entry->created_at?->timezone('Africa/Tunis')->format('d/m/Y H:i:s') ?? '',
                 $this->causerName($entry),
@@ -299,7 +304,7 @@ final class AuditTrail
             return null;
         }
 
-        return class_basename($entry->subject_type).' #'.$entry->subject_id;
+        return SubjectNames::of($entry->subject_type).' n° '.$entry->subject_id;
     }
 
     /**
@@ -307,7 +312,10 @@ final class AuditTrail
      */
     private static function financeMorphs(): array
     {
-        return array_map(fn (string $class): string => (new $class)->getMorphClass(), self::FINANCE_SUBJECTS);
+        // Une seule fois : appelé pour chaque ligne d'un export.
+        static $morphs = null;
+
+        return $morphs ??= array_map(fn (string $class): string => (new $class)->getMorphClass(), self::FINANCE_SUBJECTS);
     }
 
     private static function text(mixed $value): string

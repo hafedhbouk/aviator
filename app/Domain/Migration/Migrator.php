@@ -478,7 +478,7 @@ final class Migrator
     private function open(string $absolutePath, MigrationHandler $handler): SpreadsheetFile
     {
         if (! array_key_exists(self::REFERENCE_COLUMN, $handler->columns()) || ! in_array(self::REFERENCE_COLUMN, $handler->requiredColumns(), true)) {
-            throw new LogicException('Un type de reprise doit exiger la colonne « '.self::REFERENCE_COLUMN.' » (D95).');
+            throw new LogicException('Un type de reprise doit exiger la colonne « '.self::REFERENCE_COLUMN.' ».');
         }
 
         try {

@@ -33,8 +33,8 @@ class CustomerConsent extends Model
 
     protected static function booted(): void
     {
-        static::updating(fn () => throw new LogicException('Consentements en ajout seul (K-07) : aucune modification.'));
-        static::deleting(fn () => throw new LogicException('Consentements en ajout seul (K-07) : aucune suppression.'));
+        static::updating(fn () => throw new LogicException('Consentements en ajout seul : aucune modification.'));
+        static::deleting(fn () => throw new LogicException('Consentements en ajout seul : aucune suppression.'));
     }
 
     /**

@@ -33,7 +33,7 @@
                     ['value' => $percent($amounts['retained']), 'class' => 'bg-warning'],
                     ['value' => $percent($amounts['pending']), 'class' => 'bg-approval-200'],
                 ]"
-                :legend="'● Restitué '.\App\Support\Ui\Format::money($amounts['refunded']).' · ▲ Retenu '.\App\Support\Ui\Format::money($amounts['retained']).' · reste '.\App\Support\Ui\Format::money($amounts['remaining']).' — restitué + retenu ≤ reçu : le serveur recalcule et verrouille la caution à chaque mouvement (RG-08).'" />
+                :legend="'● Restitué '.\App\Support\Ui\Format::money($amounts['refunded']).' · ▲ Retenu '.\App\Support\Ui\Format::money($amounts['retained']).' · reste '.\App\Support\Ui\Format::money($amounts['remaining']).' — restitué + retenu ≤ reçu : le serveur recalcule et verrouille la caution à chaque mouvement.'" />
         </x-av.card>
 
         <div class="grid gap-4 xl:grid-cols-3">
@@ -42,7 +42,7 @@
                     @if ($canDecide)
                         <section class="flex flex-col gap-3 rounded-lg border border-approval-200 bg-surface">
                             <header class="flex flex-wrap items-center justify-between gap-2 rounded-t-lg bg-approval-50 px-5 py-4">
-                                <h2 class="text-title-3 font-semibold text-approval-700">◷ Retenue en attente de votre approbation (F-05)</h2>
+                                <h2 class="text-title-3 font-semibold text-approval-700">◷ Retenue en attente de votre approbation</h2>
                                 <span class="text-caption text-approval-700">demandée par {{ $pending->requester->name ?? '—' }} le {{ \App\Support\Ui\Format::dateTime($pending->created_at) }}</span>
                             </header>
                             <dl class="grid gap-4 px-5 pb-5 md:grid-cols-3">

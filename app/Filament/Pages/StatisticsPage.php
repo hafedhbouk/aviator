@@ -232,8 +232,8 @@ class StatisticsPage extends Page
         return match ($this->currentTab()) {
             StatisticsTab::Profitability => 'Estimations de gestion, pas des résultats comptables · formule et source de chaque indicateur au survol de ⓘ',
             StatisticsTab::Activity => $period->label().$compared.' · un utilisateur d\'agence ne voit que les chiffres de son agence',
-            StatisticsTab::Charges => 'Charges par véhicule et engagements de financement · chaque charge est comptée une seule fois, dans son mois (RG-17)',
-            StatisticsTab::Customers => 'Agrégats de la période · le classement des meilleurs clients n\'affiche aucune coordonnée (D83)',
+            StatisticsTab::Charges => 'Charges par véhicule et engagements de financement · chaque charge est comptée une seule fois, dans son mois',
+            StatisticsTab::Customers => 'Agrégats de la période · le classement des meilleurs clients n\'affiche aucune coordonnée',
         };
     }
 
@@ -256,7 +256,7 @@ class StatisticsPage extends Page
                     && $this->actor()->checkPermissionTo(Permission::StatisticsExportCustomers->value))
                 ->requiresConfirmation()
                 ->modalHeading('Exporter le classement nominatif ?')
-                ->modalDescription('Le fichier contient le nom des clients : l\'export est inscrit au journal des accès aux données clients (D83).')
+                ->modalDescription('Le fichier contient le nom des clients : l\'export est inscrit au journal des accès aux données clients.')
                 ->modalSubmitActionLabel('Exporter')
                 ->action(fn (): ?BinaryFileResponse => $this->download(fn (): array => app(CustomersReport::class)->exportTopCustomers($this->actor(), $this->filter()))),
             Action::make('export')->label('Exporter en Excel')->color('gray')

@@ -19,7 +19,7 @@ final class CrmException extends RuntimeException
 
     public static function identifierRequired(): self
     {
-        return new self('Création refusée : saisissez au moins le numéro de la pièce d\'identité ou celui du permis (D40).');
+        return new self('Création refusée : saisissez au moins le numéro de la pièce d\'identité ou celui du permis.');
     }
 
     public static function searchLimitReached(int $limit): self

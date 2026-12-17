@@ -159,8 +159,8 @@ it('ne montre les coordonnées du carnet et les segments qu\'au super admin', fu
 
     $page = Livewire::test(CustomerFollowUpPage::class);
     $sees
-        ? $page->assertSee('Segments (K-16)')->assertActionVisible('segmentFollowUp')
-        : $page->assertDontSee('Segments (K-16)')->assertActionHidden('segmentFollowUp');
+        ? $page->assertSee('Segments')->assertActionVisible('segmentFollowUp')
+        : $page->assertDontSee('Segments')->assertActionHidden('segmentFollowUp');
 })->with([
     'super admin' => ['super admin', true],
     'admin' => ['admin', false],

@@ -91,7 +91,7 @@
                 </x-av.card>
 
                 <x-av.card title="Mouvements de cautions" flush>
-                    <x-slot:aside>suivis à part, hors chiffre d’affaires (F-07)</x-slot:aside>
+                    <x-slot:aside>suivis à part, hors chiffre d’affaires</x-slot:aside>
                     @if ($deposits === [])
                         <x-av.state kind="empty" title="Aucun mouvement de caution ce jour" />
                     @else

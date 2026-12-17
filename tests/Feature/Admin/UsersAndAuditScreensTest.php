@@ -15,7 +15,9 @@ use App\Support\Authorization\Role;
 use Filament\Facades\Filament;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Livewire\Livewire;
+use OpenSpout\Reader\XLSX\Reader;
 use Spatie\Activitylog\Models\Activity;
 use Spatie\Permission\Models\Role as RoleModel;
 
@@ -182,6 +184,44 @@ it('exporte les entrées filtrées, super admin seul, et journalise l\'export', 
         ->and(fn () => app(AuditTrail::class)->export($this->admin))->toThrow(AuthorizationException::class);
 
     @unlink($file['path']);
+});
+
+it('exporte le journal sans une requête par ligne, les plus récentes d\'abord', function () {
+    $count = function (): int {
+        DB::flushQueryLog();
+        DB::enableQueryLog();
+        $file = app(AuditTrail::class)->export($this->superAdmin, AuditCategory::AccessDenied);
+        DB::disableQueryLog();
+
+        $reader = new Reader;
+        $reader->open($file['path']);
+        $operations = [];
+        foreach ($reader->getSheetIterator() as $sheet) {
+            foreach ($sheet->getRowIterator() as $row) {
+                $operations[] = $row->toArray()[3];
+            }
+        }
+        $reader->close();
+        @unlink($file['path']);
+        $this->operations = array_slice($operations, 1);
+
+        return count(DB::getQueryLog());
+    };
+    $add = function (int $from, int $to): void {
+        foreach (range($from, $to) as $i) {
+            activity('security')->causedBy($this->agent)->event('access_denied')->log("Refus {$i}");
+        }
+    };
+
+    $add(1, 2);
+    $count(); // charge les droits de l'utilisateur, une fois
+    $small = $count();
+    $add(3, 30);
+
+    expect($count())->toBe($small)
+        ->and($this->operations)->toHaveCount(30)
+        ->and($this->operations[0])->toBe('Refus 30')
+        ->and($this->operations[29])->toBe('Refus 1');
 });
 
 it('réserve le journal au super admin, page comme export', function (string $who) {

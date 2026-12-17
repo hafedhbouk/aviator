@@ -110,7 +110,7 @@ it('n\'affiche le carnet dans le menu qu\'au super admin', function () {
 it('montre au super admin la liste complète avec coordonnées, niveau et consentement, et journalise l\'ouverture', function () {
     $this->actingAs($this->superAdmin)->get(CustomerResource::getUrl())
         ->assertOk()
-        ->assertSee('3 clients · réservé au super admin (K-03)')
+        ->assertSee('3 clients · réservé au super admin')
         ->assertSee('Consultation journalisée.')
         ->assertSee('Hannibal Tours SARL')
         ->assertSee('75 650 118')

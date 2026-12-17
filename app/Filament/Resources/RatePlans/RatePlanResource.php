@@ -46,19 +46,6 @@ class RatePlanResource extends Resource
 
     protected static ?string $slug = 'grilles-tarifaires';
 
-    /**
-     * Référence du module A dans la navigation des sections (BO-Parametres).
-     */
-    public static function getNavigationBadge(): ?string
-    {
-        return 'A-04';
-    }
-
-    public static function getNavigationBadgeColor(): ?string
-    {
-        return 'gray';
-    }
-
     protected static ?string $model = RatePlan::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCurrencyDollar;
@@ -83,7 +70,7 @@ class RatePlanResource extends Resource
                     Select::make('agency_id')->label('Agence')
                         ->options(fn (): array => self::agencyOptions())
                         ->placeholder('Grille commune (toutes les agences)')
-                        ->helperText('Vide : grille commune. Une grille d\'agence prime sur la grille commune (Q10).'),
+                        ->helperText('Vide : grille commune. Une grille d\'agence prime sur la grille commune.'),
                     DatePicker::make('valid_from')->label('Valable à partir du')->required()
                         ->helperText('S\'applique aux jours loués à partir de cette date.'),
                     DatePicker::make('valid_to')->label('Jusqu\'au (inclus)')->afterOrEqual('valid_from')
@@ -92,7 +79,7 @@ class RatePlanResource extends Resource
                 ]),
             Section::make('Tranches de durée (prix journaliers HT)')
                 ->description('Tranches continues à partir de 1 jour ; la dernière est sans limite. '
-                    .'Le prix de la tranche s\'applique à tous les jours de la location (Q33).')
+                    .'Le prix de la tranche s\'applique à tous les jours de la location.')
                 ->schema([
                     Repeater::make('lines')
                         ->hiddenLabel()

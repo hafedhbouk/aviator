@@ -125,7 +125,7 @@
         @if ($agencies === null)
             @include('filament.pages.dashboard-error', ['title' => 'Comparaison des agences'])
         @else
-            <x-av.card :title="'Comparaison des '.count($agencies).' agences'" :aside="$month->isoFormat('MMMM YYYY')" flush>
+            <x-av.card :title="count($agencies) > 1 ? 'Comparaison des '.count($agencies).' agences' : 'Activité par agence'" :aside="$month->isoFormat('MMMM YYYY')" flush>
                 <div class="overflow-x-auto">
                     <table class="av-agencies w-full text-label">
                         <thead>
@@ -254,7 +254,7 @@
                     @endif
                     @if ($profitability['review'] !== [])
                         <div class="flex flex-col gap-2 border-t border-line pt-3">
-                            <p class="text-caption text-ink-700">À revoir (I-10)</p>
+                            <p class="text-caption text-ink-700">À revoir</p>
                             @foreach ($profitability['review'] as $row)
                                 <div class="flex items-start justify-between gap-3 rounded-md bg-warning-50 px-3 py-2 text-warning-700">
                                     <span class="flex min-w-0 flex-col">
@@ -266,7 +266,7 @@
                             @endforeach
                         </div>
                     @endif
-                    <p class="text-caption text-muted">Estimation de gestion, pas un résultat comptable · méthode de répartition de l’apport à valider (Q19)</p>
+                    <p class="text-caption text-muted">Estimation de gestion, pas un résultat comptable · méthode de répartition de l’apport à valider</p>
                 </div>
             </x-av.card>
         @endif

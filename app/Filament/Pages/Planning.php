@@ -141,7 +141,7 @@ class Planning extends Page
 
     public function getSubheading(): ?string
     {
-        return 'Réservations, contrats et immobilisations par véhicule · délai de préparation inclus (RG-01)';
+        return 'Réservations, contrats et immobilisations par véhicule · délai de préparation inclus';
     }
 
     /**
@@ -195,7 +195,7 @@ class Planning extends Page
 
         return Action::make('assign')->label('Affecter un véhicule')->button()->size('sm')->color('gray')
             ->modalHeading(fn (array $arguments): string => 'Affecter un véhicule à '.$reservation($arguments)->number)
-            ->modalDescription('Affectation au plus tard au départ (C-05). Seuls les véhicules libres sur la période, délai de préparation inclus, sont proposés.')
+            ->modalDescription('Affectation au plus tard au départ. Seuls les véhicules libres sur la période, délai de préparation inclus, sont proposés.')
             ->fillForm(fn (array $arguments): array => ['vehicle_id' => array_key_first($options($reservation($arguments)))])
             ->schema(fn (array $arguments): array => [
                 Select::make('vehicle_id')->label('Véhicule disponible')->required()

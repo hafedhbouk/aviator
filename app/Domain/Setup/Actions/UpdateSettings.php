@@ -114,7 +114,7 @@ final class UpdateSettings
 
         if ($value('public_texts_published') === true && ($value('terms_text') === null || $value('privacy_text') === null)) {
             throw ValidationException::withMessages([
-                'public_texts_published' => 'Saisissez les conditions de réservation en ligne et la politique de confidentialité avant de les publier (Q23).',
+                'public_texts_published' => 'Saisissez les conditions de réservation en ligne et la politique de confidentialité avant de les publier.',
             ]);
         }
     }
@@ -129,7 +129,7 @@ final class UpdateSettings
 
         if ($missing !== []) {
             throw ValidationException::withMessages([
-                'late_unit' => 'Retard à l\'heure impossible : tarif horaire du retard à saisir pour '.implode(', ', $missing).' (Q91).',
+                'late_unit' => 'Retard à l\'heure impossible : tarif horaire du retard à saisir pour '.implode(', ', $missing).'.',
             ]);
         }
     }

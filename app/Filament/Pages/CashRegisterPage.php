@@ -93,7 +93,7 @@ class CashRegisterPage extends Page
 
         if ($session !== null) {
             $parts[] = 'ouverte à '.Format::time($session->opened_at);
-            $parts[] = 'fonds de caisse '.$session->opening_amount->format().' (E-09)';
+            $parts[] = 'fonds de caisse '.$session->opening_amount->format();
         }
 
         return implode(' · ', $parts);

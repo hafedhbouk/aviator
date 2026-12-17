@@ -33,7 +33,7 @@ final class InvoiceDraftException extends RuntimeException
 
     public static function periodOverlap(string $period): self
     {
-        return new self("La période du {$period} est déjà facturée : une période ne se facture jamais deux fois (RG-05).");
+        return new self("La période du {$period} est déjà facturée : une période ne se facture jamais deux fois.");
     }
 
     public static function supplementaryNeedsReturn(string $status): self

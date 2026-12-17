@@ -78,7 +78,7 @@ class CreateMaintenanceOrder extends CreateRecord
     public function form(Schema $schema): Schema
     {
         return $schema->components([
-            Section::make('Intervention (G-02)')->columnSpanFull()->columns(['default' => 1, 'md' => 2, 'xl' => 4])->schema([
+            Section::make('Intervention')->columnSpanFull()->columns(['default' => 1, 'md' => 2, 'xl' => 4])->schema([
                 Select::make('vehicle_id')->label('Véhicule')->required()->searchable()->columnSpanFull()->live()
                     ->afterStateUpdated(fn (Set $set) => $set('maintenance_plan_id', null))
                     ->options(fn (): array => Vehicle::query()
@@ -90,7 +90,7 @@ class CreateMaintenanceOrder extends CreateRecord
                         ->all()),
                 Select::make('type')->label('Type')->required()->live()
                     ->options(collect(MaintenanceType::cases())->mapWithKeys(fn (MaintenanceType $type): array => [$type->value => $type->label()])->all()),
-                Select::make('maintenance_plan_id')->label('Plan d’entretien (G-01)')
+                Select::make('maintenance_plan_id')->label('Plan d’entretien')
                     ->visible(fn (Get $get): bool => $get('type') === MaintenanceType::Preventive->value)
                     ->options(fn (Get $get): array => MaintenancePlan::query()
                         ->where('vehicle_id', (int) $get('vehicle_id'))->where('active', true)
@@ -123,6 +123,6 @@ class CreateMaintenanceOrder extends CreateRecord
 
     protected function getCreatedNotificationTitle(): ?string
     {
-        return 'Intervention enregistrée : le véhicule est retiré du planning sur la période (G-03).';
+        return 'Intervention enregistrée : le véhicule est retiré du planning sur la période.';
     }
 }

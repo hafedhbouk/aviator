@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\File;
 
 /*
  * Traductions françaises de Filament 5 (lot L14 de la phase 4, constat du lot L5) :
@@ -24,9 +25,14 @@ function filamentLanguageFiles(): array
     ];
     $files = [];
 
-    foreach (glob(base_path('vendor/filament/*/resources/lang/en/*.php')) ?: [] as $path) {
-        $package = basename(dirname($path, 4));
-        $files["{$package}/".basename($path)] = [$namespaces[$package] ?? '?', basename($path, '.php')];
+    foreach (glob(base_path('vendor/filament/*/resources/lang/en'), GLOB_ONLYDIR) ?: [] as $directory) {
+        $package = basename(dirname($directory, 3));
+
+        // Sous-dossiers compris (resources/pages/edit-record, auth/pages/login…).
+        foreach (File::allFiles($directory) as $file) {
+            $group = str_replace(['\\', '.php'], ['/', ''], $file->getRelativePathname());
+            $files["{$package}/{$group}"] = [$namespaces[$package] ?? '?', $group];
+        }
     }
 
     return $files;
@@ -54,9 +60,9 @@ it('traduit en français toutes les clés de Filament', function () {
 it('ne garde aucune surcharge française devenue sans objet', function () {
     $stale = [];
 
-    foreach (glob(lang_path('vendor/*/fr/*.php')) ?: [] as $path) {
-        $namespace = basename(dirname($path, 2));
-        $file = basename($path, '.php');
+    foreach (File::allFiles(lang_path('vendor')) as $override) {
+        $path = $override->getPathname();
+        [$namespace, , $file] = explode('/', str_replace(['\\', '.php'], ['/', ''], $override->getRelativePathname()), 3);
         $english = Arr::dot((array) trans("{$namespace}::{$file}", [], 'en'));
 
         foreach (array_keys(array_diff_key(Arr::dot(require $path), $english)) as $key) {

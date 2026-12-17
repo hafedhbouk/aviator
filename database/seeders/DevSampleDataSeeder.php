@@ -587,7 +587,7 @@ class DevSampleDataSeeder extends Seeder
                 'tax_id' => sprintf('%07d%s/A/M/000', 1_500_000 + $index * 2_713, chr(65 + $index)),
                 'email' => 'contact@'.Str::slug($name).'.test',
                 'address' => self::STREETS[$index % count(self::STREETS)].' '.(10 + $index), 'city' => self::CITIES[$agencyCode][0], 'country' => 'TN',
-                'acquisition_source' => 'referral',
+                'acquisition_source' => 'parrainage',
             ])->save();
             $this->customers[$agencyCode][] = $customer;
             $this->count('Clients entreprises');
@@ -653,7 +653,7 @@ class DevSampleDataSeeder extends Seeder
             'email' => $sequence % 4 === 0 ? null : Str::slug($first.'.'.$last, '.').$sequence.'@exemple.test',
             'address' => (5 + $sequence % 90).', '.self::STREETS[$sequence % count(self::STREETS)], 'city' => $city, 'country' => $country,
             'id_document_expires_at' => $this->today->addYears(2 + $sequence % 8),
-            'acquisition_source' => ['walk_in', 'website', 'referral', 'travel_agency', 'hotel'][$sequence % 5],
+            'acquisition_source' => ['comptoir', 'site web', 'parrainage', 'agence de voyages', 'hôtel'][$sequence % 5],
         ])->save();
 
         Driver::query()->where('customer_id', $customer->id)->update([

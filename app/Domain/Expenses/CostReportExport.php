@@ -51,7 +51,7 @@ final class CostReportExport
         $writer->openToFile($path);
 
         $writer->getCurrentSheet()->setName('Par nature');
-        $writer->addRow(Row::fromValues(['Rapport de coûts (G-08), montants HT en DT']));
+        $writer->addRow(Row::fromValues(['Rapport de coûts, montants HT en DT']));
         $writer->addRow(Row::fromValues([$scope]));
         $writer->addRow(Row::fromValues(['Nature', 'Montant HT', 'Part (%)']));
 

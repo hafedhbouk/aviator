@@ -10,4 +10,4 @@
     <meta name="aviator-push-key" content="{{ config('webpush.vapid.public_key') }}">
 @endif
 <meta name="aviator-sw" content="{{ route('pwa.service-worker', absolute: false) }}" data-scope="{{ \App\Http\Controllers\PwaController::SCOPE }}">
-@vite('resources/js/push.js')
+@vite(['resources/js/push.js', 'resources/js/session-expired.js'])

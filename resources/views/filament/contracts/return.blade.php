@@ -27,11 +27,11 @@
     @else
         <div class="flex flex-col gap-4">
             <x-av.card flush>
-                <x-slot:title>Comparaison départ et retour (D-06)</x-slot:title>
+                <x-slot:title>Comparaison départ et retour</x-slot:title>
                 <div class="flex items-center gap-4 px-5 pt-4">
                     <x-av.vehicle-image :kind="$image['kind']" :color="$image['color']" :alt="$image['alt']" format="thumb" />
                     @if ($return?->mileage !== null && $departure?->mileage !== null && $return->mileage >= $departure->mileage)
-                        <x-av.badge tone="success" glyph="●" label="Kilométrage de retour ≥ départ (RG-04)" />
+                        <x-av.badge tone="success" glyph="●" label="Kilométrage de retour ≥ départ" />
                     @endif
                 </div>
                 <table class="mt-3 w-full text-body">
@@ -82,7 +82,7 @@
             </x-av.card>
 
             <div class="grid gap-4 xl:grid-cols-3">
-                <x-av.card title="Frais calculés (D-09)" flush class="xl:col-span-2">
+                <x-av.card title="Frais calculés" flush class="xl:col-span-2">
                     <x-slot:aside>figés au retour, selon le contrat et l'agence</x-slot:aside>
                     @if ($charges === [])
                         <x-av.state kind="success" title="Aucun frais au retour" />
@@ -103,7 +103,7 @@
                                 <span class="tabular">{{ \App\Support\Ui\Format::money($this->chargesTotal()) }}</span>
                             </li>
                         </ul>
-                        <p class="px-5 py-3 text-caption text-ink-700">Ces frais sont repris par la facture de location (« Facturer ») si la période n'est pas encore facturée, sinon par une <strong>facture complémentaire</strong> liée au contrat (E-05) ; taxes et numéro sont attribués à la validation (A-08, RG-07).</p>
+                        <p class="px-5 py-3 text-caption text-ink-700">Ces frais sont repris par la facture de location (« Facturer ») si la période n'est pas encore facturée, sinon par une <strong>facture complémentaire</strong> liée au contrat ; taxes et numéro sont attribués à la validation.</p>
                     @endif
                 </x-av.card>
 
@@ -115,7 +115,7 @@
                         <ol class="mt-3 flex flex-col gap-2 text-body">
                             <li class="rounded-md border border-line px-3 py-2"><strong>1. Facturer les frais</strong> : « Facturer » si la location n'est pas encore facturée (les frais y sont repris), sinon « Facture complémentaire » ; codes fiscaux à choisir, puis validation.</li>
                             <li class="rounded-md border border-line px-3 py-2"><strong>2a. Restituer toute la caution</strong> : le client règle la facture au comptoir (« Restituer la caution »).</li>
-                            <li class="rounded-md border border-line px-3 py-2"><strong>2b. Retenir les frais sur la caution</strong> : retenue soumise au super admin avec justificatifs (« Demander une retenue », F-04, F-05).</li>
+                            <li class="rounded-md border border-line px-3 py-2"><strong>2b. Retenir les frais sur la caution</strong> : retenue soumise au super admin avec justificatifs (« Demander une retenue »).</li>
                             <li class="rounded-md border border-line px-3 py-2"><strong>3. Clôturer le contrat</strong> une fois la caution traitée.</li>
                         </ol>
                         <p class="mt-3 text-caption text-muted">Reste détenu : <strong class="tabular">{{ \App\Support\Ui\Format::money($deposit->remaining()) }}</strong> · <a class="font-semibold text-lagon-700 hover:underline" href="{{ \App\Filament\Resources\Deposits\DepositResource::getUrl('view', ['record' => $deposit]) }}">ouvrir la fiche de la caution</a></p>

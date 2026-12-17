@@ -28,7 +28,7 @@
     </div>
 
     <div @class(['grid items-start gap-5', 'xl:grid-cols-2' => $leasing && $record->isOpen()])>
-        <x-av.card title="Conditions du contrat" aside="B-11">
+        <x-av.card title="Conditions du contrat">
             <dl class="flex flex-col text-body">
                 @foreach (array_filter([
                     'Type' => $record->type->label(),
@@ -58,7 +58,7 @@
                         <span aria-hidden="true">◆</span> Fin du leasing le {{ $date($record->ends_on) }} ·
                         {{ $days >= 0 ? 'dans '.$days.' jour'.($days > 1 ? 's' : '') : 'dépassée de '.abs($days).' jour'.(abs($days) > 1 ? 's' : '') }}
                     </h2>
-                    <p class="text-label text-lagon-700">Décision à enregistrer à l'échéance (B-13, B-14) ; elle est journalisée.</p>
+                    <p class="text-label text-lagon-700">Décision à enregistrer à l'échéance ; elle est journalisée.</p>
                 </header>
                 <div class="flex flex-col gap-3 px-5 py-4">
                     @foreach ([
@@ -77,7 +77,7 @@
     </div>
 
     @if ($board->count() > 0)
-        <x-av.card :title="$leasing ? 'Loyers (B-12)' : 'Échéances (B-12)'"
+        <x-av.card :title="$leasing ? 'Loyers' : 'Échéances'"
             :aside="$board->paidCount().' payé'.($board->paidCount() > 1 ? 's' : '').' sur '.$board->count().($next !== null ? ' · prochaine échéance le '.$date($next->due_date) : '')">
             @if ($next === null)
                 <x-av.alert tone="success" class="mb-3">Échéancier entièrement payé.</x-av.alert>

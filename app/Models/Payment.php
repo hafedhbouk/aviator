@@ -75,7 +75,7 @@ class Payment extends Model
             }
         });
 
-        static::deleting(fn () => throw new LogicException('Un encaissement ne se supprime pas : il s\'annule avec un motif (RG-11).'));
+        static::deleting(fn () => throw new LogicException('Un encaissement ne se supprime pas : il s\'annule avec un motif.'));
     }
 
     /**

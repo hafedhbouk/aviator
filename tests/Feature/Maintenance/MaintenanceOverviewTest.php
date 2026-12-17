@@ -79,7 +79,7 @@ it('shows the head office every agency: tiles, immobilised vehicles, plans and o
     $this->actingAs($this->admin);
 
     Livewire::test(ListMaintenanceOrders::class)
-        ->assertSee('2 agences · un véhicule en intervention n\'est pas réservable (G-03)')
+        ->assertSee('2 agences · un véhicule en intervention n\'est pas réservable')
         ->assertSeeInOrder(['2', 'Véhicules immobilisés', '1', 'Entretien en retard', '1', 'Entretiens sous 30 jours', '1', 'Sinistre ouvert'])
         ->assertSee('Réparation · Embrayage à remplacer · Garage Ennour')
         ->assertSee('retour prévu le 12/03/2027')

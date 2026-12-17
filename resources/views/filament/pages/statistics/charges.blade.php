@@ -11,7 +11,7 @@
 
 <section aria-labelledby="commitments-title" class="av-card min-w-0 rounded-lg border border-line bg-surface px-5 py-4">
     <header class="mb-4 flex flex-wrap items-baseline justify-between gap-3">
-        <h2 id="commitments-title" class="text-title-3 font-semibold text-ink">Engagements de leasing et de crédit à venir, par mois (I-03)</h2>
+        <h2 id="commitments-title" class="text-title-3 font-semibold text-ink">Engagements de leasing et de crédit à venir, par mois</h2>
         <span class="text-caption text-muted">HT · survolez ou touchez un mois</span>
     </header>
     <x-av.chart type="columns" :items="StatisticsView::commitmentColumns($data['commitments'])" label="Engagements à venir sur 12 mois"
@@ -21,18 +21,18 @@
 
 <div class="grid grid-cols-1 items-start gap-6 xl:grid-cols-2">
     <section aria-labelledby="natures-title" class="av-card min-w-0 rounded-lg border border-line bg-surface px-5 py-4">
-        <h2 id="natures-title" class="mb-3 text-title-3 font-semibold text-ink">Charges par nature · {{ $period->shortLabel() }} (I-01)</h2>
+        <h2 id="natures-title" class="mb-3 text-title-3 font-semibold text-ink">Charges par nature · {{ $period->shortLabel() }}</h2>
         @php($natures = StatisticsView::natureBars($data['natures']))
         @if ($natures === [])
             <p class="text-label text-muted">Aucune charge sur cette période.</p>
         @else
             <x-av.chart type="bars" :items="$natures" label="Charges par nature" :head="['Nature', 'Montant HT']"
-                caption="L’apport et le prix d’achat répartis sont une estimation de gestion (Q19), jamais repris dans les exports comptables." />
+                caption="L’apport et le prix d’achat répartis sont une estimation de gestion, jamais repris dans les exports comptables." />
         @endif
     </section>
 
     <section aria-labelledby="km-title" class="av-card min-w-0 overflow-hidden rounded-lg border border-line bg-surface">
-        <h2 id="km-title" class="px-5 py-4 text-title-3 font-semibold text-ink">Coût au kilomètre et entretiens (I-04, I-05)</h2>
+        <h2 id="km-title" class="px-5 py-4 text-title-3 font-semibold text-ink">Coût au kilomètre et entretiens</h2>
         <div class="overflow-x-auto">
             <table class="w-full min-w-[480px] text-body">
                 <thead>
@@ -63,13 +63,13 @@
             </table>
         </div>
         <div class="border-t border-line px-5 py-3">
-            <h3 class="text-label font-semibold text-ink">Apports initiaux (I-02)</h3>
+            <h3 class="text-label font-semibold text-ink">Apports initiaux</h3>
             <p class="mt-1 text-label text-ink-700">
                 @if ($data['initial_payments'] === [])
                     Aucun apport enregistré pour ces véhicules.
                 @else
                     {{ Format::money($data['initial_paid']) }} versés pour {{ StatisticsView::plural(count($data['initial_payments']), 'véhicule', 'véhicules') }} ;
-                    {{ Format::money($data['initial_spread']) }} répartis sur la période (sur la durée du leasing, méthode provisoire en attente de Q19).
+                    {{ Format::money($data['initial_spread']) }} répartis sur la période (sur la durée du leasing, méthode provisoire, à valider).
                 @endif
             </p>
         </div>

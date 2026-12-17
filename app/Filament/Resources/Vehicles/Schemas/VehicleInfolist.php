@@ -30,7 +30,7 @@ class VehicleInfolist
 
         return $schema->components([
             Grid::make(['default' => 1, 'md' => 2, 'xl' => 3])->columnSpanFull()->schema([
-                Section::make('Identification')->afterHeader([self::ref('B-01')])->schema([
+                Section::make('Identification')->schema([
                     TextEntry::make('internal_code')->label('Identifiant interne')->inlineLabel(),
                     TextEntry::make('vin')->label('Numéro de châssis')->inlineLabel(),
                     TextEntry::make('model')->label('Marque, modèle')->inlineLabel()
@@ -39,7 +39,7 @@ class VehicleInfolist
                         ->state(fn (Vehicle $record): string => $record->fuel->label().' · '.$record->transmission->label()),
                     TextEntry::make('color')->label('Couleur')->inlineLabel()->placeholder('—'),
                 ]),
-                Section::make('Assurance et visite technique')->afterHeader([self::ref('B-05')])->schema([
+                Section::make('Assurance et visite technique')->schema([
                     TextEntry::make('insurance')->label('Échéance assurance')->inlineLabel()
                         ->state(fn (Vehicle $record): string => self::due($record, VehicleDocumentType::Insurance)),
                     TextEntry::make('technical_inspection')->label('Échéance visite')->inlineLabel()
@@ -47,7 +47,7 @@ class VehicleInfolist
                     TextEntry::make('road_tax')->label('Échéance vignette')->inlineLabel()
                         ->state(fn (Vehicle $record): string => self::due($record, VehicleDocumentType::RoadTax)),
                 ]),
-                Section::make('Acquisition')->afterHeader([self::ref('B-02')])->schema([
+                Section::make('Acquisition')->schema([
                     TextEntry::make('acquired_on')->label('Date')->inlineLabel()
                         ->formatStateUsing(fn (?CarbonImmutable $state): string => Format::date($state))->placeholder('—'),
                     TextEntry::make('acquisitionSupplier.name')->label('Fournisseur')->inlineLabel()->placeholder('—'),
@@ -56,7 +56,7 @@ class VehicleInfolist
                         ->formatStateUsing(fn (mixed $state): string => is_object($state) && method_exists($state, 'label') ? $state->label() : '—'),
                     TextEntry::make('initial_contribution_amount')->label('Apport initial')->inlineLabel()->formatStateUsing($money)->placeholder('—'),
                 ]),
-                Section::make('Kilométrage')->afterHeader([self::ref('B-03')])->schema([
+                Section::make('Kilométrage')->schema([
                     TextEntry::make('mileage')->label('Kilométrage actuel')->inlineLabel()
                         ->formatStateUsing(fn (?int $state): string => Format::km($state)),
                     TextEntry::make('fuel_tank_liters')->label('Réservoir')->inlineLabel()
@@ -66,16 +66,10 @@ class VehicleInfolist
                 ]),
             ]),
             Section::make('Historique')->columnSpanFull()
-                ->description('Statuts, kilométrage et documents, du plus récent au plus ancien (B-06).')
+                ->description('Statuts, kilométrage et documents, du plus récent au plus ancien.')
                 ->collapsible()
                 ->schema([View::make('filament.vehicles.history')]),
         ]);
-    }
-
-    private static function ref(string $reference): TextEntry
-    {
-        return TextEntry::make('ref_'.$reference)->hiddenLabel()->state($reference)
-            ->extraAttributes(['class' => 'text-caption text-muted']);
     }
 
     /**

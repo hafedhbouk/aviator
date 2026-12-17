@@ -161,7 +161,7 @@ final class RegisterReturn
         }
 
         if ((int) $return->mileage < (int) $departure->mileage) {
-            throw ContractException::mileageBelow((int) $departure->mileage, 'kilométrage de départ (RG-04)');
+            throw ContractException::mileageBelow((int) $departure->mileage, 'kilométrage de départ');
         }
 
         return $return;

@@ -131,7 +131,7 @@ class DocumentsRelationManager extends RelationManager
                 Action::make('recordExpense')->label('Enregistrer la dépense')->icon(Heroicon::OutlinedReceiptPercent)->color('gray')
                     ->visible(fn (VehicleDocument $record): bool => $record->expense === null && (auth()->user()?->can('create', Expense::class) ?? false))
                     ->modalHeading(fn (VehicleDocument $record): string => 'Dépense · '.$record->type->label())
-                    ->modalDescription('Reprise du document, à compléter avec la pièce (taux et TVA). Une seule dépense par document (D67).')
+                    ->modalDescription('Reprise du document, à compléter avec la pièce (taux et TVA). Une seule dépense par document.')
                     ->fillForm(fn (VehicleDocument $record): array => ExpenseFromDocument::defaults($record))
                     ->schema(ExpenseForm::components(fromDocument: true))->modalWidth('3xl')
                     ->action(function (VehicleDocument $record, array $data): void {

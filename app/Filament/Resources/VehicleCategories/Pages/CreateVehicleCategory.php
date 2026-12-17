@@ -4,6 +4,7 @@ namespace App\Filament\Resources\VehicleCategories\Pages;
 
 use App\Domain\Setup\Actions\SaveVehicleCategory;
 use App\Domain\Setup\Exceptions\SetupException;
+use App\Filament\Concerns\FrenchCreateTitle;
 use App\Filament\Resources\VehicleCategories\VehicleCategoryResource;
 use App\Models\User;
 use Filament\Notifications\Notification;
@@ -13,6 +14,8 @@ use Illuminate\Database\Eloquent\Model;
 
 class CreateVehicleCategory extends CreateRecord
 {
+    use FrenchCreateTitle;
+
     protected static string $resource = VehicleCategoryResource::class;
 
     /**

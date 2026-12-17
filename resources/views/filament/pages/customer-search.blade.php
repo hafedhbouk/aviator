@@ -63,14 +63,14 @@
                 @foreach ($this->results as $card)
                     @if ($card['blacklisted'])
                         <x-av.alert tone="dark" title="Client sur liste noire">
-                            Réservation et contrat impossibles sans dérogation du super admin (RG-15).
+                            Réservation et contrat impossibles sans dérogation du super admin.
                             @if ($card['alert_agency']) Saisie par l'agence de {{ $card['alert_agency'] }} le {{ \App\Support\Ui\Format::date($card['alert_on']) }}. @endif
-                            Alerte visible dans les 4 agences (K-10).
+                            Alerte visible dans les 4 agences.
                         </x-av.alert>
                     @elseif ($card['watched'])
                         <x-av.alert tone="warning" title="Client en vigilance">
                             @if ($card['alert_agency']) Motif factuel saisi par l'agence de {{ $card['alert_agency'] }} le {{ \App\Support\Ui\Format::date($card['alert_on']) }}. @endif
-                            Alerte visible dans les 4 agences (K-10).
+                            Alerte visible dans les 4 agences.
                         </x-av.alert>
                     @endif
 
@@ -100,7 +100,7 @@
                                         @else
                                             Permis non saisi
                                         @endif
-                                        · coordonnées complètes masquées (RG-14)
+                                        · coordonnées complètes masquées
                                     </p>
                                 </div>
                             </div>

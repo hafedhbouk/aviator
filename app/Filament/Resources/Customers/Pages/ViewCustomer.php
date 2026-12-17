@@ -138,7 +138,7 @@ class ViewCustomer extends ViewRecord
         $on = Format::date($card['alert_on']);
 
         return match (true) {
-            $card['alert_pending'] => "Liste noire proposée par l'agence de {$card['alert_agency']} le {$on}{$reason} ; en attente de la décision du super admin (K-11).",
+            $card['alert_pending'] => "Liste noire proposée par l'agence de {$card['alert_agency']} le {$on}{$reason} ; en attente de la décision du super admin.",
             $card['blacklisted'] => "Saisie par l'agence de {$card['alert_agency']} le {$on}{$reason}.",
             default => "Depuis le {$on} (agence de {$card['alert_agency']}){$reason}.",
         };
@@ -261,7 +261,7 @@ class ViewCustomer extends ViewRecord
             ->modalHeading('Modifier la fiche client')
             ->modalDescription($full
                 ? 'Numéros de pièce et de permis : laissez vide pour conserver le numéro enregistré. Toute modification est journalisée.'
-                : 'Identité, pièce et permis. Les coordonnées sont réservées au super admin (RG-14). Numéros : laissez vide pour conserver le numéro enregistré.')
+                : 'Identité, pièce et permis. Les coordonnées sont réservées au super admin. Numéros : laissez vide pour conserver le numéro enregistré.')
             ->modalSubmitActionLabel('Enregistrer')
             ->fillForm(fn (): array => $this->formState())
             ->schema(fn (): array => $this->editSchema($full))
@@ -293,18 +293,18 @@ class ViewCustomer extends ViewRecord
 
         return Action::make('recommend')->label('+ Recommandation')->color('gray')
             ->modalHeading('Nouvelle recommandation')
-            ->modalDescription('Historique en ajout seul (RG-16) : la recommandation remplace le niveau actuel sans effacer les précédentes. Visible dans les 4 agences, jamais par le client.')
+            ->modalDescription('Historique en ajout seul : la recommandation remplace le niveau actuel sans effacer les précédentes. Visible dans les 4 agences, jamais par le client.')
             ->modalSubmitActionLabel('Enregistrer')
             ->schema(fn (): array => [
                 Radio::make('level')->label('Niveau')->required()->live()
                     ->options(collect(RecommendationLevel::cases())->mapWithKeys(fn (RecommendationLevel $level): array => [$level->value => $level->glyph().' '.$level->label()])->all())
                     ->extraAttributes(['class' => 'av-radio-cards']),
                 Callout::make('Proposition au super admin')->color('approval')
-                    ->description('La mise sur liste noire sera proposée au super admin, qui la valide ou la refuse (K-11). En attendant, le client est affiché en vigilance dans les 4 agences.')
+                    ->description('La mise sur liste noire sera proposée au super admin, qui la valide ou la refuse. En attendant, le client est affiché en vigilance dans les 4 agences.')
                     ->visible(fn (Get $get): bool => ! $superAdmin && $get('level') === RecommendationLevel::Blacklist->value),
                 Select::make('reason_code')->label('Motif factuel')->required()->live()
                     ->options(app(RecommendationReasons::class)->options())
-                    ->helperText('Liste à valider (Q17).'),
+                    ->helperText('Liste à valider.'),
                 Select::make('contract_id')->label('Contrat concerné')->placeholder('Aucun')
                     ->options(fn (): array => app(AddRecommendation::class)->visibleContracts($this->actor(), $this->customer())
                         ->limit(20)->pluck('number', 'id')->all()),
@@ -346,7 +346,7 @@ class ViewCustomer extends ViewRecord
     {
         return Action::make('interact')->label('+ Interaction')->color('gray')
             ->modalHeading('Nouvelle interaction')
-            ->modalDescription('Journal visible dans l\'agence de saisie et par le siège (RG-13), jamais par le client. Des faits seulement : aucune donnée de santé ni opinion.')
+            ->modalDescription('Journal visible dans l\'agence de saisie et par le siège, jamais par le client. Des faits seulement : aucune donnée de santé ni opinion.')
             ->modalSubmitActionLabel('Enregistrer')
             ->fillForm(fn (): array => [
                 'occurred_at' => now()->format('Y-m-d H:i'),
@@ -365,14 +365,14 @@ class ViewCustomer extends ViewRecord
                 Textarea::make('follow_up')->label('Suite donnée')->rows(2)->maxLength(RecordInteraction::MAX_FOLLOW_UP)
                     ->helperText('Facultatif ; peut être complétée plus tard.')
                     ->visible(fn (Get $get): bool => ! (InteractionType::tryFrom((string) $get('type'))?->opensComplaint() ?? false)),
-                Callout::make('Réclamation (K-15)')->color('info')
+                Callout::make('Réclamation')->color('info')
                     ->description('Une réclamation est ouverte et suivie dans « Suivi clients » : responsable, échéance, puis suite donnée au traitement.')
                     ->visible(fn (Get $get): bool => InteractionType::tryFrom((string) $get('type'))?->opensComplaint() ?? false),
                 Grid::make(['default' => 1, 'md' => 2])->schema([
                     Select::make('assigned_to')->label('Responsable')->placeholder('À désigner')
                         ->options(fn (): array => app(ComplaintAssignees::class)->options($this->interactionAgency())),
                     DatePicker::make('due_on')->label('Échéance')->minDate(today())
-                        ->helperText('Proposée selon le réglage « Échéance d’une réclamation » (Q99).'),
+                        ->helperText('Proposée selon le réglage « Échéance d’une réclamation ».'),
                 ])->visible(fn (Get $get): bool => InteractionType::tryFrom((string) $get('type'))?->opensComplaint() ?? false),
             ])
             ->action(function (array $data, Action $action): void {
@@ -509,10 +509,10 @@ class ViewCustomer extends ViewRecord
             ->label(fn (): string => $this->profile()->consentGranted() ? 'Retirer le consentement' : 'Enregistrer le consentement')
             ->color('gray')
             ->requiresConfirmation()
-            ->modalHeading('Messages commerciaux (K-07)')
+            ->modalHeading('Messages commerciaux')
             ->modalDescription(fn (): string => $this->profile()->consentGranted()
                 ? 'Le client retire son accord pour recevoir des notifications commerciales. L\'historique est conservé.'
-                : 'Le client accepte de recevoir des notifications commerciales (notification push, espace client du lot 2). Ni SMS ni e-mail commercial.')
+                : 'Le client accepte de recevoir des notifications commerciales (notification push, espace client). Ni SMS ni e-mail commercial.')
             ->action(function (): void {
                 try {
                     app(RecordConsent::class)->handle($this->customer(), ! $this->profile()->consentGranted(), $this->actor());
@@ -577,7 +577,7 @@ class ViewCustomer extends ViewRecord
                     TextInput::make('id_document_number')->label('Numéro de pièce')->maxLength(64)->placeholder('inchangé'),
                     DatePicker::make('id_document_expires_at')->label('Pièce valide jusqu\'au'),
                     TextInput::make('license_number')->label('Ajouter un permis')->maxLength(64)
-                        ->helperText('Particulier : il devient aussi conducteur (Q47).'),
+                        ->helperText('Particulier : il devient aussi conducteur.'),
                     DatePicker::make('license_expires_on')->label('Permis valide jusqu\'au'),
                 ]),
             ]),

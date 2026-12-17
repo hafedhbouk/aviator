@@ -46,7 +46,7 @@ class UsersTable
                     ->label('Agence')
                     ->placeholder('Toutes'),
                 ViewColumn::make('two_factor')
-                    ->label('2FA (J-03)')
+                    ->label('2FA')
                     ->view('filament.columns.status-badge')
                     ->state(fn (User $record): TwoFactorState => TwoFactorState::of($record, $requiredForAgencyUsers)),
                 TextColumn::make('last_login_at')

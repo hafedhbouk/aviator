@@ -19,17 +19,17 @@
     <div class="flex flex-col gap-6">
         @if ($card['blacklisted'])
             <x-av.alert tone="dark" title="Client sur liste noire">
-                Réservation et contrat impossibles sans dérogation du super admin (RG-15). {{ $this->alertDetails() }} Alerte visible dans les 4 agences (K-10).
+                Réservation et contrat impossibles sans dérogation du super admin. {{ $this->alertDetails() }} Alerte visible dans les 4 agences.
             </x-av.alert>
         @elseif ($card['watched'])
             <x-av.alert tone="warning" title="Client en vigilance">
-                {{ $this->alertDetails() }} Les réservations restent possibles ; l'alerte s'affiche dans les 4 agences (K-10).
+                {{ $this->alertDetails() }} Les réservations restent possibles ; l'alerte s'affiche dans les 4 agences.
             </x-av.alert>
         @endif
 
         @if ($card['needs_completion'])
             <x-av.alert tone="warning" title="Fiche à compléter">
-                Client importé sans pièce d'identité ni permis : il ne peut pas louer tant que l'une ou l'autre n'est pas saisie (D40, D63). Utilisez « Modifier ».
+                Client importé sans pièce d'identité ni permis : il ne peut pas louer tant que l'une ou l'autre n'est pas saisie. Utilisez « Modifier ».
             </x-av.alert>
         @endif
 
@@ -42,13 +42,13 @@
             <x-av.kpi-tile class="col-span-2 md:col-span-1" label="Sinistres" :value="(string) $figures['damages']" :tone="$figures['damages'] > 0 ? \App\Support\Ui\Tone::Warning : null" />
         </div>
         @if ($figures['scoped'])
-            <p class="-mt-3 text-caption text-muted">Chiffres et documents de vos agences seulement (RG-13).</p>
+            <p class="-mt-3 text-caption text-muted">Chiffres et documents de vos agences seulement.</p>
         @endif
 
         <div class="grid grid-cols-1 items-start gap-4 xl:grid-cols-3">
             <div class="flex min-w-0 flex-col gap-4">
             <x-av.card :title="'Identité et permis'" class="av-customer-identity">
-                <x-slot:aside>{{ $profile->fullAccess() ? 'fiche complète · super admin' : 'vue agence · K-04' }}</x-slot:aside>
+                <x-slot:aside>{{ $profile->fullAccess() ? 'fiche complète · super admin' : 'vue agence' }}</x-slot:aside>
                 <dl class="flex flex-col">
                     @foreach ($rows as $row)
                         <div class="flex items-start justify-between gap-4 border-b border-line-soft py-2 last:border-b-0">
@@ -70,7 +70,7 @@
                         <span class="text-end text-caption text-muted">permis se terminant par <span class="tabular">{{ $driver['tail'] }}</span>@if ($driver['expires']) · valide jusqu'au <span class="tabular">{{ $driver['expires'] }}</span>@endif</span>
                     </div>
                 @empty
-                    <x-av.state kind="empty" title="Aucun conducteur">Un particulier qui donne son permis devient conducteur (Q47).</x-av.state>
+                    <x-av.state kind="empty" title="Aucun conducteur">Un particulier qui donne son permis devient conducteur.</x-av.state>
                 @endforelse
             </x-av.card>
 
@@ -96,7 +96,7 @@
                 </x-av.card>
             @endif
 
-            <x-av.card :title="'Interactions (K-14)'" class="av-customer-interactions">
+            <x-av.card :title="'Interactions'" class="av-customer-interactions">
                 @if ($interactions['total'] > count($interactions['entries']))
                     <x-slot:aside><span class="tabular">{{ count($interactions['entries']) }}</span> sur <span class="tabular">{{ $interactions['total'] }}</span></x-slot:aside>
                 @endif
@@ -123,7 +123,7 @@
             </x-av.card>
             </div>
 
-            <x-av.card :title="'Réservations, contrats et factures (K-02)'" class="av-customer-documents" flush>
+            <x-av.card :title="'Réservations, contrats et factures'" class="av-customer-documents" flush>
                 @if ($documents['total'] > count($documents['entries']))
                     <x-slot:aside><span class="tabular">{{ count($documents['entries']) }}</span> sur <span class="tabular">{{ $documents['total'] }}</span></x-slot:aside>
                 @endif
@@ -156,7 +156,7 @@
             </x-av.card>
 
             <x-av.card :title="'Recommandations'" class="av-customer-recommendations">
-                <x-slot:aside>historique en ajout seul · RG-16</x-slot:aside>
+                <x-slot:aside>historique en ajout seul</x-slot:aside>
                 <ol class="flex flex-col gap-4">
                     @foreach ($recommendations as $entry)
                         <li class="flex gap-3">

@@ -102,7 +102,7 @@ class ViewVehicle extends ViewRecord
                 ->color('success')
                 ->visible(fn (Vehicle $record): bool => $record->status === VehicleStatus::Maintenance
                     && (auth()->user()?->hasPermissionTo(Permission::FleetManage->value) ?? false))
-                ->modalDescription('Le véhicule redevient « Disponible ». Les ordres de maintenance arrivent en phase 8 (D47).')
+                ->modalDescription('Le véhicule redevient « Disponible ».')
                 ->schema([
                     Textarea::make('reason')->label('Intervention réalisée (obligatoire)')->required()
                         ->minLength(EndMaintenance::MIN_REASON_LENGTH)->maxLength(255),
@@ -133,7 +133,7 @@ class ViewVehicle extends ViewRecord
                 ->color('warning')
                 ->visible(fn (Vehicle $record): bool => in_array($record->status, [VehicleStatus::Available, VehicleStatus::Reserved, VehicleStatus::Unavailable], true)
                     && (auth()->user()?->can('create', VehicleUnavailability::class) ?? false))
-                ->modalDescription('Le véhicule passe « Indisponible » jusqu’à la levée (G-07) ; les réservations à venir restent à réaffecter.')
+                ->modalDescription('Le véhicule passe « Indisponible » jusqu’à la levée ; les réservations à venir restent à réaffecter.')
                 ->schema([
                     Select::make('reason')->label('Motif')->required()
                         ->options(collect(UnavailabilityReason::cases())->mapWithKeys(fn (UnavailabilityReason $r): array => [$r->value => $r->label()])->all()),

@@ -71,7 +71,7 @@ it('propose la liste noire depuis la fiche, et affiche la vigilance et l\'histor
         ->assertOk()
         ->assertSee('Client en vigilance')
         ->assertSee('Liste noire proposée par l&#039;agence de Tunis le 10/03/2027 : Impayé', false)
-        ->assertSee('historique en ajout seul · RG-16')
+        ->assertSee('historique en ajout seul')
         ->assertSee('Impayé : Chèque de caution rejeté le 14/11/2026')
         ->assertSee('Proposition en attente du super admin')
         ->assertSee('Niveau par défaut.');
@@ -93,7 +93,7 @@ it('affiche le refus du domaine sans rien enregistrer (sortie de liste noire par
 
     Livewire::test(ViewCustomer::class, ['record' => $this->customer->getRouteKey()])
         ->callAction('recommend', ['level' => 'standard', 'reason_code' => 'no_incident'])
-        ->assertNotified('Client sur liste noire : seul le super admin peut changer son niveau (Q66).');
+        ->assertNotified('Client sur liste noire : seul le super admin peut changer son niveau.');
 
     expect(CustomerRecommendation::query()->count())->toBe(1);
 });

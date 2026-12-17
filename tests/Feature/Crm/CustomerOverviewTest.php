@@ -220,10 +220,10 @@ it('ne montre à l\'agence que les documents de ses agences, et au super admin c
 
     $this->actingAs($this->agentSousse)->get(overviewPage())
         ->assertOk()
-        ->assertSee('Réservations, contrats et factures (K-02)')
+        ->assertSee('Réservations, contrats et factures')
         ->assertSee('CTR-2027-00002 · Kia Sportage')
         ->assertSee(ContractResource::getUrl('view', ['record' => Contract::query()->withoutGlobalScopes()->where('number', 'CTR-2027-00002')->sole()]), false)
-        ->assertSee('Chiffres et documents de vos agences seulement (RG-13).')
+        ->assertSee('Chiffres et documents de vos agences seulement.')
         ->assertDontSee('CTR-2027-00001')
         ->assertDontSee('FA-2027-000001')
         ->assertDontSee('RES-2027-00001');

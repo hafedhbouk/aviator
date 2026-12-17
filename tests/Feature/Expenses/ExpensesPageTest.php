@@ -92,7 +92,7 @@ it('records an expense from the modal and shows a duplicate as a refusal', funct
 
     Livewire::test(ListExpenses::class)
         ->callAction('record', $data)
-        ->assertNotified('Dépense déjà enregistrée : même fournisseur, même pièce (FA-2), même taux et même montant (RG-17).');
+        ->assertNotified('Dépense déjà enregistrée : même fournisseur, même pièce (FA-2), même taux et même montant.');
 
     expect(Expense::query()->where('document_number', 'FA-2')->sole()->amount_incl_tax->toDecimalString())->toBe('214.200');
 });

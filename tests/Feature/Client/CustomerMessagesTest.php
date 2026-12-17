@@ -164,7 +164,7 @@ it('l\'agence répond : le client lit « Agence de Sfax », jamais le nom de l\'
 
     $this->actingAs($this->agentSfax, 'web');
     Livewire::test(CustomerFollowUpPage::class)
-        ->assertSee('Messages en ligne (L-18)')
+        ->assertSee('Messages en ligne')
         ->assertSee('Amel Trabelsi')
         ->assertSee('Siège enfant mal fixé au départ')
         ->callAction('reply', data: ['body' => 'Merci, le siège a été contrôlé.', 'resolve' => false], arguments: ['message' => $message->id])

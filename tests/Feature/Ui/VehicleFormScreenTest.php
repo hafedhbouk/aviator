@@ -18,7 +18,7 @@ it('compose le formulaire du véhicule comme la maquette', function (): void {
         ->assertSee('Ajouter un véhicule')
         ->assertSee('Sections du formulaire')
         ->assertSeeInOrder(['1. Identification', '2. Rattachement et kilométrage', '3. Acquisition et financement'])
-        ->assertSee('B-03 · B-04')
+        ->assertDontSee('B-03')
         ->assertSee('av-radio-cards', false)
         ->assertSee('Enregistrer le véhicule')
         ->assertSee('Nouveau véhicule');

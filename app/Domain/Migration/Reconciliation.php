@@ -259,7 +259,7 @@ final class Reconciliation
 
         $writer = new Writer;
         $writer->openToFile($disk->path($path));
-        $writer->addRow(Row::fromValues(['Rapprochement de la reprise des données (D104), état au '.$stamp->format('d/m/Y H:i')]));
+        $writer->addRow(Row::fromValues(['Rapprochement de la reprise des données, état au '.$stamp->format('d/m/Y H:i')]));
         $writer->addRow(Row::fromValues(['Section', 'Ligne', 'Nombre', 'Montant (DT)', 'Ancien système', 'Écart expliqué']));
 
         foreach ($this->lines($totals) as [$section, $label, $count, $amount]) {

@@ -25,7 +25,7 @@ class InstallmentsRelationManager extends RelationManager
 {
     protected static string $relationship = 'installments';
 
-    protected static ?string $title = 'Échéancier (B-12)';
+    protected static ?string $title = 'Échéancier';
 
     protected static ?string $modelLabel = 'échéance';
 
@@ -50,7 +50,7 @@ class InstallmentsRelationManager extends RelationManager
                 TextColumn::make('interest_amount')->label('Dont intérêts')->formatStateUsing($money)->placeholder('—')->alignEnd()
                     ->visible(fn (): bool => $this->getOwnerRecord()->getAttribute('type') === FinancingType::Credit),
                 TextColumn::make('charge_month')->label('Mois d\'imputation')->date('m/Y')->visibleFrom('lg')
-                    ->tooltip('Chaque échéance est imputée une seule fois à son mois dans les charges du véhicule (RG-17).'),
+                    ->tooltip('Chaque échéance est imputée une seule fois à son mois dans les charges du véhicule.'),
                 TextColumn::make('status')->label('Statut')->badge()
                     ->state(fn (FinancingInstallment $record): string => $record->paid_on === null ? '○ À payer' : '● Payé')
                     ->color(fn (FinancingInstallment $record): string => $record->paid_on === null ? 'gray' : 'success'),

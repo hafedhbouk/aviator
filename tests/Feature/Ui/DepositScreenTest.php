@@ -103,7 +103,7 @@ it('montre au super admin la retenue en attente avec sa décision', function ():
         ->assertOk()
         ->assertSee('Caution · CTR-2027-00001')
         ->assertSee('Retenue à approuver')
-        ->assertSee('Retenue en attente de votre approbation (F-05)')
+        ->assertSee('Retenue en attente de votre approbation')
         ->assertSee('Portière enfoncée au retour, constat signé')
         ->assertSee('Approuver la retenue de 120,000 DT')
         ->assertSee('Refuser la retenue')

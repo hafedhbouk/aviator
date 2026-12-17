@@ -19,7 +19,7 @@ Pour l'admin du siège (et le super admin pour ce qui lui est réservé), avant 
 | 4 | Saisons | Nom et dates de chaque saison | Les saisons ne se chevauchent pas. Un jour hors saison n'a pas de prix : couvrez toute l'année |
 | 5 | Grilles tarifaires | Pour chaque catégorie et saison : tranches de durée et prix journalier **HT** | Tranches continues depuis 1 jour, la dernière sans limite (exemple : 1 à 6 jours, 7 à 29 jours, 30 jours et plus). Grille commune aux agences ; une grille d'agence la remplace pour cette agence. Pour changer un prix : fermez l'ancienne grille (date de fin) et créez-en une nouvelle |
 | 6 | Options | Prix HT de chaque option, puis **Active** | Une option ne s'active qu'avec son code fiscal et son prix. « Livraison » reste inactive tant que le cabinet n'a pas donné son code fiscal (Q85) |
-| 7 | Modes de paiement | Ajouts éventuels ; « référence exigée » pour les modes qui ont un numéro | Le code d'un mode est fixé à sa création |
+| 7 | Moyens de paiement | Ajouts éventuels ; « référence exigée » pour ceux qui ont un numéro | Le code est fixé à sa création |
 | 8 | Fournisseurs | Garages, assureurs, sociétés de leasing, banques | Fiche simple : nom, matricule fiscal, contact |
 
 ## Réservé au super admin

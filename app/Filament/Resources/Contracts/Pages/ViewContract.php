@@ -291,7 +291,7 @@ class ViewContract extends ViewRecord
                     DateTimePicker::make('planned_end_at')->label('Fin prévue')->seconds(false)->required(),
                     Textarea::make('description')->label('Description')->required()->minLength(PlanMaintenanceOrder::MIN_DESCRIPTION_LENGTH)->rows(3),
                 ])
-                ->modalDescription('L\'ordre reprend l\'état « En maintenance » du véhicule depuis son retour (G-03).')
+                ->modalDescription('L\'ordre reprend l\'état « En maintenance » du véhicule depuis son retour.')
                 ->action(function (Contract $record, array $data): void {
                     /** @var User $actor */
                     $actor = auth()->user();
@@ -315,7 +315,7 @@ class ViewContract extends ViewRecord
                         ->previewable(false)->downloadable(false)->openable(false),
                     Toggle::make('complete')->label('Marquer le dossier complet (constat et devis ou facture joints)'),
                 ])
-                ->modalDescription('Justificatif d\'une indemnité pour dégâts ou d\'une franchise (référentiel du cabinet, N2) : constat, devis ou facture de réparation. États des lieux et photos sont repris du contrat.')
+                ->modalDescription('Justificatif d\'une indemnité pour dégâts ou d\'une franchise (référentiel du cabinet) : constat, devis ou facture de réparation. États des lieux et photos sont repris du contrat.')
                 ->action(function (Contract $record, array $data): void {
                     $this->perform(function (User $actor) use ($record, $data): void {
                         $files = app(ManageDamageFile::class);
@@ -359,7 +359,7 @@ class ViewContract extends ViewRecord
                         DatePicker::make('license_expires_on')->label('Permis valable jusqu\'au'),
                     ]),
                 ])
-                ->modalDescription('Correction non financière d\'un contrat clôturé (D-11). Un écart de montant passe par une facture complémentaire ou un avoir.')
+                ->modalDescription('Correction non financière d\'un contrat clôturé. Un écart de montant passe par une facture complémentaire ou un avoir.')
                 ->action(function (Contract $record, array $data): void {
                     $this->perform(fn (User $actor) => app(AmendContract::class)->handle($record, $data, $actor), 'Avenant enregistré.');
                 }),

@@ -81,7 +81,7 @@
         @endif
     </x-av.card>
 
-    <x-av.card title="Documents (D-10)">
+    <x-av.card title="Documents">
         <div class="flex flex-col gap-2">
             @foreach ($cards->documents() as $document)
                 <x-av.doc-link :href="$document['href']" :label="$document['label']" />

@@ -35,7 +35,7 @@ class InspectionSettingsPage extends SettingsPage
             Section::make('Photos')->schema([
                 TextInput::make('max_photos')->label('Photos au plus par état des lieux')->integer()->required()
                     ->minValue(1)->maxValue(40)
-                    ->helperText('D44 : 12. Photos réduites à 1 600 px et ré-encodées, environ 300 Ko chacune.'),
+                    ->helperText('12 par défaut. Photos réduites à 1 600 px et ré-encodées, environ 300 Ko chacune.'),
             ]),
         ];
     }

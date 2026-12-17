@@ -183,7 +183,7 @@ it('refuse de publier des textes absents, puis publie les textes saisis par le s
     $update = app(UpdateSettings::class);
 
     expect(fn () => $update->handle(app(OnlineSettings::class), ['public_texts_published' => true, 'terms_text' => 'Conditions.', 'privacy_text' => '  '], $superAdmin))
-        ->toThrow(ValidationException::class, 'Saisissez les conditions de réservation en ligne et la politique de confidentialité avant de les publier (Q23).');
+        ->toThrow(ValidationException::class, 'Saisissez les conditions de réservation en ligne et la politique de confidentialité avant de les publier.');
 
     $update->handle(app(OnlineSettings::class), [
         'public_texts_published' => true, 'terms_text' => "Conditions.\r\n\r\nSuite.", 'privacy_text' => 'Confidentialité.', 'contact_text' => '',

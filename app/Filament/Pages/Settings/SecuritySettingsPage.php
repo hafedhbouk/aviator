@@ -35,7 +35,7 @@ class SecuritySettingsPage extends SettingsPage
         return [
             Section::make('Double authentification')->schema([
                 Toggle::make('require_2fa_for_agency_users')->label('Exiger la 2FA des utilisateurs d\'agence')
-                    ->helperText('Recommandé (Q76). Toujours exigée pour le super admin et l\'admin du siège.'),
+                    ->helperText('Recommandé. Toujours exigée pour le super admin et l\'admin du siège.'),
             ]),
         ];
     }

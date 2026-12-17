@@ -34,7 +34,7 @@ class LogRetentionSettingsPage extends SettingsPage
     {
         return [
             Section::make('Durées de conservation (mois)')
-                ->description('Vide = aucune purge. Durées à fixer avec la direction et le conseil juridique (loi 2004-63, Q77).')
+                ->description('Vide = aucune purge. Durées à fixer avec la direction et le conseil juridique (loi 2004-63).')
                 ->schema([
                     TextInput::make('audit_months')->label('Journal d\'audit (historique des documents métier)')->integer()
                         ->placeholder('Proposé : 60'),

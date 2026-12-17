@@ -80,7 +80,7 @@ class SitePageResource extends Resource
                         ->reorderableWithButtons()
                         ->collapsible()
                         ->itemLabel(fn (array $state): string => filled($state['title'] ?? null) ? (string) $state['title'] : $key->blockLabel())
-                        ->addActionLabel('Ajouter : '.mb_strtolower($key->blockLabel())),
+                        ->addActionLabel($key->addBlockLabel()),
                 ]),
         ]);
     }

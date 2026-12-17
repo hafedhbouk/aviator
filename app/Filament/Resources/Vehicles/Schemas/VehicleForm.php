@@ -20,7 +20,6 @@ use Filament\Schemas\Components\Group;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\View;
 use Filament\Schemas\Schema;
-use Illuminate\Support\HtmlString;
 
 /**
  * Fiche véhicule (B-01, B-02, B-04), composée comme BO-Vehicule-Form : sommaire collant et
@@ -51,7 +50,7 @@ class VehicleForm
                         self::attachment(),
                         self::acquisition(),
                         Section::make('Historique')
-                            ->description('Statuts, kilométrage et documents, du plus récent au plus ancien (B-06).')
+                            ->description('Statuts, kilométrage et documents, du plus récent au plus ancien.')
                             ->collapsible()
                             ->schema([View::make('filament.vehicles.history')])
                             ->visibleOn('view'),
@@ -64,7 +63,6 @@ class VehicleForm
     {
         return Section::make('1. Identification')
             ->id('identification')
-            ->afterHeader(self::reference('B-01'))
             ->columns(['default' => 1, 'md' => 2, 'xl' => 3])
             ->schema([
                 TextInput::make('plate_number')->label('Immatriculation')->required()->maxLength(16)
@@ -89,7 +87,6 @@ class VehicleForm
     {
         return Section::make('2. Rattachement et kilométrage')
             ->id('rattachement')
-            ->afterHeader(self::reference('B-03 · B-04'))
             ->columns(['default' => 1, 'md' => 2, 'xl' => 3])
             ->schema([
                 Select::make('agency_id')->label('Agence de rattachement')->required()
@@ -120,8 +117,7 @@ class VehicleForm
     {
         return Section::make('3. Acquisition et financement')
             ->id('acquisition')
-            ->afterHeader(self::reference('B-02 · B-11 · B-15'))
-            ->description('Données de gestion, sans calcul d\'amortissement (B-02). Le contrat de leasing ou de crédit se saisit dans « Leasing et financements ».')
+            ->description('Données de gestion, sans calcul d\'amortissement. Le contrat de leasing ou de crédit se saisit dans « Leasing et financements ».')
             ->columns(['default' => 1, 'md' => 2, 'xl' => 3])
             ->schema([
                 DatePicker::make('acquired_on')->label('Date d\'acquisition')->maxDate(now()),
@@ -135,15 +131,10 @@ class VehicleForm
                     ->extraAttributes(['class' => 'av-radio-cards']),
                 AmountField::make('initial_contribution_amount')->label('Apport initial'),
                 TextInput::make('planned_holding_months')->label('Durée de détention prévue (mois)')->integer()
-                    ->minValue(1)->maxValue(240)->helperText('Sert à la rentabilité (Q19).'),
+                    ->minValue(1)->maxValue(240)->helperText('Sert à la rentabilité.'),
                 TextInput::make('fuel_tank_liters')->label('Capacité du réservoir (litres)')->integer()
-                    ->minValue(1)->maxValue(300)->helperText('Sert au calcul du carburant manquant au retour (Q92) ; vide = aucun frais.'),
+                    ->minValue(1)->maxValue(300)->helperText('Sert au calcul du carburant manquant au retour ; vide = aucun frais.'),
             ]);
-    }
-
-    private static function reference(string $reference): HtmlString
-    {
-        return new HtmlString('<span class="text-caption text-muted">'.e($reference).'</span>');
     }
 
     /**

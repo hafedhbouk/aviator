@@ -141,7 +141,7 @@ it('réserve les segments au super admin (D15) : page, carnet filtré et rappel 
     expect(CustomerSegments::allowed($user))->toBeFalse();
 
     Livewire::test(CustomerFollowUpPage::class)
-        ->assertDontSee('Segments (K-16)')
+        ->assertDontSee('Segments')
         ->assertDontSee('Voir la liste')
         ->assertActionHidden('segmentFollowUp');
 
@@ -155,7 +155,7 @@ it('affiche les segments au super admin et filtre le carnet par segment, filtre 
     $this->actingAs($this->superAdmin);
 
     Livewire::test(CustomerFollowUpPage::class)
-        ->assertSee('Segments (K-16)')
+        ->assertSee('Segments')
         ->assertSee('Fidèles')->assertSee('Meilleurs clients')->assertSee('Inactifs')
         ->assertSee('3 locations ou plus sur 12 mois')
         ->assertSee('/admin/clients?filters%5Bsegment%5D%5Bvalue%5D=inactive', false);
@@ -182,7 +182,7 @@ it('programme un rappel depuis la fiche, affiché à son responsable et coché p
         ->and($followUp->created_by)->toBe($this->agent->id);
 
     $page = Livewire::test(CustomerFollowUpPage::class)
-        ->assertSee('Rappels de suivi (K-17)')
+        ->assertSee('Rappels de suivi')
         ->assertSee('Proposer le renouvellement annuel')
         ->assertSee('Médina Services')
         ->assertSee('aujourd’hui')

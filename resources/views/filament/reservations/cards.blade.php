@@ -20,7 +20,7 @@
         </x-av.alert>
     @endif
     @if ($record->discountApproval !== null)
-        <x-av.alert :tone="$record->discountApproval->status->tone()">Remise : {{ mb_strtolower($record->discountApproval->status->label()) }} (RG-10).</x-av.alert>
+        <x-av.alert :tone="$record->discountApproval->status->tone()">Remise : {{ mb_strtolower($record->discountApproval->status->label()) }}.</x-av.alert>
     @endif
     @if ($record->overrideApproval !== null)
         <x-av.alert :tone="$record->overrideApproval->status->tone()">Dérogation à la liste noire : {{ mb_strtolower($record->overrideApproval->status->label()) }}.</x-av.alert>
@@ -47,7 +47,7 @@
                 <div class="flex flex-col gap-2 px-5 py-4">
                     <p class="font-semibold text-ink">Catégorie {{ $record->category->name ?? '—' }}</p>
                     <x-av.badge tone="warning" glyph="▲" label="Véhicule à affecter" />
-                    <p class="text-label text-ink-700">Affectation au plus tard au départ (C-05).</p>
+                    <p class="text-label text-ink-700">Affectation au plus tard au départ.</p>
                 </div>
             @endif
         </x-av.card>
@@ -79,7 +79,7 @@
     </div>
 
     <div class="grid items-start gap-5 xl:grid-cols-3">
-        <x-av.card title="Estimation (C-06)">
+        <x-av.card title="Estimation">
             <dl class="flex flex-col text-body tabular">
                 @foreach (array_filter([
                     'Location' => $money($quote['rental_amount'] ?? null),

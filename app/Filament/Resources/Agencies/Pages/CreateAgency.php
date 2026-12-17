@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Agencies\Pages;
 
 use App\Domain\Setup\Actions\SaveAgency;
 use App\Domain\Setup\Exceptions\SetupException;
+use App\Filament\Concerns\FrenchCreateTitle;
 use App\Filament\Resources\Agencies\AgencyResource;
 use App\Models\User;
 use Filament\Notifications\Notification;
@@ -13,6 +14,8 @@ use Illuminate\Database\Eloquent\Model;
 
 class CreateAgency extends CreateRecord
 {
+    use FrenchCreateTitle;
+
     protected static string $resource = AgencyResource::class;
 
     /**

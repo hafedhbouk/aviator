@@ -71,10 +71,10 @@ it('shows the checks, the preview and the provisional banner to the head office 
     $this->actingAs($this->admin)->get($url)->assertOk()
         ->assertSee('Exports · mars 2027')
         ->assertSee('Format provisoire.')
-        ->assertSee('Numérotation des factures continue, sans trou (RG-07)')
+        ->assertSee('Numérotation des factures continue, sans trou')
         ->assertSee('Toutes les caisses du mois sont clôturées')
         ->assertSee((string) $this->invoice->number)
-        ->assertSee('Avoirs (H-01)')
+        ->assertSee('Avoirs')
         ->assertSee('Générez au moins un journal avant de clôturer.');
 
     config(['aviator.exports.provisional_format' => false]);
@@ -137,7 +137,7 @@ it('closes the month once confirmed; only the super admin reopens it, with a rea
         ->assertSee('Cochez la confirmation pour clôturer.')
         ->set('confirmed', true)
         ->call('close')
-        ->assertNotified('Période mars 2027 clôturée : plus aucune écriture datée du mois (RG-12).')
+        ->assertNotified('Période mars 2027 clôturée : plus aucune écriture datée du mois.')
         ->assertSee('Mars 2027 est clôturée')
         ->assertActionHidden('reopen');
 

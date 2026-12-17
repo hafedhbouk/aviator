@@ -58,7 +58,7 @@ final class RecommendationHistory
                 }
 
                 $state = match ($request?->status) {
-                    ApprovalStatus::Pending => 'Proposition en attente du super admin · niveau affiché : vigilance (Q65)',
+                    ApprovalStatus::Pending => 'Proposition en attente du super admin · niveau affiché : vigilance',
                     ApprovalStatus::Rejected => 'Proposition refusée par le super admin le '.Format::date($request->decided_at),
                     default => 'Proposition annulée',
                 };

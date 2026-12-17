@@ -98,7 +98,7 @@ final class CustomerProfile
             $row('Parrain', $customer->referrer?->displayName());
         } else {
             $row('Date de naissance', 'masquée', true);
-            $row('Téléphone', 'visible pendant une location (Q4)', true);
+            $row('Téléphone', 'visible pendant une location', true);
             $row('Adresse, e-mail', 'réservés au super admin', true);
         }
 

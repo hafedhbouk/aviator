@@ -8,6 +8,7 @@ use App\Filament\Resources\RatePlans\RatePlanResource;
 use App\Models\RatePlan;
 use App\Models\RatePlanLine;
 use App\Models\User;
+use App\Support\Text\FrenchNoun;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\EditRecord;
 use Filament\Support\Exceptions\Halt;
@@ -16,6 +17,11 @@ use Illuminate\Database\Eloquent\Model;
 class EditRatePlan extends EditRecord
 {
     protected static string $resource = RatePlanResource::class;
+
+    public function getTitle(): string
+    {
+        return FrenchNoun::edit(RatePlanResource::getModelLabel());
+    }
 
     /**
      * Les tranches ne sont pas une relation du formulaire : elles sont remplies ici et

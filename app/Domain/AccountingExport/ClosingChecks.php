@@ -115,7 +115,7 @@ final class ClosingChecks
             $this->openCashSessions($month),
             $this->cashDifferences($month),
             $this->vatMismatch($month),
-            new ClosingCheck(self::FOREIGN_CURRENCY, 'Sans objet : opérations en dinar uniquement (D26)', 0, level: ClosingCheckLevel::NotApplicable, topic: 'currency'),
+            new ClosingCheck(self::FOREIGN_CURRENCY, 'Sans objet : opérations en dinar uniquement', 0, level: ClosingCheckLevel::NotApplicable, topic: 'currency'),
             $this->pendingRegularisations($month),
             $this->consistency($month),
         ];
@@ -235,7 +235,7 @@ final class ClosingChecks
 
         return new ClosingCheck(
             $key,
-            "Numérotation des {$documents} continue, sans trou (RG-07)",
+            "Numérotation des {$documents} continue, sans trou",
             count($missing),
             array_slice($missing, 0, self::SAMPLE),
             "Numérotation des {$documents} interrompue",
@@ -254,7 +254,7 @@ final class ClosingChecks
 
         return new ClosingCheck(
             self::EXPENSES_WITHOUT_MONTH,
-            'Chaque dépense est imputée à un seul mois (RG-17)',
+            'Chaque dépense est imputée à un seul mois',
             $expenses->count(),
             $sample->map(fn (Expense $expense): string => 'Dépense '.($expense->document_number ?? 'n° '.$expense->id))->all(),
             self::plural($expenses->count(), 'dépense du mois sans mois d\'imputation', 'dépenses du mois sans mois d\'imputation'),

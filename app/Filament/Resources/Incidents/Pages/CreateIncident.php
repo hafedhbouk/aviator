@@ -54,7 +54,7 @@ class CreateIncident extends CreateRecord
         $actor = auth()->user();
 
         return $actor instanceof User && ! $actor->can(Permission::MaintenanceManage->value)
-            ? 'Déclaration autorisée pour les véhicules de votre agence (décision D3).'
+            ? 'Déclaration autorisée pour les véhicules de votre agence.'
             : null;
     }
 
@@ -87,7 +87,7 @@ class CreateIncident extends CreateRecord
         return $schema->components([
             Grid::make(['default' => 1, 'xl' => 3])->columnSpanFull()->schema([
                 Grid::make(1)->columnSpan(['default' => 1, 'xl' => 2])->schema([
-                    Section::make('1. Véhicule et circonstances (G-06)')->columns(['default' => 1, 'md' => 3])->schema([
+                    Section::make('1. Véhicule et circonstances')->columns(['default' => 1, 'md' => 3])->schema([
                         Select::make('vehicle_id')->label('Véhicule')->required()->searchable()->columnSpanFull()->live()
                             ->options(fn (): array => Vehicle::query()
                                 ->where('status', '!=', VehicleStatus::Retired->value)
@@ -127,10 +127,10 @@ class CreateIncident extends CreateRecord
                     ]),
                 ]),
                 Section::make('Conséquences')->columnSpan(1)->schema([
-                    Text::make('Véhicule non loué : il passe « Indisponible » et sort du planning jusqu’à l’expertise (5.1). Véhicule loué : son statut change au retour du contrat (D69).'),
+                    Text::make('Véhicule non loué : il passe « Indisponible » et sort du planning jusqu’à l’expertise. Véhicule loué : son statut change au retour du contrat.'),
                     Text::make('Les réservations touchées sont listées sur la fiche du sinistre, avec un véhicule de remplacement proposé ; rien n’est déplacé d’office.'),
                     Text::make('Les réparations sont suivies par un ordre de réparation lié.'),
-                    Text::make('La franchise ou les dégâts facturés au client passent par la facturation ; le coût non couvert, par une dépense « Sinistre non couvert » (D76).'),
+                    Text::make('La franchise ou les dégâts facturés au client passent par la facturation ; le coût non couvert, par une dépense « Sinistre non couvert ».'),
                 ]),
             ]),
         ]);

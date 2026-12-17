@@ -22,7 +22,7 @@ class ListUsers extends ListRecords
 
     public function getSubheading(): string
     {
-        return 'Gérés par le super admin uniquement (J-01, J-02) · les droits sont contrôlés côté serveur sur chaque action';
+        return 'Gérés par le super admin uniquement · les droits sont contrôlés côté serveur sur chaque action';
     }
 
     protected function getHeaderActions(): array

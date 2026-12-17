@@ -3,7 +3,7 @@
 <x-filament-panels::page>
     @if ($this->allowed())
         <x-av.alert tone="info" glyph="◉">
-            <strong>Consultation journalisée.</strong> Chaque ouverture du carnet et chaque export sont inscrits au journal d'audit (RG-14).
+            <strong>Consultation journalisée.</strong> Chaque ouverture du carnet et chaque export sont inscrits au journal d'audit.
         </x-av.alert>
 
         {{ $this->content }}

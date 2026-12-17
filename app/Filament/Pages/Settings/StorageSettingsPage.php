@@ -43,7 +43,7 @@ class StorageSettingsPage extends SettingsPage
                 ->schema([
                     TextInput::make('quota_mb')->label('Quota de l\'hébergement (Mo)')->integer()
                         ->placeholder('Vide = aucune alerte')
-                        ->helperText('Quota du compte chez l\'hébergeur (Q108), pas l\'espace libre du serveur.'),
+                        ->helperText('Quota du compte chez l\'hébergeur, pas l\'espace libre du serveur.'),
                     TextInput::make('alert_percent')->label('Seuil d\'alerte (% du quota)')->integer()->required(),
                 ]),
         ];

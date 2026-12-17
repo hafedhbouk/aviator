@@ -100,7 +100,7 @@ class ContractInfolist
                             ->state(fn (Contract $record): array => $record->charges()->get()->map(fn (ContractCharge $charge): string => "{$charge->label} : {$charge->amount->format()}"
                                 .(($charge->calculation['capped'] ?? false) ? ' (plafonné par la franchise)' : ''))->all()),
                     ]),
-                Section::make('Dossiers de dommage (justificatifs, N2)')->columnSpanFull()
+                Section::make('Dossiers de dommage (justificatifs)')->columnSpanFull()
                     ->visible(fn (Contract $record): bool => $record->damageFiles()->exists())
                     ->schema([
                         TextEntry::make('damage_files_list')->label('Dossiers')->listWithLineBreaks()->bulleted()->html()
@@ -113,7 +113,7 @@ class ContractInfolist
                                     .($documents === '' ? '' : ' — '.$documents);
                             })->all()),
                     ]),
-                Section::make('Avenants (D-11)')->columnSpanFull()
+                Section::make('Avenants')->columnSpanFull()
                     ->visible(fn (Contract $record): bool => $record->amendments()->exists())
                     ->schema([
                         TextEntry::make('amendments_list')->label('Avenants')->listWithLineBreaks()->bulleted()
