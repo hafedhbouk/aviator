@@ -14,7 +14,7 @@ final readonly class SiteContent
     public const PLACEHOLDER = '[À remplacer]';
 
     /**
-     * @param  list<array{title: string, text: string, image: string|null}>  $blocks
+     * @param  list<array{title: string, text: string, image: string|null, source: string|null}>  $blocks
      */
     public function __construct(
         public string $title,
@@ -32,10 +32,13 @@ final readonly class SiteContent
         foreach (is_array($data['blocks'] ?? null) ? $data['blocks'] : [] as $block) {
             if (is_array($block)) {
                 $image = $block['image'] ?? null;
+                $source = $block['source'] ?? null;
                 $blocks[] = [
                     'title' => self::string($block['title'] ?? null),
                     'text' => self::string($block['text'] ?? null),
                     'image' => is_string($image) && $image !== '' ? $image : null,
+                    // Source interne des engagements et chiffres (D135) : jamais affichée au visiteur.
+                    'source' => is_string($source) && $source !== '' ? $source : null,
                 ];
             }
         }
@@ -46,7 +49,7 @@ final readonly class SiteContent
     }
 
     /**
-     * @return array{title: string, intro: string|null, blocks: list<array{title: string, text: string, image: string|null}>}
+     * @return array{title: string, intro: string|null, blocks: list<array{title: string, text: string, image: string|null, source: string|null}>}
      */
     public function toArray(): array
     {
@@ -66,7 +69,7 @@ final readonly class SiteContent
         $texts = [$this->title, (string) $this->intro];
 
         foreach ($this->blocks as $block) {
-            array_push($texts, $block['title'], $block['text']);
+            array_push($texts, $block['title'], $block['text'], $block['source'] ?? '');
         }
 
         return self::containsPlaceholder(...$texts);

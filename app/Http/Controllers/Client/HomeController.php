@@ -11,10 +11,12 @@ use App\Domain\CustomerPortal\Pages\PublicPages;
 use App\Domain\Site\PublicSite;
 use App\Enums\SitePageKey;
 use App\Http\Client\ClientNavigation;
+use App\Http\Client\SiteShell;
 use App\Settings\OnlineSettings;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
 
 /**
  * C-Accueil (L-06, L-07, L-23) : bandeau, choix de l'agence de départ, catégories de cette
@@ -26,6 +28,10 @@ use Illuminate\Http\Request;
  * Site public ouvert (D122, lot S2) : atouts publiés, offres du moment, agences et création de
  * compte s'ajoutent. Une section sans contenu n'est pas affichée ; site fermé, l'accueil reste
  * celui de l'espace client.
+ *
+ * Refonte du site (lot R2, D132) : site ouvert, l'accueil en pleine largeur
+ * (client.pages.site-home) ajoute engagements et chiffres clés (D135), services et questions
+ * fréquentes publiés ; photo du bandeau : celle de la première catégorie présentée qui en a une.
  */
 class HomeController
 {
@@ -41,10 +47,22 @@ class HomeController
         $code = $request->query('agence');
         $agency = $catalogue->agency(is_string($code) ? $code : null);
 
-        return view('client.pages.home', [
+        $categories = $agency === null ? [] : $catalogue->categoriesAt($agency, CarbonImmutable::today());
+        $site = SiteShell::applies();
+        $extra = $site ? [
+            'guarantees' => $this->site->page(SitePageKey::Guarantees),
+            'figures' => $this->site->page(SitePageKey::Figures),
+            'services' => $this->site->page(SitePageKey::Services),
+            'faq' => $this->site->page(SitePageKey::Faq),
+            'heroPhoto' => collect($categories)->first(fn ($category): bool => $category->photoUrl !== null)?->photoUrl,
+            'fleetUrl' => Route::has('client.vehicles') ? route('client.vehicles') : null,
+        ] : [];
+
+        return view($site ? 'client.pages.site-home' : 'client.pages.home', [
+            ...$extra,
             'agencies' => $catalogue->agencies(),
             'agency' => $agency,
-            'categories' => $agency === null ? [] : $catalogue->categoriesAt($agency, CarbonImmutable::today()),
+            'categories' => $categories,
             'cities' => ClientNavigation::agencyCities(),
             'bookable' => ClientNavigation::areaIsOpen(),
             'phoneHref' => PublicPages::phoneHref($agency?->phone),

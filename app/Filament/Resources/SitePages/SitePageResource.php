@@ -55,11 +55,26 @@ class SitePageResource extends Resource
         $page = $schema->getRecord();
         $key = $page->key ?? SitePageKey::Home;
 
-        $block = [
-            TextInput::make('title')->label($key === SitePageKey::Faq ? 'Question' : 'Titre')->required()->maxLength(150),
-            Textarea::make('text')->label($key === SitePageKey::Faq ? 'Réponse' : 'Texte')->required()->rows(4)->maxLength(3000)
-                ->helperText('Texte simple ; une ligne vide sépare deux paragraphes.'),
-        ];
+        $block = match ($key) {
+            SitePageKey::Figures => [
+                TextInput::make('title')->label('Chiffre affiché')->required()->maxLength(20)->placeholder('12 ans'),
+                TextInput::make('text')->label('Légende')->required()->maxLength(120)->placeholder('d\'expérience'),
+            ],
+            SitePageKey::Guarantees => [
+                TextInput::make('title')->label('Engagement')->required()->maxLength(150)->placeholder('Paiement à l\'agence'),
+                TextInput::make('text')->label('Précision')->required()->maxLength(120)->placeholder('Aucune carte demandée en ligne'),
+            ],
+            default => [
+                TextInput::make('title')->label($key === SitePageKey::Faq ? 'Question' : 'Titre')->required()->maxLength(150),
+                Textarea::make('text')->label($key === SitePageKey::Faq ? 'Réponse' : 'Texte')->required()->rows(4)->maxLength(3000)
+                    ->helperText('Texte simple ; une ligne vide sépare deux paragraphes.'),
+            ],
+        };
+
+        if ($key->requiresSource()) {
+            $block[] = TextInput::make('source')->label('Source interne')->required()->maxLength(300)
+                ->helperText('Jamais affichée sur le site : d\'où vient cette affirmation (registre du commerce, statistiques du parc, conditions de location…). Aucun chiffre ni engagement sans source.');
+        }
 
         if ($key->allowsImages()) {
             $block[] = SiteImageField::make('image');

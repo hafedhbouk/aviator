@@ -20,6 +20,8 @@ use Illuminate\Support\Facades\Validator;
  * - Super admin seulement (SitePagePolicy).
  * - Structure fixe : titre, introduction, blocs (titre, texte, image si la page en admet),
  *   dans l'ordre reçu ; nombre de blocs limité par page (SitePageKey).
+ * - Engagements et chiffres clés (D135) : source interne obligatoire pour chaque bloc ; un
+ *   chiffre tient en 20 caractères (« 12 ans », « 4,8 / 5 »).
  * - Texte simple ; image contrôlée sur son contenu réel, puis redessinée (S7) ; modification journalisée (audit).
  */
 final readonly class SaveSitePage
@@ -62,7 +64,10 @@ final readonly class SaveSitePage
 
         foreach (is_array($data['blocks'] ?? null) ? array_values($data['blocks']) : [] as $block) {
             $block = is_array($block) ? $block : [];
-            $blocks[] = ['title' => self::text($block['title'] ?? null), 'text' => self::text($block['text'] ?? null), 'image' => $block['image'] ?? null];
+            $blocks[] = [
+                'title' => self::text($block['title'] ?? null), 'text' => self::text($block['text'] ?? null), 'image' => $block['image'] ?? null,
+                'source' => $key->requiresSource() ? self::text($block['source'] ?? null) : null,
+            ];
         }
 
         $values = ['title' => self::text($data['title'] ?? null), 'intro' => self::text($data['intro'] ?? null), 'blocks' => $blocks];
@@ -71,11 +76,13 @@ final readonly class SaveSitePage
             'title' => ['required', 'string', 'max:120'],
             'intro' => ['nullable', 'string', 'max:500'],
             'blocks' => ['array', 'max:'.$key->maxBlocks()],
-            'blocks.*.title' => ['required', 'string', 'max:150'],
-            'blocks.*.text' => ['required', 'string', 'max:3000'],
+            'blocks.*.title' => ['required', 'string', 'max:'.($key === SitePageKey::Figures ? 20 : 150)],
+            'blocks.*.text' => ['required', 'string', 'max:'.($key->requiresSource() ? 120 : 3000)],
+            'blocks.*.source' => $key->requiresSource() ? ['required', 'string', 'max:300'] : ['nullable'],
         ], attributes: [
             'title' => 'titre', 'intro' => 'introduction', 'blocks' => 'blocs',
-            'blocks.*.title' => 'titre du bloc', 'blocks.*.text' => 'texte du bloc',
+            'blocks.*.title' => $key === SitePageKey::Figures ? 'chiffre' : 'titre du bloc', 'blocks.*.text' => 'texte du bloc',
+            'blocks.*.source' => 'source interne',
         ])->validate();
 
         foreach ($blocks as $index => $block) {
