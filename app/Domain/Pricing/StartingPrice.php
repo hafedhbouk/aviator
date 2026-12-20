@@ -67,6 +67,32 @@ final class StartingPrice
     }
 
     /**
+     * Prix de plusieurs catégories dans plusieurs agences (pied de page et liste des
+     * véhicules du site, lots R1 et R3). Nombre de requêtes indépendant des deux nombres.
+     *
+     * @param  list<int>  $categoryIds
+     * @param  list<int>  $agencyIds
+     * @return array<int, array<int, Money>> catégorie => agence => prix journalier HT le plus bas
+     */
+    public function forCategoriesAndAgencies(array $categoryIds, array $agencyIds, CarbonImmutable $from): array
+    {
+        $plans = $agencyIds === [] ? new Collection : $this->plans($categoryIds, $agencyIds, $from);
+        $prices = [];
+
+        foreach ($plans->groupBy('vehicle_category_id') as $categoryId => $categoryPlans) {
+            foreach ($agencyIds as $agencyId) {
+                $lowest = self::lowest($categoryPlans, $agencyId);
+
+                if ($lowest !== null) {
+                    $prices[(int) $categoryId][$agencyId] = $lowest;
+                }
+            }
+        }
+
+        return $prices;
+    }
+
+    /**
      * Grilles communes et grilles des agences demandées, encore applicables à partir de `$from`.
      *
      * @param  list<int>  $categoryIds

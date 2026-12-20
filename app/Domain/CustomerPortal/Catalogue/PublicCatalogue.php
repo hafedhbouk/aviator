@@ -164,6 +164,55 @@ final class PublicCatalogue
     }
 
     /**
+     * Catégories qui ont une page (comme category()) : actives, avec un véhicule au parc dans
+     * une agence active qui en donne un prix ; prix « dès » le plus bas de ces agences, dans
+     * l'ordre d'affichage. Nombre de requêtes fixe (pied de page du site, lot R1).
+     *
+     * @return list<CatalogueCategory>
+     */
+    public function categoriesWithPage(CarbonImmutable $today): array
+    {
+        $activeAgencyIds = Agency::query()->where('is_active', true)->pluck('id')->map(fn (mixed $id): int => (int) $id)->all();
+
+        // Lecture de la flotte sans portée d'agence : seuls des identifiants sortent de la requête.
+        $pairs = Vehicle::query()
+            ->withoutGlobalScope(AgencyScope::class)
+            ->whereIn('current_agency_id', $activeAgencyIds)
+            ->where('status', '!=', VehicleStatus::Retired->value)
+            ->distinct()
+            ->get(['vehicle_category_id', 'current_agency_id']);
+
+        $agenciesByCategory = [];
+        foreach ($pairs as $pair) {
+            $agenciesByCategory[(int) $pair->vehicle_category_id][] = (int) $pair->current_agency_id;
+        }
+
+        $categories = VehicleCategory::query()
+            ->whereIn('id', array_keys($agenciesByCategory))
+            ->where('is_active', true)
+            ->orderBy('sort_order')
+            ->orderBy('name')
+            ->get();
+        $prices = $this->prices->forCategoriesAndAgencies($categories->pluck('id')->all(), $activeAgencyIds, $today);
+
+        $result = [];
+        foreach ($categories as $category) {
+            $lowest = null;
+
+            foreach ($agenciesByCategory[$category->id] as $agencyId) {
+                $amount = $prices[$category->id][$agencyId] ?? null;
+                $lowest = $amount !== null && ($lowest === null || $amount->isLessThan($lowest)) ? $amount : $lowest;
+            }
+
+            if ($lowest !== null) {
+                $result[] = $this->present($category, $lowest);
+            }
+        }
+
+        return $result;
+    }
+
+    /**
      * Identifiant interne d'une agence active (usage du domaine seulement).
      */
     public function agencyId(CatalogueAgency $agency): ?int

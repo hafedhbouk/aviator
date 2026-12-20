@@ -43,7 +43,7 @@
     @endif
 
     @if ($agency !== null && $bookable)
-        <form method="GET" action="{{ route('client.results') }}" aria-label="{{ __('Rechercher un véhicule') }}"
+        <form id="recherche" method="GET" action="{{ route('client.results') }}" aria-label="{{ __('Rechercher un véhicule') }}"
               class="relative mx-4 -mt-13.5 flex flex-col gap-3.5 rounded-xl bg-surface p-4 shadow-lg">
             <fieldset class="flex flex-col gap-1.5">
                 <legend class="mb-1.5 text-label font-semibold text-ink-700">{{ __('Agence de départ') }}</legend>

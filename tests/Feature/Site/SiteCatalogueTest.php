@@ -44,6 +44,17 @@ function catalogueSettings(bool $site = true, bool $area = true): void
     $settings->save();
 }
 
+/**
+ * Contenu principal de la page, sans l'en-tête ni le pied de page du site.
+ */
+function catalogueMain(string $html): string
+{
+    $start = strpos($html, '<main');
+    $end = strpos($html, '</main>');
+
+    return $start === false || $end === false ? $html : substr($html, $start, $end - $start);
+}
+
 function catalogueUrl(string $path): string
 {
     return 'http://'.config('aviator.client.domain').'/'.$path;
@@ -79,8 +90,9 @@ it('présente la catégorie, ses conditions et le prix de chaque agence qui la p
         ->assertDontSee('Kilométrage inclus')->assertDontSee('Franchise')
         ->getContent();
 
-    // Sfax n'a aucun véhicule de la catégorie : absente de la liste des prix.
-    expect($html)->not->toContain(catalogueUrl('agences/SFX'));
+    // Sfax n'a aucun véhicule de la catégorie : absente de la liste des prix (le pied de page
+    // du site, lui, relie toutes les agences).
+    expect(catalogueMain($html))->not->toContain(catalogueUrl('agences/SFX'));
 });
 
 it('affiche le kilométrage et la franchise une fois saisis', function () {
@@ -120,11 +132,13 @@ it('présente l\'agence et ses seules catégories', function () {
     parkedAt($this->sousse, $this->category);
     parkedAt($this->djerba, $other);
 
-    $this->get(catalogueUrl('agences/SOU'))->assertOk()
+    $html = $this->get(catalogueUrl('agences/SOU'))->assertOk()
         ->assertSee('Location de voitures à Sousse')->assertSee('73 225 410')
         ->assertSee(catalogueUrl('categories/CIT'), false)
         ->assertSee('?agence=SOU"', false)
-        ->assertDontSee('Grand SUV');
+        ->getContent();
+    // Pied de page du site : toutes les catégories ; contenu de la page : celles de l'agence.
+    expect(catalogueMain((string) $html))->not->toContain('Grand SUV');
 
     $this->get(catalogueUrl('agences/XXX'))->assertNotFound();
     $this->sousse->update(['is_active' => false]);

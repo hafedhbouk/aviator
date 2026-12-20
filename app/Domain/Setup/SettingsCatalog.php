@@ -76,6 +76,7 @@ final class SettingsCatalog
                 'site_enabled' => ['rules' => ['boolean'], 'cast' => 'bool'],
                 'site_contact_enabled' => ['rules' => ['boolean'], 'cast' => 'bool'],
                 'site_message_months' => ['rules' => ['required', 'integer', 'between:1,60'], 'cast' => 'int'],
+                'site_whatsapp' => ['rules' => ['nullable', 'string', 'max:20', 'regex:/^\+?[0-9 ]{8,19}$/'], 'cast' => '?text'],
                 'auto_confirm' => ['rules' => ['boolean'], 'cast' => 'bool'],
                 'pending_expiry_hours' => ['rules' => ['required', 'integer', 'between:1,168'], 'cast' => 'int'],
                 'change_deadline_hours' => ['rules' => ['required', 'integer', 'between:0,720'], 'cast' => 'int'],

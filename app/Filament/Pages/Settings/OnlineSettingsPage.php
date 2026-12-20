@@ -44,6 +44,9 @@ class OnlineSettingsPage extends SettingsPage
                     ->helperText('Accueil, agences, contact et pages publiées, même si l\'espace client est fermé. Dans ce cas, ni compte ni réservation en ligne : le visiteur voit le téléphone des agences. Contenus : « Site public : pages » et « Site public : offres ».'),
                 Toggle::make('site_contact_enabled')->label('Formulaire de contact des visiteurs ouvert')
                     ->helperText('À cocher seulement après la déclaration à l\'INPDP et la publication de la politique de confidentialité. Site public ouvert nécessaire. Les messages arrivent dans « Suivi clients » de l\'agence choisie.'),
+                TextInput::make('site_whatsapp')->label('Numéro WhatsApp du site')->tel()->maxLength(20)
+                    ->regex('/^\+?[0-9 ]{8,19}$/')->validationMessages(['regex' => 'Chiffres et espaces seulement, avec l\'indicatif si besoin : +216 26 781 781.'])
+                    ->helperText('Affiché en bouton sur toutes les pages du site, sur téléphone et dans le pied de page. Vide : pas de bouton WhatsApp.'),
             ]),
             Section::make('Réservations en ligne')->columns(2)->schema([
                 Toggle::make('auto_confirm')->label('Confirmer sans l\'agence')->columnSpanFull()
