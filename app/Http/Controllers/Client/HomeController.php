@@ -88,7 +88,7 @@ class HomeController
     /**
      * @return array{depart: string, retour: string}
      */
-    private static function dates(Request $request): array
+    public static function dates(Request $request): array
     {
         $start = CarbonImmutable::tomorrow()->setTime(10, 0);
         $defaults = [

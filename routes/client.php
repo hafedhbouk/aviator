@@ -73,6 +73,7 @@ $group->middleware(['client', 'throttle:'.ClientRateLimits::PAGES])
             ->middleware([RejectBots::class, 'throttle:'.ClientRateLimits::CONTACT])->name('contact.store');
 
         // Site public (D122, lot S3) : 404 tant que online.site_enabled est faux, même espace client ouvert.
+        Route::get('/vehicules-de-location', [SitePagesController::class, 'vehicles'])->name('vehicles');
         Route::get('/categories/{code}', [SitePagesController::class, 'category'])->where('code', '[A-Za-z0-9_-]{2,16}')->name('category');
         Route::get('/agences/{code}', [SitePagesController::class, 'agency'])->where('code', '[A-Za-z0-9_-]{1,8}')->name('agency');
 

@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Enums\FuelType;
+use App\Enums\Transmission;
 use App\Support\Audit\AuditsChanges;
 use App\Support\Money\Money;
 use App\Support\Money\MoneyCast;
@@ -23,6 +25,14 @@ use Illuminate\Database\Eloquent\Model;
  * @property list<string>|null $equipment
  * @property string|null $example_models
  * @property string|null $public_description
+ * @property int|null $seats
+ * @property int|null $luggage
+ * @property int|null $doors
+ * @property Transmission|null $transmission
+ * @property FuelType|null $fuel_type
+ * @property bool|null $air_conditioning
+ * @property string|null $public_badge
+ * @property list<array{path: string, model: string}>|null $gallery
  * @property Money|null $deposit_amount
  * @property int|null $min_driver_age
  * @property int|null $min_license_years
@@ -35,7 +45,8 @@ use Illuminate\Database\Eloquent\Model;
  * @property bool $is_active
  */
 #[Fillable([
-    'code', 'name', 'description', 'photo_path', 'equipment', 'example_models', 'public_description', 'deposit_amount', 'min_driver_age', 'min_license_years',
+    'code', 'name', 'description', 'photo_path', 'equipment', 'example_models', 'public_description',
+    'seats', 'luggage', 'doors', 'transmission', 'fuel_type', 'air_conditioning', 'public_badge', 'gallery', 'deposit_amount', 'min_driver_age', 'min_license_years',
     'included_km_per_day', 'extra_km_amount', 'insurance_excess_amount', 'late_hour_amount', 'preparation_buffer_minutes',
     'sort_order', 'is_active',
 ])]
@@ -61,6 +72,13 @@ class VehicleCategory extends Model
             'included_km_per_day' => 'integer',
             'preparation_buffer_minutes' => 'integer',
             'equipment' => 'array',
+            'seats' => 'integer',
+            'luggage' => 'integer',
+            'doors' => 'integer',
+            'transmission' => Transmission::class,
+            'fuel_type' => FuelType::class,
+            'air_conditioning' => 'boolean',
+            'gallery' => 'array',
             'sort_order' => 'integer',
             'is_active' => 'boolean',
         ];

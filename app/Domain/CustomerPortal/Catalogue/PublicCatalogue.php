@@ -213,6 +213,26 @@ final class PublicCatalogue
     }
 
     /**
+     * Catégories proches (page d'une catégorie, lot R3) : au plus trois catégories qui ont une
+     * page, les plus voisines dans l'ordre d'affichage du siège, rendues dans cet ordre.
+     *
+     * @return list<CatalogueCategory>
+     */
+    public function relatedCategories(CatalogueCategory $category, CarbonImmutable $today, int $limit = 3): array
+    {
+        $all = $this->categoriesWithPage($today);
+        $position = array_search($category->code, array_map(fn (CatalogueCategory $item): string => $item->code, $all), true);
+        $position = $position === false ? 0 : $position;
+
+        $others = array_filter($all, fn (CatalogueCategory $item): bool => $item->code !== $category->code);
+        uksort($others, fn (int $a, int $b): int => [abs($a - $position), $a] <=> [abs($b - $position), $b]);
+        $nearest = array_slice($others, 0, $limit, true);
+        ksort($nearest);
+
+        return array_values($nearest);
+    }
+
+    /**
      * Identifiant interne d'une agence active (usage du domaine seulement).
      */
     public function agencyId(CatalogueAgency $agency): ?int
@@ -267,6 +287,17 @@ final class PublicCatalogue
             photoUrl: $photo,
             illustration: VehicleIllustration::kind($category->name),
             fromDailyAmount: $dailyAmount,
+            seats: $category->seats,
+            luggage: $category->luggage,
+            doors: $category->doors,
+            transmission: $category->transmission,
+            fuel: $category->fuel_type,
+            airConditioning: $category->air_conditioning,
+            badge: $category->public_badge,
+            gallery: array_values(array_map(
+                fn (array $photo): array => ['url' => route('public-files.show', ['path' => $photo['path']], absolute: false), 'model' => $photo['model']],
+                array_filter($category->gallery ?? [], fn (array $photo): bool => PublicFiles::hasAllowedShape($photo['path'])),
+            )),
         );
     }
 }

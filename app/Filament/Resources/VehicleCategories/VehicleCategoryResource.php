@@ -64,4 +64,18 @@ class VehicleCategoryResource extends Resource
             'edit' => EditVehicleCategory::route('/{record}/edit'),
         ];
     }
+
+    /**
+     * Données du formulaire : climatisation en « 1 », « 0 » ou vide (liste de choix).
+     *
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
+     */
+    public static function fillFeatures(array $data): array
+    {
+        $value = $data['air_conditioning'] ?? null;
+        $data['air_conditioning'] = $value === null ? null : ((bool) $value ? '1' : '0');
+
+        return $data;
+    }
 }

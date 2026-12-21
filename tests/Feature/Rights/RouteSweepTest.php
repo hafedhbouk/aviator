@@ -61,6 +61,7 @@ function sweepPublicRoutes(): array
         'POST client.aviator.test/connexion' => 'connexion : anti-robots, limite par IP, verrouillage par identifiant (L2)',
         'GET|HEAD client.aviator.test/devis' => 'devis public, en lecture seule (L7)',
         'GET|HEAD client.aviator.test/vehicules' => 'catégories disponibles, en lecture seule (L7)',
+        'GET|HEAD client.aviator.test/vehicules-de-location' => 'site public : nos véhicules, filtres et tri, en lecture seule (R3)',
         'GET|HEAD client.aviator.test/sw.js' => 'service worker des notifications du client : sans donnée ni cache (L-20, L15)',
         'GET|HEAD client.aviator.test/manifest.webmanifest' => 'manifeste de l\'espace client : sans donnée (push sur iPhone, L15)',
         'GET|HEAD client.aviator.test/agences' => 'agences et horaires : agences actives du paramétrage (L-23, L16)',

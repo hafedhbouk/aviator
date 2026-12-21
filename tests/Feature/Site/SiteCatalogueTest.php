@@ -85,7 +85,7 @@ it('présente la catégorie, ses conditions et le prix de chaque agence qui la p
     $html = $this->get(catalogueUrl('categories/CIT'))->assertOk()
         ->assertSee('Clio, i10 ou similaire')->assertSee('Climatisation')
         ->assertSee('&lt;b&gt;Facile&lt;/b&gt; à garer.', false)
-        ->assertSeeInOrder(['Djerba', '110,000', 'Sousse', '95,500', 'Conditions de la catégorie', '23 ans', '3 ans minimum', '800,000'])
+        ->assertSeeInOrder(['Conditions de la catégorie', '23 ans', '3 ans minimum', '800,000', 'Prix par agence', 'Djerba', '110,000', 'Sousse', '95,500'])
         ->assertSee('?agence=SOU"', false)
         ->assertDontSee('Kilométrage inclus')->assertDontSee('Franchise')
         ->getContent();

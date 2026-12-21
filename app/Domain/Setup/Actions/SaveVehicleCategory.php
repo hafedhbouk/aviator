@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Domain\Setup\Actions;
 
 use App\Domain\Setup\Exceptions\SetupException;
+use App\Enums\FuelType;
+use App\Enums\Transmission;
 use App\Models\User;
 use App\Models\VehicleCategory;
 use App\Support\Files\PublicFiles;
@@ -13,6 +15,7 @@ use App\Support\Money\AmountInput;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use InvalidArgumentException;
 
@@ -30,13 +33,22 @@ use InvalidArgumentException;
  *   PublicFiles::CATEGORY_DIRECTORY (type réel contrôlé), puis redessinée en WebP réduit, sans
  *   métadonnées (PublicPhotos) ; au plus 8 équipements de 40 caractères, exemples de modèles et présentation courts. L'ancienne photo est
  *   effacée du disque après la validation de la transaction.
+ * - Caractéristiques (D133, lot R3) : places (1 à 60), bagages (0 à 20), portes (1 à 9), boîte,
+ *   carburant, climatisation (oui, non ou non renseignée), mention courte de 40 caractères ;
+ *   galerie d'au plus 6 photos de modèles, chacune avec son nom de modèle, déposées et redessinées
+ *   comme la photo principale. Une photo retirée de la galerie est effacée après la validation.
  * - Aucune catégorie supprimée (désactivation). Modification journalisée (audit).
  */
 final class SaveVehicleCategory
 {
     public const MAX_EQUIPMENT = 8;
 
-    private const CATALOGUE = ['photo_path', 'equipment', 'example_models', 'public_description'];
+    public const MAX_GALLERY = 6;
+
+    private const CATALOGUE = [
+        'photo_path', 'equipment', 'example_models', 'public_description',
+        'seats', 'luggage', 'doors', 'transmission', 'fuel_type', 'air_conditioning', 'public_badge', 'gallery',
+    ];
 
     private const AMOUNTS = [
         'deposit_amount' => 'caution',
@@ -58,19 +70,28 @@ final class SaveVehicleCategory
 
         return DB::transaction(function () use ($category, $values): VehicleCategory {
             $category ??= new VehicleCategory;
-            $replaced = [$category->photo_path];
+            $replaced = [$category->photo_path, ...array_column($category->gallery ?? [], 'path')];
 
             if (isset($values['photo_path'])) {
                 $replaced[] = $values['photo_path'];
                 $values['photo_path'] = $this->optimizedPhoto($values['photo_path']);
             }
 
+            if (isset($values['gallery'])) {
+                foreach ($values['gallery'] as $index => $photo) {
+                    $replaced[] = $photo['path'];
+                    $values['gallery'][$index]['path'] = $this->optimizedPhoto($photo['path'], 'gallery');
+                }
+            }
+
             $category->fill($values);
             $category->save();
 
-            // Ancienne photo et original du dépôt, une fois la version redessinée enregistrée.
+            // Anciennes photos et originaux du dépôt, une fois les versions redessinées enregistrées.
+            $kept = [$category->photo_path, ...array_column($category->gallery ?? [], 'path')];
+
             foreach (array_unique(array_filter($replaced)) as $path) {
-                if ($path !== $category->photo_path && str_starts_with($path, PublicFiles::CATEGORY_DIRECTORY.'/')) {
+                if (! in_array($path, $kept, true) && str_starts_with($path, PublicFiles::CATEGORY_DIRECTORY.'/')) {
                     DB::afterCommit(fn () => Storage::disk(PublicFiles::DISK)->delete($path));
                 }
             }
@@ -98,6 +119,12 @@ final class SaveVehicleCategory
             'included_km_per_day' => $text('included_km_per_day'),
             'preparation_buffer_minutes' => $text('preparation_buffer_minutes'),
             'sort_order' => $text('sort_order') ?? '0',
+            'seats' => $text('seats'),
+            'luggage' => $text('luggage'),
+            'doors' => $text('doors'),
+            'transmission' => $text('transmission'),
+            'fuel_type' => $text('fuel_type'),
+            'public_badge' => $text('public_badge'),
         ];
 
         $validated = Validator::make($values, [
@@ -112,6 +139,12 @@ final class SaveVehicleCategory
             'included_km_per_day' => ['nullable', 'integer', 'between:1,100000'],
             'preparation_buffer_minutes' => ['nullable', 'integer', 'between:0,1440'],
             'sort_order' => ['integer', 'between:-1000,1000'],
+            'seats' => ['nullable', 'integer', 'between:1,60'],
+            'luggage' => ['nullable', 'integer', 'between:0,20'],
+            'doors' => ['nullable', 'integer', 'between:1,9'],
+            'transmission' => ['nullable', Rule::enum(Transmission::class)],
+            'fuel_type' => ['nullable', Rule::enum(FuelType::class)],
+            'public_badge' => ['nullable', 'string', 'max:40'],
         ], attributes: [
             'code' => 'code',
             'name' => 'nom',
@@ -121,9 +154,15 @@ final class SaveVehicleCategory
             'min_license_years' => 'ancienneté du permis',
             'included_km_per_day' => 'kilométrage inclus par jour',
             'preparation_buffer_minutes' => 'délai de préparation',
+            'seats' => 'places',
+            'luggage' => 'bagages',
+            'doors' => 'portes',
+            'transmission' => 'boîte de vitesses',
+            'fuel_type' => 'carburant',
+            'public_badge' => 'mention',
         ])->validate();
 
-        foreach (['min_driver_age', 'min_license_years', 'included_km_per_day', 'preparation_buffer_minutes', 'sort_order'] as $key) {
+        foreach (['min_driver_age', 'min_license_years', 'included_km_per_day', 'preparation_buffer_minutes', 'sort_order', 'seats', 'luggage', 'doors'] as $key) {
             $validated[$key] = $validated[$key] === null ? null : (int) $validated[$key];
         }
 
@@ -137,6 +176,8 @@ final class SaveVehicleCategory
 
         $validated['equipment'] = $this->equipment($data['equipment'] ?? null);
         $validated['photo_path'] = $this->photoPath($data['photo_path'] ?? null);
+        $validated['gallery'] = $this->gallery($data['gallery'] ?? null);
+        $validated['air_conditioning'] = self::optionalBoolean($data['air_conditioning'] ?? null);
         $validated['is_active'] = (bool) ($data['is_active'] ?? true);
 
         // Contenus du catalogue absents de la saisie : inchangés (formulaires partiels).
@@ -189,6 +230,71 @@ final class SaveVehicleCategory
         return $items === [] ? null : $items;
     }
 
+    /**
+     * Galerie de modèles (D133) : au plus MAX_GALLERY photos déposées par ce formulaire, chacune
+     * avec le nom du modèle (« Renault Clio »), dans l'ordre saisi, sans doublon.
+     *
+     * @return list<array{path: string, model: string}>|null
+     */
+    private function gallery(mixed $value): ?array
+    {
+        if ($value === null || $value === '' || $value === []) {
+            return null;
+        }
+
+        if (! is_array($value)) {
+            throw ValidationException::withMessages(['gallery' => 'La galerie est une liste de photos.']);
+        }
+
+        $photos = [];
+
+        foreach ($value as $item) {
+            $item = is_array($item) ? $item : [];
+            $path = $item['path'] ?? null;
+            $path = is_array($path) ? (array_values($path)[0] ?? null) : $path;
+            $path = self::text($path);
+            $model = self::text($item['model'] ?? null);
+
+            if ($path === null && $model === null) {
+                continue;
+            }
+
+            if ($path === null || ! PublicFiles::isStoredImage($path, PublicFiles::CATEGORY_DIRECTORY)) {
+                throw ValidationException::withMessages(['gallery' => 'Chaque photo de la galerie doit être une image PNG, JPEG ou WebP déposée par ce formulaire.']);
+            }
+
+            if ($model === null || mb_strlen($model) > 60) {
+                throw ValidationException::withMessages(['gallery' => 'Chaque photo de la galerie porte le nom de son modèle, en 60 caractères au plus.']);
+            }
+
+            if (! in_array($path, array_column($photos, 'path'), true)) {
+                $photos[] = ['path' => $path, 'model' => $model];
+            }
+        }
+
+        if (count($photos) > self::MAX_GALLERY) {
+            throw ValidationException::withMessages(['gallery' => 'Au plus '.self::MAX_GALLERY.' photos dans la galerie.']);
+        }
+
+        return $photos === [] ? null : $photos;
+    }
+
+    /** Oui, non, ou non renseigné (vide). */
+    private static function optionalBoolean(mixed $value): ?bool
+    {
+        if ($value === null || $value === '') {
+            return null;
+        }
+
+        $boolean = filter_var($value, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
+
+        if ($boolean === null) {
+            throw ValidationException::withMessages(['air_conditioning' => 'Climatisation : oui, non ou vide.']);
+        }
+
+        return $boolean;
+    }
+
     private function photoPath(mixed $value): ?string
     {
         // Filament transmet un fichier unique sous forme de tableau selon la version.
@@ -209,12 +315,12 @@ final class SaveVehicleCategory
         return $path;
     }
 
-    private function optimizedPhoto(string $path): string
+    private function optimizedPhoto(string $path, string $field = 'photo_path'): string
     {
         try {
             return app(PublicPhotos::class)->optimize($path);
         } catch (InvalidArgumentException) {
-            throw ValidationException::withMessages(['photo_path' => 'Photo illisible ou trop grande : choisissez une image de 40 millions de pixels au plus.']);
+            throw ValidationException::withMessages([$field => 'Photo illisible ou trop grande : choisissez une image de 40 millions de pixels au plus.']);
         }
     }
 

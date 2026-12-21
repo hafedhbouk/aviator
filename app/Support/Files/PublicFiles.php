@@ -16,7 +16,8 @@ use Illuminate\Support\Facades\Storage;
  * seule. Un fichier n'est servi que s'il remplit toutes les conditions :
  *
  * - il est dans la liste blanche : le logo enregistré sur la fiche société, la photo
- *   enregistrée sur une catégorie de véhicules (catalogue public, L-06), ou l'image d'une
+ *   enregistrée sur une catégorie de véhicules (catalogue public, L-06) ou dans sa galerie de
+ *   modèles (D133), ou l'image d'une
  *   page publiée ou d'une offre en ligne du site public (D122, SiteImages) ;
  * - son chemin commence par DIRECTORY, sans « .. » ni barre oblique inverse ;
  * - son extension et son type réel (lu dans le contenu) sont des images PNG, JPEG ou WebP.
@@ -84,8 +85,11 @@ final class PublicFiles
             return app(SiteImages::class)->isPublic($path, CarbonImmutable::today());
         }
 
+        // Photo principale ou photo de la galerie de modèles (D133) d'une catégorie.
         return str_starts_with($path, self::CATEGORY_DIRECTORY.'/')
-            && VehicleCategory::query()->where('photo_path', $path)->exists();
+            && VehicleCategory::query()
+                ->where(fn ($query) => $query->where('photo_path', $path)->orWhereJsonContains('gallery', ['path' => $path]))
+                ->exists();
     }
 
     /**

@@ -52,7 +52,7 @@ class SitemapController
      */
     private function urls(): array
     {
-        $urls = [route('client.home'), route('client.agencies'), route('client.contact')];
+        $urls = [route('client.home'), route('client.vehicles'), route('client.agencies'), route('client.contact')];
 
         foreach ($this->catalogue->agencies() as $agency) {
             $urls[] = route('client.agency', ['code' => $agency->code]);
