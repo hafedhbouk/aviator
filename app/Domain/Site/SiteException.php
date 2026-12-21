@@ -36,4 +36,9 @@ final class SiteException extends RuntimeException
     {
         return new self('Offre non publiée : sa date de fin est passée.');
     }
+
+    public static function testimonialWithoutConsent(): self
+    {
+        return new self('Avis non publié : saisissez d\'abord la date de l\'accord du client.');
+    }
 }

@@ -7,8 +7,10 @@ namespace App\Domain\Site;
 use App\Enums\SitePageKey;
 use App\Models\SiteOffer;
 use App\Models\SitePage;
+use App\Models\SiteTestimonial;
 use App\Settings\OnlineSettings;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Builder;
 
 /**
  * Contenus du site public tels que le visiteur les voit : seule lecture admise depuis les
@@ -17,6 +19,9 @@ use Carbon\CarbonImmutable;
  */
 final readonly class PublicSite
 {
+    /** Avis affichés au plus sur l'accueil (D134). */
+    public const TESTIMONIALS = 6;
+
     public function __construct(private OnlineSettings $settings) {}
 
     public function isOpen(): bool
@@ -74,5 +79,40 @@ final readonly class PublicSite
             ->map(fn (SiteOffer $offer): PublicOffer => PublicOffer::from($offer))
             ->values()
             ->all();
+    }
+
+    /**
+     * Avis clients publiés (D134), les plus récents d'abord ; aucun si le site est fermé.
+     *
+     * @return list<PublicTestimonial>
+     */
+    public function testimonials(): array
+    {
+        if (! $this->isOpen()) {
+            return [];
+        }
+
+        return self::testimonialsOf(SiteTestimonial::query()->where('is_published', true));
+    }
+
+    /**
+     * Aperçu du super admin (D138) : tous les avis, publiés ou non, chacun marqué.
+     *
+     * @return list<PublicTestimonial>
+     */
+    public function previewTestimonials(): array
+    {
+        return self::testimonialsOf(SiteTestimonial::query());
+    }
+
+    /**
+     * @param  Builder<SiteTestimonial>  $query
+     * @return list<PublicTestimonial>
+     */
+    private static function testimonialsOf(Builder $query): array
+    {
+        return $query->with('agency')->orderByDesc('reviewed_on')->orderByDesc('id')->limit(self::TESTIMONIALS)->get()
+            ->map(fn (SiteTestimonial $testimonial): PublicTestimonial => PublicTestimonial::from($testimonial))
+            ->values()->all();
     }
 }

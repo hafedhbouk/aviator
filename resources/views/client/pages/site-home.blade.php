@@ -3,7 +3,7 @@
      (client.pages.home) reste en place. Aucun prix ni disponibilité calculé ici : catégories et
      prix viennent de PublicCatalogue (RG-18). Une section sans contenu publié n'est pas affichée.
      Engagements et chiffres clés : pages publiées par le super admin, chacune avec sa source
-     interne, jamais affichée (D135). Avis clients : lot R6.
+     interne, jamais affichée (D135). Avis clients publiés seulement (D134, lot R6).
      TODO(Q3) : interrupteur « Retour dans une autre agence », absent tant que Q3 est ouverte. --}}
 @php
     $whatsapp = \App\Http\Client\SiteShell::whatsapp();
@@ -257,6 +257,16 @@
                     @endforeach
                 </div>
                 <a href="{{ route('client.agencies') }}" class="inline-flex min-h-11 items-center self-start font-semibold text-lagon-700 underline underline-offset-2">{{ __('Voir les horaires des agences') }}</a>
+            </section>
+        @endif
+
+        @if ($testimonials !== [])
+            <section aria-labelledby="avis" class="flex flex-col gap-5">
+                <div class="flex flex-col gap-1">
+                    <span class="text-caption font-bold uppercase tracking-widest text-lagon-700">{{ __('Ils nous ont fait confiance') }}</span>
+                    <h2 id="avis" class="font-display text-title-1 font-bold text-marine">{{ __('Avis de nos clients') }}</h2>
+                </div>
+                <x-client.testimonials :testimonials="$testimonials" :wide="true" />
             </section>
         @endif
 

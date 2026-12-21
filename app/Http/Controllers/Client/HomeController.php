@@ -31,7 +31,7 @@ use Illuminate\Support\Facades\Route;
  *
  * Refonte du site (lot R2, D132) : site ouvert, l'accueil en pleine largeur
  * (client.pages.site-home) ajoute engagements et chiffres clés (D135), services et questions
- * fréquentes publiés ; photo du bandeau : celle de la première catégorie présentée qui en a une.
+ * fréquentes publiés, avis clients publiés (D134, lot R6) ; photo du bandeau : celle de la première catégorie présentée qui en a une.
  */
 class HomeController
 {
@@ -54,6 +54,7 @@ class HomeController
             'figures' => $this->site->page(SitePageKey::Figures),
             'services' => $this->site->page(SitePageKey::Services),
             'faq' => $this->site->page(SitePageKey::Faq),
+            'testimonials' => $this->site->testimonials(),
             'heroPhoto' => collect($categories)->first(fn ($category): bool => $category->photoUrl !== null)?->photoUrl,
             'fleetUrl' => Route::has('client.vehicles') ? route('client.vehicles') : null,
         ] : [];
