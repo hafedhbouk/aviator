@@ -3,7 +3,7 @@
 > Lue par Claude Code au début de chaque session. Mettez-la à jour à chaque validation de phase.
 > Les valeurs `[À COMPLÉTER]` sont demandées au moment de la phase qui en a besoin.
 
-Dernière mise à jour : 20/12/2026 (refonte du site public et maquettes R0 validées)
+Dernière mise à jour : 21/12/2026 (refonte du site public : lots R0 à R7 terminés, rapport en attente de validation)
 
 ## 1. Projet
 

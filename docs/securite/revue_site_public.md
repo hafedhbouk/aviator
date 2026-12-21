@@ -57,3 +57,56 @@ Mesures dans Chromium, axe-core 4.14.1 (WCAG 2.2 A et AA, bonnes pratiques), esp
 - **Adresse IP partagée** : plusieurs visiteurs d'un même réseau mobile partagent la limite de 10 messages par heure. Au-delà, le téléphone de l'agence reste affiché. Valeur à relever si des visiteurs sont bloqués.
 - **Photos sans texte de remplacement** : les images des pages et des offres sont traitées comme décoratives. Une information écrite dans une image ne serait pas lue par un lecteur d'écran : elle doit figurer aussi dans le texte (guide du super admin, §14).
 - **Montants publiés** (caution, franchise, prix « à partir de ») : exacts par rapport au paramétrage, mais à valider par la direction avant l'ouverture (Q14, Q43, Q45).
+
+## 6. Refonte du site (lots R1 à R6) : revue du lot R7
+
+Branche `phase/11c-refonte-site`, 21 décembre 2026 (plan `docs/plans/site_public_refonte.md`). Mêmes règles qu'aux §1 à §5 : une preuve est un test exécuté par `composer check` ou une mesure citée.
+
+### 6.1 Défauts corrigés
+
+| Constat | Correction | Preuve |
+| --- | --- | --- |
+| **« Nos véhicules » et « Tarifs » introuvables quand seul le site est ouvert** (espace client fermé, D126), alors que le menu y mène : ces deux routes manquaient à la liste des pages du site (`EnsureOnlineEnabled::SITE_ROUTES`). Les tests des lots R3 et R4 tournaient espace client ouvert, et le test des routes ouvertes attendait même un 404 | Routes ajoutées à la liste | « sert, espace client fermé, les seules pages du site… » et `SiteReviewTest`, qui échouent sans la correction |
+| **Barre de contact fixe du téléphone hors de tout repère** (axe « region ») : un lecteur d'écran qui parcourt les repères ne la trouvait pas | Barre dans un repère complémentaire « Nous joindre » | axe sans erreur sur 15 pages après correction (§6.3) |
+| **Case d'ouverture des filtres sans nom sur ordinateur** (axe « label ») : invisible, mais atteinte au clavier, sans effet | Case retirée de l'ordinateur, reliée aux filtres sur téléphone | Idem |
+
+### 6.2 Points relus sans défaut
+
+| Point | Constat | Preuve |
+| --- | --- | --- |
+| Paramètres de l'adresse | Filtres en tableau admis sur « Nos véhicules » seulement ; valeur inconnue ignorée ; numéro de photo et sujet du contact contrôlés | `SiteVehiclesTest`, `SiteContactTest` |
+| Photos des catégories | Servies seulement si une catégorie les utilise (liste blanche), redessinées en WebP, effacées quand on les retire | `SiteVehiclesTest` |
+| Avis clients | Super admin seul ; publication refusée sans date d'accord ; prénom et initiale seulement ; texte échappé ; avis non publiés visibles dans l'aperçu du super admin seulement | `SiteTestimonialsTest` |
+| Engagements et chiffres | Source interne obligatoire, jamais affichée | `SiteHomeTest` |
+| Prix | Lus dans les grilles (aucun calcul dans les vues) ; « dès » égal au prix journalier du devis ; nombre de requêtes fixe | `SitePricesTest`, `SiteVehiclesTest` |
+| WhatsApp | Simple lien `wa.me`, aucun script ; absent sans numéro saisi | `SiteShellTest`, `SiteReviewTest` |
+| Messages | Sujet dans une liste fixe ; message à la seule agence choisie, sans fiche client | `SiteContactTest` |
+
+### 6.3 Ressources étrangères, accessibilité et affichage
+
+Mesures dans Chromium avec axe-core 4.14.1 (WCAG 2.2 A et AA, bonnes pratiques), sur la base de développement, formulaire de contact ouvert et avis d'exemple affichés le temps de la mesure. Pages : accueil, Nos véhicules (avec et sans filtre), Tarifs, une catégorie (deux photos), agences, une agence, services, contact, questions fréquentes, conditions, confidentialité.
+
+| Contrôle | Résultat |
+| --- | --- |
+| Ressources étrangères | Aucune requête vers un autre domaine ; `SiteReviewTest` couvre désormais Nos véhicules, Tarifs, le bouton WhatsApp et un avis publié |
+| axe à 390 et 1 440 px | 2 défauts (§6.1), puis aucun |
+| Largeurs 320, 360, 390, 412, 640, 768, 1 024, 1 280 et 1 440 px | Aucun défilement horizontal |
+| Clavier (accueil, Nos véhicules, contact) | « Aller au contenu » en premier, focus visible sur chaque élément |
+| Cibles tactiles | 44 px au moins, sauf le nom d'une catégorie (22 px), dont toute la carte est cliquable |
+| Un seul titre de niveau 1 par page | Oui |
+
+### 6.4 Vitesse
+
+| Mesure (poste de développement) | Résultat |
+| --- | --- |
+| Poids d'une page à la première visite | 156 à 373 Ko, photos comprises (WebP d'environ 20 Ko) |
+| Photos | Gardées un an par le navigateur (`Cache-Control: immutable, max-age=31536000`) : une seconde visite ne les redemande pas |
+| Temps de réponse du serveur | 2 à 8 s par page et 1,6 à 3,8 s par photo **sur le poste** (mode débogage, sans cache de configuration ni opcache, PHP de Laragon) : **non représentatif** |
+
+Chaque photo passe par PHP (liste blanche des fichiers publics). À mesurer en recette, sur le mutualisé, avec la configuration de production : temps de l'accueil à la première visite.
+
+### 6.5 Limites
+
+- Vrais téléphones et lecteur d'écran : toujours pas essayés (§5).
+- Vitesse sur le mutualisé : à mesurer en recette (§6.4).
+- Contenus réels attendus de la direction avant l'ouverture : chiffres et engagements (Q126), avis avec accord (Q129), droit d'usage des photos de modèles (Q125).

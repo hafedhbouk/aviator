@@ -370,7 +370,8 @@ it('ferme le site par défaut', function () {
 
 it('sert, espace client fermé, les seules pages du site : ni compte, ni recherche, ni réservation', function () {
     openSite();
-    $open = ['', 'agences', 'conditions', 'confidentialite', 'contact'];
+    // « Nos véhicules » et « Tarifs » (lots R3, R4) : pages du site, ouvertes elles aussi (revue R7).
+    $open = ['', 'vehicules-de-location', 'tarifs', 'agences', 'conditions', 'confidentialite', 'contact'];
 
     foreach ($open as $path) {
         $this->get(siteUrl($path))->assertOk()->assertDontSee('Se connecter')->assertDontSee(route('client.login'), false);

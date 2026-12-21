@@ -63,7 +63,8 @@
     <div class="mx-auto grid w-full max-w-7xl gap-6 px-4 py-6 xl:grid-cols-12 xl:gap-8 xl:px-10 xl:py-10">
         @if ($groups !== [])
             <div class="xl:col-span-3">
-                <input type="checkbox" id="voir-filtres" class="peer sr-only">
+                {{-- Case de l'ouverture des filtres sur téléphone ; retirée de l'ordinateur, où les filtres restent ouverts (revue R7). --}}
+                <input type="checkbox" id="voir-filtres" aria-controls="filtres" class="peer sr-only xl:hidden">
                 <label for="voir-filtres" class="flex h-11 w-fit cursor-pointer items-center gap-2 rounded-md border border-line-strong bg-surface px-4 text-body font-semibold text-marine peer-focus-visible:outline-2 peer-focus-visible:outline-lagon xl:hidden">
                     <x-filament::icon :icon="$icons::OutlinedAdjustmentsHorizontal" class="size-5" />{{ __('Filtres') }}
                 </label>
