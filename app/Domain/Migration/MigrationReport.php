@@ -7,6 +7,7 @@ namespace App\Domain\Migration;
 use App\Enums\MigrationRowOutcome;
 use App\Models\MigrationRun;
 use App\Support\Files\PrivateFiles;
+use App\Support\Files\SpreadsheetWriters;
 use Illuminate\Support\Facades\Storage;
 use OpenSpout\Common\Entity\Row;
 use OpenSpout\Reader\XLSX\Reader;
@@ -53,7 +54,7 @@ final class MigrationReport
             ]));
         }
 
-        $writer->close();
+        SpreadsheetWriters::close($writer);
         $disk->delete($path);
         $disk->move($path.'.tmp', $path);
 

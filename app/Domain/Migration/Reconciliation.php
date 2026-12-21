@@ -14,6 +14,7 @@ use App\Models\PaymentMethod;
 use App\Models\User;
 use App\Models\Vehicle;
 use App\Support\Files\PrivateFiles;
+use App\Support\Files\SpreadsheetWriters;
 use App\Support\Money\Money;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Storage;
@@ -268,7 +269,7 @@ final class Reconciliation
 
         $writer->addRow(Row::fromValues([]));
         $writer->addRow(Row::fromValues(['Signature de la direction, date :']));
-        $writer->close();
+        SpreadsheetWriters::close($writer);
 
         activity('audit')->causedBy($actor)->event('data_migration_reconciliation')
             ->withProperties(['vehicles' => $totals['vehicles_total'], 'contracts' => $totals['contracts_total'],

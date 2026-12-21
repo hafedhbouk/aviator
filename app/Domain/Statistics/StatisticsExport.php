@@ -10,6 +10,7 @@ use App\Models\User;
 use App\Models\Vehicle;
 use App\Models\VehicleCategory;
 use App\Support\Authorization\Permission;
+use App\Support\Files\SpreadsheetWriters;
 use App\Support\Money\Money;
 use Carbon\CarbonImmutable;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -54,7 +55,7 @@ final class StatisticsExport
             StatisticsTab::Customers => $this->customers($writer, $this->board->customers($filter, $compare)),
         };
 
-        $writer->close();
+        SpreadsheetWriters::close($writer);
 
         return ['path' => $path, 'name' => 'statistiques-'.$tab->value.'-'.CarbonImmutable::now()->format('Y-m-d-His').'.xlsx'];
     }

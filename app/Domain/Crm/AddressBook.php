@@ -13,6 +13,7 @@ use App\Models\Customer;
 use App\Models\CustomerConsent;
 use App\Models\Driver;
 use App\Models\User;
+use App\Support\Files\SpreadsheetWriters;
 use App\Support\Money\Money;
 use App\Support\Privacy\CustomerDataAccess;
 use App\Support\Text\SearchNormalizer;
@@ -223,7 +224,7 @@ final class AddressBook
             }
         });
 
-        $writer->close();
+        SpreadsheetWriters::close($writer);
 
         $this->access->recordAddressBookUse($user, 'address_book_exported', ['count' => $count, 'filters' => self::loggableFilters($filters)]);
 
