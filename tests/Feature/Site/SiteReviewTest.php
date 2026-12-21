@@ -2,6 +2,7 @@
 
 use App\Domain\Site\Actions\PublishSitePage;
 use App\Domain\Site\Actions\SaveSitePage;
+use App\Domain\Site\Actions\SaveSiteTestimonial;
 use App\Enums\SitePageKey;
 use App\Models\Agency;
 use App\Models\SitePage;
@@ -12,7 +13,8 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 
 /*
  * Site public (avenant D122), lot S8 : critère d'acceptation « aucune ressource étrangère
- * chargée » (D123) et aucun traceur, sur toutes les pages ouvertes au visiteur.
+ * chargée » (D123) et aucun traceur, sur toutes les pages ouvertes au visiteur ; pages de la
+ * refonte (lots R3 à R6) comprises, WhatsApp seulement en lien.
  */
 
 uses(RefreshDatabase::class);
@@ -21,7 +23,11 @@ it('ne charge aucune ressource étrangère et ne pose aucun cookie de suivi', fu
     Filament::setCurrentPanel(Filament::getPanel('admin'));
     $admin = withTwoFactor(userWithProfile(Role::SuperAdmin));
     Agency::factory()->create(['code' => 'SOU', 'name' => 'Sousse', 'city' => 'Sousse']);
-    app(OnlineSettings::class)->fill(['site_enabled' => true, 'site_contact_enabled' => true])->save();
+    app(OnlineSettings::class)->fill(['site_enabled' => true, 'site_contact_enabled' => true, 'site_whatsapp' => '+216 26 781 781'])->save();
+    $testimonial = app(SaveSiteTestimonial::class)->handle(null, [
+        'first_name' => 'Sami', 'text' => 'Très bon accueil, https://traceur.example/p.gif', 'reviewed_on' => '2026-11-03', 'source' => 'agency', 'consent_on' => '2026-11-03',
+    ], $admin);
+    app(SaveSiteTestimonial::class)->setPublished($testimonial, true, $admin);
 
     foreach ([SitePageKey::Services, SitePageKey::About, SitePageKey::Faq, SitePageKey::Legal] as $key) {
         $page = SitePage::query()->where('key', $key->value)->sole();
@@ -35,8 +41,9 @@ it('ne charge aucune ressource étrangère et ne pose aucun cookie de suivi', fu
     app('session')->forgetDrivers();
     $host = (string) config('aviator.client.domain');
 
-    foreach (['', 'agences', 'agences/SOU', 'contact', 'services', 'a-propos', 'questions-frequentes', 'mentions-legales', 'conditions', 'confidentialite'] as $path) {
-        $response = $this->get("http://{$host}/{$path}")->assertOk();
+    foreach (['', 'vehicules-de-location', 'tarifs', 'agences', 'agences/SOU', 'contact', 'services', 'a-propos', 'questions-frequentes', 'mentions-legales', 'conditions', 'confidentialite'] as $path) {
+        $response = $this->get("http://{$host}/{$path}");
+        expect($response->getStatusCode())->toBe(200, "/{$path}");
         $document = new DOMDocument;
         @$document->loadHTML((string) $response->getContent());
         $loaded = [];

@@ -17,7 +17,7 @@ use Illuminate\Http\Request;
  * Pages publiques (L-23, D121, lot L16), liées du pied de page des visiteurs :
  * Agences et horaires, Conditions de location, Confidentialité, Contact. Formulaire de contact
  * des visiteurs (D128, lot S5) : règles dans VisitorMessages ; un client connecté écrit depuis
- * « Messages ».
+ * « Messages ». Site ouvert (lot R5) : agences et contact en pleine largeur, sujet du message.
  */
 class PublicPagesController
 {
@@ -44,7 +44,7 @@ class PublicPagesController
         ]);
     }
 
-    public function contact(CustomerPortal $portal, VisitorMessages $messages): View
+    public function contact(CustomerPortal $portal, VisitorMessages $messages, PublicSite $site): View
     {
         $signedIn = ClientNavigation::areaIsOpen() && $portal->account() !== null;
 
@@ -55,6 +55,7 @@ class PublicPagesController
             'signedIn' => $signedIn,
             'formOpen' => $messages->isOpen() && ! $signedIn,
             'retentionMonths' => $messages->retentionMonths(),
+            'siteOpen' => $site->isOpen(),
         ]);
     }
 

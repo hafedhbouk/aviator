@@ -67,6 +67,7 @@ final class SubjectNames
         Models\SequenceSeries::class => 'Série de numérotation',
         Models\SiteMessage::class => 'Message de visiteur',
         Models\SiteOffer::class => 'Offre du site',
+        Models\SiteTestimonial::class => 'Avis client du site',
         Models\SitePage::class => 'Page du site',
         Models\StampDutyRule::class => 'Règle de timbre',
         Models\Supplier::class => 'Fournisseur',

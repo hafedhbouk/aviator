@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Domain\Site\PublicOffer;
+use App\Domain\Site\PublicSite;
 use App\Domain\Site\SiteContent;
 use App\Domain\Site\SiteImages;
 use App\Models\SiteOffer;
 use App\Models\SitePage;
+use App\Models\SiteTestimonial;
 use App\Support\Files\PrivateFiles;
 use App\Support\Files\PublicFiles;
 use Illuminate\Contracts\View\View;
@@ -33,6 +35,14 @@ class SitePreviewController extends Controller
         Gate::authorize('view', $offer);
 
         return view('site.preview-offer', ['offer' => PublicOffer::from($offer)]);
+    }
+
+    /** Avis clients, publiés ou non (D138) : les avis non publiés portent la mention « non publié ». */
+    public function testimonials(PublicSite $site): View
+    {
+        Gate::authorize('viewAny', SiteTestimonial::class);
+
+        return view('site.preview-testimonials', ['testimonials' => $site->previewTestimonials()]);
     }
 
     public function image(string $path, SiteImages $images): BinaryFileResponse

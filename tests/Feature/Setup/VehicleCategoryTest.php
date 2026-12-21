@@ -184,6 +184,39 @@ it('enregistre depuis l\'interface la photo et les contenus du catalogue en lign
         ->and($category->fresh()?->photo_path)->toBe($category->photo_path);
 });
 
+it('enregistre depuis l\'interface les caractéristiques et la galerie de modèles (D133)', function () {
+    Storage::fake(PublicFiles::DISK);
+    $this->actingAs($this->admin);
+
+    Livewire::test(CreateVehicleCategory::class)
+        ->fillForm(categoryData([
+            'seats' => '5', 'luggage' => '2', 'doors' => '5', 'transmission' => 'automatic', 'fuel_type' => 'hybrid',
+            'air_conditioning' => '0', 'public_badge' => 'Nouveau',
+            'gallery' => [['path' => [UploadedFile::fake()->image('clio.jpg', 320, 200)], 'model' => 'Renault Clio']],
+        ]))
+        ->call('create')
+        ->assertHasNoFormErrors();
+
+    $category = VehicleCategory::query()->sole();
+
+    expect($category->seats)->toBe(5)->and($category->transmission?->value)->toBe('automatic')
+        ->and($category->fuel_type?->value)->toBe('hybrid')->and($category->air_conditioning)->toBeFalse()
+        ->and($category->public_badge)->toBe('Nouveau')
+        ->and($category->gallery)->toHaveCount(1)
+        ->and($category->gallery[0]['model'] ?? null)->toBe('Renault Clio')
+        ->and($category->gallery[0]['path'] ?? '')->toEndWith('.webp');
+
+    // « Non » est relu tel quel à la modification, pas comme une valeur vide.
+    Livewire::test(EditVehicleCategory::class, ['record' => $category->getRouteKey()])
+        ->assertSchemaStateSet(['air_conditioning' => '0', 'seats' => 5])
+        ->fillForm(['doors' => '3'])
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    expect($category->fresh()?->doors)->toBe(3)->and($category->fresh()?->air_conditioning)->toBeFalse()
+        ->and($category->fresh()?->gallery)->toBe($category->gallery);
+});
+
 it('signale un montant mal saisi dans le formulaire', function () {
     $this->actingAs($this->admin);
 

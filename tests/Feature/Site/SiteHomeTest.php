@@ -6,6 +6,7 @@ use App\Domain\Setup\Actions\SaveSeason;
 use App\Domain\Site\Actions\PublishSitePage;
 use App\Domain\Site\Actions\SaveSiteOffer;
 use App\Domain\Site\Actions\SaveSitePage;
+use App\Domain\Site\SiteException;
 use App\Enums\SitePageKey;
 use App\Models\Agency;
 use App\Models\CustomerAccount;
@@ -23,11 +24,14 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 
 /*
  * Site public (avenant D122), lot S2 : accueil de présentation. Atouts, offres du moment,
  * agences et création de compte sous la recherche ; une section vide est absente ; les prix
  * sont ceux du catalogue, une offre n'en change aucun (D124).
+ * Refonte, lot R2 (D132, D135) : accueil pleine largeur avec engagements, chiffres clés,
+ * services et extrait de la foire aux questions ; la source interne n'est jamais affichée.
  */
 
 uses(RefreshDatabase::class);
@@ -64,6 +68,13 @@ function publishHighlights(array $blocks): void
     app(PublishSitePage::class)->publish($page, test()->superAdmin);
 }
 
+function publishHomePage(SitePageKey $key, string $title, array $blocks): void
+{
+    $page = SitePage::query()->where('key', $key->value)->sole();
+    $page = app(SaveSitePage::class)->handle($page, ['title' => $title, 'blocks' => $blocks], test()->superAdmin);
+    app(PublishSitePage::class)->publish($page, test()->superAdmin);
+}
+
 function publishOffer(array $overrides = []): void
 {
     $save = app(SaveSiteOffer::class);
@@ -91,7 +102,7 @@ it('affiche les sections dans l\'ordre du plan, avec les contenus publiés', fun
     pricedCategory($this->sousse, '95,500');
 
     $this->get(homeUrl())->assertOk()
-        ->assertSeeInOrder(['Voir les véhicules disponibles', 'Pourquoi Aviator', 'Quatre agences', 'Assistance', 'Nos catégories à Sousse', 'Offres du moment', 'Offre de mars', 'Jusqu\'au 10/03/2027', 'Nos agences', 'Agence de Sousse', 'Créez votre compte'])
+        ->assertSeeInOrder(['Voir les véhicules disponibles', 'Nos catégories à Sousse', 'Offres du moment', 'Offre de mars', 'Jusqu\'au 10/03/2027', 'Pourquoi Aviator', 'Quatre agences', 'Assistance', 'Votre voiture en quatre étapes', 'Nos agences', 'Agence de Sousse', 'Créez votre compte', 'Prêt à partir ?'])
         ->assertSee('&lt;i&gt;Toujours&lt;/i&gt; joignable.', false);
 });
 
@@ -183,4 +194,39 @@ it('garde un nombre de requêtes fixe quand les contenus augmentent', function (
     }
 
     expect($count())->toBe($before);
+});
+
+it('affiche engagements et chiffres clés publiés, jamais leur source interne (D135)', function () {
+    $this->get(homeUrl())->assertOk()->assertDontSee('id="engagements"', false)->assertDontSee('id="chiffres"', false);
+
+    publishHomePage(SitePageKey::Guarantees, 'Nos engagements', [['title' => 'Paiement à l\'agence', 'text' => 'Aucune carte en ligne.', 'source' => 'Note interne SRC-ENG']]);
+    publishHomePage(SitePageKey::Figures, 'Aviator en chiffres', [['title' => '12 ans', 'text' => 'd\'expérience', 'source' => 'Registre SRC-FIG']]);
+
+    $this->get(homeUrl())->assertOk()
+        ->assertSeeInOrder(['Voir les véhicules disponibles', 'Paiement à l', 'Aucune carte en ligne.', 'expérience', '12 ans', 'Nos catégories à Sousse'])
+        ->assertDontSee('SRC-ENG')->assertDontSee('SRC-FIG');
+});
+
+it('exige une source interne pour chaque engagement et chaque chiffre', function (SitePageKey $key) {
+    $page = SitePage::query()->where('key', $key->value)->sole();
+
+    expect(fn () => app(SaveSitePage::class)->handle($page, ['title' => 'Titre', 'blocks' => [['title' => '4', 'text' => 'agences', 'source' => '']]], $this->superAdmin))
+        ->toThrow(ValidationException::class, 'source interne');
+    expect(fn () => app(PublishSitePage::class)->publish($page, $this->superAdmin))->toThrow(SiteException::class, '[À remplacer]');
+})->with([SitePageKey::Guarantees, SitePageKey::Figures]);
+
+it('limite le chiffre affiché à vingt caractères', function () {
+    $page = SitePage::query()->where('key', SitePageKey::Figures->value)->sole();
+
+    expect(fn () => app(SaveSitePage::class)->handle($page, ['title' => 'Titre', 'blocks' => [['title' => str_repeat('9', 21), 'text' => 'agences', 'source' => 'Registre']]], $this->superAdmin))
+        ->toThrow(ValidationException::class);
+});
+
+it('reprend cinq questions de la foire aux questions et les services publiés, avec un lien vers leur page', function () {
+    publishHomePage(SitePageKey::Faq, 'Questions fréquentes', array_map(fn (int $i): array => ['title' => "Question {$i} ?", 'text' => "Réponse {$i}."], range(1, 7)));
+    publishHomePage(SitePageKey::Services, 'Nos services', [['title' => 'Transferts', 'text' => "Aéroport et hôtel.\nDétail réservé à la page."]]);
+
+    $this->get(homeUrl())->assertOk()
+        ->assertSeeInOrder([route('client.services'), 'Tous nos services', 'Transferts', 'Aéroport et hôtel.', route('client.faq'), 'Toutes les questions', 'Question 1', 'Question 5'])
+        ->assertDontSee('Question 6')->assertDontSee('Détail réservé à la page.');
 });

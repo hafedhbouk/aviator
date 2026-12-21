@@ -179,6 +179,7 @@ class AdminPanelProvider extends PanelProvider
                 Route::middleware(EnsurePrivilegedTwoFactor::class)->prefix('site/apercu')->name('site.preview.')->group(function (): void {
                     Route::get('pages/{page}', [SitePreviewController::class, 'page'])->whereNumber('page')->name('page');
                     Route::get('offres/{offer}', [SitePreviewController::class, 'offer'])->whereNumber('offer')->name('offer');
+                    Route::get('avis', [SitePreviewController::class, 'testimonials'])->name('testimonials');
                     Route::get('images/{path}', [SitePreviewController::class, 'image'])->where('path', '[A-Za-z0-9/_.\-]+')->name('image');
                 });
                 // Documents du contrat en PDF (D-10, D43), après la policy du contrat.

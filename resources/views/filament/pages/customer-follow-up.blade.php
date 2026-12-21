@@ -83,7 +83,7 @@
                 <div wire:key="site-message-{{ $visitor->id }}" class="flex flex-wrap items-start justify-between gap-3 border-b border-line-soft px-5 py-3 last:border-b-0">
                     <div class="flex min-w-0 flex-1 flex-col gap-1">
                         <p class="text-body font-semibold text-ink">{{ $visitor->name }}</p>
-                        <p class="text-caption text-ink-700 tabular">Agence de {{ $visitor->agency->city }} · {{ \App\Support\Ui\Format::dateTime($visitor->created_at) }}</p>
+                        <p class="text-caption text-ink-700 tabular">Agence de {{ $visitor->agency->city }}@if ($visitor->subject !== null) · {{ $visitor->subject->label() }}@endif · {{ \App\Support\Ui\Format::dateTime($visitor->created_at) }}</p>
                         <p class="text-body break-words whitespace-pre-line text-ink-700">{{ $visitor->body }}</p>
                         <p class="flex flex-wrap gap-x-4 gap-y-1 text-body">
                             @if ($visitor->phone !== null)

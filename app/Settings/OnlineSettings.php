@@ -23,6 +23,9 @@ class OnlineSettings extends Settings
     /** D128, Q124 : messages des visiteurs supprimés après cette durée, en mois (12). */
     public int $site_message_months;
 
+    /** D136, Q127 : numéro WhatsApp du site public ; vide, bouton masqué. */
+    public ?string $site_whatsapp;
+
     /** D114, L-09, Q22 : réservation en ligne confirmée sans l'agence (false : l'agence valide). */
     public bool $auto_confirm;
 

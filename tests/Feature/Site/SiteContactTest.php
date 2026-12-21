@@ -3,6 +3,7 @@
 use App\Domain\Crm\Actions\HandleSiteMessage;
 use App\Domain\Crm\Exceptions\CrmException;
 use App\Domain\Site\SiteMessagePurge;
+use App\Enums\ContactSubject;
 use App\Filament\Pages\CustomerFollowUpPage;
 use App\Models\Agency;
 use App\Models\Customer;
@@ -64,7 +65,7 @@ function writeToAgency(array $overrides = [])
 
     return test()->from(contactUrl())->post(contactUrl(), array_merge([
         HumanCheck::TIMESTAMP => $token, HumanCheck::HONEYPOT => '',
-        'agence' => 'SFX', 'nom' => 'Nour Trabelsi', 'telephone' => '98 412 305', 'email' => '',
+        'agence' => 'SFX', 'sujet' => 'longue-duree', 'nom' => 'Nour Trabelsi', 'telephone' => '98 412 305', 'email' => '',
         'message' => 'Louez-vous une voiture au mois ?',
     ], $overrides));
 }
@@ -98,6 +99,7 @@ it('enregistre le message pour l\'agence choisie, sans créer de fiche client', 
 
     $message = visitorMessages()->sole();
     expect($message->agency_id)->toBe($this->sfax->id)
+        ->and($message->subject)->toBe(ContactSubject::LongTerm)
         ->and($message->name)->toBe('Nour Trabelsi')
         ->and($message->phone)->toBe('+21698412305')
         ->and($message->email)->toBeNull()
@@ -132,15 +134,27 @@ it('refuse les robots et les saisies incomplètes', function (array $input, stri
     'téléphone invalide' => [['telephone' => '12'], 'telephone'],
     'e-mail invalide' => [['email' => 'nour@'], 'email'],
     'agence inconnue' => [['agence' => 'XXX'], 'agence'],
+    'sans sujet' => [['sujet' => ''], 'sujet'],
+    'sujet inconnu' => [['sujet' => 'vente'], 'sujet'],
     'message vide' => [['message' => ''], 'message'],
 ]);
 
 it('supporte un tableau à la place de chaque champ, sans erreur 500', function () {
-    foreach (['agence', 'nom', 'telephone', 'email', 'message'] as $field) {
+    foreach (['agence', 'sujet', 'nom', 'telephone', 'email', 'message'] as $field) {
         writeToAgency([$field => [['x']]])->assertRedirect(contactUrl());
     }
 
     expect(visitorMessages()->whereIn('name', ['x'])->count())->toBe(0);
+});
+
+it('propose d\'avance le sujet reçu dans l\'adresse, et l\'agence', function () {
+    $this->get(contactUrl().'?sujet=chauffeur&agence=SFX')->assertOk()
+        ->assertSee('<option value="chauffeur" selected>', false)
+        ->assertSee('<option value="SFX" selected>', false)
+        ->assertSee('Transfert aéroport ou hôtel');
+
+    // Valeur inconnue : aucun sujet choisi, le visiteur en choisit un.
+    $this->get(contactUrl().'?sujet=vente')->assertOk()->assertDontSee('selected>', false);
 });
 
 it('refuse une agence inactive', function () {
@@ -159,7 +173,7 @@ it('limite les envois d\'une même adresse IP', function () {
 
     foreach (range(1, $limit + 1) as $i) {
         $statuses[] = $this->post(contactUrl(), [
-            HumanCheck::TIMESTAMP => $token, 'agence' => 'SFX', 'nom' => 'Nour', 'telephone' => '98 412 305', 'message' => "Message {$i}",
+            HumanCheck::TIMESTAMP => $token, 'agence' => 'SFX', 'sujet' => 'location', 'nom' => 'Nour', 'telephone' => '98 412 305', 'message' => "Message {$i}",
         ])->getStatusCode();
     }
 
@@ -184,7 +198,7 @@ it('montre le message dans « Suivi clients » de son agence seulement, jusqu\'�
 
     $this->actingAs($this->agentSfax);
     Livewire::test(CustomerFollowUpPage::class)
-        ->assertSee('Nour Trabelsi')->assertSee('+21698412305')->assertSee('nour@exemple.tn')
+        ->assertSee('Nour Trabelsi')->assertSee('+21698412305')->assertSee('nour@exemple.tn')->assertSee('Location longue durée')
         ->assertDontSeeHtml('<script>alert(1)</script>')
         ->call('handleSiteMessage', $message->id)
         ->assertDontSee('Nour Trabelsi');

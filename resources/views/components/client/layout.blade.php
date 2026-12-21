@@ -4,8 +4,11 @@
      tabs : false pour les parcours sans onglets (devis, confirmation).
      back : ['url' => …, 'label' => …] remplace le logo par un lien de retour (« ‹ Recherche »).
      banner (emplacement) : bandeau en tête du contenu, sur toute la largeur de l'écran.
-     description, canonical, image, structured : pages du site public (client.meta, lot S6). --}}
-@props(['title', 'tabs' => true, 'back' => null, 'description' => null, 'canonical' => null, 'image' => null, 'structured' => null])
+     description, canonical, image, structured : pages du site public (client.meta, lot S6).
+     Pages du site, site ouvert (SiteShell, D132) : en-tête à menu, pied de page en colonnes et
+     barre de contact sur téléphone, sur toute la largeur ; le contenu garde sa largeur tant que
+     wide est faux (pages refaites par les lots R2 à R5). --}}
+@props(['title', 'tabs' => true, 'back' => null, 'description' => null, 'canonical' => null, 'image' => null, 'structured' => null, 'wide' => false])
 @php
     // Espace client fermé, site public ouvert (D126) : aucun compte affiché, même connecté avant.
     $areaOpen = \App\Http\Client\ClientNavigation::areaIsOpen();
@@ -13,6 +16,7 @@
     $navigation = $account !== null && $tabs ? \App\Http\Client\ClientNavigation::tabs() : [];
     $initials = $account === null ? '' : collect(preg_split('/\s+/u', trim($account->name)) ?: [])
         ->filter()->take(2)->map(fn (string $part): string => mb_strtoupper(mb_substr($part, 0, 1)))->implode('');
+    $site = \App\Http\Client\SiteShell::applies();
 @endphp
 <!DOCTYPE html>
 <html lang="fr">
@@ -42,6 +46,9 @@
 <body class="flex min-h-dvh flex-col bg-bg-client font-sans text-body text-ink">
     <a href="#contenu" class="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded-md focus:bg-surface focus:px-3 focus:py-2">{{ __('Aller au contenu') }}</a>
 
+    @if ($site)
+        <x-client.site-header :account="$account" :initials="$initials" :area-open="$areaOpen" />
+    @else
     <header class="border-b-3 border-cuivre bg-marine-900">
         <div class="mx-auto flex max-w-3xl items-center justify-between gap-4 px-2 py-1.5">
             @if ($back !== null)
@@ -76,15 +83,23 @@
             @endif
         </div>
     </header>
+    @endif
 
     <main id="contenu" @class(['flex w-full flex-1 flex-col', 'pb-20 md:pb-0' => $navigation !== []])>
         {{ $banner ?? '' }}
-        <div class="mx-auto flex w-full max-w-3xl flex-1 flex-col">
+        <div @class(['mx-auto flex w-full flex-1 flex-col', 'max-w-3xl' => ! ($site && $wide)])>
             {{ $slot }}
         </div>
     </main>
 
-    @if ($account === null)
+    @if ($site)
+        <div @class(['pb-18 xl:pb-0' => $navigation === [], 'pb-20 md:pb-0' => $navigation !== []])>
+            <x-client.site-footer />
+        </div>
+        @if ($navigation === [])
+            <x-client.site-contact-bar />
+        @endif
+    @elseif ($account === null)
         @php($footerLinks = \App\Http\Client\ClientNavigation::footerLinks())
         @php($siteLinks = \App\Http\Client\ClientNavigation::siteLinks())
         <footer class="bg-marine-900 text-label text-on-marine">

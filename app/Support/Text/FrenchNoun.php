@@ -22,7 +22,7 @@ final class FrenchNoun
     ];
 
     private const MASCULINE = [
-        'changement', 'client', 'code', 'contrat', 'document', 'encaissement', 'financement',
+        'avis', 'changement', 'client', 'code', 'contrat', 'document', 'encaissement', 'financement',
         'fournisseur', 'lieu', 'moyen', 'plan', 'relevé', 'sinistre', 'utilisateur', 'véhicule',
     ];
 

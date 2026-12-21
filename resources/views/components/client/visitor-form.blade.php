@@ -1,12 +1,15 @@
 {{-- client.visitor-form : formulaire de contact des visiteurs (D128, lot S5). Envoi et règles :
-     App\Domain\Site\VisitorMessages ; anti-robots D111 (human-check).
+     App\Domain\Site\VisitorMessages ; anti-robots D111 (human-check). Sujet (lot R5) : proposé
+     d'avance par ?sujet= (lien « Demander un devis » d'un service), sinon à choisir.
      Props : agencies (list<PublicAgency>), months (durée de conservation annoncée). --}}
 @props(['agencies', 'months'])
 @php
     $v = \App\Domain\Site\VisitorMessages::class;
     $agencyError = $errors->first($v::FIELD_AGENCY);
     $bodyError = $errors->first($v::FIELD_BODY);
+    $subjectError = $errors->first($v::FIELD_SUBJECT);
     $selected = old($v::FIELD_AGENCY, request()->query($v::FIELD_AGENCY));
+    $subject = old($v::FIELD_SUBJECT, request()->query($v::FIELD_SUBJECT));
 @endphp
 <form id="ecrire" method="POST" action="{{ route('client.contact.store') }}" aria-labelledby="ecrire-titre" class="flex scroll-mt-4 flex-col gap-4 rounded-xl border border-line bg-surface p-4" novalidate>
     @csrf
@@ -27,6 +30,20 @@
         </select>
         @if ($agencyError)
             <span id="champ-agence-erreur" class="text-caption font-semibold text-danger-700">{{ $agencyError }}</span>
+        @endif
+    </div>
+    <div class="flex flex-col gap-1.5">
+        <label for="champ-sujet" class="text-label font-semibold text-ink-700">{{ __('Sujet') }}</label>
+        <select id="champ-sujet" name="{{ $v::FIELD_SUBJECT }}" required
+                @if ($subjectError) aria-invalid="true" aria-describedby="champ-sujet-erreur" @endif
+                @class(['h-12.5 w-full rounded-lg border bg-surface px-3 text-input text-ink focus:outline-2 focus:outline-offset-0 focus:outline-lagon', 'border-danger' => $subjectError, 'border-line-strong' => ! $subjectError])>
+            <option value="">{{ __('Choisir un sujet') }}</option>
+            @foreach (\App\Enums\ContactSubject::cases() as $case)
+                <option value="{{ $case->value }}" @selected($subject === $case->value)>{{ $case->label() }}</option>
+            @endforeach
+        </select>
+        @if ($subjectError)
+            <span id="champ-sujet-erreur" class="text-caption font-semibold text-danger-700">{{ $subjectError }}</span>
         @endif
     </div>
     <x-client.field :name="$v::FIELD_NAME" :label="__('Nom et prénom')" autocomplete="name" maxlength="120" required />

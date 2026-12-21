@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maquette R0 · Nos véhicules du site public · Aviator Rent Car</title>
+<link rel="stylesheet" href="maquettes.css">
+</head>
+<!--
+  Maquette du lot R0 (D137), plan docs/plans/site_public_refonte.md §2.
+  Statique : aucun lien n'est actif. Prix, chiffres, adresses et avis sont des EXEMPLES (D138).
+  Uniquement les tokens de resources/css/aviator-theme.css ; compilée par build.mjs.
+-->
+<body class="bg-bg-client font-sans text-body text-ink antialiased">
+
+<svg aria-hidden="true" class="hidden">
+  <symbol id="i-seat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="6" r="3"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></symbol>
+  <symbol id="i-bag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="7" width="14" height="13" rx="2"/><path d="M9 7V4h6v3M9 20v1M15 20v1"/></symbol>
+  <symbol id="i-door" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V8l6-5h8v18z"/><path d="M5 12h14M15 15h2"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="5" r="2"/><circle cx="12" cy="5" r="2"/><circle cx="18" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="12" cy="19" r="2"/><path d="M6 7v10M12 7v10M18 7v5H6"/></symbol>
+  <symbol id="i-fuel" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M3 21h12M4 10h10"/><path d="M14 8h2a2 2 0 0 1 2 2v6a1.5 1.5 0 0 0 3 0V9l-3-3"/></symbol>
+  <symbol id="i-snow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M4.9 6.5l14.2 11M4.9 17.5l14.2-11M9 4l3 2 3-2M9 20l3-2 3 2"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1.4-4.2A8 8 0 1 1 8.2 18.6z"/><path d="M9 10.5c.5 1.6 1.9 3 3.5 3.5l1.2-1 1.8.8"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-wallet" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18M16 15h2M6 6l9-3 1 3"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/></symbol>
+  <symbol id="i-plane" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14l-7-2 1.5-1.5 6.5.5 5-5.5a2 2 0 0 1 3 3l-5.5 5 .5 6.5L12.5 21l-2-7z"/></symbol>
+  <symbol id="i-car" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 16v-4l2-5h14l2 5v4z"/><path d="M3 12h18"/><circle cx="7" cy="16.5" r="1.8"/><circle cx="17" cy="16.5" r="1.8"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M14 9l2 2"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></symbol>
+  <symbol id="i-truck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6h12v10H2zM14 10h4l4 4v2h-8"/><circle cx="6" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></symbol>
+  <symbol id="i-cap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 14a9 9 0 0 1 18 0v1H3zM2 18h20"/><path d="M12 5V3"/></symbol>
+  <symbol id="i-briefcase" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V4h6v3M3 13h18"/></symbol>
+  <symbol id="i-mountain" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 20l7-12 4 6 3-4 6 10z"/></symbol>
+  <symbol id="i-gem" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12l3 6-9 12L3 9z"/><path d="M3 9h18M9 3l3 18 3-18"/></symbol>
+  <symbol id="i-baby" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v9a5 5 0 0 0 10 0V8"/><path d="M7 13h10M9 21h6M12 18v3"/></symbol>
+</svg>
+
+<!-- Bandeau d'avertissement de la maquette (absent du site réel) -->
+<div class="bg-warning-50 px-4 py-2 text-center text-label text-warning-700">
+  ▲ Maquette R0, pour validation. Prix, chiffres, adresses et avis sont des exemples, jamais publiés tels quels.
+</div>
+
+<!-- ============ EN-TÊTE ============ -->
+<header class="sticky top-0 z-20 border-b-3 border-cuivre bg-marine-900">
+  <div class="mx-auto flex h-16 max-w-7xl items-center gap-6 px-4 xl:h-18 xl:px-10">
+    <a href="#" class="shrink-0"><img src="../../assets/logo-transparent.svg" alt="Aviator Rent Car" class="h-13 w-32 object-cover"></a>
+    <nav aria-label="Menu principal" class="hidden flex-1 items-center gap-1 xl:flex">
+      <a href="vehicules.html" class="rounded-md px-3 py-2 text-body font-semibold text-nav-ink hover:bg-marine hover:text-white">Véhicules</a>
+      <a href="#" class="rounded-md px-3 py-2 text-body font-semibold text-nav-ink hover:bg-marine hover:text-white">Tarifs</a>
+      <a href="#" class="rounded-md px-3 py-2 text-body font-semibold text-nav-ink hover:bg-marine hover:text-white">Agences</a>
+      <a href="#" class="rounded-md px-3 py-2 text-body font-semibold text-nav-ink hover:bg-marine hover:text-white">Offres</a>
+      <a href="#" class="rounded-md px-3 py-2 text-body font-semibold text-nav-ink hover:bg-marine hover:text-white">Services</a>
+      <a href="#" class="rounded-md px-3 py-2 text-body font-semibold text-nav-ink hover:bg-marine hover:text-white">Questions</a>
+      <a href="#" class="rounded-md px-3 py-2 text-body font-semibold text-nav-ink hover:bg-marine hover:text-white">Contact</a>
+    </nav>
+    <a href="#" class="hidden items-center gap-2 text-body font-semibold text-white tabular xl:flex"><svg class="size-5 text-cuivre"><use href="#i-phone"/></svg>75 650 100</a>
+    <a href="#" class="hidden h-10 items-center gap-2 rounded-md border border-on-marine px-4 text-body font-semibold text-white xl:flex"><svg class="size-4"><use href="#i-user"/></svg>Mon espace</a>
+    <a href="#recherche" class="ml-auto flex h-10 items-center rounded-md bg-lagon px-4 text-body font-semibold text-white hover:bg-lagon-700 xl:ml-0">Réserver</a>
+    <button type="button" aria-label="Ouvrir le menu" class="flex size-10 items-center justify-center rounded-md text-white xl:hidden"><svg class="size-6"><use href="#i-menu"/></svg></button>
+  </div>
+</header>
+
+<main>
+<section class="border-b border-line bg-surface">
+  <div class="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-6 xl:px-10 xl:py-10">
+    <nav aria-label="Fil d'Ariane" class="flex flex-wrap items-center gap-2 text-label"><a href="accueil.html" class="text-lagon-700 hover:underline">Accueil</a><span class="text-subtle">›</span><span aria-current="page" class="text-muted">Nos véhicules</span></nav>
+    <h1 class="font-display text-title-1 font-bold text-marine xl:text-display">Nos véhicules de location</h1>
+    <p class="max-w-2xl text-body text-muted">Six catégories, de la petite citadine au monospace 7 à 9 places. Chaque catégorie regroupe des modèles équivalents : vous recevez le modèle présenté ou un modèle similaire.</p>
+    <div class="flex flex-wrap items-center gap-2"><span class="text-label font-semibold text-ink-700">Prix pour l'agence de</span><a href="#" aria-current="true" class="flex h-9 items-center rounded-pill px-4 text-label font-semibold bg-marine text-white">Djerba</a><a href="#" class="flex h-9 items-center rounded-pill px-4 text-label font-semibold border border-line-strong bg-surface text-ink">Sfax</a><a href="#" class="flex h-9 items-center rounded-pill px-4 text-label font-semibold border border-line-strong bg-surface text-ink">Sousse</a><a href="#" class="flex h-9 items-center rounded-pill px-4 text-label font-semibold border border-line-strong bg-surface text-ink">Tunis</a></div>
+  </div>
+</section>
+<div class="mx-auto grid max-w-7xl gap-6 px-4 py-6 xl:grid-cols-12 xl:px-10 xl:py-10">
+  <aside aria-label="Filtres" class="hidden flex-col gap-4 rounded-xl border border-line bg-surface p-5 xl:col-span-3 xl:flex xl:self-start"><div class="flex items-center justify-between"><h2 class="text-title-3 font-bold text-ink">Filtrer</h2><a href="#" class="text-label font-semibold text-lagon-700">Tout effacer</a></div><div class="border-t border-line-soft pt-4"><fieldset class="flex flex-col gap-1"><legend class="mb-2 text-label font-bold text-ink-700">Type</legend><label class="flex items-center gap-3 py-1 text-body text-ink"><span class="flex size-5 items-center justify-center rounded-sm border border-line-strong bg-surface text-surface"><svg class="size-3.5"><use href="#i-check"/></svg></span>Économique<span class="ml-auto text-caption text-muted tabular">1</span></label><label class="flex items-center gap-3 py-1 text-body text-ink"><span class="flex size-5 items-center justify-center rounded-sm border border-line-strong bg-surface text-surface"><svg class="size-3.5"><use href="#i-check"/></svg></span>Citadine<span class="ml-auto text-caption text-muted tabular">1</span></label><label class="flex items-center gap-3 py-1 text-body text-ink"><span class="flex size-5 items-center justify-center rounded-sm border border-line-strong bg-surface text-surface"><svg class="size-3.5"><use href="#i-check"/></svg></span>Berline<span class="ml-auto text-caption text-muted tabular">1</span></label><label class="flex items-center gap-3 py-1 text-body text-ink"><span class="flex size-5 items-center justify-center rounded-sm border border-line-strong bg-surface text-surface"><svg class="size-3.5"><use href="#i-check"/></svg></span>SUV<span class="ml-auto text-caption text-muted tabular">1</span></label><label class="flex items-center gap-3 py-1 text-body text-ink"><span class="flex size-5 items-center justify-center rounded-sm border border-line-strong bg-surface text-surface"><svg class="size-3.5"><use href="#i-check"/></svg></span>Monospace 7 à 9 places<span class="ml-auto text-caption text-muted tabular">1</span></label><label class="flex items-center gap-3 py-1 text-body text-ink"><span class="flex size-5 items-center justify-center rounded-sm border border-line-strong bg-surface text-surface"><svg class="size-3.5"><use href="#i-check"/></svg></span>Premium<span class="ml-auto text-caption text-muted tabular">1</span></label></fieldset></div><div class="border-t border-line-soft pt-4"><fieldset class="flex flex-col gap-1"><legend class="mb-2 text-label font-bold text-ink-700">Boîte de vitesses</legend><label class="flex items-center gap-3 py-1 text-body text-ink"><span class="flex size-5 items-center justify-center rounded-sm border border-line-strong bg-surface text-surface"><svg class="size-3.5"><use href="#i-check"/></svg></span>Manuelle</label><label class="flex items-center gap-3 py-1 text-body text-ink"><span class="flex size-5 items-center justify-center rounded-sm border border-line-strong bg-surface text-surface"><svg class="size-3.5"><use href="#i-check"/></svg></span>Automatique</label></fieldset></div><div class="border-t border-line-soft pt-4"><fieldset class="flex flex-col gap-1"><legend class="mb-2 text-label font-bold text-ink-700">Places</legend><label class="flex items-center gap-3 py-1 text-body text-ink"><span class="flex size-5 items-center justify-center rounded-sm border border-line-strong bg-surface text-surface"><svg class="size-3.5"><use href="#i-check"/></svg></span>4 ou 5</label><label class="flex items-center gap-3 py-1 text-body text-ink"><span class="flex size-5 items-center justify-center rounded-sm border border-line-strong bg-surface text-surface"><svg class="size-3.5"><use href="#i-check"/></svg></span>7 et plus</label></fieldset></div><div class="border-t border-line-soft pt-4"><fieldset class="flex flex-col gap-1"><legend class="mb-2 text-label font-bold text-ink-700">Carburant</legend><label class="flex items-center gap-3 py-1 text-body text-ink"><span class="flex size-5 items-center justify-center rounded-sm border border-line-strong bg-surface text-surface"><svg class="size-3.5"><use href="#i-check"/></svg></span>Essence</label><label class="flex items-center gap-3 py-1 text-body text-ink"><span class="flex size-5 items-center justify-center rounded-sm border border-line-strong bg-surface text-surface"><svg class="size-3.5"><use href="#i-check"/></svg></span>Diesel</label><label class="flex items-center gap-3 py-1 text-body text-ink"><span class="flex size-5 items-center justify-center rounded-sm border border-line-strong bg-surface text-surface"><svg class="size-3.5"><use href="#i-check"/></svg></span>Hybride</label></fieldset></div><button type="button" class="flex h-11 items-center justify-center rounded-md bg-lagon text-body font-semibold text-white">Appliquer</button><p class="text-caption text-muted">Les filtres s'appliquent côté serveur : la page fonctionne aussi sans JavaScript.</p></aside>
+  <section aria-labelledby="liste" class="flex flex-col gap-4 xl:col-span-9">
+    <div class="-mx-4 flex gap-2 overflow-x-auto px-4 xl:hidden">
+      <button type="button" class="flex h-10 shrink-0 items-center gap-2 rounded-pill border border-marine bg-marine px-4 text-label font-semibold text-white">Filtres</button>
+      <span class="flex h-10 shrink-0 items-center rounded-pill border border-line-strong bg-surface px-4 text-label font-semibold text-ink">Automatique</span>
+      <span class="flex h-10 shrink-0 items-center rounded-pill border border-line-strong bg-surface px-4 text-label font-semibold text-ink">7 places et plus</span>
+      <span class="flex h-10 shrink-0 items-center rounded-pill border border-line-strong bg-surface px-4 text-label font-semibold text-ink">SUV</span>
+    </div>
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <h2 id="liste" class="text-title-3 font-bold text-ink">6 catégories</h2>
+      <label class="flex items-center gap-2 text-label text-ink-700">Trier par <span class="flex h-10 items-center gap-2 rounded-md border border-line-strong bg-surface px-3 text-body font-semibold text-ink">Prix croissant<svg class="size-4 text-muted"><use href="#i-chevron"/></svg></span></label>
+    </div>
+    <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3 xl:gap-5">
+      <article class="flex flex-col overflow-hidden rounded-xl border border-line bg-surface shadow-sm">
+      <div class="relative bg-bg px-4 pt-6 pb-2"><img src="../photos/kia-picanto.webp" alt="" class="mx-auto h-36 w-full object-contain"></div>
+      <div class="flex flex-1 flex-col gap-3 p-5">
+        <div><h3 class="font-display text-title-2 font-bold text-marine">Économique</h3><p class="text-label text-muted">Kia Picanto ou similaire</p></div>
+        <div class="flex flex-col gap-2 text-label text-ink-700"><ul class="flex gap-x-3"><li class="flex items-center gap-1"><svg class="size-4 text-muted"><use href="#i-seat"/></svg>4 places</li><li class="flex items-center gap-1"><svg class="size-4 text-muted"><use href="#i-bag"/></svg>1 valise</li><li class="flex items-center gap-1"><svg class="size-4 text-muted"><use href="#i-door"/></svg>5 portes</li></ul><ul class="flex gap-x-3"><li class="flex items-center gap-1"><svg class="size-4 text-muted"><use href="#i-gear"/></svg>Manuelle</li><li class="flex items-center gap-1"><svg class="size-4 text-muted"><use href="#i-fuel"/></svg>Essence</li><li class="flex items-center gap-1"><svg class="size-4 text-muted"><use href="#i-snow"/></svg>Clim.</li></ul></div>
+        <div class="mt-auto flex items-end justify-between border-t border-line-soft pt-3">
+          <p class="flex flex-col"><span class="text-caption text-muted">dès, par jour</span><span class="text-title-2 font-bold text-marine tabular">75,000 DT</span></p>
+          <a href="categorie.html" class="flex h-10 items-center rounded-md bg-lagon px-4 text-body font-semibold text-white hover:bg-lagon-700">Réserver</a>
+        </div>
+      </div>
+    </article>
+      <article class="flex flex-col overflow-hidden rounded-xl border border-line bg-surface shadow-sm">
+      <div class="relative bg-bg px-4 pt-6 pb-2"><span class="absolute top-3 left-3 rounded-pill bg-cuivre px-3 py-1 text-caption font-bold text-marine-900">La plus demandée</span><img src="../photos/renault-clio.webp" alt="" class="mx-auto h-36 w-full object-contain"></div>
+      <div class="flex flex-1 flex-col gap-3 p-5">
+        <div><h3 class="font-display text-title-2 font-bold text-marine">Citadine</h3><p class="text-label text-muted">Renault Clio ou similaire</p></div>
+        <div class="flex flex-col gap-2 text-label text-ink-700"><ul class="flex gap-x-3"><li class="flex items-center gap-1"><svg class="size-4 text-muted"><use href="#i-seat"/></svg>5 places</li><li class="flex items-center gap-1"><svg class="size-4 text-muted"><use href="#i-bag"/></svg>2 valises</li><li class="flex items-center gap-1"><svg class="size-4 text-muted"><use href="#i-door"/></svg>5 portes</li></ul><ul class="flex gap-x-3"><li class="flex items-center gap-1"><svg class="size-4 text-muted"><use href="#i-gear"/></svg>Manuelle</li><li class="flex items-center gap-1"><svg class="size-4 text-muted"><use href="#i-fuel"/></svg>Essence</li><li class="flex items-center gap-1"><svg class="size-4 text-muted"><use href="#i-snow"/></svg>Clim.</li></ul></div>
+        <div class="mt-auto flex items-end justify-between border-t border-line-soft pt-3">
+          <p class="flex flex-col"><span class="text-caption text-muted">dès, par jour</span><span class="text-title-2 font-bold text-marine tabular">95,000 DT</span></p>
+          <a href="categorie.html" class="flex h-10 items-center rounded-md bg-lagon px-4 text-body font-semibold text-white hover:bg-lagon-700">Réserver</a>
+        </div>
+      </div>
+    </article>
+      <article class="flex flex-col overflow-hidden rounded-xl border border-line bg-surface shadow-sm">
+      <div class="relative bg-bg px-4 pt-6 pb-2"><img src="../photos/volkswagen-virtus.webp" alt="" class="mx-auto h-36 w-full object-contain"></div>
+      <div class="flex flex-1 flex-col gap-3 p-5">
+        <div><h3 class="font-display text-title-2 font-bold text-marine">Berline</h3><p class="text-label text-muted">Volkswagen Virtus ou similaire</p></div>
+        <div class="flex flex-col gap-2 text-label text-ink-700"><ul class="flex gap-x-3"><li class="flex items-center gap-1"><svg class="size-4 text-muted"><use href="#i-seat"/></svg>5 places</li><li class="flex items-center gap-1"><svg class="size-4 text-muted"><use href="#i-bag"/></svg>3 valises</li><li class="flex items-center gap-1"><svg class="size-4 text-muted"><use href="#i-door"/></svg>4 portes</li></ul><ul class="flex gap-x-3"><li class="flex items-center gap-1"><svg class="size-4 text-muted"><use href="#i-gear"/></svg>Manuelle</li><li class="flex items-center gap-1"><svg class="size-4 text-muted"><use href="#i-fuel"/></svg>Diesel</li><li class="flex items-center gap-1"><svg class="size-4 text-muted"><use href="#i-snow"/></svg>Clim.</li></ul></div>
+        <div class="mt-auto flex items-end justify-between border-t border-line-soft pt-3">
+          <p class="flex flex-col"><span class="text-caption text-muted">dès, par jour</span><span class="text-title-2 font-bold text-marine tabular">110,000 DT</span></p>
+          <a href="categorie.html" class="flex h-10 items-center rounded-md bg-lagon px-4 text-body font-semibold text-white hover:bg-lagon-700">Réserver</a>
+        </div>
+      </div>
+    </article>
+      <article class="flex flex-col overflow-hidden rounded-xl border border-line bg-surface shadow-sm">
+      <div class="relative bg-bg px-4 pt-6 pb-2"><img src="../photos/peugeot-2008.webp" alt="" class="mx-auto h-36 w-full object-contain"></div>
+      <div class="flex flex-1 flex-col gap-3 p-5">
+        <div><h3 class="font-display text-title-2 font-bold text-marine">SUV compact</h3><p class="text-label text-muted">Peugeot 2008 ou similaire</p></div>
+        <div class="flex flex-col gap-2 text-label text-ink-700"><ul class="flex gap-x-3"><li class="flex items-center gap-1"><svg class="size-4 text-muted"><use href="#i-seat"/></svg>5 places</li><li class="flex items-center gap-1"><svg class="size-4 text-muted"><use href="#i-bag"/></svg>3 valises</li><li class="flex items-center gap-1"><svg class="size-4 text-muted"><use href="#i-door"/></svg>5 portes</li></ul><ul class="flex gap-x-3"><li class="flex items-center gap-1"><svg class="size-4 text-muted"><use href="#i-gear"/></svg>Automatique</li><li class="flex items-center gap-1"><svg class="size-4 text-muted"><use href="#i-fuel"/></svg>Essence</li><li class="flex items-center gap-1"><svg class="size-4 text-muted"><use href="#i-snow"/></svg>Clim.</li></ul></div>
+        <div class="mt-auto flex items-end justify-between border-t border-line-soft pt-3">
+          <p class="flex flex-col"><span class="text-caption text-muted">dès, par jour</span><span class="text-title-2 font-bold text-marine tabular">140,000 DT</span></p>
+          <a href="categorie.html" class="flex h-10 items-center rounded-md bg-lagon px-4 text-body font-semibold text-white hover:bg-lagon-700">Réserver</a>
+        </div>
+      </div>
+    </article>
+      <article class="flex flex-col overflow-hidden rounded-xl border border-line bg-surface shadow-sm">
+      <div class="relative bg-bg px-4 pt-6 pb-2"><img src="../photos/suzuki-ertiga.webp" alt="" class="mx-auto h-36 w-full object-contain"></div>
+      <div class="flex flex-1 flex-col gap-3 p-5">
+        <div><h3 class="font-display text-title-2 font-bold text-marine">Monospace 7 à 9 places</h3><p class="text-label text-muted">Suzuki Ertiga ou similaire</p></div>
+        <div class="flex flex-col gap-2 text-label text-ink-700"><ul class="flex gap-x-3"><li class="flex items-center gap-1"><svg class="size-4 text-muted"><use href="#i-seat"/></svg>7 places</li><li class="flex items-center gap-1"><svg class="size-4 text-muted"><use href="#i-bag"/></svg>2 valises</li><li class="flex items-center gap-1"><svg class="size-4 text-muted"><use href="#i-door"/></svg>5 portes</li></ul><ul class="flex gap-x-3"><li class="flex items-center gap-1"><svg class="size-4 text-muted"><use href="#i-gear"/></svg>Manuelle</li><li class="flex items-center gap-1"><svg class="size-4 text-muted"><use href="#i-fuel"/></svg>Essence</li><li class="flex items-center gap-1"><svg class="size-4 text-muted"><use href="#i-snow"/></svg>Clim.</li></ul></div>
+        <div class="mt-auto flex items-end justify-between border-t border-line-soft pt-3">
+          <p class="flex flex-col"><span class="text-caption text-muted">dès, par jour</span><span class="text-title-2 font-bold text-marine tabular">190,000 DT</span></p>
+          <a href="categorie.html" class="flex h-10 items-center rounded-md bg-lagon px-4 text-body font-semibold text-white hover:bg-lagon-700">Réserver</a>
+        </div>
+      </div>
+    </article>
+      <article class="flex flex-col overflow-hidden rounded-xl border border-line bg-surface shadow-sm">
+      <div class="relative bg-bg px-4 pt-6 pb-2"><img src="../photos/renault-austral.webp" alt="" class="mx-auto h-36 w-full object-contain"></div>
+      <div class="flex flex-1 flex-col gap-3 p-5">
+        <div><h3 class="font-display text-title-2 font-bold text-marine">Premium</h3><p class="text-label text-muted">Renault Austral ou similaire</p></div>
+        <div class="flex flex-col gap-2 text-label text-ink-700"><ul class="flex gap-x-3"><li class="flex items-center gap-1"><svg class="size-4 text-muted"><use href="#i-seat"/></svg>5 places</li><li class="flex items-center gap-1"><svg class="size-4 text-muted"><use href="#i-bag"/></svg>4 valises</li><li class="flex items-center gap-1"><svg class="size-4 text-muted"><use href="#i-door"/></svg>5 portes</li></ul><ul class="flex gap-x-3"><li class="flex items-center gap-1"><svg class="size-4 text-muted"><use href="#i-gear"/></svg>Automatique</li><li class="flex items-center gap-1"><svg class="size-4 text-muted"><use href="#i-fuel"/></svg>Hybride</li><li class="flex items-center gap-1"><svg class="size-4 text-muted"><use href="#i-snow"/></svg>Clim.</li></ul></div>
+        <div class="mt-auto flex items-end justify-between border-t border-line-soft pt-3">
+          <p class="flex flex-col"><span class="text-caption text-muted">dès, par jour</span><span class="text-title-2 font-bold text-marine tabular">220,000 DT</span></p>
+          <a href="categorie.html" class="flex h-10 items-center rounded-md bg-lagon px-4 text-body font-semibold text-white hover:bg-lagon-700">Réserver</a>
+        </div>
+      </div>
+    </article>
+    </div>
+    <p class="text-caption text-muted">Prix indicatifs hors taxes en basse saison à Djerba, kilométrage de 250 km par jour inclus ; le prix exact s'affiche dans votre devis.</p>
+    <div class="mt-2 flex flex-col items-start gap-3 rounded-xl border border-line bg-surface p-5 xl:flex-row xl:items-center xl:justify-between">
+      <div><strong class="text-title-3 text-ink">Besoin d'un utilitaire, d'un 4 × 4 ou d'une voiture avec chauffeur ?</strong><p class="text-body text-muted">Ces services se demandent à l'agence, sur devis.</p></div>
+      <a href="#" class="flex h-11 items-center gap-2 rounded-md border border-line-strong px-5 text-body font-semibold text-marine">Demander un devis<svg class="size-4"><use href="#i-arrow"/></svg></a>
+    </div>
+  </section>
+</div>
+</main>
+
+<!-- ============ PIED DE PAGE ============ -->
+<footer class="bg-marine-900 pb-24 xl:pb-0">
+  <div class="mx-auto grid max-w-7xl gap-8 px-4 py-10 md:grid-cols-2 xl:grid-cols-5 xl:px-10 xl:py-12">
+    <div class="flex flex-col gap-3">
+      <img src="../../assets/logo-transparent.svg" alt="Aviator Rent Car" class="h-14 w-36 object-cover">
+      <p class="text-label text-on-marine">Location de voitures à Djerba, Sfax, Sousse et Tunis.</p>
+      <a href="#" class="flex items-center gap-2 text-body font-semibold text-white tabular"><svg class="size-4 text-cuivre"><use href="#i-chat"/></svg>+216 26 781 781</a>
+    </div>
+    <nav aria-label="Agences" class="flex flex-col gap-2"><h2 class="text-caption font-bold tracking-widest text-nav-section">AGENCES</h2><a href="#" class="text-label text-nav-ink">Djerba · 75 650 100</a><a href="#" class="text-label text-nav-ink">Sfax · 74 410 200</a><a href="#" class="text-label text-nav-ink">Sousse · 73 225 300</a><a href="#" class="text-label text-nav-ink">Tunis · 71 960 400</a></nav>
+    <nav aria-label="Véhicules" class="flex flex-col gap-2"><h2 class="text-caption font-bold tracking-widest text-nav-section">VÉHICULES</h2><a href="#" class="text-label text-nav-ink">Économique</a><a href="#" class="text-label text-nav-ink">Citadine</a><a href="#" class="text-label text-nav-ink">Berline</a><a href="#" class="text-label text-nav-ink">SUV compact</a><a href="#" class="text-label text-nav-ink">Premium</a><a href="#" class="text-label text-nav-ink">Monospace</a><a href="#" class="text-label text-nav-ink">Tarifs</a></nav>
+    <nav aria-label="Services" class="flex flex-col gap-2"><h2 class="text-caption font-bold tracking-widest text-nav-section">SERVICES</h2><a href="#" class="text-label text-nav-ink">Longue durée</a><a href="#" class="text-label text-nav-ink">Avec chauffeur</a><a href="#" class="text-label text-nav-ink">Transferts</a><a href="#" class="text-label text-nav-ink">Livraison du véhicule</a><a href="#" class="text-label text-nav-ink">Entreprises</a></nav>
+    <nav aria-label="Informations" class="flex flex-col gap-2"><h2 class="text-caption font-bold tracking-widest text-nav-section">INFORMATIONS</h2><a href="#" class="text-label text-nav-ink">À propos</a><a href="#" class="text-label text-nav-ink">Questions fréquentes</a><a href="#" class="text-label text-nav-ink">Contact</a><a href="#" class="text-label text-nav-ink">Conditions générales</a><a href="#" class="text-label text-nav-ink">Confidentialité</a><a href="#" class="text-label text-nav-ink">Mentions légales</a></nav>
+  </div>
+  <div class="border-t border-nav-divider"><p class="mx-auto max-w-7xl px-4 py-4 text-caption text-nav-section xl:px-10">© 2026 Aviator Rent Car · Aucun paiement en ligne, aucun traceur publicitaire.</p></div>
+</footer>
+
+<div class="fixed inset-x-0 bottom-0 z-20 grid grid-cols-2 gap-2 border-t border-line bg-surface p-3 shadow-lg xl:hidden">
+  <a href="#" class="flex h-12 items-center justify-center gap-2 rounded-lg border border-line-strong text-body font-semibold text-marine"><svg class="size-5"><use href="#i-phone"/></svg>Appeler</a>
+  <a href="#" class="flex h-12 items-center justify-center gap-2 rounded-lg bg-success text-body font-semibold text-white"><svg class="size-5"><use href="#i-chat"/></svg>WhatsApp</a>
+</div>
+</body>
+</html>

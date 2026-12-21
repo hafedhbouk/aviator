@@ -130,6 +130,8 @@ final class ClientNavigation
             SitePageKey::About => __('À propos'),
             SitePageKey::Faq => __('Questions fréquentes'),
             SitePageKey::Legal => __('Mentions légales'),
+            SitePageKey::Guarantees => __('Nos engagements'),
+            SitePageKey::Figures => __('Chiffres clés'),
         };
     }
 

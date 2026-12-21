@@ -164,6 +164,139 @@ final class PublicCatalogue
     }
 
     /**
+     * Catégories qui ont une page (comme category()) : actives, avec un véhicule au parc dans
+     * une agence active qui en donne un prix ; prix « dès » le plus bas de ces agences, dans
+     * l'ordre d'affichage. Nombre de requêtes fixe (pied de page du site, lot R1).
+     *
+     * @return list<CatalogueCategory>
+     */
+    public function categoriesWithPage(CarbonImmutable $today): array
+    {
+        $result = [];
+
+        foreach ($this->offeredPrices($today) as ['category' => $category, 'prices' => $prices]) {
+            if ($prices !== []) {
+                $result[] = $this->present($category, self::lowestOf($prices));
+            }
+        }
+
+        return $result;
+    }
+
+    /**
+     * Tableau des tarifs (lot R4) : agences actives par nom, et pour chaque catégorie qui a une
+     * page, son prix « dès » dans chaque agence où elle a un véhicule au parc et une grille ;
+     * agence absente de la ligne = catégorie non proposée. Mêmes prix que les pages du site et
+     * que le devis, dont il est le plus bas prix journalier (StartingPrice). Nombre de requêtes fixe.
+     *
+     * @return array{agencies: list<CatalogueAgency>, rows: list<array{category: CatalogueCategory, prices: array<string, Money>}>}
+     */
+    public function priceTable(CarbonImmutable $today): array
+    {
+        $agencies = Agency::query()->where('is_active', true)->orderBy('name')->get();
+        $codes = $agencies->mapWithKeys(fn (Agency $agency): array => [$agency->id => $agency->code])->all();
+        $rows = [];
+
+        foreach ($this->offeredPrices($today, $agencies->modelKeys()) as ['category' => $category, 'prices' => $prices]) {
+            if ($prices === []) {
+                continue;
+            }
+
+            $byCode = [];
+            foreach ($prices as $agencyId => $amount) {
+                $byCode[$codes[$agencyId]] = $amount;
+            }
+
+            $rows[] = ['category' => $this->present($category, self::lowestOf($prices)), 'prices' => $byCode];
+        }
+
+        return ['agencies' => $agencies->map(self::presentAgency(...))->values()->all(), 'rows' => $rows];
+    }
+
+    /**
+     * @param  non-empty-array<int, Money>  $prices
+     */
+    private static function lowestOf(array $prices): Money
+    {
+        $lowest = reset($prices);
+
+        foreach ($prices as $amount) {
+            $lowest = $amount->isLessThan($lowest) ? $amount : $lowest;
+        }
+
+        return $lowest;
+    }
+
+    /**
+     * Catégories actives qui ont un véhicule au parc dans une agence active, dans l'ordre
+     * d'affichage, avec le prix « dès » de chacune de ces agences qui en a une grille.
+     * Lecture de la flotte sans portée d'agence : seuls des identifiants sortent de la requête.
+     *
+     * @param  list<int>|null  $activeAgencyIds
+     * @return list<array{category: VehicleCategory, prices: array<int, Money>}>
+     */
+    private function offeredPrices(CarbonImmutable $today, ?array $activeAgencyIds = null): array
+    {
+        $activeAgencyIds ??= Agency::query()->where('is_active', true)->pluck('id')->map(fn (mixed $id): int => (int) $id)->all();
+        $activeAgencyIds = array_map(intval(...), $activeAgencyIds);
+
+        $pairs = Vehicle::query()
+            ->withoutGlobalScope(AgencyScope::class)
+            ->whereIn('current_agency_id', $activeAgencyIds)
+            ->where('status', '!=', VehicleStatus::Retired->value)
+            ->distinct()
+            ->get(['vehicle_category_id', 'current_agency_id']);
+
+        $agenciesByCategory = [];
+        foreach ($pairs as $pair) {
+            $agenciesByCategory[(int) $pair->vehicle_category_id][] = (int) $pair->current_agency_id;
+        }
+
+        $categories = VehicleCategory::query()
+            ->whereIn('id', array_keys($agenciesByCategory))
+            ->where('is_active', true)
+            ->orderBy('sort_order')
+            ->orderBy('name')
+            ->get();
+        $prices = $this->prices->forCategoriesAndAgencies($categories->pluck('id')->all(), $activeAgencyIds, $today);
+
+        $result = [];
+        foreach ($categories as $category) {
+            $offered = [];
+
+            foreach ($agenciesByCategory[$category->id] as $agencyId) {
+                if (isset($prices[$category->id][$agencyId])) {
+                    $offered[$agencyId] = $prices[$category->id][$agencyId];
+                }
+            }
+
+            $result[] = ['category' => $category, 'prices' => $offered];
+        }
+
+        return $result;
+    }
+
+    /**
+     * Catégories proches (page d'une catégorie, lot R3) : au plus trois catégories qui ont une
+     * page, les plus voisines dans l'ordre d'affichage du siège, rendues dans cet ordre.
+     *
+     * @return list<CatalogueCategory>
+     */
+    public function relatedCategories(CatalogueCategory $category, CarbonImmutable $today, int $limit = 3): array
+    {
+        $all = $this->categoriesWithPage($today);
+        $position = array_search($category->code, array_map(fn (CatalogueCategory $item): string => $item->code, $all), true);
+        $position = $position === false ? 0 : $position;
+
+        $others = array_filter($all, fn (CatalogueCategory $item): bool => $item->code !== $category->code);
+        uksort($others, fn (int $a, int $b): int => [abs($a - $position), $a] <=> [abs($b - $position), $b]);
+        $nearest = array_slice($others, 0, $limit, true);
+        ksort($nearest);
+
+        return array_values($nearest);
+    }
+
+    /**
      * Identifiant interne d'une agence active (usage du domaine seulement).
      */
     public function agencyId(CatalogueAgency $agency): ?int
@@ -218,6 +351,17 @@ final class PublicCatalogue
             photoUrl: $photo,
             illustration: VehicleIllustration::kind($category->name),
             fromDailyAmount: $dailyAmount,
+            seats: $category->seats,
+            luggage: $category->luggage,
+            doors: $category->doors,
+            transmission: $category->transmission,
+            fuel: $category->fuel_type,
+            airConditioning: $category->air_conditioning,
+            badge: $category->public_badge,
+            gallery: array_values(array_map(
+                fn (array $photo): array => ['url' => route('public-files.show', ['path' => $photo['path']], absolute: false), 'model' => $photo['model']],
+                array_filter($category->gallery ?? [], fn (array $photo): bool => PublicFiles::hasAllowedShape($photo['path'])),
+            )),
         );
     }
 }

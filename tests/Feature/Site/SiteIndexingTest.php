@@ -145,11 +145,11 @@ it('liste au plan du site les seules pages publiques qui répondent', function (
     $page = app(SaveSitePage::class)->handle($page, ['title' => 'À propos', 'blocks' => [['title' => 'Aviator', 'text' => 'Texte.']]], $this->superAdmin);
 
     $paths = fn (): array => array_map(fn (string $url): string => ltrim((string) parse_url($url, PHP_URL_PATH), '/'), sitemapUrls());
-    expect($paths())->toEqualCanonicalizing(['', 'agences', 'contact', 'agences/SOU', 'categories/CIT']);
+    expect($paths())->toEqualCanonicalizing(['', 'vehicules-de-location', 'tarifs', 'agences', 'contact', 'agences/SOU', 'categories/CIT']);
 
     app(PublishSitePage::class)->publish($page, $this->superAdmin);
     indexing(texts: true);
-    expect($paths())->toEqualCanonicalizing(['', 'agences', 'contact', 'agences/SOU', 'categories/CIT', 'a-propos', 'conditions', 'confidentialite']);
+    expect($paths())->toEqualCanonicalizing(['', 'vehicules-de-location', 'tarifs', 'agences', 'contact', 'agences/SOU', 'categories/CIT', 'a-propos', 'conditions', 'confidentialite']);
 
     foreach ($paths() as $path) {
         $this->get(indexUrl($path))->assertOk()->assertHeaderMissing('X-Robots-Tag');

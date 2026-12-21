@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Enums\ContactSubject;
 use App\Support\Agency\BelongsToAgency;
 use App\Support\Audit\AuditsChanges;
 use Carbon\CarbonImmutable;
@@ -19,6 +20,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  *
  * @property int $id
  * @property int $agency_id
+ * @property ContactSubject|null $subject
  * @property string $name
  * @property string|null $phone
  * @property string|null $email
@@ -30,7 +32,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property-read Agency $agency
  * @property-read User|null $handler
  */
-#[Fillable(['agency_id', 'name', 'phone', 'email', 'body', 'handled_at', 'handled_by'])]
+#[Fillable(['agency_id', 'subject', 'name', 'phone', 'email', 'body', 'handled_at', 'handled_by'])]
 class SiteMessage extends Model
 {
     use AuditsChanges;
@@ -42,6 +44,7 @@ class SiteMessage extends Model
     protected function casts(): array
     {
         return [
+            'subject' => ContactSubject::class,
             'handled_at' => 'immutable_datetime',
             'created_at' => 'immutable_datetime',
             'updated_at' => 'immutable_datetime',
