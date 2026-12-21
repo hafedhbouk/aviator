@@ -75,6 +75,7 @@ enum SitePageKey: string
         return match ($this) {
             self::Home => 6,
             self::Faq => 30,
+            self::Services => 16,
             self::Guarantees, self::Figures => 4,
             default => 12,
         };
@@ -87,6 +88,15 @@ enum SitePageKey: string
     public function requiresSource(): bool
     {
         return $this === self::Guarantees || $this === self::Figures;
+    }
+
+    /**
+     * Cartes de services (lot R5) : une icône de la liste fixe (ServiceIcon) et le sujet du
+     * lien « Demander un devis » (ContactSubject), tous deux facultatifs.
+     */
+    public function hasServiceCards(): bool
+    {
+        return $this === self::Services;
     }
 
     /** Une image par bloc : services et présentation seulement. */

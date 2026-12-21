@@ -7,11 +7,14 @@ namespace App\Domain\Site\Actions;
 use App\Domain\Site\SiteContent;
 use App\Domain\Site\SiteException;
 use App\Domain\Site\SiteImages;
+use App\Enums\ContactSubject;
+use App\Enums\ServiceIcon;
 use App\Enums\SitePageKey;
 use App\Models\SitePage;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
 
 /**
  * Enregistre le brouillon d'une page du site public (D127). Le site ne change pas avant
@@ -22,6 +25,8 @@ use Illuminate\Support\Facades\Validator;
  *   dans l'ordre reçu ; nombre de blocs limité par page (SitePageKey).
  * - Engagements et chiffres clés (D135) : source interne obligatoire pour chaque bloc ; un
  *   chiffre tient en 20 caractères (« 12 ans », « 4,8 / 5 »).
+ * - Services (lot R5) : icône de la liste fixe et sujet du lien « Demander un devis »,
+ *   facultatifs ; ignorés sur les autres pages.
  * - Texte simple ; image contrôlée sur son contenu réel, puis redessinée (S7) ; modification journalisée (audit).
  */
 final readonly class SaveSitePage
@@ -67,6 +72,8 @@ final readonly class SaveSitePage
             $blocks[] = [
                 'title' => self::text($block['title'] ?? null), 'text' => self::text($block['text'] ?? null), 'image' => $block['image'] ?? null,
                 'source' => $key->requiresSource() ? self::text($block['source'] ?? null) : null,
+                'icon' => $key->hasServiceCards() ? self::text($block['icon'] ?? null) : null,
+                'subject' => $key->hasServiceCards() ? self::text($block['subject'] ?? null) : null,
             ];
         }
 
@@ -79,10 +86,12 @@ final readonly class SaveSitePage
             'blocks.*.title' => ['required', 'string', 'max:'.($key === SitePageKey::Figures ? 20 : 150)],
             'blocks.*.text' => ['required', 'string', 'max:'.($key->requiresSource() ? 120 : 3000)],
             'blocks.*.source' => $key->requiresSource() ? ['required', 'string', 'max:300'] : ['nullable'],
+            'blocks.*.icon' => ['nullable', Rule::enum(ServiceIcon::class)],
+            'blocks.*.subject' => ['nullable', Rule::enum(ContactSubject::class)],
         ], attributes: [
             'title' => 'titre', 'intro' => 'introduction', 'blocks' => 'blocs',
             'blocks.*.title' => $key === SitePageKey::Figures ? 'chiffre' : 'titre du bloc', 'blocks.*.text' => 'texte du bloc',
-            'blocks.*.source' => 'source interne',
+            'blocks.*.source' => 'source interne', 'blocks.*.icon' => 'icône', 'blocks.*.subject' => 'sujet du devis',
         ])->validate();
 
         foreach ($blocks as $index => $block) {

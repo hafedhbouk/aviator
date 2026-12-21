@@ -24,6 +24,8 @@ use Illuminate\Http\Request;
  * agence active par défaut) avec les filtres et le tri de CatalogueFilter, côté serveur ; la page
  * d'une catégorie ajoute sa galerie, ses caractéristiques et les catégories proches.
  * Tarifs (lot R4) : tableau des prix « dès » par catégorie et par agence.
+ * Services et agence (lot R5) : cartes de services avec « Demander un devis », page d'agence en
+ * pleine largeur.
  */
 class SitePagesController
 {
@@ -39,6 +41,10 @@ class SitePagesController
         $content = $this->site->page($page);
 
         abort_if($content === null, 404);
+
+        if ($page->hasServiceCards()) {
+            return view('client.pages.site-services', ['content' => $content]);
+        }
 
         return view('client.pages.site', ['content' => $content, 'collapsible' => $page === SitePageKey::Faq]);
     }

@@ -2,6 +2,8 @@
 
 namespace App\Filament\Resources\SitePages;
 
+use App\Enums\ContactSubject;
+use App\Enums\ServiceIcon;
 use App\Enums\SitePageKey;
 use App\Enums\SitePageStatus;
 use App\Filament\Clusters\SettingsCluster;
@@ -14,6 +16,7 @@ use App\Models\SitePage;
 use BackedEnum;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\Repeater;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
@@ -74,6 +77,12 @@ class SitePageResource extends Resource
         if ($key->requiresSource()) {
             $block[] = TextInput::make('source')->label('Source interne')->required()->maxLength(300)
                 ->helperText('Jamais affichée sur le site : d\'où vient cette affirmation (registre du commerce, statistiques du parc, conditions de location…). Aucun chiffre ni engagement sans source.');
+        }
+
+        if ($key->hasServiceCards()) {
+            $block[] = Select::make('icon')->label('Icône')->options(ServiceIcon::options())->placeholder('Aucune icône');
+            $block[] = Select::make('subject')->label('Sujet du devis')->options(ContactSubject::options())->placeholder('Pas de lien « Demander un devis »')
+                ->helperText('Le lien « Demander un devis » de la carte ouvre le formulaire de contact avec ce sujet déjà choisi.');
         }
 
         if ($key->allowsImages()) {

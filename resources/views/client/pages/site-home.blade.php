@@ -232,6 +232,9 @@
                 <ul class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4 xl:gap-5">
                     @foreach (array_slice($services->blocks, 0, 8) as $block)
                         <li class="flex flex-col gap-1 rounded-xl border border-line p-4 xl:p-5">
+                            @if ($block['icon'] !== null)
+                                <x-filament::icon :icon="$block['icon']->heroicon()" class="mb-1 size-7 text-lagon" />
+                            @endif
                             <strong class="text-title-3 text-ink">{{ $block['title'] }}</strong>
                             <span class="line-clamp-2 text-label text-muted">{{ strtok($block['text'], "\n") }}</span>
                         </li>
