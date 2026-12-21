@@ -5,7 +5,7 @@
 | Objet | Refonte de la présentation, des rubriques et des contenus du site public (avenant du 14/12/2026) |
 | Plan | `docs/plans/site_public_refonte.md`, validé le 20/12/2026, décisions D132 à D138 ; accord de la direction du 20/12/2026, 8 000 DT HT |
 | Branche | `phase/11c-refonte-site`, créée depuis `main` (`3ecc394`) |
-| Statut | **En attente de validation** par le responsable technique |
+| Statut | **Validé** le 21/12/2026 par le responsable technique (Hafedh) ; pull request n° 20 fusionnée dans `main` |
 | Critère d'acceptation | **Pleine largeur, menu et pied de page complets** : oui (lot R1). **En deux clics, un véhicule, un prix, une agence, une réponse et un moyen de contact** : oui, chacun à un clic du menu (Véhicules, Tarifs, Agences, Questions fréquentes, Contact), plus le bouton WhatsApp. **Tout contenu se modifie sans développeur** : oui, depuis le back-office (tests). **Aucune affirmation sans source** : engagements et chiffres exigent une source interne, un avis exige l'accord du client. **Aucune ressource étrangère** : oui (test et navigateur) |
 
 **En bref** :

@@ -3,7 +3,7 @@
 > Lue par Claude Code au début de chaque session. Mettez-la à jour à chaque validation de phase.
 > Les valeurs `[À COMPLÉTER]` sont demandées au moment de la phase qui en a besoin.
 
-Dernière mise à jour : 21/12/2026 (refonte du site public : lots R0 à R7 terminés, rapport en attente de validation)
+Dernière mise à jour : 21/12/2026 (refonte du site public validée et fusionnée, pull request n° 20)
 
 ## 1. Projet
 
@@ -136,6 +136,7 @@ Statuts : À démarrer · En cours · En attente de validation · Validée · Va
 | 16/12/2026 | **Plan du site public validé** (`docs/plans/site_public.md`, avenant D122) : lots S1 à S8, 9 j, budget séparé (seuil d'alerte 10,8 j), 4 000 DT HT, accord écrit du 14/12/2026 ; décisions D126 à D130 validées ; adresse `www.aviator.tn` pour le site et l'espace client (Q115). Branche `phase/11b-site-public`, créée le 16/12/2026 depuis `main` (`6c804e0`) ; suivi de la charge : §7 du plan |
 | 17/12/2026 | **Avenant « site public » validé avec réserves** (`docs/rapports/site_public.md`, pull request n° 18) : 7 j estimés pour 9 j ; site, formulaire et indexation fermés par défaut ; réserves au §6 du rapport |
 | 20/12/2026 | **Refonte du site public validée** (`docs/plans/site_public_refonte.md`) : lots R0 à R7, 10 j (seuil d'alerte 12 j), 8 000 DT HT (accord de la direction transmis le 20/12/2026) ; décisions D132 à D138 ; contenus Q125 à Q130 répondus en tout ou partie (chiffres et avis fictifs jamais publiés, D138). Branche `phase/11c-refonte-site` depuis `main` (`3ecc394`). Maquettes R0 validées le même jour (`docs/ui/site/`) | Hafedh |
+| 21/12/2026 | **Refonte du site public validée** (`docs/rapports/site_public_refonte.md`, pull request n° 20, fusionnée dans `main`) : lots R0 à R7, 10 j estimés pour 10 j ; rien n'est ouvert au public (site, formulaire et indexation fermés par défaut) ; contenus réels attendus de la direction (Q119, Q125, Q126, Q129) et contrôles de recette au §6 du rapport | Hafedh |
 
 ## 7. Points à confirmer avec Oxahost avant commande
 
