@@ -19,7 +19,7 @@ final readonly class SearchIndexing
 {
     /** Pages de présentation, sans donnée d'un client. Une route absente n'est pas indexée. */
     public const PAGES = [
-        'client.home', 'client.vehicles', 'client.category', 'client.agency', 'client.agencies', 'client.contact', 'client.terms', 'client.privacy',
+        'client.home', 'client.vehicles', 'client.prices', 'client.category', 'client.agency', 'client.agencies', 'client.contact', 'client.terms', 'client.privacy',
         'client.services', 'client.about', 'client.faq', 'client.legal-notice',
     ];
 

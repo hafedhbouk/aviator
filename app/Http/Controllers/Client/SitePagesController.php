@@ -23,6 +23,7 @@ use Illuminate\Http\Request;
  * Refonte (lot R3, D133) : « Nos véhicules » liste les catégories d'une agence (la première
  * agence active par défaut) avec les filtres et le tri de CatalogueFilter, côté serveur ; la page
  * d'une catégorie ajoute sa galerie, ses caractéristiques et les catégories proches.
+ * Tarifs (lot R4) : tableau des prix « dès » par catégorie et par agence.
  */
 class SitePagesController
 {
@@ -57,6 +58,19 @@ class SitePagesController
             'categories' => $categories,
             'shown' => $filter->apply($categories),
             'filter' => $filter,
+            'bookable' => ClientNavigation::areaIsOpen(),
+        ]);
+    }
+
+    /**
+     * Tarifs (lot R4) : prix « dès » de chaque catégorie dans chaque agence, lus dans les grilles.
+     */
+    public function prices(): View
+    {
+        abort_unless($this->site->isOpen(), 404);
+
+        return view('client.pages.prices', [
+            ...$this->catalogue->priceTable(CarbonImmutable::today()),
             'bookable' => ClientNavigation::areaIsOpen(),
         ]);
     }

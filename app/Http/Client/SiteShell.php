@@ -146,8 +146,9 @@ final class SiteShell
                 'url' => $agency['url'],
             ], self::agencies());
 
+            // Sans catégorie présentée, ni la colonne ni le lien des tarifs : il n'y aurait aucun prix.
             $vehicles = self::categories();
-            if (Route::has('client.prices')) {
+            if ($vehicles !== [] && Route::has('client.prices')) {
                 $vehicles[] = ['label' => __('Tarifs'), 'url' => route('client.prices')];
             }
 

@@ -172,9 +172,74 @@ final class PublicCatalogue
      */
     public function categoriesWithPage(CarbonImmutable $today): array
     {
-        $activeAgencyIds = Agency::query()->where('is_active', true)->pluck('id')->map(fn (mixed $id): int => (int) $id)->all();
+        $result = [];
 
-        // Lecture de la flotte sans portée d'agence : seuls des identifiants sortent de la requête.
+        foreach ($this->offeredPrices($today) as ['category' => $category, 'prices' => $prices]) {
+            if ($prices !== []) {
+                $result[] = $this->present($category, self::lowestOf($prices));
+            }
+        }
+
+        return $result;
+    }
+
+    /**
+     * Tableau des tarifs (lot R4) : agences actives par nom, et pour chaque catégorie qui a une
+     * page, son prix « dès » dans chaque agence où elle a un véhicule au parc et une grille ;
+     * agence absente de la ligne = catégorie non proposée. Mêmes prix que les pages du site et
+     * que le devis, dont il est le plus bas prix journalier (StartingPrice). Nombre de requêtes fixe.
+     *
+     * @return array{agencies: list<CatalogueAgency>, rows: list<array{category: CatalogueCategory, prices: array<string, Money>}>}
+     */
+    public function priceTable(CarbonImmutable $today): array
+    {
+        $agencies = Agency::query()->where('is_active', true)->orderBy('name')->get();
+        $codes = $agencies->mapWithKeys(fn (Agency $agency): array => [$agency->id => $agency->code])->all();
+        $rows = [];
+
+        foreach ($this->offeredPrices($today, $agencies->modelKeys()) as ['category' => $category, 'prices' => $prices]) {
+            if ($prices === []) {
+                continue;
+            }
+
+            $byCode = [];
+            foreach ($prices as $agencyId => $amount) {
+                $byCode[$codes[$agencyId]] = $amount;
+            }
+
+            $rows[] = ['category' => $this->present($category, self::lowestOf($prices)), 'prices' => $byCode];
+        }
+
+        return ['agencies' => $agencies->map(self::presentAgency(...))->values()->all(), 'rows' => $rows];
+    }
+
+    /**
+     * @param  non-empty-array<int, Money>  $prices
+     */
+    private static function lowestOf(array $prices): Money
+    {
+        $lowest = reset($prices);
+
+        foreach ($prices as $amount) {
+            $lowest = $amount->isLessThan($lowest) ? $amount : $lowest;
+        }
+
+        return $lowest;
+    }
+
+    /**
+     * Catégories actives qui ont un véhicule au parc dans une agence active, dans l'ordre
+     * d'affichage, avec le prix « dès » de chacune de ces agences qui en a une grille.
+     * Lecture de la flotte sans portée d'agence : seuls des identifiants sortent de la requête.
+     *
+     * @param  list<int>|null  $activeAgencyIds
+     * @return list<array{category: VehicleCategory, prices: array<int, Money>}>
+     */
+    private function offeredPrices(CarbonImmutable $today, ?array $activeAgencyIds = null): array
+    {
+        $activeAgencyIds ??= Agency::query()->where('is_active', true)->pluck('id')->map(fn (mixed $id): int => (int) $id)->all();
+        $activeAgencyIds = array_map(intval(...), $activeAgencyIds);
+
         $pairs = Vehicle::query()
             ->withoutGlobalScope(AgencyScope::class)
             ->whereIn('current_agency_id', $activeAgencyIds)
@@ -197,16 +262,15 @@ final class PublicCatalogue
 
         $result = [];
         foreach ($categories as $category) {
-            $lowest = null;
+            $offered = [];
 
             foreach ($agenciesByCategory[$category->id] as $agencyId) {
-                $amount = $prices[$category->id][$agencyId] ?? null;
-                $lowest = $amount !== null && ($lowest === null || $amount->isLessThan($lowest)) ? $amount : $lowest;
+                if (isset($prices[$category->id][$agencyId])) {
+                    $offered[$agencyId] = $prices[$category->id][$agencyId];
+                }
             }
 
-            if ($lowest !== null) {
-                $result[] = $this->present($category, $lowest);
-            }
+            $result[] = ['category' => $category, 'prices' => $offered];
         }
 
         return $result;
