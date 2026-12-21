@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\TaxReporting;
 
+use App\Support\Files\SpreadsheetWriters;
 use OpenSpout\Common\Entity\Row;
 use OpenSpout\Writer\XLSX\Writer;
 
@@ -50,7 +51,7 @@ final class FiscalReportSpreadsheet
             $writer->addRow(Row::fromValues(['Calcul impossible', '', $report['example']['error']]));
         }
 
-        $writer->close();
+        SpreadsheetWriters::close($writer);
     }
 
     /**

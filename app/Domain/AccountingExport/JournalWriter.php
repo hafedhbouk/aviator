@@ -6,6 +6,7 @@ namespace App\Domain\AccountingExport;
 
 use App\Enums\ExportFormat;
 use App\Settings\ExportSettings;
+use App\Support\Files\SpreadsheetWriters;
 use App\Support\Money\Money;
 use Carbon\CarbonImmutable;
 use OpenSpout\Common\Entity\Row;
@@ -109,7 +110,7 @@ final class JournalWriter
             $writer->addRow(Row::fromValues($line));
         }
 
-        $writer->close();
+        SpreadsheetWriters::close($writer);
 
         try {
             return $this->normalizedZip($raw, $month->from->utc());

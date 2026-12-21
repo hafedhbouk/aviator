@@ -9,6 +9,7 @@ use App\Models\Expense;
 use App\Models\Supplier;
 use App\Models\User;
 use App\Support\Authorization\Permission;
+use App\Support\Files\SpreadsheetWriters;
 use App\Support\Ui\Format;
 use Carbon\CarbonImmutable;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -89,7 +90,7 @@ final class CostReportExport
             ]));
         }
 
-        $writer->close();
+        SpreadsheetWriters::close($writer);
 
         return ['path' => $path, 'name' => 'rapport-couts-'.$period->from->format('Y-m').'-'.$period->kind.'-'.CarbonImmutable::now()->format('Y-m-d-His').'.xlsx'];
     }

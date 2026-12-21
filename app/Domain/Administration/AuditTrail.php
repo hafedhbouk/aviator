@@ -25,6 +25,7 @@ use App\Models\User;
 use App\Models\VehicleFinancing;
 use App\Support\Audit\SubjectNames;
 use App\Support\Authorization\Permission;
+use App\Support\Files\SpreadsheetWriters;
 use Carbon\CarbonImmutable;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Builder;
@@ -213,7 +214,7 @@ final class AuditTrail
             $count++;
         }
 
-        $writer->close();
+        SpreadsheetWriters::close($writer);
 
         activity('audit')
             ->causedBy($actor)

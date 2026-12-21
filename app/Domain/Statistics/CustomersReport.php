@@ -25,6 +25,7 @@ use App\Models\VehicleDocument;
 use App\Models\VehicleFinancing;
 use App\Settings\PricingSettings;
 use App\Support\Authorization\Permission;
+use App\Support\Files\SpreadsheetWriters;
 use App\Support\Money\Money;
 use Carbon\CarbonImmutable;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -153,7 +154,7 @@ final class CustomersReport
             // Montants en texte, au millime (aucun float dans le fichier).
             $writer->addRow(Row::fromValues([$index + 1, $row['name'], $row['type']->label(), $row['revenue']->toDecimalString(), $row['rentals']]));
         }
-        $writer->close();
+        SpreadsheetWriters::close($writer);
 
         activity('customer_access')->causedBy($user)->event('top_customers_exported')
             ->withProperties(['count' => count($rows)] + $period)
