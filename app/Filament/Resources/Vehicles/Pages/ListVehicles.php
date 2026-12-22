@@ -3,11 +3,14 @@
 namespace App\Filament\Resources\Vehicles\Pages;
 
 use App\Enums\VehicleStatus;
+use App\Filament\Pages\FleetHealthPage;
 use App\Filament\Resources\Vehicles\VehicleResource;
 use App\Filament\Tables\StatusTabs;
+use Filament\Actions\Action;
 use Filament\Actions\CreateAction;
 use Filament\Resources\Pages\ListRecords;
 use Filament\Schemas\Components\Tabs\Tab;
+use Filament\Support\Icons\Heroicon;
 
 class ListVehicles extends ListRecords
 {
@@ -16,6 +19,10 @@ class ListVehicles extends ListRecords
     protected function getHeaderActions(): array
     {
         return [
+            // Avenant « Évolutions du parc », lot E3 : liste « Santé du parc », hors menu normatif.
+            Action::make('fleetHealth')->label('Santé du parc')->icon(Heroicon::OutlinedHeart)->color('gray')
+                ->url(fn (): string => FleetHealthPage::getUrl())
+                ->visible(fn (): bool => FleetHealthPage::canAccess()),
             CreateAction::make()->label('+ Ajouter un véhicule'),
         ];
     }

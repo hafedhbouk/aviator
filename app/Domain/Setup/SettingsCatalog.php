@@ -8,6 +8,7 @@ use App\Settings\ApprovalSettings;
 use App\Settings\BillingSettings;
 use App\Settings\ContractSettings;
 use App\Settings\CrmSettings;
+use App\Settings\FleetSettings;
 use App\Settings\InspectionSettings;
 use App\Settings\LogRetentionSettings;
 use App\Settings\NotificationSettings;
@@ -104,6 +105,10 @@ final class SettingsCatalog
                 'repair_alert_threshold' => ['rules' => ['nullable', 'string', 'max:32'], 'cast' => '?money'],
                 'renewal_age_months' => ['rules' => ['nullable', 'integer', 'between:6,240'], 'cast' => '?int'],
                 'renewal_mileage' => ['rules' => ['nullable', 'integer', 'between:1000,2000000'], 'cast' => '?int'],
+            ],
+            FleetSettings::class => [
+                'health_watch_days' => ['rules' => ['required', 'integer', 'between:1,365'], 'cast' => 'int'],
+                'health_financing_watch_days' => ['rules' => ['required', 'integer', 'between:1,365'], 'cast' => 'int'],
             ],
             LogRetentionSettings::class => [
                 'audit_months' => ['rules' => ['nullable', 'integer', 'between:12,240'], 'cast' => '?int'],

@@ -6,6 +6,7 @@ use App\Filament\Pages\Settings\ApprovalSettingsPage;
 use App\Filament\Pages\Settings\BillingSettingsPage;
 use App\Filament\Pages\Settings\ContractSettingsPage;
 use App\Filament\Pages\Settings\CrmSettingsPage;
+use App\Filament\Pages\Settings\FleetSettingsPage;
 use App\Filament\Pages\Settings\InspectionSettingsPage;
 use App\Filament\Pages\Settings\LogRetentionSettingsPage;
 use App\Filament\Pages\Settings\NotificationSettingsPage;
@@ -65,7 +66,7 @@ it('réserve toutes les pages de réglages au super admin', function (string $pa
     ReservationSettingsPage::class, PricingSettingsPage::class, BillingSettingsPage::class,
     ApprovalSettingsPage::class, NotificationSettingsPage::class, SecuritySettingsPage::class, InspectionSettingsPage::class,
     ContractSettingsPage::class, CrmSettingsPage::class, StatisticsSettingsPage::class, LogRetentionSettingsPage::class,
-    StorageSettingsPage::class,
+    StorageSettingsPage::class, FleetSettingsPage::class,
 ]);
 
 it('refuse la modification à l\'admin, même hors de l\'interface', function () {

@@ -8,6 +8,7 @@ use App\Filament\Resources\Vehicles\Pages\EditVehicle;
 use App\Filament\Resources\Vehicles\Pages\ListVehicles;
 use App\Filament\Resources\Vehicles\Pages\ViewVehicle;
 use App\Filament\Resources\Vehicles\RelationManagers\DocumentsRelationManager;
+use App\Filament\Resources\Vehicles\RelationManagers\HealthRelationManager;
 use App\Filament\Resources\Vehicles\RelationManagers\MaintenancePlansRelationManager;
 use App\Filament\Resources\Vehicles\RelationManagers\MileageLogsRelationManager;
 use App\Filament\Resources\Vehicles\RelationManagers\ProfitabilityRelationManager;
@@ -69,6 +70,7 @@ class VehicleResource extends Resource
     public static function getRelations(): array
     {
         return [
+            HealthRelationManager::class,
             DocumentsRelationManager::class,
             MaintenancePlansRelationManager::class,
             ProfitabilityRelationManager::class,

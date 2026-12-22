@@ -168,6 +168,7 @@ function sweepScreens(): array
         'filament.admin.resources.parc.financements.create' => [200, 200, 403],
         // Statistiques (agence de l'utilisateur seulement, phase 9)
         'filament.admin.pages.statistiques' => [200, 200, 200],
+        'filament.admin.pages.parc.sante' => [200, 200, 200], // santé du parc (lot E3) : véhicules de l'agence pour l'agent (AgencyScope)
         // Paramétrage : référentiels lisibles par tous, modifiables par le siège
         'filament.admin.parametrage' => [302, 302, 302],
         'filament.admin.parametrage.resources.agences.index' => [200, 200, 200],
@@ -199,6 +200,7 @@ function sweepScreens(): array
         'filament.admin.parametrage.pages.reglages.reservation' => [200, 403, 403],
         'filament.admin.parametrage.pages.reglages.securite' => [200, 403, 403],
         'filament.admin.parametrage.pages.reglages.statistiques' => [200, 403, 403],
+        'filament.admin.parametrage.pages.reglages.parc' => [200, 403, 403], // seuils de l'avenant « Évolutions du parc » (D146)
         'filament.admin.parametrage.pages.reglages.espace-client' => [200, 403, 403],
         'filament.admin.parametrage.pages.reglages.espace-de-stockage' => [200, 403, 403],
         'filament.admin.parametrage.resources.site-pages.index' => [200, 403, 403], // site public (D122)

@@ -1,0 +1,25 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Settings;
+
+use Spatie\LaravelSettings\Settings;
+
+/**
+ * Réglages du parc de l'avenant « Évolutions du parc » (D146), modifiables par le super admin ;
+ * valeurs par défaut des vidéos de présentation, acceptées le 22/12/2026 (D147).
+ */
+class FleetSettings extends Settings
+{
+    /** Santé du véhicule (E3) : une échéance de document à moins de ce nombre de jours est « à prévoir ». */
+    public int $health_watch_days;
+
+    /** Santé du véhicule (E3) : fin de leasing ou de crédit à moins de ce nombre de jours, « à décider ». */
+    public int $health_financing_watch_days;
+
+    public static function group(): string
+    {
+        return 'fleet';
+    }
+}
