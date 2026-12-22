@@ -4,12 +4,12 @@
 | --- | --- |
 | Périmètre | Fiche du véhicule (rentabilité, valeur nette de gestion, santé), photos comparées au départ et au retour, sinistre de bout en bout, amendes, transferts entre agences, aide à la cession |
 | Origine | Demande du responsable technique (22/12/2026), à partir des vidéos de présentation des scénarios 1 à 7 (`docs/presentations/videos/`) |
-| Charge estimée | **27 j** (lots E0 à E10), seuil d'alerte **32,4 j** (+20 %) ; lot E3b facultatif : +1,5 j |
-| Prix | **À fixer par le responsable technique et la direction**. Travail nouveau, hors lots 1 et 2 |
-| Accord | **Attendu** : aucun développement sans l'accord écrit de la direction (Q131), comme pour les avenants du site public |
+| Charge estimée | **28,5 j** (lots E0 à E10 et E3b, retenu le 22/12/2026), seuil d'alerte **34,2 j** (+20 %) |
+| Prix | **10 000 DT HT** (accord oral de la direction du 22/12/2026, D147). Travail nouveau, hors lots 1 et 2 |
+| Accord | **Accord oral** de la direction le 22/12/2026, rapporté par Hafedh, qui autorise le travail sur tous les lots ; **accord écrit attendu**, à déposer dans `docs/` (Q131) |
 | Branche | `phase/12-evolutions-parc`, depuis `main` (`5a3a45f`) |
 | Statut | **Validé** (22/12/2026, Hafedh), décisions D139 à D146. Démarrage des lots E1 et E2 demandé par Hafedh le 22/12/2026 ; accord écrit de la direction (Q131) toujours attendu pour le reste de l'avenant |
-| Avancement | E1 et E2 réalisés le 22/12/2026 sur la branche `phase/12-evolutions-parc` (en attente de relecture) ; E0 limité à la fiche d'écran `docs/ui/ecrans/11-parc-leasing.md` (BO-Vehicule-Fiche) ; lots suivants non commencés |
+| Avancement | E1 et E2 réalisés le 22/12/2026 (pull request n° 23) ; E3 réalisé le 22/12/2026 (onglet « Santé », page « Santé du parc » hors menu, réglages « Parc ») ; E0 au fil des lots, fiche d'écran `docs/ui/ecrans/11-parc-leasing.md` (BO-Vehicule-Fiche) ; Q3 = oui (E7 retenu), E3b retenu ; suite : E3b, puis l'ordre du §2 |
 | Critère d'acceptation | Chaque écran reproduit la vidéo qui le présente, sans les éléments marqués « à décider ». Aucun chiffre calculé dans une vue. Aucune règle fiscale ni juridique inventée : ce qui en dépend reste désactivé jusqu'à la réponse écrite. Droits par agence respectés (`AgencyScope`, policies), tests à l'appui |
 
 ## 1. Constat : ce qui existe et ce qui manque
@@ -43,9 +43,9 @@ Vérifié dans le code le 22/12/2026.
 | **E8** | **Quand céder** : seuils de la direction (âge, kilométrage, marge sur 12 mois ; réglages du super admin, Q137), liste « Renouvellement du parc », fiche de décision (tendance de la marge, du coût au kilomètre et de l'immobilisation sur 24 mois), comparaison « garder un an ou céder maintenant » avec un prix de revente saisi par la direction, aide à la décision de fin de leasing (option contre restitution). Aucune fiscalité dans ces calculs (D145) | 3 |
 | **E9** | Droits et sécurité de tous les écrans (policies, `AgencyScope`, recherche globale, exports), tests d'architecture, captures comparées aux vidéos | 1 |
 | **E10** | Revue, `composer check`, rapport `docs/rapports/evolutions_parc.md`, documentation d'utilisation | 1,5 |
-| | **Total** (sans E3b) | **27** |
+| | **Total** (E3b compris) | **28,5** |
 
-Ordre proposé : E0, E1, E2, E3, E4, E5, E8, E6, E9, E10 ; E7 dès que Q3 est tranchée. E1 et E2 n'attendent aucune réponse et répondent aux demandes déjà confirmées (« OK » du 22/12/2026).
+Ordre : E0, E1, E2, E3, E3b, E4, E5, E8, E6, E7, E9, E10 (Q3 = oui le 22/12/2026). E1 et E2 n'attendent aucune réponse et répondent aux demandes déjà confirmées (« OK » du 22/12/2026).
 
 ## 3. Décisions proposées
 

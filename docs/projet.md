@@ -3,7 +3,7 @@
 > Lue par Claude Code au début de chaque session. Mettez-la à jour à chaque validation de phase.
 > Les valeurs `[À COMPLÉTER]` sont demandées au moment de la phase qui en a besoin.
 
-Dernière mise à jour : 22/12/2026 (plan des évolutions du parc validé, lots E1 et E2 démarrés)
+Dernière mise à jour : 22/12/2026 (évolutions du parc : E1 et E2 livrés, avenant accordé oralement)
 
 ## 1. Projet
 
@@ -138,6 +138,7 @@ Statuts : À démarrer · En cours · En attente de validation · Validée · Va
 | 20/12/2026 | **Refonte du site public validée** (`docs/plans/site_public_refonte.md`) : lots R0 à R7, 10 j (seuil d'alerte 12 j), 8 000 DT HT (accord de la direction transmis le 20/12/2026) ; décisions D132 à D138 ; contenus Q125 à Q130 répondus en tout ou partie (chiffres et avis fictifs jamais publiés, D138). Branche `phase/11c-refonte-site` depuis `main` (`3ecc394`). Maquettes R0 validées le même jour (`docs/ui/site/`) | Hafedh |
 | 21/12/2026 | **Refonte du site public validée** (`docs/rapports/site_public_refonte.md`, pull request n° 20, fusionnée dans `main`) : lots R0 à R7, 10 j estimés pour 10 j ; rien n'est ouvert au public (site, formulaire et indexation fermés par défaut) ; contenus réels attendus de la direction (Q119, Q125, Q126, Q129) et contrôles de recette au §6 du rapport | Hafedh |
 | 22/12/2026 | **Plan des évolutions du parc validé** (`docs/plans/evolutions_parc.md`, avenant) : lots E0 à E10, 27 j (seuil d'alerte 32,4 j), lot facultatif E3b ; décisions D139 à D146 ; questions Q131 à Q141. Branche `phase/12-evolutions-parc`. Lots E1 (rentabilité sur la fiche du véhicule) et E2 (valeur nette de gestion) démarrés à la demande de Hafedh ; prix et accord écrit de la direction attendus (Q131) ; lot E7 conditionné à Q3 | Hafedh |
+| 22/12/2026 | **Avenant « Évolutions du parc » accordé oralement par la direction** (rapporté par Hafedh, accord écrit attendu) : 10 000 DT HT, tous les lots, E3b et E7 compris, 28,5 j (seuil 34,2 j) ; Q3 = oui (transferts, lot E7 ; aller simple accepté mais hors avenant) ; Q132 à Q141 : valeurs par défaut, Q138 tolérance 50 km ; Q135 reste bloquante (D147) | Hafedh |
 
 ## 7. Points à confirmer avec Oxahost avant commande
 
