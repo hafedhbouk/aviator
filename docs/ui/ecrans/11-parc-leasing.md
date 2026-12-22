@@ -64,6 +64,14 @@ Profils : **SA** super admin · **AS** admin siège · **AG** utilisateur d'agen
 
 **États.** Onglets vides : « Aucune location pour ce véhicule », etc. Véhicule sorti du parc : bandeau `neutral` « Sorti du parc le … », actions de modification masquées.
 
+**Avenant « Évolutions du parc » (lots E1 et E2, plan `docs/plans/evolutions_parc.md`).** Pas de maquette dédiée (D139) : composants existants, tokens du thème.
+
+- Carte **Rentabilité · 12 mois** : CA HT, charges, marge estimée (signée), rentabilité, taux d'utilisation, alerte si la marge est négative ; période et date de calcul ; lien « Voir dans les statistiques » vers BO-Stats-Renta filtré sur le véhicule et la même période.
+- Carte **Valeur nette de gestion** (D140) : prix d'achat (ou apport du leasing), durée de répartition et mois couverts, part déjà comptée en charge, valeur restante ; mention « estimation de gestion, pas un amortissement comptable ».
+- Onglet **Charges et rentabilité** : barres de la marge sur 24 mois (un emplacement par mois), tableau mensuel (CA HT, charges réelles, charges estimées, marge, jours loués, kilomètres) ; action « Détail » : modale listant les recettes (factures, avoirs), les charges réelles (dépenses, part du mois des charges réparties, loyers, intérêts) et les charges estimées, avec une alerte si les statistiques du mois ne sont pas à jour.
+- Visibles des seuls profils autorisés à l'onglet « Rentabilité » des statistiques (SA, AS) ; l'utilisateur d'agence ne voit ni les cartes ni l'onglet.
+- Liste des dépenses : filtre « Véhicule ».
+
 **Responsive.** Smartphone (BO-Vehicule-Fiche-Mobile) : image en tête, statut et actions, rentabilité 12 mois, puis sections repliables (Assurance et visite, Financement, Locations, Maintenance, Identification), boutons « Planifier un entretien » et « Voir le planning ».
 
 **Dépendances.** BO-Parc-Liste, BO-Vehicule-Form, BO-Leasing, BO-Maintenance, BO-Intervention, BO-Planning, BO-Resa-Detail, BO-Stats-Renta.

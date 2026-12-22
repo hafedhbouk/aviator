@@ -13,6 +13,7 @@ use App\Filament\Resources\MaintenanceOrders\MaintenanceScreens;
 use App\Filament\Tables\StatusColumn;
 use App\Models\Expense;
 use App\Models\User;
+use App\Models\Vehicle;
 use App\Support\Money\Money;
 use App\Support\Ui\Format;
 use App\Support\Ui\PresentsStatus;
@@ -74,6 +75,11 @@ class ExpenseResource extends Resource
                 StatusColumn::make('status', 'Statut', fn (Expense $record): PresentsStatus => $record->status),
             ])
             ->filters([
+                // Dépenses d'un véhicule (avenant « Évolutions du parc », E1) ; véhicules de la portée de l'utilisateur.
+                SelectFilter::make('vehicle_id')->label('Véhicule')
+                    ->relationship('vehicle', 'plate_number')
+                    ->getOptionLabelFromRecordUsing(fn (Vehicle $record): string => $record->label())
+                    ->searchable()->preload(),
                 SelectFilter::make('nature')->label('Nature')
                     ->options(collect(ExpenseNature::cases())->mapWithKeys(fn (ExpenseNature $nature): array => [$nature->value => $nature->label()])->all()),
                 SelectFilter::make('status')->label('Statut')

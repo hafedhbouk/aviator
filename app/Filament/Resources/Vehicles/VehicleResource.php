@@ -10,6 +10,7 @@ use App\Filament\Resources\Vehicles\Pages\ViewVehicle;
 use App\Filament\Resources\Vehicles\RelationManagers\DocumentsRelationManager;
 use App\Filament\Resources\Vehicles\RelationManagers\MaintenancePlansRelationManager;
 use App\Filament\Resources\Vehicles\RelationManagers\MileageLogsRelationManager;
+use App\Filament\Resources\Vehicles\RelationManagers\ProfitabilityRelationManager;
 use App\Filament\Resources\Vehicles\RelationManagers\StatusLogsRelationManager;
 use App\Filament\Resources\Vehicles\Schemas\VehicleForm;
 use App\Filament\Resources\Vehicles\Schemas\VehicleInfolist;
@@ -70,6 +71,7 @@ class VehicleResource extends Resource
         return [
             DocumentsRelationManager::class,
             MaintenancePlansRelationManager::class,
+            ProfitabilityRelationManager::class,
             StatusLogsRelationManager::class,
             MileageLogsRelationManager::class,
         ];

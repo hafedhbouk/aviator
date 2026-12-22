@@ -179,4 +179,15 @@ class Vehicle extends Model
     {
         return $this->hasMany(MaintenancePlan::class);
     }
+
+    /**
+     * Lignes mensuelles de l'agrégat des statistiques (D79), lues par l'onglet
+     * « Charges et rentabilité » de la fiche ; jamais écrites ici.
+     *
+     * @return HasMany<KpiMonthlyVehicle, $this>
+     */
+    public function kpiMonths(): HasMany
+    {
+        return $this->hasMany(KpiMonthlyVehicle::class);
+    }
 }
