@@ -171,6 +171,7 @@ function sweepScreens(): array
         // Statistiques (agence de l'utilisateur seulement, phase 9)
         'filament.admin.pages.statistiques' => [200, 200, 200],
         'filament.admin.pages.parc.sante' => [200, 200, 200], // santé du parc (lot E3) : véhicules de l'agence pour l'agent (AgencyScope)
+        'filament.admin.pages.parc.renouvellement' => [200, 200, 403], // renouvellement du parc (lot E8) : profils qui voient la rentabilité
         // Paramétrage : référentiels lisibles par tous, modifiables par le siège
         'filament.admin.parametrage' => [302, 302, 302],
         'filament.admin.parametrage.resources.agences.index' => [200, 200, 200],

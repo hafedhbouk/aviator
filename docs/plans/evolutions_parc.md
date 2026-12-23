@@ -9,7 +9,7 @@
 | Accord | **Accord oral** de la direction le 22/12/2026, rapporté par Hafedh, qui autorise le travail sur tous les lots ; **accord écrit attendu**, à déposer dans `docs/` (Q131) |
 | Branche | `phase/12-evolutions-parc`, depuis `main` (`5a3a45f`) |
 | Statut | **Validé** (22/12/2026, Hafedh), décisions D139 à D146. Démarrage des lots E1 et E2 demandé par Hafedh le 22/12/2026 ; accord écrit de la direction (Q131) toujours attendu pour le reste de l'avenant |
-| Avancement | E1 et E2 réalisés le 22/12/2026 (pull request n° 23) ; E3 réalisé le 22/12/2026 (onglet « Santé », page « Santé du parc » hors menu, réglages « Parc ») ; E3b réalisé le 23/12/2026 (check-list mécanique au retour, liste par défaut à confirmer avec les agences) ; E4 réalisé le 23/12/2026 (angle des photos, écran « Photos départ / retour ») ; E5 réalisé le 23/12/2026 (réparation rattachée au sinistre, journal daté, relance de l'assureur, bilan, sinistralité du véhicule) ; E0 au fil des lots, fiche d'écran `docs/ui/ecrans/11-parc-leasing.md` (BO-Vehicule-Fiche) ; Q3 = oui (E7 retenu), E3b retenu ; suite : E8, puis l'ordre du §2 |
+| Avancement | E1 et E2 réalisés le 22/12/2026 (pull request n° 23) ; E3 réalisé le 22/12/2026 (onglet « Santé », page « Santé du parc » hors menu, réglages « Parc ») ; E3b réalisé le 23/12/2026 (check-list mécanique au retour, liste par défaut à confirmer avec les agences) ; E4 réalisé le 23/12/2026 (angle des photos, écran « Photos départ / retour ») ; E5 réalisé le 23/12/2026 (réparation rattachée au sinistre, journal daté, relance de l'assureur, bilan, sinistralité du véhicule) ; E6 réalisé le 23/12/2026 (amendes, conducteur retrouvé d'après la date et l'heure) ; E8 réalisé le 23/12/2026 (liste « Renouvellement du parc », fiche de décision, garder ou céder, fin de leasing ; seuils de Q137 dans les réglages « Statistiques », règles de recommandation Q142, §6) ; E0 au fil des lots, fiche d'écran `docs/ui/ecrans/11-parc-leasing.md` (BO-Vehicule-Fiche) ; Q3 = oui (E7 retenu), E3b retenu ; suite : l'ordre du §2 |
 | Critère d'acceptation | Chaque écran reproduit la vidéo qui le présente, sans les éléments marqués « à décider ». Aucun chiffre calculé dans une vue. Aucune règle fiscale ni juridique inventée : ce qui en dépend reste désactivé jusqu'à la réponse écrite. Droits par agence respectés (`AgencyScope`, policies), tests à l'appui |
 
 ## 1. Constat : ce qui existe et ce qui manque
@@ -62,7 +62,7 @@ Ordre : E0, E1, E2, E3, E3b, E4, E5, E8, E6, E7, E9, E10 (Q3 = oui le 22/12/2026
 
 ## 4. Questions
 
-Ajoutées à `docs/questions_ouvertes.md` (Q131 à Q141).
+Ajoutées à `docs/questions_ouvertes.md` (Q131 à Q142).
 
 | N° | Question | À qui | Valeur par défaut |
 | --- | --- | --- | --- |
@@ -77,6 +77,7 @@ Ajoutées à `docs/questions_ouvertes.md` (Q131 à Q141).
 | Q139 | Délai de relance de l'assureur | Direction | 15 jours |
 | Q140 | Alerte d'échéance d'une amende : combien de jours avant | Direction | 7 jours |
 | Q141 | Période de la carte « Rentabilité » de la fiche : 12 mois glissants ou année civile | Direction | 12 mois glissants, comme le tableau de bord |
+| Q142 | Règles de la recommandation « Quand céder » (E8, §6) | Direction | « Céder » à 2 seuils atteints ou proches dont un atteint ; « proche » à 5 % ; option si remboursée en 12 mois |
 
 ## 5. Risques
 
@@ -84,3 +85,32 @@ Ajoutées à `docs/questions_ouvertes.md` (Q131 à Q141).
 - **Réponses juridiques et fiscales tardives** : le module des amendes est livré sans refacturation ni document de désignation. Il reste utile : recherche du contrat, registre, échéances.
 - **Photos existantes sans angle** : la comparaison ne vaut que pour les états des lieux faits après la mise en service.
 - **Agrégat statistique non à jour** : les cartes E1, E2 et E8 lisent `kpi_monthly_vehicle`. Elles affichent la date du dernier calcul, comme les statistiques.
+
+## 6. Détail du lot E8 (Quand céder)
+
+Arrêté le 23/12/2026 à partir de la vidéo du scénario 6 et des décisions D145, D146 ; Q137 répondue (valeurs par défaut).
+
+**Seuils (un seul jeu pour l'indicateur I-16 des statistiques et pour la liste).** Réglages « Statistiques » du super admin : âge (`stats.renewal_age_months`) et kilométrage (`stats.renewal_mileage`) existent déjà, vides par défaut (Q62) ; ils prennent les valeurs de Q137 (60 mois, 100 000 km) **seulement s'ils sont encore vides**. Nouveaux : marge sur 12 mois (`stats.renewal_margin_12_months`, 1 000 DT) et marge d'approche (`stats.renewal_near_percent`, 5 % : un véhicule à moins de 5 % du seuil d'âge ou de kilométrage est « proche »). Un seuil vide n'est pas évalué.
+
+**Recommandation (affichée, la décision reste celle de la direction, D145)**, dans cet ordre :
+
+| Recommandation | Règle |
+| --- | --- |
+| ◷ Option à décider | Leasing sans issue enregistrée dont la date d'option (sinon la fin) tombe dans le délai « fin de financement » des réglages « Parc » (90 j) |
+| ! Céder | Au moins 2 seuils atteints ou proches, dont au moins un atteint (véhicule acheté) |
+| ▲ À examiner | Un seul seuil atteint ou proche, ou 2 seuils proches sans aucun atteint |
+| ● Garder | Aucun seuil atteint ni proche |
+
+Un véhicule en leasing n'est jamais « Céder » (il n'appartient pas à Aviator) : au plus « À examiner ». Liste triée : Céder, À examiner, Option à décider, Garder ; puis nombre de seuils, puis marge croissante. Véhicules sortis du parc exclus.
+
+**Marge sur 12 mois** : la même que la carte « Rentabilité » de la fiche (E1) et que les statistiques (CA HT − charges réelles − charges estimées, agrégat `kpi_monthly_vehicle`).
+
+**Fiche de décision** : les trois seuils et leur écart ; marge mois par mois sur 24 mois (graphique de E1) ; coût au kilomètre et jours d'immobilisation par année civile, sur les 4 dernières années (même définition que l'indicateur I-05 : charges ÷ km) ; la marge des 12 derniers mois comparée aux 12 précédents (« la marge baisse »).
+
+**Garder un an ou céder maintenant** (véhicule acheté seulement) : projection sur la **moyenne mensuelle des 12 derniers mois** (D145 ; mois présents dans l'agrégat seulement, ramenée à 12 mois). Garder = CA HT attendu − charges réelles attendues + revente estimée dans 12 mois ; céder = revente estimée aujourd'hui. Les charges estimées (prix d'achat réparti) sont exclues : elles sont déjà payées, garder ou céder ne les change pas. Les deux prix de revente sont saisis par le super admin (Q137), datés, historisés (table `vehicle_resale_estimates`) ; sans prix, pas de verdict. Réservations à venir du véhicule comptées (« à réaffecter »). La sortie du parc reste l'action existante de la fiche du véhicule. Mention : « Prévisions calculées sur les 12 derniers mois ; prix de revente saisis par la direction. Fiscalité de la cession hors de ces calculs (cabinet). »
+
+**Fin de leasing** (leasing sans issue) : date d'option (sinon fin) et jours restants ; lever l'option = valeur résiduelle ; marge attendue sur 12 mois sans loyer (moyenne des 12 derniers mois, loyers de leasing rajoutés) ; mois pour rembourser l'option. Restituer = véhicules de la même catégorie à l'agence (n → n − 1) et occupation de cette catégorie à l'agence sur 12 mois. Recommandation : lever l'option si la marge sans loyer la rembourse en 12 mois au plus ; restituer si cette marge est nulle ou négative ; sinon à examiner. Coût de restitution non connu de l'application : non affiché. L'issue s'enregistre sur le financement, comme aujourd'hui. Mention : « Calcul de gestion, hors fiscalité de la levée d'option (cabinet). La décision reste celle de la direction. »
+
+**Droits** : liste et fiche réservées aux profils qui voient la rentabilité des statistiques (super admin, admin) ; prix de revente saisis par le super admin seulement ; pages hors menu normatif (bouton « Renouvellement du parc » de la liste des véhicules, comme « Santé du parc »).
+
+Règles de recommandation, de proximité et de remboursement de l'option : Q142 (valeurs par défaut ci-dessus).

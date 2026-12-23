@@ -122,6 +122,8 @@ final class SettingsCatalog
                 'repair_alert_threshold' => ['rules' => ['nullable', 'string', 'max:32'], 'cast' => '?money'],
                 'renewal_age_months' => ['rules' => ['nullable', 'integer', 'between:6,240'], 'cast' => '?int'],
                 'renewal_mileage' => ['rules' => ['nullable', 'integer', 'between:1000,2000000'], 'cast' => '?int'],
+                'renewal_margin_12_months' => ['rules' => ['nullable', 'string', 'max:32'], 'cast' => '?money'],
+                'renewal_near_percent' => ['rules' => ['required', 'integer', 'between:0,50'], 'cast' => 'int'],
             ],
             FleetSettings::class => [
                 'health_watch_days' => ['rules' => ['required', 'integer', 'between:1,365'], 'cast' => 'int'],

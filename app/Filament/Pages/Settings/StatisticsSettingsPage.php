@@ -13,7 +13,7 @@ use Filament\Schemas\Components\Section;
 
 /**
  * Statistiques (module I) : répartition des charges annuelles (Q58), durée de détention par
- * défaut (Q19) et seuils d'alerte (Q62), vides par défaut : alertes désactivées.
+ * défaut (Q19) et seuils d'alerte (Q62) ; seuils de renouvellement de Q137 et Q142 (lot E8).
  */
 class StatisticsSettingsPage extends SettingsPage
 {
@@ -49,6 +49,9 @@ class StatisticsSettingsPage extends SettingsPage
                     AmountField::make('repair_alert_threshold')->label('Réparations sur 12 mois au-delà desquelles le véhicule est « à revoir » (HT)'),
                     TextInput::make('renewal_age_months')->label('Âge de renouvellement (mois)')->integer(),
                     TextInput::make('renewal_mileage')->label('Kilométrage de renouvellement')->integer(),
+                    AmountField::make('renewal_margin_12_months')->label('Marge sur 12 mois sous laquelle le véhicule est à renouveler'),
+                    TextInput::make('renewal_near_percent')->label('Approche d\'un seuil d\'âge ou de kilométrage (%)')->integer()->required()->minValue(0)->maxValue(50)
+                        ->helperText('Renouvellement du parc : un véhicule à moins de ce pourcentage du seuil en est « proche ».'),
                 ]),
         ];
     }

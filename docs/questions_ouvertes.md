@@ -260,6 +260,7 @@ Ouvertes le 18/11/2026 par l'analyse d'écarts (`docs/analyse_ecarts_cabinet.md`
 | Q139 | — | **Sinistre : délai de relance de l'assureur** | Plan `docs/plans/evolutions_parc.md` §4 | Direction | 12 | 15 jours, réglable | **Répondue** (22/12/2026, Hafedh) : valeur par défaut |
 | Q140 | — | **Amendes : alerte avant l'échéance**, combien de jours avant | Plan `docs/plans/evolutions_parc.md` §4 | Direction | 12 | 7 jours, réglable | **Répondue** (22/12/2026, Hafedh) : valeur par défaut |
 | Q141 | — | **Carte « Rentabilité » de la fiche du véhicule** : 12 mois glissants ou année civile | Plan `docs/plans/evolutions_parc.md` §4 | Direction | 12 | 12 mois glissants | **Répondue** (22/12/2026, Hafedh) : valeur par défaut |
+| Q142 | — | **Renouvellement du parc : règles de la recommandation** : nombre de seuils pour « Céder », marge d'approche d'un seuil, délai de remboursement de l'option au-delà duquel la levée n'est plus recommandée | Plan `docs/plans/evolutions_parc.md` §6 | Direction | 12 | « Céder » à 2 seuils atteints ou proches dont un atteint ; « proche » à moins de 5 % du seuil (réglable) ; option recommandée si remboursée en 12 mois au plus | Ouverte : valeurs par défaut appliquées (23/12/2026), recommandation seulement, la décision reste celle de la direction |
 
 **Proposition pour Q98 (04/12/2026, à valider par la direction ; rien n'est codé).**
 

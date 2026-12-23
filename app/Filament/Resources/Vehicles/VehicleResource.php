@@ -6,6 +6,7 @@ use App\Filament\Concerns\FrenchTitles;
 use App\Filament\Resources\Vehicles\Pages\CreateVehicle;
 use App\Filament\Resources\Vehicles\Pages\EditVehicle;
 use App\Filament\Resources\Vehicles\Pages\ListVehicles;
+use App\Filament\Resources\Vehicles\Pages\VehicleRenewal;
 use App\Filament\Resources\Vehicles\Pages\ViewVehicle;
 use App\Filament\Resources\Vehicles\RelationManagers\DocumentsRelationManager;
 use App\Filament\Resources\Vehicles\RelationManagers\HealthRelationManager;
@@ -86,6 +87,8 @@ class VehicleResource extends Resource
             'create' => CreateVehicle::route('/create'),
             'view' => ViewVehicle::route('/{record}'),
             'edit' => EditVehicle::route('/{record}/edit'),
+            // Avenant « Évolutions du parc », lot E8 : fiche de décision « Quand céder ».
+            'renewal' => VehicleRenewal::route('/{record}/renouvellement'),
         ];
     }
 }
