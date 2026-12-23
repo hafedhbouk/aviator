@@ -55,7 +55,7 @@ function backupFixture(): string
 /**
  * @param  array<string, string>  $env
  */
-function runBackup(string $root, array $env = [], string $args = 'prod', ?string $dump = null): Process
+function runBackup(string $root, array $env = [], string $args = 'prod', ?string $dump = null, ?string $binDir = null): Process
 {
     $bash = backupBash();
 
@@ -63,7 +63,8 @@ function runBackup(string $root, array $env = [], string $args = 'prod', ?string
         test()->markTestSkipped('Git Bash introuvable sur ce poste.');
     }
 
-    $process = new Process([$bash, '-c', 'bash scripts/backup.sh '.$args], base_path(), $env + [
+    $path = $binDir === null ? '' : 'PATH="'.backupPath($binDir).':$PATH" ';
+    $process = new Process([$bash, '-c', $path.'bash scripts/backup.sh '.$args], base_path(), $env + [
         'AVIATOR_PHP' => backupPath(PHP_BINARY),
         'AVIATOR_APPS_DIR' => backupPath($root.'/apps'),
         'AVIATOR_BACKUP_DIR' => backupPath($root.'/backups'),
@@ -140,6 +141,63 @@ it('sauvegarde la base et les fichiers privés, avec empreintes, copie mensuelle
         ->and(array_column($status['daily'], 'name'))->toBe(['20270115_013000'])
         ->and(array_column($status['monthly'], 'name'))->toBe(['2027-01'])
         ->and($status['retention'])->toBe(['daily' => 14, 'monthly' => 6]);
+});
+
+/**
+ * Faux « mv », placé en tête du PATH : refuse les STUB_MV_FAILS premiers renommages du
+ * dossier de travail comme le fait Windows quand l'antivirus tient un fichier ouvert,
+ * puis passe la main au vrai mv.
+ */
+function lockingMv(string $root): string
+{
+    $bin = $root.'/bin';
+    mkdir($bin);
+    file_put_contents($bin.'/mv', implode("\n", [
+        '#!/usr/bin/env bash',
+        'case "$1" in',
+        '  */.en-cours-*)',
+        '    count="$(dirname "$0")/mv-count"; n=$(( $(cat "$count" 2> /dev/null || echo 0) + 1 )); echo "$n" > "$count"',
+        '    if [ "$n" -le "$STUB_MV_FAILS" ]; then echo "mv: cannot move \'$1\' to \'$2\': Permission denied" >&2; exit 1; fi ;;',
+        'esac',
+        'PATH="${PATH#*:}" exec mv "$@"',
+        '',
+    ]));
+    chmod($bin.'/mv', 0755);
+
+    return $bin;
+}
+
+it('réessaie de placer le jeu tant que le dossier de travail est brièvement bloqué (antivirus sous Windows)', function () {
+    $root = backupFixture();
+
+    $process = runBackup($root, ['AVIATOR_BACKUP_STAMP' => '20270115_013000', 'STUB_MV_FAILS' => '2'], binDir: lockingMv($root));
+
+    expect($process->getExitCode())->toBe(0, $process->getOutput().$process->getErrorOutput())
+        ->and($process->getOutput())->toContain('Dossier de travail encore occupé')
+        ->and((int) file_get_contents($root.'/bin/mv-count'))->toBe(3)
+        ->and(backupSets($root, 'daily'))->toBe(['20270115_013000'])
+        ->and(glob($root.'/backups/daily/.en-cours-*'))->toBe([])
+        ->and(is_file($root.'/backups/last-error.log'))->toBeFalse()
+        ->and(backupStatus($root)['last_success']['set'])->toBe('20270115_013000');
+
+    $set = $root.'/backups/daily/20270115_013000';
+    expect(explode('  ', file($set.'/SHA256SUMS')[0])[0])->toBe(hash_file('sha256', $set.'/database.sql.gz'));
+});
+
+it('échoue sans jeu partiel si le dossier de travail reste bloqué', function () {
+    $root = backupFixture();
+
+    $process = runBackup($root, ['AVIATOR_BACKUP_STAMP' => '20270115_013000', 'STUB_MV_FAILS' => '99'], binDir: lockingMv($root));
+
+    expect($process->getExitCode())->toBe(1)
+        ->and($process->getOutput())->toContain('Impossible de placer le jeu 20270115_013000')
+        ->and((int) file_get_contents($root.'/bin/mv-count'))->toBe(10)
+        ->and(backupSets($root, 'daily'))->toBe([])
+        ->and(glob($root.'/backups/daily/.en-cours-*'))->toBe([])
+        ->and(is_dir($root.'/backups/.lock'))->toBeFalse()
+        ->and((string) file_get_contents($root.'/backups/last-error.log'))->toContain('Permission denied')
+        ->and(backupStatus($root)['last_run']['result'])->toBe('failed')
+        ->and(backupStatus($root)['last_success'])->toBeNull();
 });
 
 it('garde les N derniers jeux quotidiens et mensuels ; la copie mensuelle survit à la rotation', function () {
