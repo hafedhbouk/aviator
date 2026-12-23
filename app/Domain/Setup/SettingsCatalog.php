@@ -29,6 +29,23 @@ use Spatie\LaravelSettings\Settings;
 final class SettingsCatalog
 {
     /**
+     * Liste de libellés courts (check-list mécanique) : chaque ligne est un texte d'au plus
+     * $max caractères.
+     */
+    private static function lines(int $max): \Closure
+    {
+        return function (string $attribute, mixed $value, \Closure $fail) use ($max): void {
+            foreach (is_array($value) ? $value : [] as $line) {
+                if (! is_string($line) || mb_strlen(trim($line)) > $max) {
+                    $fail("Chaque point fait au plus {$max} caractères.");
+
+                    return;
+                }
+            }
+        };
+    }
+
+    /**
      * @param  class-string<Settings>  $class
      * @return array<string, array{rules: list<mixed>, cast: string}>
      */
@@ -109,6 +126,7 @@ final class SettingsCatalog
             FleetSettings::class => [
                 'health_watch_days' => ['rules' => ['required', 'integer', 'between:1,365'], 'cast' => 'int'],
                 'health_financing_watch_days' => ['rules' => ['required', 'integer', 'between:1,365'], 'cast' => 'int'],
+                'mechanical_checklist' => ['rules' => ['present', 'array', 'max:12', self::lines(80)], 'cast' => 'lines'],
             ],
             LogRetentionSettings::class => [
                 'audit_months' => ['rules' => ['nullable', 'integer', 'between:12,240'], 'cast' => '?int'],

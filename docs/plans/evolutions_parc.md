@@ -9,7 +9,7 @@
 | Accord | **Accord oral** de la direction le 22/12/2026, rapporté par Hafedh, qui autorise le travail sur tous les lots ; **accord écrit attendu**, à déposer dans `docs/` (Q131) |
 | Branche | `phase/12-evolutions-parc`, depuis `main` (`5a3a45f`) |
 | Statut | **Validé** (22/12/2026, Hafedh), décisions D139 à D146. Démarrage des lots E1 et E2 demandé par Hafedh le 22/12/2026 ; accord écrit de la direction (Q131) toujours attendu pour le reste de l'avenant |
-| Avancement | E1 et E2 réalisés le 22/12/2026 (pull request n° 23) ; E3 réalisé le 22/12/2026 (onglet « Santé », page « Santé du parc » hors menu, réglages « Parc ») ; E0 au fil des lots, fiche d'écran `docs/ui/ecrans/11-parc-leasing.md` (BO-Vehicule-Fiche) ; Q3 = oui (E7 retenu), E3b retenu ; suite : E3b, puis l'ordre du §2 |
+| Avancement | E1 et E2 réalisés le 22/12/2026 (pull request n° 23) ; E3 réalisé le 22/12/2026 (onglet « Santé », page « Santé du parc » hors menu, réglages « Parc ») ; E3b réalisé le 23/12/2026 (check-list mécanique au retour, liste par défaut à confirmer avec les agences) ; E0 au fil des lots, fiche d'écran `docs/ui/ecrans/11-parc-leasing.md` (BO-Vehicule-Fiche) ; Q3 = oui (E7 retenu), E3b retenu ; suite : E4, puis l'ordre du §2 |
 | Critère d'acceptation | Chaque écran reproduit la vidéo qui le présente, sans les éléments marqués « à décider ». Aucun chiffre calculé dans une vue. Aucune règle fiscale ni juridique inventée : ce qui en dépend reste désactivé jusqu'à la réponse écrite. Droits par agence respectés (`AgencyScope`, policies), tests à l'appui |
 
 ## 1. Constat : ce qui existe et ce qui manque

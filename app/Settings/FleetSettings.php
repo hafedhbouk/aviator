@@ -18,6 +18,14 @@ class FleetSettings extends Settings
     /** Santé du véhicule (E3) : fin de leasing ou de crédit à moins de ce nombre de jours, « à décider ». */
     public int $health_financing_watch_days;
 
+    /**
+     * Check-list mécanique au retour (E3b, Q133) : points contrôlés, un par ligne ; vide :
+     * pas de check-list. Liste par défaut à confirmer avec les agences.
+     *
+     * @var list<string>
+     */
+    public array $mechanical_checklist;
+
     public static function group(): string
     {
         return 'fleet';

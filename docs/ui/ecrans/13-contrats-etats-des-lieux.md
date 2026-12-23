@@ -80,6 +80,8 @@ Profils : **SA** · **AS** (toutes agences) · **AG** (son agence, RG-13). Un co
 
 **États.** Photo en cours d'envoi : barre de progression sur la tuile ; échec : « Réessayer » sur la tuile. Validation impossible : raison affichée (« Il manque la signature de l'agent »).
 
+**Avenant « Évolutions du parc », lot E3b (Q133).** Au **retour** seulement, carte « Contrôle mécanique » entre Photos et Signature : un point par ligne de la liste réglée par le super admin (réglages « Parc », par défaut Pneus · Freins · Niveaux · Voyants du tableau de bord, à confirmer avec les agences), trois boutons radio de 48 px « ● Bon », « ▲ À surveiller », « ! À réparer » ; champ « Précision » quand le point n'est pas bon. Facultative : la validation du retour n'en dépend pas. Une fois le retour validé, le résultat apparaît dans la carte « État mécanique » de l'onglet « Santé » de la fiche du véhicule (BO-Vehicule-Fiche). Liste vide : carte absente.
+
 **Dépendances.** BO-Contrat-Wizard (étape 7), BO-Restitution, BO-Contrat-Detail (PDF).
 
 ---

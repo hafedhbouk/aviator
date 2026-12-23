@@ -8,6 +8,7 @@ use App\Domain\Rental\Actions\StartRental;
 use App\Enums\ContractStatus;
 use App\Enums\DamageSeverity;
 use App\Enums\InspectionType;
+use App\Enums\MechanicalCheckResult;
 use App\Enums\VehicleZone;
 use App\Filament\Resources\Contracts\ContractResource;
 use App\Filament\Resources\Reservations\ReservationScreens;
@@ -16,6 +17,7 @@ use App\Models\Inspection;
 use App\Models\InspectionDamage;
 use App\Models\InspectionPhoto;
 use App\Models\User;
+use App\Settings\FleetSettings;
 use App\Support\Files\PrivateFiles;
 use App\Support\Money\AmountInput;
 use Carbon\CarbonImmutable;
@@ -74,6 +76,9 @@ class InspectContract extends Page
 
     public ?string $severity = null;
 
+    /** @var array<int, string|null> notes de la check-list mécanique, par rang du point */
+    public array $checkNotes = [];
+
     public ?string $absentReason = null;
 
     /** Heure de retour déclarée (retour hors horaires, Q73) ; vide = maintenant. */
@@ -113,6 +118,10 @@ class InspectContract extends Page
         $this->mileage = $existing->mileage === null ? null : (string) $existing->mileage;
         $this->fuel_eighths = $existing->fuel_eighths;
         $this->notes = $existing->notes;
+        $notes = $existing->checks()->pluck('note', 'point')->all();
+        foreach ($this->checklist() as $index => $point) {
+            $this->checkNotes[$index] = $notes[$point] ?? null;
+        }
     }
 
     public function contract(): Contract
@@ -243,6 +252,28 @@ class InspectContract extends Page
         $photo->delete();
 
         $this->attempt(fn (User $actor) => app(RecordInspection::class)->addPhoto($this->inspection(), $path, $actor), 'Photo ajoutée.');
+    }
+
+    /**
+     * Points de la check-list mécanique (réglage `fleet.mechanical_checklist`), au retour seulement.
+     *
+     * @return list<string>
+     */
+    public function checklist(): array
+    {
+        return $this->inspectionType() === InspectionType::Return ? app(FleetSettings::class)->mechanical_checklist : [];
+    }
+
+    public function setCheck(int $index, string $result): void
+    {
+        $point = $this->checklist()[$index] ?? null;
+        $value = MechanicalCheckResult::tryFrom($result);
+
+        if ($point === null || $value === null) {
+            return;
+        }
+
+        $this->attempt(fn (User $actor) => app(RecordInspection::class)->setCheck($this->inspection(), $point, $value, $this->checkNotes[$index] ?? null, $actor));
     }
 
     public function removePhoto(int $photoId): void

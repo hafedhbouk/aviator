@@ -219,6 +219,40 @@
             </div>
         </x-av.card>
 
+        {{-- Check-list mécanique au retour (avenant « Évolutions du parc », lot E3b) : facultative. --}}
+        @if ($isReturn && $this->checklist() !== [])
+            @php($checks = $inspection->checks()->get()->keyBy('point'))
+            <x-av.card title="Contrôle mécanique">
+                <p class="mb-3 text-caption text-muted">Facultatif. Le résultat alimente la santé du véhicule.</p>
+                <div class="flex flex-col divide-y divide-line">
+                    @foreach ($this->checklist() as $index => $point)
+                        @php($current = $checks->get($point)?->result)
+                        <fieldset class="flex flex-col gap-2 py-3">
+                            <legend class="text-body font-semibold text-ink">{{ $point }}</legend>
+                            <div role="radiogroup" aria-label="{{ $point }}" class="grid grid-cols-3 gap-1.5">
+                                @foreach (\App\Enums\MechanicalCheckResult::cases() as $result)
+                                    <button type="button" role="radio" aria-checked="{{ $current === $result ? 'true' : 'false' }}"
+                                        wire:click="setCheck({{ $index }}, '{{ $result->value }}')" @disabled(! $editable)
+                                        data-test="check-{{ $index }}-{{ $result->value }}"
+                                        @class([
+                                            'min-h-12 rounded-md border text-label font-semibold transition duration-150',
+                                            'border-lagon bg-lagon text-white' => $current === $result,
+                                            'border-line-strong bg-surface text-ink hover:bg-bg' => $current !== $result,
+                                        ])><span aria-hidden="true">{{ $result->glyph() }}</span> {{ $result->label() }}</button>
+                                @endforeach
+                            </div>
+                            @if ($current !== null && $current !== \App\Enums\MechanicalCheckResult::Ok)
+                                <label class="flex flex-col gap-1 text-label font-semibold text-ink-700">Précision
+                                    <input type="text" maxlength="255" wire:model="checkNotes.{{ $index }}" wire:blur="setCheck({{ $index }}, '{{ $current->value }}')"
+                                        @disabled(! $editable) class="{{ $field }}" placeholder="Usure avancée, à contrôler sous 500 km…">
+                                </label>
+                            @endif
+                        </fieldset>
+                    @endforeach
+                </div>
+            </x-av.card>
+        @endif
+
         <x-av.card title="4. Signature du client">
             @if ($inspection->signature_path !== null)
                 <img src="{{ $this->signatureUrl($inspection) }}" alt="Signature du client" class="max-h-32 rounded-md bg-surface">

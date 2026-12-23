@@ -60,6 +60,27 @@
             @endif
         </x-av.card>
 
+        <x-av.card title="État mécanique">
+            @if ($report->mechanical === [])
+                <p class="text-body text-muted">Aucune check-list mécanique au retour pour l'instant.</p>
+            @else
+                <p class="text-caption text-muted">Dernier {{ $report->mechanicalSource }}</p>
+                <dl class="mt-1 flex flex-col divide-y divide-line">
+                    @foreach ($report->mechanical as $point)
+                        <div class="flex items-start justify-between gap-3 py-2">
+                            <div class="min-w-0">
+                                <dt class="text-body font-semibold text-ink">{{ $point->label }}</dt>
+                                @if (filled($point->detail))
+                                    <dd class="text-caption text-muted">{{ $point->detail }}</dd>
+                                @endif
+                            </div>
+                            <x-av.badge :tone="$point->level->tone()" :glyph="$point->level->glyph()" :label="$point->status" />
+                        </div>
+                    @endforeach
+                </dl>
+            @endif
+        </x-av.card>
+
         <x-av.card title="Kilométrage">
             <p class="text-title-3 font-semibold text-ink tabular">{{ Format::km($report->vehicle->mileage) }}</p>
             <p class="text-caption text-muted">{{ Format::km($report->kmLast12Months) }} sur 12 mois</p>
@@ -106,7 +127,7 @@
             @endif
         </x-av.card>
 
-        <x-av.card title="Alertes" class="md:col-span-2">
+        <x-av.card title="Alertes">
             @if ($alerts === [])
                 <p class="text-body text-muted">Rien à signaler.</p>
             @else

@@ -8,13 +8,16 @@ use App\Domain\Rental\Exceptions\ContractException;
 use App\Enums\ContractStatus;
 use App\Enums\DamageSeverity;
 use App\Enums\InspectionType;
+use App\Enums\MechanicalCheckResult;
 use App\Enums\VehicleZone;
 use App\Models\Contract;
 use App\Models\Inspection;
+use App\Models\InspectionCheck;
 use App\Models\InspectionDamage;
 use App\Models\InspectionPhoto;
 use App\Models\User;
 use App\Models\Vehicle;
+use App\Settings\FleetSettings;
 use App\Settings\InspectionSettings;
 use App\Support\Files\ImageReencoder;
 use App\Support\Files\PrivateFiles;
@@ -38,6 +41,8 @@ use InvalidArgumentException;
  *   `inspections.max_photos` ; rangées sur le disque privé.
  * - Signature (D45) : image PNG dessinée sur la tablette, ré-encodée ; ou, au retour
  *   seulement, client absent (boîte à clés, Q73) avec motif.
+ * - Check-list mécanique (avenant « Évolutions du parc », lot E3b) : au retour seulement,
+ *   un résultat par point de la liste réglée (`fleet.mechanical_checklist`) ; facultative.
  */
 final class RecordInspection
 {
@@ -48,6 +53,7 @@ final class RecordInspection
     public function __construct(
         private readonly ImageReencoder $images,
         private readonly InspectionSettings $settings,
+        private readonly FleetSettings $fleet,
     ) {}
 
     public function open(Contract $contract, InspectionType $type, User $actor): Inspection
@@ -149,6 +155,30 @@ final class RecordInspection
         }
 
         $damage->delete();
+    }
+
+    /**
+     * Résultat d'un point de la check-list mécanique du retour (lot E3b) ; une nouvelle saisie
+     * du même point remplace la précédente, tant que l'état des lieux n'est pas validé.
+     */
+    public function setCheck(Inspection $inspection, string $point, MechanicalCheckResult $result, ?string $note, User $actor): InspectionCheck
+    {
+        $this->editable($inspection, $actor);
+
+        if ($inspection->type !== InspectionType::Return) {
+            throw new InvalidArgumentException('La check-list mécanique se remplit au retour.');
+        }
+
+        if (! in_array($point, $this->fleet->mechanical_checklist, true)) {
+            throw new InvalidArgumentException('Point de contrôle inconnu : rechargez la page.');
+        }
+
+        $note = $note === null || trim($note) === '' ? null : mb_substr(trim($note), 0, 255);
+
+        return InspectionCheck::query()->updateOrCreate(
+            ['inspection_id' => $inspection->id, 'point' => $point],
+            ['result' => $result, 'note' => $note, 'created_by' => $actor->id],
+        );
     }
 
     public function addPhoto(Inspection $inspection, string $uploadedPath, User $actor): InspectionPhoto

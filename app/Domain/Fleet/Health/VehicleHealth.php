@@ -8,11 +8,14 @@ use App\Domain\Fleet\DepartureGuard;
 use App\Domain\Maintenance\Immobilisations;
 use App\Domain\Maintenance\PreventiveSchedule;
 use App\Enums\IncidentStatus;
+use App\Enums\InspectionType;
 use App\Enums\VehicleDocumentType;
 use App\Enums\VehicleHealthLevel;
 use App\Enums\VehicleStatus;
 use App\Models\DamageFile;
 use App\Models\Incident;
+use App\Models\Inspection;
+use App\Models\InspectionCheck;
 use App\Models\MaintenancePlan;
 use App\Models\User;
 use App\Models\Vehicle;
@@ -30,7 +33,7 @@ use Illuminate\Support\Collection;
  * Santé d'un véhicule et du parc (avenant « Évolutions du parc », lot E3) : regroupe, sans
  * nouvelle règle, ce que l'application sait déjà (documents datés et départ en location,
  * plans d'entretien, kilométrage, immobilisations, sinistres et dommages ouverts, fin de
- * financement) et le classe en « bon état », « à surveiller » ou « action requise ».
+ * financement, check-list mécanique du dernier retour validé) et le classe en « bon état », « à surveiller » ou « action requise ».
  *
  * Seuils réglables (D146) : `fleet.health_watch_days` pour les documents,
  * `fleet.health_financing_watch_days` pour le financement ; entretien « à prévoir » selon
@@ -60,6 +63,7 @@ final class VehicleHealth
             $deadlines = [...$deadlines, ...$this->financingPoints($vehicle, $today)];
         }
 
+        [$mechanical, $source] = $this->mechanicalPoints($vehicle);
         $periods = $this->immobilisations->between($today->subYear(), $today->addDay(), [$vehicle->id]);
         $days = array_reduce($periods, fn (BigDecimal $sum, $period): BigDecimal => $sum->plus($period->days), BigDecimal::zero());
 
@@ -72,6 +76,8 @@ final class VehicleHealth
             monthlyKm: $monthlyKm,
             immobilisedDays12Months: (string) $days->strippedOfTrailingZeros(),
             other: $this->otherPoints($vehicle, $today),
+            mechanical: $mechanical,
+            mechanicalSource: $source,
         );
     }
 
@@ -230,6 +236,33 @@ final class VehicleHealth
         }
 
         return $points;
+    }
+
+    /**
+     * Check-list mécanique du dernier état des lieux de retour validé qui en a une (lot E3b).
+     *
+     * @return array{0: list<HealthPoint>, 1: ?string} points, et « contrôle du 05/12/2026, contrat CT-… »
+     */
+    private function mechanicalPoints(Vehicle $vehicle): array
+    {
+        $inspection = Inspection::query()
+            ->where('type', InspectionType::Return->value)
+            ->whereNotNull('validated_at')
+            ->whereHas('checks')
+            ->whereHas('contract', fn ($query) => $query->where('vehicle_id', $vehicle->id))
+            ->with(['checks', 'contract'])
+            ->latest('validated_at')->latest('id')
+            ->first();
+
+        if ($inspection === null) {
+            return [[], null];
+        }
+
+        $points = $inspection->checks->map(fn (InspectionCheck $check): HealthPoint => new HealthPoint(
+            $check->point, $check->result->healthLevel(), $check->result->label(), $check->note,
+        ))->values()->all();
+
+        return [$points, 'contrôle du '.Format::date($inspection->validated_at).', au retour du contrat '.($inspection->contract->number ?? '—')];
     }
 
     /**

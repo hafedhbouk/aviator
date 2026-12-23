@@ -21,6 +21,7 @@ final readonly class HealthReport
      * @param  list<HealthPoint>  $maintenance  plans d'entretien actifs
      * @param  list<array{month: CarbonImmutable, km: int}>  $monthlyKm  12 derniers mois, du plus ancien au plus récent
      * @param  list<HealthPoint>  $other  immobilisation en cours, sinistres et dommages ouverts
+     * @param  list<HealthPoint>  $mechanical  check-list du dernier retour validé (lot E3b)
      */
     public function __construct(
         public Vehicle $vehicle,
@@ -31,6 +32,8 @@ final readonly class HealthReport
         public array $monthlyKm,
         public string $immobilisedDays12Months,
         public array $other,
+        public array $mechanical = [],
+        public ?string $mechanicalSource = null,
     ) {}
 
     /**
@@ -41,7 +44,7 @@ final readonly class HealthReport
     public function alerts(): array
     {
         $alerts = array_values(array_filter(
-            [...$this->departurePoints(), ...$this->deadlines, ...$this->maintenance, ...$this->other],
+            [...$this->departurePoints(), ...$this->deadlines, ...$this->maintenance, ...$this->mechanical, ...$this->other],
             fn (HealthPoint $point): bool => $point->level !== VehicleHealthLevel::Good,
         ));
 
