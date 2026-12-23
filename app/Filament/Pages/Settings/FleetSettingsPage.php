@@ -56,6 +56,12 @@ class FleetSettingsPage extends SettingsPage
                     TextInput::make('fines_alert_days')->label('Alerte avant l\'échéance de paiement (jours)')
                         ->integer()->required(),
                 ]),
+            Section::make('Transferts entre agences')
+                ->description('À la réception, l\'écart entre le kilométrage parcouru et la distance prévue est signalé au-delà de cette tolérance.')
+                ->schema([
+                    TextInput::make('transfer_mileage_tolerance_km')->label('Écart de kilométrage toléré (km)')
+                        ->integer()->required(),
+                ]),
             Section::make('Photos des états des lieux')
                 ->description('Angle choisi à chaque photo, facultatif ; la comparaison départ / retour suit cet ordre. Vide : photos sans angle.')
                 ->schema([

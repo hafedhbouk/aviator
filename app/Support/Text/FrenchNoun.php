@@ -23,7 +23,7 @@ final class FrenchNoun
 
     private const MASCULINE = [
         'avis', 'changement', 'client', 'code', 'contrat', 'document', 'encaissement', 'financement',
-        'fournisseur', 'lieu', 'mois', 'moyen', 'plan', 'relevé', 'sinistre', 'utilisateur', 'véhicule',
+        'fournisseur', 'lieu', 'mois', 'moyen', 'plan', 'relevé', 'sinistre', 'transfert', 'utilisateur', 'véhicule',
     ];
 
     /** « Créer une offre du moment ». */

@@ -481,6 +481,7 @@ final class TodayBoard
             ApprovalType::Retention => 'Retenue',
             ApprovalType::BlacklistOverride => 'Dérogation',
             ApprovalType::Blacklist => 'Liste noire',
+            ApprovalType::Transfer => 'Transfert',
         };
     }
 

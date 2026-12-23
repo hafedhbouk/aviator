@@ -6,6 +6,7 @@ namespace App\Domain\Availability\Planning;
 
 use App\Enums\VehicleStatus;
 use App\Models\Reservation;
+use App\Models\Transfer;
 use App\Models\Vehicle;
 use App\Models\VehicleBlock;
 use Carbon\CarbonImmutable;
@@ -69,6 +70,7 @@ final class PlanningQuery
         $urlTemplate = route('filament.admin.resources.comptoir.reservations.view', ['record' => '__RESERVATION__']);
 
         $reservationType = (new Reservation)->getMorphClass();
+        $transferType = (new Transfer)->getMorphClass();
         $result = [];
 
         foreach ($blocks as $block) {
@@ -83,7 +85,11 @@ final class PlanningQuery
             $result[] = new PlanningBlock(
                 vehicleId: $block->vehicle_id,
                 agencyId: $block->agency_id,
-                type: $isReservation ? PlanningBlockType::Reservation : PlanningBlockType::Unavailability,
+                type: match (true) {
+                    $isReservation => PlanningBlockType::Reservation,
+                    $block->source_type === $transferType => PlanningBlockType::Transfer,
+                    default => PlanningBlockType::Unavailability,
+                },
                 startsAt: $parse((string) $block->getRawOriginal('starts_at')),
                 endsAt: $endsWithBuffer->subMinutes($buffer),
                 bufferEndsAt: $buffer > 0 ? $endsWithBuffer : null,

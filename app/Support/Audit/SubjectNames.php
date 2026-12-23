@@ -74,6 +74,7 @@ final class SubjectNames
         Models\Supplier::class => 'Fournisseur',
         Models\TaxCode::class => 'Code fiscal',
         Models\TaxRule::class => 'Règle de TVA',
+        Models\Transfer::class => 'Transfert',
         Models\User::class => 'Utilisateur',
         Models\Vehicle::class => 'Véhicule',
         Models\VehicleCategory::class => 'Catégorie de véhicules',

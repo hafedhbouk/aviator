@@ -165,6 +165,8 @@ function sweepScreens(): array
         'filament.admin.resources.parc.sinistres.create' => [200, 200, 200],
         'filament.admin.resources.parc.amendes.index' => [200, 200, 200], // amendes (lot E6) : celles de l'agence pour l'agent (AgencyScope)
         'filament.admin.resources.parc.amendes.create' => [200, 200, 403], // saisie de l'avis : le siège (fleet.manage)
+        'filament.admin.resources.parc.transferts.index' => [200, 200, 200], // transferts (lot E7) : ceux qui partent de ses agences ou y arrivent
+        'filament.admin.resources.parc.transferts.create' => [200, 200, 200], // demande par l'agence qui a besoin du véhicule (Q138)
         'filament.admin.resources.parc.depenses.index' => [200, 200, 403],
         'filament.admin.resources.parc.financements.index' => [200, 200, 403],
         'filament.admin.resources.parc.financements.create' => [200, 200, 403],

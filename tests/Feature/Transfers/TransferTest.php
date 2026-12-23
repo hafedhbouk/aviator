@@ -1,0 +1,266 @@
+<?php
+
+use App\Domain\Approvals\Actions\DecideApproval;
+use App\Domain\Availability\AvailabilityQuery;
+use App\Domain\Availability\BlockRegistry;
+use App\Domain\Availability\Exceptions\VehicleUnavailable;
+use App\Domain\Availability\Period;
+use App\Domain\Availability\Planning\PlanningBlockType;
+use App\Domain\Availability\Planning\PlanningQuery;
+use App\Domain\Transfers\Actions\CancelTransfer;
+use App\Domain\Transfers\Actions\DepartTransfer;
+use App\Domain\Transfers\Actions\ReceiveTransfer;
+use App\Domain\Transfers\Actions\RequestTransfer;
+use App\Domain\Transfers\Exceptions\TransferException;
+use App\Enums\ApprovalStatus;
+use App\Enums\ApprovalType;
+use App\Enums\TransferStatus;
+use App\Enums\VehicleStatus;
+use App\Filament\Resources\Transfers\Pages\CreateTransfer;
+use App\Filament\Resources\Transfers\Pages\ListTransfers;
+use App\Filament\Resources\Transfers\Pages\ViewTransfer;
+use App\Filament\Resources\Transfers\TransferResource;
+use App\Models\Agency;
+use App\Models\ApprovalRequest;
+use App\Models\Transfer;
+use App\Models\TransferPhoto;
+use App\Models\Vehicle;
+use App\Models\VehicleCategory;
+use App\Support\Authorization\Role;
+use App\Support\Files\PrivateFiles;
+use App\Support\Sequences\SequenceAllocator;
+use Carbon\CarbonImmutable;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Storage;
+use Livewire\Livewire;
+use Tests\Fixtures\Models\AgencyDocument;
+
+uses(RefreshDatabase::class);
+
+/*
+ * Avenant « Évolutions du parc », lot E7 : transfert entre agences (Q3, Q138). Demande par
+ * l'agence qui a besoin du véhicule, accord du super admin (approbations), départ par
+ * l'agence qui le détient (kilométrage, carburant, photos, convoyeur), véhicule « Transfert »
+ * au planning pendant le trajet, réception par l'agence demandeuse (changement d'agence,
+ * écart de kilométrage signalé au-delà de la tolérance, 50 km).
+ */
+
+beforeEach(function () {
+    CarbonImmutable::setTestNow('2027-05-03 09:00');
+    Storage::fake(PrivateFiles::DISK);
+
+    $this->superAdmin = withTwoFactor(userWithProfile(Role::SuperAdmin));
+    $this->admin = withTwoFactor(userWithProfile(Role::Admin));
+    $this->sfax = Agency::factory()->create(['code' => 'SFX', 'name' => 'Sfax']);
+    $this->sousse = Agency::factory()->create(['code' => 'SOU', 'name' => 'Sousse']);
+    $this->tunis = Agency::factory()->create(['code' => 'TUN', 'name' => 'Tunis']);
+    $this->agentSfax = userWithProfile(Role::AgencyUser, ['agency_id' => $this->sfax->id]);
+    $this->agentSousse = userWithProfile(Role::AgencyUser, ['agency_id' => $this->sousse->id]);
+    $this->agentTunis = userWithProfile(Role::AgencyUser, ['agency_id' => $this->tunis->id]);
+
+    $this->category = VehicleCategory::factory()->create(['code' => 'CIT', 'name' => 'Citadine']);
+    $this->vehicle = Vehicle::factory()->create(['agency_id' => $this->sfax->id, 'vehicle_category_id' => $this->category->id, 'mileage' => 42000])->refresh();
+
+    app(SequenceAllocator::class)->prepare(RequestTransfer::sequence());
+});
+
+afterEach(fn () => CarbonImmutable::setTestNow());
+
+/** Demande de Sousse pour le véhicule de Sfax. */
+function requestTransfer(array $overrides = []): Transfer
+{
+    return app(RequestTransfer::class)->handle(array_merge([
+        'vehicle_id' => test()->vehicle->id, 'to_agency_id' => test()->sousse->id,
+        'needed_on' => '2027-05-05', 'distance_km' => 130, 'reason' => 'Trois réservations citadines à servir',
+    ], $overrides), test()->agentSousse);
+}
+
+function approvedTransfer(): Transfer
+{
+    $transfer = requestTransfer();
+    app(DecideApproval::class)->approve($transfer->approvalRequest, test()->superAdmin, 'Accordé');
+
+    return $transfer->fresh();
+}
+
+function departedTransfer(array $overrides = []): Transfer
+{
+    return app(DepartTransfer::class)->handle(approvedTransfer(), array_merge([
+        'mileage' => 42010, 'fuel_eighths' => 6, 'driver_kind' => 'employee', 'driver_name' => 'Karim Trabelsi',
+        'planned_arrival_at' => '2027-05-03 14:00', 'photos' => [transferPhotoUpload()],
+    ], $overrides), test()->agentSfax);
+}
+
+function transferPhotoUpload(): string
+{
+    $image = imagecreatetruecolor(320, 240);
+    imagefill($image, 0, 0, (int) imagecolorallocate($image, 30, 90, 160));
+    ob_start();
+    imagejpeg($image);
+    $path = PrivateFiles::UPLOAD_DIRECTORY.'/'.uniqid('photo', true).'.jpg';
+    Storage::disk(PrivateFiles::DISK)->put($path, (string) ob_get_clean());
+
+    return $path;
+}
+
+it('enregistre la demande de l\'agence qui a besoin du véhicule et l\'envoie au super admin', function () {
+    $transfer = requestTransfer();
+
+    expect($transfer->number)->toBe('TR-2027-00001')
+        ->and($transfer->status)->toBe(TransferStatus::Requested)
+        ->and($transfer->from_agency_id)->toBe($this->sfax->id)
+        ->and($transfer->to_agency_id)->toBe($this->sousse->id);
+
+    $approval = ApprovalRequest::query()->withoutGlobalScopes()->sole();
+    expect($approval->type)->toBe(ApprovalType::Transfer)
+        ->and($approval->status)->toBe(ApprovalStatus::Pending)
+        ->and($approval->agency_id)->toBe($this->sousse->id)
+        ->and($approval->payload['from_agency'])->toBe('Sfax')
+        ->and($approval->payload['to_agency'])->toBe('Sousse')
+        ->and($transfer->approval_request_id)->toBe($approval->id);
+});
+
+it('refuse la demande pour son agence, pour une autre agence, un véhicule cédé ou déjà en transfert', function () {
+    expect(fn () => requestTransfer(['to_agency_id' => $this->sfax->id]))->toThrow(TransferException::class);
+    expect(fn () => app(RequestTransfer::class)->handle([
+        'vehicle_id' => $this->vehicle->id, 'to_agency_id' => $this->tunis->id,
+        'needed_on' => '2027-05-05', 'distance_km' => 270, 'reason' => 'Pas mon agence',
+    ], $this->agentSousse))->toThrow(TransferException::class);
+
+    requestTransfer();
+    expect(fn () => app(RequestTransfer::class)->handle([
+        'vehicle_id' => $this->vehicle->id, 'to_agency_id' => $this->tunis->id,
+        'needed_on' => '2027-05-05', 'distance_km' => 270, 'reason' => 'Besoin à Tunis aussi',
+    ], $this->agentTunis))->toThrow(TransferException::class, 'TR-2027-00001');
+
+    $retired = Vehicle::factory()->create(['agency_id' => $this->sfax->id, 'vehicle_category_id' => $this->category->id]);
+    $retired->forceFill(['status' => VehicleStatus::Retired])->saveQuietly();
+    expect(fn () => requestTransfer(['vehicle_id' => $retired->id]))->toThrow(TransferException::class);
+    expect(Transfer::query()->count())->toBe(1);
+});
+
+it('applique la décision du super admin : accord ou refus', function () {
+    $transfer = approvedTransfer();
+    expect($transfer->status)->toBe(TransferStatus::Approved);
+
+    $other = Vehicle::factory()->create(['agency_id' => $this->sfax->id, 'vehicle_category_id' => $this->category->id]);
+    $refused = requestTransfer(['vehicle_id' => $other->id]);
+    app(DecideApproval::class)->reject($refused->approvalRequest, $this->superAdmin, 'Sfax en a besoin');
+    expect($refused->fresh()->status)->toBe(TransferStatus::Refused);
+
+    // Refusé : le véhicule peut de nouveau être demandé.
+    expect(requestTransfer(['vehicle_id' => $other->id])->status)->toBe(TransferStatus::Requested);
+});
+
+it('ne laisse partir qu\'un transfert accordé, par l\'agence qui détient le véhicule', function () {
+    $requested = requestTransfer();
+    $data = ['mileage' => 42010, 'fuel_eighths' => 6, 'driver_kind' => 'contractor', 'driver_name' => 'Convoyage Sud', 'planned_arrival_at' => '2027-05-03 14:00'];
+
+    expect(fn () => app(DepartTransfer::class)->handle($requested, $data, $this->agentSfax))->toThrow(TransferException::class);
+
+    app(DecideApproval::class)->approve($requested->approvalRequest, $this->superAdmin, 'Accordé');
+    expect(fn () => app(DepartTransfer::class)->handle($requested->fresh(), $data, $this->agentSousse))->toThrow(TransferException::class)
+        ->and(fn () => app(DepartTransfer::class)->handle($requested->fresh(), [...$data, 'planned_arrival_at' => '2027-05-03 08:00'], $this->agentSfax))
+        ->toThrow(TransferException::class);
+    expect($requested->fresh()->status)->toBe(TransferStatus::Approved);
+});
+
+it('retire le véhicule du planning pendant le trajet et relève son kilométrage', function () {
+    $transfer = departedTransfer();
+
+    expect($transfer->status)->toBe(TransferStatus::InTransit)
+        ->and($transfer->departure_mileage)->toBe(42010)
+        ->and($this->vehicle->fresh()->mileage)->toBe(42010)
+        ->and($transfer->photos()->where('stage', TransferPhoto::DEPARTURE)->count())->toBe(1);
+
+    $during = Period::between('2027-05-03 10:00', '2027-05-03 12:00');
+    expect(app(AvailabilityQuery::class)->vehicles($this->sfax->id, null, $during))->toBe([]);
+
+    $blocks = app(PlanningQuery::class)->blocks([$this->vehicle->id], CarbonImmutable::parse('2027-05-03'), CarbonImmutable::parse('2027-05-04'));
+    expect($blocks)->toHaveCount(1)
+        ->and($blocks[0]->type)->toBe(PlanningBlockType::Transfer);
+});
+
+it('refuse le départ quand une occupation chevauche le trajet', function () {
+    $transfer = approvedTransfer();
+    $source = AgencyDocument::query()->create(['agency_id' => $this->sfax->id, 'title' => 'Source']);
+    app(BlockRegistry::class)->occupy($this->vehicle->id, Period::between('2027-05-03 12:00', '2027-05-04 10:00'), $source, $this->sfax->id, 0);
+
+    expect(fn () => app(DepartTransfer::class)->handle($transfer, [
+        'mileage' => 42010, 'fuel_eighths' => 6, 'driver_kind' => 'employee', 'driver_name' => 'Karim Trabelsi',
+        'planned_arrival_at' => '2027-05-03 14:00',
+    ], $this->agentSfax))->toThrow(VehicleUnavailable::class);
+
+    expect($transfer->fresh()->status)->toBe(TransferStatus::Approved)
+        ->and($this->vehicle->fresh()->mileage)->toBe(42000);
+});
+
+it('change le véhicule d\'agence à la réception et calcule l\'écart de kilométrage', function () {
+    $transfer = departedTransfer();
+    CarbonImmutable::setTestNow('2027-05-03 13:30');
+
+    expect(fn () => app(ReceiveTransfer::class)->handle($transfer, ['mileage' => 42200, 'fuel_eighths' => 4], $this->agentSfax))
+        ->toThrow(TransferException::class)
+        ->and(fn () => app(ReceiveTransfer::class)->handle($transfer, ['mileage' => 42000, 'fuel_eighths' => 4], $this->agentSousse))
+        ->toThrow(TransferException::class);
+
+    $received = app(ReceiveTransfer::class)->handle($transfer, ['mileage' => 42200, 'fuel_eighths' => 4, 'photos' => [transferPhotoUpload()]], $this->agentSousse);
+
+    expect($received->status)->toBe(TransferStatus::Received)
+        ->and($received->mileage_gap_km)->toBe(60) // 190 km parcourus pour 130 prévus
+        ->and($this->vehicle->fresh()->current_agency_id)->toBe($this->sousse->id)
+        ->and($this->vehicle->fresh()->mileage)->toBe(42200)
+        ->and(app(AvailabilityQuery::class)->vehicles($this->sousse->id, null, Period::between('2027-05-03 15:00', '2027-05-04 10:00')))->toHaveCount(1);
+
+    Livewire::actingAs($this->agentSousse)->test(ViewTransfer::class, ['record' => $received->getRouteKey()])
+        ->assertSee('60 km')->assertSee('Karim Trabelsi');
+});
+
+it('annule une demande et sa demande d\'approbation en attente', function () {
+    $transfer = requestTransfer();
+
+    expect(fn () => app(CancelTransfer::class)->handle($transfer, 'Plus besoin', $this->agentSfax))->toThrow(TransferException::class);
+
+    app(CancelTransfer::class)->handle($transfer, 'Plus besoin finalement', $this->agentSousse);
+
+    expect($transfer->fresh()->status)->toBe(TransferStatus::Cancelled)
+        ->and(ApprovalRequest::query()->withoutGlobalScopes()->sole()->status)->not->toBe(ApprovalStatus::Pending);
+});
+
+it('demande un transfert depuis l\'écran, puis le suit de bout en bout', function () {
+    Livewire::actingAs($this->agentSousse)->test(CreateTransfer::class)
+        ->fillForm(['to_agency_id' => $this->sousse->id, 'needed_on' => '2027-05-05', 'vehicle_id' => $this->vehicle->id, 'distance_km' => 130, 'reason' => 'Trois réservations à servir'])
+        ->call('create')
+        ->assertHasNoFormErrors();
+
+    $transfer = Transfer::query()->sole();
+    app(DecideApproval::class)->approve($transfer->approvalRequest, $this->superAdmin, 'Accordé');
+
+    Livewire::actingAs($this->agentSfax)->test(ViewTransfer::class, ['record' => $transfer->getRouteKey()])
+        ->callAction('depart', ['mileage' => 42010, 'fuel_eighths' => 6, 'driver_kind' => 'contractor', 'driver_name' => 'Convoyage Sud', 'planned_arrival_at' => '2027-05-03 15:00'])
+        ->assertHasNoActionErrors();
+    expect($transfer->fresh()->status)->toBe(TransferStatus::InTransit);
+
+    Livewire::actingAs($this->agentSousse)->test(ViewTransfer::class, ['record' => $transfer->getRouteKey()])
+        ->callAction('receive', ['mileage' => 42150, 'fuel_eighths' => 5])
+        ->assertHasNoActionErrors();
+    expect($transfer->fresh()->status)->toBe(TransferStatus::Received)
+        ->and($transfer->fresh()->mileage_gap_km)->toBe(10);
+
+    Livewire::actingAs($this->agentSousse)->test(ListTransfers::class)->assertCanSeeTableRecords([$transfer]);
+});
+
+it('réserve la fiche et les photos aux deux agences concernées', function () {
+    $transfer = departedTransfer();
+    $photo = $transfer->photos()->sole();
+    $file = route('filament.admin.private-files.transfer-photo', ['photo' => $photo->id]);
+
+    foreach ([$this->agentSfax, $this->agentSousse, $this->admin, $this->superAdmin] as $user) {
+        $this->actingAs($user)->get(TransferResource::getUrl('view', ['record' => $transfer]))->assertOk();
+        $this->actingAs($user)->get($file)->assertOk();
+    }
+
+    $this->actingAs($this->agentTunis)->get(TransferResource::getUrl('view', ['record' => $transfer]))->assertNotFound();
+    $this->actingAs($this->agentTunis)->get($file)->assertNotFound();
+    Livewire::actingAs($this->agentTunis)->test(ListTransfers::class)->assertCanNotSeeTableRecords([$transfer]);
+});

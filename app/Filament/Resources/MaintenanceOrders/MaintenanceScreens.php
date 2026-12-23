@@ -12,6 +12,7 @@ use App\Domain\Fleet\Exceptions\FleetException;
 use App\Domain\Fleet\Exceptions\IllegalVehicleTransition;
 use App\Domain\Fleet\Exceptions\VehicleNotRentable;
 use App\Domain\Maintenance\Exceptions\MaintenanceException;
+use App\Domain\Transfers\Exceptions\TransferException;
 use Closure;
 use Filament\Notifications\Notification;
 use Filament\Support\Exceptions\Halt;
@@ -25,7 +26,7 @@ final class MaintenanceScreens
 {
     private const BUSINESS_REFUSALS = [
         MaintenanceException::class, ExpenseException::class, FleetException::class, IllegalVehicleTransition::class,
-        VehicleUnavailable::class, VehicleNotRentable::class, ReservationException::class, FineException::class,
+        VehicleUnavailable::class, VehicleNotRentable::class, ReservationException::class, FineException::class, TransferException::class,
     ];
 
     /**

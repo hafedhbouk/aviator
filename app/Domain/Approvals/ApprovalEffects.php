@@ -8,6 +8,7 @@ use App\Domain\Availability\Actions\CloseReservation;
 use App\Domain\Availability\Actions\SaveReservation;
 use App\Domain\Rental\Actions\CancelContract;
 use App\Domain\Rental\Actions\RemoveContractDiscount;
+use App\Domain\Transfers\TransferDecision;
 use App\Enums\ApprovalStatus;
 use App\Enums\ApprovalType;
 use App\Enums\ContractStatus;
@@ -50,6 +51,13 @@ final class ApprovalEffects
      */
     public function withinDecision(ApprovalRequest $request): void
     {
+        // Transfert (lot E7) : accordé ou refusé avec la décision, dans sa transaction.
+        if ($request->type === ApprovalType::Transfer) {
+            app(TransferDecision::class)->apply($request);
+
+            return;
+        }
+
         if ($request->type !== ApprovalType::Blacklist || $request->status !== ApprovalStatus::Approved) {
             return;
         }
@@ -93,7 +101,7 @@ final class ApprovalEffects
                 match ($request->type) {
                     ApprovalType::Discount => $this->removeDiscount($subject, $decider),
                     ApprovalType::BlacklistOverride => $this->cancelDraft($subject, $decider),
-                    ApprovalType::Retention, ApprovalType::Blacklist => null,
+                    ApprovalType::Retention, ApprovalType::Blacklist, ApprovalType::Transfer => null,
                 };
             } elseif ($subject instanceof ContractExtension) {
                 if ($request->type === ApprovalType::Discount) {
@@ -103,7 +111,7 @@ final class ApprovalEffects
                 match ($request->type) {
                     ApprovalType::Discount => $this->removeContractDiscount($subject, $decider),
                     ApprovalType::BlacklistOverride => $this->cancelContract($subject, $decider),
-                    ApprovalType::Retention, ApprovalType::Blacklist => null,
+                    ApprovalType::Retention, ApprovalType::Blacklist, ApprovalType::Transfer => null,
                 };
             }
         } catch (Throwable $exception) {

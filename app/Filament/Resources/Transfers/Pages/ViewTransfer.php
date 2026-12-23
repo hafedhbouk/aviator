@@ -1,0 +1,212 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Filament\Resources\Transfers\Pages;
+
+use App\Domain\Maintenance\AffectedReservations;
+use App\Domain\Transfers\Actions\CancelTransfer;
+use App\Domain\Transfers\Actions\DepartTransfer;
+use App\Domain\Transfers\Actions\ReceiveTransfer;
+use App\Enums\TransferDriverKind;
+use App\Enums\TransferStatus;
+use App\Filament\Concerns\DocumentHeading;
+use App\Filament\Resources\ApprovalRequests\ApprovalRequestResource;
+use App\Filament\Resources\MaintenanceOrders\MaintenanceScreens;
+use App\Filament\Resources\Transfers\TransferResource;
+use App\Filament\Resources\Vehicles\VehicleResource;
+use App\Models\Reservation;
+use App\Models\Transfer;
+use App\Models\TransferPhoto;
+use App\Models\User;
+use App\Settings\FleetSettings;
+use App\Settings\InspectionSettings;
+use App\Support\Files\PrivateFiles;
+use App\Support\Ui\Format;
+use Carbon\CarbonImmutable;
+use Filament\Actions\Action;
+use Filament\Forms\Components\DateTimePicker;
+use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
+use Filament\Notifications\Notification;
+use Filament\Resources\Pages\ViewRecord;
+use Illuminate\Contracts\Support\Htmlable;
+
+/**
+ * Fiche d'un transfert (lot E7) : trajet demandé, accord, départ, arrivée, écart de
+ * kilométrage, photos ; réservations du véhicule à réaffecter tant qu'il n'est pas reçu.
+ * Actions selon TransferPolicy : remettre au convoyeur (agence de départ), recevoir (agence
+ * d'arrivée), annuler (demandeur ou siège). L'accord se donne dans « Approbations ».
+ */
+class ViewTransfer extends ViewRecord
+{
+    use DocumentHeading;
+
+    protected static string $resource = TransferResource::class;
+
+    protected string $view = 'filament.transfers.view-transfer';
+
+    protected function fillForm(): void {}
+
+    public function transfer(): Transfer
+    {
+        /** @var Transfer $transfer */
+        $transfer = $this->getRecord();
+
+        return $transfer->loadMissing(['vehicle', 'fromAgency', 'toAgency', 'requester', 'photos']);
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function getBreadcrumbs(): array
+    {
+        return [VehicleResource::getUrl() => 'Parc', TransferResource::getUrl() => 'Transferts', $this->transfer()->number];
+    }
+
+    public function getTitle(): string|Htmlable
+    {
+        return 'Transfert '.$this->transfer()->number;
+    }
+
+    public function getSubheading(): string|Htmlable|null
+    {
+        $transfer = $this->transfer();
+
+        return self::headingLine($transfer->status, [
+            ($transfer->fromAgency->name ?? '—').' → '.($transfer->toAgency->name ?? '—'),
+            'souhaité pour le '.Format::date($transfer->needed_on),
+        ]);
+    }
+
+    public function approvalUrl(): ?string
+    {
+        $transfer = $this->transfer();
+
+        $approval = $transfer->approvalRequest;
+
+        return $approval !== null && (auth()->user()?->can('view', $approval) ?? false)
+            ? ApprovalRequestResource::getUrl('view', ['record' => $transfer->approval_request_id])
+            : null;
+    }
+
+    /**
+     * Écart de kilométrage relevé (Q138) : signalé au-delà de la tolérance réglée.
+     *
+     * @return array{text: string, flagged: bool}|null
+     */
+    public function gap(): ?array
+    {
+        $transfer = $this->transfer();
+
+        if ($transfer->mileage_gap_km === null || $transfer->arrival_mileage === null || $transfer->departure_mileage === null) {
+            return null;
+        }
+
+        $tolerance = app(FleetSettings::class)->transfer_mileage_tolerance_km;
+        $driven = $transfer->arrival_mileage - $transfer->departure_mileage;
+        $gap = $transfer->mileage_gap_km;
+
+        return [
+            'text' => Format::km($driven).' parcourus pour '.Format::km($transfer->distance_km).' prévus : écart de '.($gap > 0 ? '+' : '').number_format($gap, 0, ',', "\u{202F}").' km (tolérance '.Format::km($tolerance).')',
+            'flagged' => abs($gap) > $tolerance,
+        ];
+    }
+
+    /**
+     * @return array{departure: list<array{url: string}>, arrival: list<array{url: string}>}
+     */
+    public function photos(): array
+    {
+        $photos = ['departure' => [], 'arrival' => []];
+
+        foreach ($this->transfer()->photos as $photo) {
+            $photos[$photo->stage === TransferPhoto::ARRIVAL ? 'arrival' : 'departure'][] = [
+                'url' => route('filament.admin.private-files.transfer-photo', ['photo' => $photo->id]),
+            ];
+        }
+
+        return $photos;
+    }
+
+    /**
+     * Réservations confirmées du véhicule à réaffecter : il quitte l'agence de départ.
+     *
+     * @return list<Reservation>
+     */
+    public function affectedReservations(): array
+    {
+        $transfer = $this->transfer();
+
+        if (! in_array($transfer->status, [TransferStatus::Requested, TransferStatus::Approved, TransferStatus::InTransit], true)) {
+            return [];
+        }
+
+        return array_values(array_filter(
+            array_column(app(AffectedReservations::class)->fromNow($transfer->vehicle_id), 'reservation'),
+            fn (Reservation $reservation): bool => $reservation->agency_id === $transfer->from_agency_id,
+        ));
+    }
+
+    public function fuel(?int $eighths): string
+    {
+        return $eighths === null ? '—' : $eighths.'/8';
+    }
+
+    protected function getHeaderActions(): array
+    {
+        $actor = fn (): User => auth()->user() ?? abort(403);
+        $photos = fn (string $name): FileUpload => FileUpload::make($name)->label('Photos du véhicule')->multiple()->image()
+            ->maxFiles(app(InspectionSettings::class)->max_photos)
+            ->disk(PrivateFiles::DISK)->directory(PrivateFiles::UPLOAD_DIRECTORY)->visibility('private')
+            ->maxSize(8 * 1024)->previewable(false)->downloadable(false)->openable(false);
+
+        return [
+            Action::make('depart')->label('Remettre au convoyeur')
+                ->visible(fn (Transfer $record): bool => $actor()->can('depart', $record))
+                ->modalDescription('Le véhicule quitte le planning de l’agence jusqu’à l’arrivée prévue. Une réservation sur cette période doit d’abord être réaffectée.')
+                ->fillForm(fn (Transfer $record): array => [
+                    'mileage' => $record->vehicle->mileage,
+                    'fuel_eighths' => 8,
+                    'driver_kind' => TransferDriverKind::Employee->value,
+                    'planned_arrival_at' => CarbonImmutable::now()->timezone((string) config('app.timezone'))->addHours(4)->startOfHour()->toDateTimeString(),
+                ])
+                ->schema([
+                    TextInput::make('mileage')->label('Kilométrage au départ')->required()->integer()->minValue(0),
+                    Select::make('fuel_eighths')->label('Carburant')->required()
+                        ->options(collect(range(0, 8))->mapWithKeys(fn (int $e): array => [$e => $e.'/8'])->all()),
+                    Select::make('driver_kind')->label('Convoyeur')->required()
+                        ->options(collect(TransferDriverKind::cases())->mapWithKeys(fn (TransferDriverKind $kind): array => [$kind->value => $kind->label()])->all()),
+                    TextInput::make('driver_name')->label('Nom du convoyeur')->required()->maxLength(120),
+                    DateTimePicker::make('planned_arrival_at')->label('Arrivée prévue')->required()->seconds(false),
+                    $photos('photos'),
+                ])
+                ->action(function (Transfer $record, array $data) use ($actor): void {
+                    MaintenanceScreens::run(fn () => app(DepartTransfer::class)->handle($record, $data, $actor()));
+                    Notification::make()->success()->title('Véhicule parti : « Transfert » dans le planning jusqu’à son arrivée.')->send();
+                }),
+            Action::make('receive')->label('Réceptionner le véhicule')
+                ->visible(fn (Transfer $record): bool => $actor()->can('receive', $record))
+                ->fillForm(fn (Transfer $record): array => ['mileage' => ($record->departure_mileage ?? 0) + $record->distance_km, 'fuel_eighths' => $record->departure_fuel_eighths])
+                ->schema([
+                    TextInput::make('mileage')->label('Kilométrage à l’arrivée')->required()->integer()->minValue(0),
+                    Select::make('fuel_eighths')->label('Carburant')->required()
+                        ->options(collect(range(0, 8))->mapWithKeys(fn (int $e): array => [$e => $e.'/8'])->all()),
+                    $photos('photos'),
+                ])
+                ->action(function (Transfer $record, array $data) use ($actor): void {
+                    MaintenanceScreens::run(fn () => app(ReceiveTransfer::class)->handle($record, $data, $actor()));
+                    Notification::make()->success()->title('Véhicule reçu : il est maintenant dans votre agence.')->send();
+                }),
+            Action::make('cancel')->label('Annuler le transfert')->color('gray')
+                ->visible(fn (Transfer $record): bool => $actor()->can('cancel', $record))
+                ->schema([Textarea::make('reason')->label('Motif')->required()->minLength(CancelTransfer::MIN_REASON_LENGTH)->rows(2)])
+                ->action(function (Transfer $record, array $data) use ($actor): void {
+                    MaintenanceScreens::run(fn () => app(CancelTransfer::class)->handle($record, (string) $data['reason'], $actor()));
+                    Notification::make()->success()->title('Transfert annulé.')->send();
+                }),
+        ];
+    }
+}

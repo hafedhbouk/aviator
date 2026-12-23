@@ -49,6 +49,12 @@ class FleetSettings extends Settings
     /** Amendes (E6, Q140) : alerte au siège ce nombre de jours avant l'échéance de paiement. */
     public int $fines_alert_days;
 
+    /**
+     * Transferts (E7, Q138) : écart toléré, en km, entre le trajet relevé (arrivée − départ) et
+     * la distance prévue ; au-delà, l'écart est signalé.
+     */
+    public int $transfer_mileage_tolerance_km;
+
     public static function group(): string
     {
         return 'fleet';

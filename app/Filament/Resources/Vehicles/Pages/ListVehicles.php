@@ -6,6 +6,7 @@ use App\Enums\VehicleStatus;
 use App\Filament\Pages\FleetHealthPage;
 use App\Filament\Pages\FleetRenewalPage;
 use App\Filament\Resources\Fines\FineResource;
+use App\Filament\Resources\Transfers\TransferResource;
 use App\Filament\Resources\Vehicles\VehicleResource;
 use App\Filament\Tables\StatusTabs;
 use Filament\Actions\Action;
@@ -33,6 +34,10 @@ class ListVehicles extends ListRecords
             Action::make('fines')->label('Amendes')->icon(Heroicon::OutlinedDocumentText)->color('gray')
                 ->url(fn (): string => FineResource::getUrl())
                 ->visible(fn (): bool => FineResource::canViewAny()),
+            // Lot E7 : suivi des transferts entre agences, hors menu normatif.
+            Action::make('transfers')->label('Transferts')->icon(Heroicon::OutlinedArrowsRightLeft)->color('gray')
+                ->url(fn (): string => TransferResource::getUrl())
+                ->visible(fn (): bool => TransferResource::canViewAny()),
             CreateAction::make()->label('+ Ajouter un véhicule'),
         ];
     }

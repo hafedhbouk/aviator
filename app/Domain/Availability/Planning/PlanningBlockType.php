@@ -13,6 +13,8 @@ enum PlanningBlockType: string
     case Contract = 'contract';
     case Maintenance = 'maintenance';
     case Unavailability = 'unavailability';
+    /** Avenant « Évolutions du parc », lot E7 : véhicule en route vers une autre agence. */
+    case Transfer = 'transfer';
 
     public function label(): string
     {
@@ -21,6 +23,7 @@ enum PlanningBlockType: string
             self::Contract => 'Contrat en cours',
             self::Maintenance => 'Maintenance',
             self::Unavailability => 'Immobilisation',
+            self::Transfer => 'Transfert',
         };
     }
 

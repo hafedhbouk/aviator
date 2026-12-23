@@ -131,6 +131,7 @@ final class SettingsCatalog
                 'incident_reminder_days' => ['rules' => ['required', 'integer', 'between:0,180'], 'cast' => 'int'],
                 'fines_margin_hours' => ['rules' => ['required', 'integer', 'between:0,24'], 'cast' => 'int'],
                 'fines_alert_days' => ['rules' => ['required', 'integer', 'between:1,60'], 'cast' => 'int'],
+                'transfer_mileage_tolerance_km' => ['rules' => ['required', 'integer', 'between:0,1000'], 'cast' => 'int'],
                 'mechanical_checklist' => ['rules' => ['present', 'array', 'max:12', self::lines(80)], 'cast' => 'lines'],
                 'photo_angles' => ['rules' => ['present', 'array', 'max:12', self::lines(40)], 'cast' => 'lines'],
             ],
