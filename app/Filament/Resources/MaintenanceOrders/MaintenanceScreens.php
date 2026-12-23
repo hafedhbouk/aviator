@@ -7,6 +7,7 @@ namespace App\Filament\Resources\MaintenanceOrders;
 use App\Domain\Availability\Exceptions\ReservationException;
 use App\Domain\Availability\Exceptions\VehicleUnavailable;
 use App\Domain\Expenses\Exceptions\ExpenseException;
+use App\Domain\Fines\Exceptions\FineException;
 use App\Domain\Fleet\Exceptions\FleetException;
 use App\Domain\Fleet\Exceptions\IllegalVehicleTransition;
 use App\Domain\Fleet\Exceptions\VehicleNotRentable;
@@ -24,7 +25,7 @@ final class MaintenanceScreens
 {
     private const BUSINESS_REFUSALS = [
         MaintenanceException::class, ExpenseException::class, FleetException::class, IllegalVehicleTransition::class,
-        VehicleUnavailable::class, VehicleNotRentable::class, ReservationException::class,
+        VehicleUnavailable::class, VehicleNotRentable::class, ReservationException::class, FineException::class,
     ];
 
     /**

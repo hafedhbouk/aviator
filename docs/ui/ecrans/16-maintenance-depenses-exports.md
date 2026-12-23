@@ -123,3 +123,22 @@ Action « Déclarer le sinistre ». Succès : bandeau `success` « Sinistre SN-0
 **Responsive.** Ordinateur ; tablette en consultation (◐) ; smartphone non prévu (« Cet écran s'utilise sur ordinateur »).
 
 **Dépendances.** BO-Factures, BO-Caisse, BO-Cautions, BO-Depenses, BO-Dashboard-Admin.
+
+---
+
+## BO-Amendes · Amendes (avenant « Évolutions du parc », lot E6)
+
+| | |
+| --- | --- |
+| Maquette | Vidéo `scenario4_amendes.mp4` (D139) ; pas de maquette HTML |
+| Profils | SA, AS : saisie, rattachement, décision, paiement (`fleet.manage`) · AG : lecture des amendes de ses agences |
+| Filament | `FineResource` · `ListFines`, `CreateFine`, `ViewFine` ; accès par le bouton « Amendes » de la liste des véhicules (hors menu normatif) |
+| Exigences | Plan `docs/plans/evolutions_parc.md` (E6), Q134, Q135, Q136, Q140 |
+
+**Registre (`ListFines`).** H1 « Amendes » ; sous-titre : nombre à traiter, nombre à échéance dans le délai d'alerte, montant à la charge d'Aviator (calculés par `FineRegister`). Tableau : n° (AM-), véhicule, infraction (date, heure, nature), contrat (ou « Hors location »), recherche (✓ Contrat trouvé, ▲ À vérifier, ! Hors location), montant, échéance, état, agence ; filtres état, recherche, agence.
+
+**Nouvelle amende (`CreateFine`).** N° de l'avis (unique), autorité, immatriculation, date et heure de l'infraction (pas dans le futur), infraction, lieu, montant, « À payer avant le », avis scanné (disque privé). Encadré « Après l'enregistrement » : recherche du contrat, marge, hors location, alerte.
+
+**Fiche (`ViewFine`).** Carte « Avis de contravention » ; carte « Qui conduisait le … à … ? » : contrat trouvé (n°, période réelle, client, agence de départ, conducteur principal et additionnels avec la validité du permis), ou contrats à vérifier avec leur période, ou hors location avec l'agence retenue ; carte « Suite » : échéance (bandeau `info`, `warning` dans le délai d'alerte, `danger` dépassée), état, décision, paiement, mention « Refacturation au client : non disponible » (Q135) et « désignation enregistrée, document à venir » (Q134). Actions : « Rattacher le contrat » (à traiter ou contestée), « Décider de la suite » (conducteur désigné — contrat requis —, à la charge d'Aviator, contestée, annulée), « Noter le paiement » (à la charge d'Aviator).
+
+**Règles (`FineLookup`).** Contrats réellement partis et non annulés, du départ au retour réel (en cours si non restitué). Un seul contrat, à plus de la marge (réglages « Parc », 2 h, Q136) de tout départ ou retour : contrat trouvé. Près d'une borne ou deux contrats : à vérifier, rien retenu d'office. Aucun : hors location, agence du retour du dernier contrat restitué avant l'infraction, sinon agence du véhicule. Alerte push « Amende à régler » chaque jour à 06:15 aux profils `fleet.manage`, une fois par échéance, délai réglable (7 jours, Q140) ; groupe « Échéances des amendes » dans « Mes notifications ».

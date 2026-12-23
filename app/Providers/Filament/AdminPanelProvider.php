@@ -17,6 +17,7 @@ use App\Http\Controllers\CustomerDocumentFileController;
 use App\Http\Controllers\DamageFileDocumentController;
 use App\Http\Controllers\ExpenseFileController;
 use App\Http\Controllers\ExportFileController;
+use App\Http\Controllers\FineFileController;
 use App\Http\Controllers\IncidentReportController;
 use App\Http\Controllers\IncidentStepFileController;
 use App\Http\Controllers\InspectionFileController;
@@ -151,6 +152,10 @@ class AdminPanelProvider extends PanelProvider
                     ->whereNumber('step')
                     ->middleware(EnsurePrivilegedTwoFactor::class)
                     ->name('private-files.incident-step');
+                Route::get('fichiers/amendes/{fine}/avis', FineFileController::class)
+                    ->whereNumber('fine')
+                    ->middleware(EnsurePrivilegedTwoFactor::class)
+                    ->name('private-files.fine');
                 // Pièces envoyées en ligne (L-04, D118) : par leur ULID, accès de la fiche du client.
                 Route::get('fichiers/pieces-en-ligne/{document}', CustomerDocumentFileController::class)
                     ->middleware(EnsurePrivilegedTwoFactor::class)

@@ -48,6 +48,14 @@ class FleetSettingsPage extends SettingsPage
                     TextInput::make('incident_reminder_days')->label('Relancer l\'assureur après (jours sans nouvelle)')
                         ->integer()->required(),
                 ]),
+            Section::make('Amendes')
+                ->description('Recherche du contrat d\'après la date et l\'heure de l\'infraction, et alerte au siège avant l\'échéance de paiement.')
+                ->schema([
+                    TextInput::make('fines_margin_hours')->label('Vérification demandée à moins de (heures) d\'un départ ou d\'un retour')
+                        ->integer()->required(),
+                    TextInput::make('fines_alert_days')->label('Alerte avant l\'échéance de paiement (jours)')
+                        ->integer()->required(),
+                ]),
             Section::make('Photos des états des lieux')
                 ->description('Angle choisi à chaque photo, facultatif ; la comparaison départ / retour suit cet ordre. Vide : photos sans angle.')
                 ->schema([

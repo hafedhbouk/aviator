@@ -16,7 +16,7 @@ use Illuminate\Support\Str;
 final class FrenchNoun
 {
     private const FEMININE = [
-        'affectation', 'agence', 'caisse', 'catégorie', 'caution', 'demande', 'dépense', 'échéance',
+        'affectation', 'agence', 'amende', 'caisse', 'catégorie', 'caution', 'demande', 'dépense', 'échéance',
         'entrée', 'facture', 'grille', 'intervention', 'offre', 'option', 'page', 'recommandation',
         'règle', 'réservation', 'saison',
     ];

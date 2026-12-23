@@ -40,6 +40,15 @@ class FleetSettings extends Settings
      */
     public int $incident_reminder_days;
 
+    /**
+     * Amendes (E6, Q136) : une infraction à moins de ce nombre d'heures d'un départ ou d'un
+     * retour demande une vérification du contrat retrouvé.
+     */
+    public int $fines_margin_hours;
+
+    /** Amendes (E6, Q140) : alerte au siège ce nombre de jours avant l'échéance de paiement. */
+    public int $fines_alert_days;
+
     public static function group(): string
     {
         return 'fleet';

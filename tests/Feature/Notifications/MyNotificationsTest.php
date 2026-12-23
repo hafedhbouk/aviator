@@ -55,7 +55,7 @@ it('n’affiche que les notifications que l’utilisateur peut recevoir', functi
     $service = app(MyNotifications::class);
 
     expect(groupKeys($service->groups($this->agent)))->toBe(['late_returns', 'daily', 'recommendations', 'approval_decisions', 'online_reservations'])
-        ->and(groupKeys($service->groups($this->superAdmin)))->toBe(['approvals', 'search_limit', 'online_reservations', 'incident_reminders']);
+        ->and(groupKeys($service->groups($this->superAdmin)))->toBe(['approvals', 'search_limit', 'online_reservations', 'incident_reminders', 'fines']);
 
     // Échéances activées pour les utilisateurs d'agence dans A-09 : le groupe apparaît.
     $settings = app(NotificationSettings::class);

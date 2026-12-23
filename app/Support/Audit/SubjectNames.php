@@ -44,6 +44,7 @@ final class SubjectNames
         Models\ExportFile::class => 'Fichier d\'export',
         Models\ExportPeriod::class => 'Période d\'export',
         Models\FinancingInstallment::class => 'Échéance de financement',
+        Models\Fine::class => 'Amende',
         Models\Incident::class => 'Sinistre',
         Models\Inspection::class => 'État des lieux',
         Models\Invoice::class => 'Facture',

@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Vehicles\Pages;
 
 use App\Enums\VehicleStatus;
 use App\Filament\Pages\FleetHealthPage;
+use App\Filament\Resources\Fines\FineResource;
 use App\Filament\Resources\Vehicles\VehicleResource;
 use App\Filament\Tables\StatusTabs;
 use Filament\Actions\Action;
@@ -23,6 +24,10 @@ class ListVehicles extends ListRecords
             Action::make('fleetHealth')->label('Santé du parc')->icon(Heroicon::OutlinedHeart)->color('gray')
                 ->url(fn (): string => FleetHealthPage::getUrl())
                 ->visible(fn (): bool => FleetHealthPage::canAccess()),
+            // Lot E6 : registre des amendes, hors menu normatif.
+            Action::make('fines')->label('Amendes')->icon(Heroicon::OutlinedDocumentText)->color('gray')
+                ->url(fn (): string => FineResource::getUrl())
+                ->visible(fn (): bool => FineResource::canViewAny()),
             CreateAction::make()->label('+ Ajouter un véhicule'),
         ];
     }
