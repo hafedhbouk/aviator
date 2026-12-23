@@ -164,7 +164,7 @@ Menu **Administration → Import et sauvegarde**.
 - Pilotage : Tableau de bord, Approbations, Statistiques
 - Opérations : Planning, Réservations, Contrats et états des lieux, Cautions
 - Finances : Factures et avoirs, Encaissements et caisse, Impayés et relances, Exports comptables
-- Parc : Véhicules, Leasing et financements, Maintenance et sinistres, Dépenses et fournisseurs
+- Parc : Véhicules, Santé du parc, Transferts entre agences, Leasing et financements, Maintenance et sinistres, Amendes, Dépenses et fournisseurs, Renouvellement du parc
 - Clients : Recherche de clients, Carnet d’adresses, Recommandations, Suivi clients
 - Administration : Paramétrage, Utilisateurs et droits, Journal d’audit, Import et sauvegarde
 <!-- menu:fin -->

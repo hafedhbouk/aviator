@@ -14,7 +14,7 @@
 - **Livré** : les 7 sujets des vidéos (rentabilité et valeur nette sur la fiche, santé du véhicule et du parc, check-list mécanique, photos comparées, sinistre de bout en bout, amendes, transferts entre agences, aide à la cession).
 - **Écarts aux vidéos** : les écrans livrés font l'essentiel du parcours, mais pas tout ce que montrent les vidéos (frises d'étapes, calque photo, coût des transferts, tableaux de bord récapitulatifs ; §5). À décider : les accepter, ou un complément.
 - **Tests** : 2 426 tests, 2 424 réussis, 2 ignorés (les mêmes depuis la phase 2).
-- **Charge** : environ 28 j estimés pour 28,5 j prévus (seuil d'alerte 34,2 j).
+- **Charge** : environ 28,5 j pour 28,5 j prévus (seuil d'alerte 34,2 j) ; estimation reprise du plan lot par lot, faute de relevé horaire (§6).
 - **Ce que la validation n'établit pas** : l'usage réel par les agences, le comportement sur tablette (seul le navigateur du poste a été utilisé) et les réponses juridiques et fiscales attendues (Q134, Q135).
 
 ---
@@ -36,7 +36,7 @@
 | E9 Droits et sécurité | **Fait** | Revue du plan §7 : deux fuites entre agences corrigées, chacune avec un test |
 | E10 Revue et rapport | **Fait** | Ce rapport ; captures comparées aux vidéos (§5) ; guides d'utilisation complétés (§2) |
 
-Accès : les nouveaux écrans sont ouverts par des boutons en haut de la liste des véhicules (« Santé du parc », « Renouvellement du parc », « Amendes », « Transferts »), et non par le menu, qui reste celui de `docs/ui/03-navigation.md` (test `NavigationTest`). Les ajouter au menu est une décision à prendre (§9).
+Accès : livrés d'abord par des boutons en haut de la liste des véhicules, les quatre écrans sont **entrés au menu Parc** le 23/12/2026, à la demande de Hafedh : Santé du parc, Transferts entre agences, Amendes, Renouvellement du parc (`docs/ui/03-navigation.md` §2, `NavigationTest`, guides). Les boutons sont retirés.
 
 ## 2. Fichiers créés ou modifiés
 
@@ -67,7 +67,7 @@ E10 ajoute ou modifie :
 
 **Commande** : `composer check`, avant chaque commit. Résultat du 23/12/2026, avant le commit d'E10 : Pint OK, Larastan 0 erreur, **2 426 tests, 2 424 réussis, 2 ignorés (les mêmes depuis la phase 2), 14 837 assertions**, `composer audit` sans vulnérabilité hors l'avis ignoré D148, `npm audit` 0 vulnérabilité, build OK.
 
-Le dernier contrôle complet avant E10 (commit E7) : Pint OK, Larastan 0 erreur, **2 424 tests, 2 422 réussis, 2 ignorés, 14 822 assertions**, audits sans vulnérabilité hors l'avis ignoré D148, build OK. CI GitHub verte jusqu'au commit E7 (`5d153ee`) ; celle d'E9 et d'E10 est à vérifier après l'envoi.
+Le dernier contrôle complet avant E10 (commit E7) : Pint OK, Larastan 0 erreur, **2 424 tests, 2 422 réussis, 2 ignorés, 14 822 assertions**, audits sans vulnérabilité hors l'avis ignoré D148, build OK. CI GitHub verte jusqu'au commit E9 (`b98412d`, envoi et pull request) ; celle d'E10 est à vérifier après l'envoi.
 
 | Fichier | Ce qu'il prouve |
 | --- | --- |
@@ -104,7 +104,7 @@ Captures du poste comparées aux sept vidéos de `docs/presentations/videos/` (u
 | 3. Sinistre | Réparation rattachée, journal, bilan, sinistralité | Frise horizontale des étapes ; photos du départ et du retour jointes d'office au sinistre ; pièces du dossier cochées |
 | 4. Amendes | Registre, recherche du contrat, décision, paiement | Frise des étapes ; frise des contrats autour de l'infraction ; facture de refacturation (exclue, Q135) ; tableau « toutes agences » avec récidivistes |
 | 5. Transferts | Demande, accord, départ, réception, planning, écart | Détection du manque de véhicules au planning, avec les véhicules libres des autres agences ; frise des étapes et carte du trajet ; signatures de l'agent et du convoyeur ; comparaison des dommages à l'arrivée ; frais du trajet ; tableau mensuel (km, coûts) |
-| 6. Quand céder | Liste, fiche de décision, garder ou céder, fin de leasing | Coût au kilomètre et immobilisation en graphiques (livrés en listes) |
+| 6. Quand céder | Liste, fiche de décision, garder ou céder, fin de leasing | Rien de plus : marge mois par mois sur 24 mois, coût au kilomètre et jours d'immobilisation par année sont livrés en graphiques ; ces deux derniers en barres horizontales, la vidéo les montre verticales |
 | 7. Tableau de bord | Hors avenant | — |
 
 Observation : au planning, un transfert court (quelques heures) apparaît comme une barre étroite, de la couleur des blocs « occupé » faute d'un token propre au transfert (décision prise en E7).
@@ -147,7 +147,7 @@ Seuil d'alerte (+20 %) : 34,2 j, non atteint. Les estimations par lot sont celle
 | Q134 | Désignation du conducteur : procédure, document | Décision enregistrée, sans document |
 | Q135 | Refacturation d'une amende (conseil juridique, cabinet) | **Bloquante** : désactivée |
 | Q142 | Règles de la recommandation « Quand céder » | Valeurs par défaut, recommandation seulement |
-| **Q143** (nouvelle) | Transfert d'un véhicule aux documents échus : le contrôle quotidien le rend indisponible, et il ne peut alors pas être transféré, même pour aller passer la visite technique ailleurs ; un véhicule réservé plus tard reste transférable avec un document échu | Comme livré : seul le statut du véhicule est contrôlé |
+| Q143 | Transfert d'un véhicule aux documents échus | **Répondue** le 23/12/2026 (D149) : assurance valide obligatoire au départ ; visite technique échue acceptée et notée ; véhicule indisponible pour ses seuls documents transférable. Testé dans `TransferTest` |
 
 ## 9. Commandes pour le responsable technique
 
@@ -161,7 +161,11 @@ Sur le poste, la base de développement a reçu ces migrations et des données f
 
 ## 10. À valider
 
-1. L'avenant tel que livré, **avec les écarts aux vidéos du §5**, ou un complément chiffré pour une partie d'entre eux.
-2. L'ajout au menu de « Santé du parc », « Renouvellement du parc », « Amendes » et « Transferts » (modifie `docs/ui/03-navigation.md` et les guides), ou les boutons actuels.
-3. La réponse à Q143.
-4. La date de l'accord oral de la direction : 22/12/2026, comme noté dans le plan (le message de Hafedh indiquait « 22/09/2026 »).
+Réponses de Hafedh du 23/12/2026 :
+
+- **Écarts aux vidéos** (§5) : un complément chiffré est demandé, dans `docs/plans/evolutions_parc_complement.md`, à valider avant tout code.
+- **Menu** : les quatre écrans y sont ajoutés (§1).
+- **Q143** : oui, contrôle des documents propre au transfert (D149).
+- **Date de l'accord oral** de la direction : le 22/12/2026, confirmée.
+
+Reste à valider : l'avenant tel que livré, avec ces quatre réponses, et le chiffrage du complément.

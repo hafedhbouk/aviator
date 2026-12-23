@@ -58,7 +58,8 @@ final class DocumentStatusSync
         return null;
     }
 
-    private function unavailableForDocuments(Vehicle $vehicle): bool
+    /** Indisponible **pour ses documents** : son dernier changement de statut porte ce motif. */
+    public function unavailableForDocuments(Vehicle $vehicle): bool
     {
         $last = VehicleStatusLog::query()
             ->where('vehicle_id', $vehicle->id)

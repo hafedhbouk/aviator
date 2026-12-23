@@ -7,10 +7,13 @@ namespace App\Domain\Transfers\Actions;
 use App\Domain\Availability\BlockRegistry;
 use App\Domain\Availability\Period;
 use App\Domain\Fleet\Actions\RecordMileage;
+use App\Domain\Fleet\DepartureGuard;
+use App\Domain\Fleet\DocumentStatusSync;
 use App\Domain\Transfers\Exceptions\TransferException;
 use App\Domain\Transfers\TransferPhotos;
 use App\Enums\TransferDriverKind;
 use App\Enums\TransferStatus;
+use App\Enums\VehicleDocumentType;
 use App\Enums\VehicleStatus;
 use App\Models\Transfer;
 use App\Models\TransferPhoto;
@@ -26,7 +29,10 @@ use Illuminate\Validation\Rule;
  * véhicule) et carburant, photos, convoyeur (salarié ou prestataire, Q138), arrivée prévue.
  * Le véhicule est retiré du planning jusqu'à l'arrivée prévue (bloc « Transfert ») ; une
  * réservation déjà posée sur cette période refuse le départ (VehicleUnavailable) : elle se
- * réaffecte d'abord. Le véhicule doit être disponible ou réservé plus tard.
+ * réaffecte d'abord. Le véhicule doit être disponible, réservé plus tard, ou indisponible
+ * pour ses seuls documents (Q143 : il peut aller passer sa visite technique ailleurs).
+ * Documents (Q143) : sans assurance valide, le départ est refusé ; une visite technique
+ * échue est acceptée et notée sur le transfert.
  */
 final class DepartTransfer
 {
@@ -34,6 +40,8 @@ final class DepartTransfer
         private readonly BlockRegistry $blocks,
         private readonly RecordMileage $mileage,
         private readonly TransferPhotos $photos,
+        private readonly DepartureGuard $documents,
+        private readonly DocumentStatusSync $documentStatus,
     ) {}
 
     /**
@@ -75,9 +83,21 @@ final class DepartTransfer
                 throw TransferException::vehicleMoved();
             }
 
-            if (! in_array($vehicle->status, [VehicleStatus::Available, VehicleStatus::Reserved], true)) {
+            $ready = in_array($vehicle->status, [VehicleStatus::Available, VehicleStatus::Reserved], true)
+                || ($vehicle->status === VehicleStatus::Unavailable && $this->documentStatus->unavailableForDocuments($vehicle));
+
+            if (! $ready) {
                 throw TransferException::vehicleNotReady($vehicle->label(), $vehicle->status->label());
             }
+
+            $missing = $this->documents->missingOn($vehicle, $now);
+
+            if (in_array(VehicleDocumentType::Insurance, $missing, true)) {
+                throw TransferException::insuranceInvalid($vehicle->label());
+            }
+
+            $warning = $missing === [] ? null
+                : 'Parti sans '.implode(', ', array_map(fn (VehicleDocumentType $type): string => mb_strtolower($type->label()).' valide', $missing));
 
             $this->blocks->occupy($vehicle->id, new Period($now, $arrival), $locked, $locked->from_agency_id, 0);
             $this->mileage->handle($vehicle, (int) $values['mileage'], $actor, $locked, $now, "Départ du transfert {$locked->number}");
@@ -90,6 +110,7 @@ final class DepartTransfer
                 'departed_at' => $now,
                 'departure_mileage' => (int) $values['mileage'],
                 'departure_fuel_eighths' => (int) $values['fuel_eighths'],
+                'departure_document_warning' => $warning,
                 'departed_by' => $actor->id,
             ])->save();
 

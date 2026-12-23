@@ -132,7 +132,7 @@ Action « Déclarer le sinistre ». Succès : bandeau `success` « Sinistre SN-0
 | --- | --- |
 | Maquette | Vidéo `scenario4_amendes.mp4` (D139) ; pas de maquette HTML |
 | Profils | SA, AS : saisie, rattachement, décision, paiement (`fleet.manage`) · AG : lecture des amendes de ses agences |
-| Filament | `FineResource` · `ListFines`, `CreateFine`, `ViewFine` ; accès par le bouton « Amendes » de la liste des véhicules (hors menu normatif) |
+| Filament | `FineResource` · `ListFines`, `CreateFine`, `ViewFine` ; menu Parc › Amendes (ajouté le 23/12/2026) |
 | Exigences | Plan `docs/plans/evolutions_parc.md` (E6), Q134, Q135, Q136, Q140 |
 
 **Registre (`ListFines`).** H1 « Amendes » ; sous-titre : nombre à traiter, nombre à échéance dans le délai d'alerte, montant à la charge d'Aviator (calculés par `FineRegister`). Tableau : n° (AM-), véhicule, infraction (date, heure, nature), contrat (ou « Hors location »), recherche (✓ Contrat trouvé, ▲ À vérifier, ! Hors location), montant, échéance, état, agence ; filtres état, recherche, agence.
@@ -149,7 +149,7 @@ Action « Déclarer le sinistre ». Succès : bandeau `success` « Sinistre SN-0
 | --- | --- |
 | Maquette | Vidéo `scenario5_transfert_entre_agences.mp4` (D139) ; pas de maquette HTML |
 | Profils | AG : demande pour son agence, départ depuis son agence, réception dans son agence, annulation avant le départ · SA : accord ou refus (approbations, `approvals.decide`) · SA, AS : toutes les actions (`fleet.manage`) |
-| Filament | `TransferResource` · `ListTransfers`, `CreateTransfer`, `ViewTransfer` ; accès par le bouton « Transferts » de la liste des véhicules (hors menu normatif) |
+| Filament | `TransferResource` · `ListTransfers`, `CreateTransfer`, `ViewTransfer` ; menu Parc › Transferts entre agences (ajouté le 23/12/2026) |
 | Exigences | Plan `docs/plans/evolutions_parc.md` (E7), Q3, Q138 |
 
 **Liste (`ListTransfers`).** H1 « Transferts entre agences » ; transferts qui partent des agences de l'utilisateur ou y arrivent (tous pour le siège). Tableau : n° (TR-), véhicule, de, vers, souhaité pour le, état (◷ Demandé, ◆ Accordé, ✕ Refusé, ▶ En transfert, ✓ Reçu, ● Annulé) ; filtre état. Bouton « + Demander un transfert ».
@@ -158,4 +158,4 @@ Action « Déclarer le sinistre ». Succès : bandeau `success` « Sinistre SN-0
 
 **Fiche (`ViewTransfer`).** Cartes « Trajet », « Départ et arrivée » (kilométrage, carburant, convoyeur salarié ou prestataire, heures, auteurs), « Photos » (départ, arrivée ; disque privé), « Accord » (lien vers l'approbation), « Kilométrage » (écart entre les kilomètres parcourus et la distance prévue, alerte `warning` au-delà de la tolérance), « Réservations à réaffecter » (réservations à venir du véhicule dans l'agence de départ). Actions : « Remettre au convoyeur » (accordé, agence de départ), « Réceptionner le véhicule » (en transfert, agence d'arrivée), « Annuler le transfert » (demandé ou accordé, agence demandeuse ; la demande d'approbation en attente est annulée).
 
-**Règles (`App\Domain\Transfers`).** Un seul transfert ouvert par véhicule ; ni véhicule cédé, ni véhicule déjà dans l'agence demandeuse. Départ : véhicule disponible ou réservé plus tard, toujours dans l'agence de départ, arrivée prévue dans le futur ; une occupation « Transfert » (⇄) couvre le trajet dans le planning et le retire des disponibilités, une réservation qui chevauche refuse le départ (à réaffecter d'abord) ; le kilométrage est relevé dans le registre du véhicule. Réception : kilométrage au moins égal au départ, véhicule rattaché à l'agence d'arrivée, occupation libérée, écart calculé ; tolérance réglable dans les réglages « Parc » (50 km, Q138).
+**Règles (`App\Domain\Transfers`).** Un seul transfert ouvert par véhicule ; ni véhicule cédé, ni véhicule déjà dans l'agence demandeuse. Départ : véhicule disponible, réservé plus tard ou indisponible pour ses seuls documents ; assurance valide obligatoire, visite technique échue acceptée et notée sur le transfert (« Parti sans visite technique valide », Q143) ; toujours dans l'agence de départ, arrivée prévue dans le futur ; une occupation « Transfert » (⇄) couvre le trajet dans le planning et le retire des disponibilités, une réservation qui chevauche refuse le départ (à réaffecter d'abord) ; le kilométrage est relevé dans le registre du véhicule. Réception : kilométrage au moins égal au départ, véhicule rattaché à l'agence d'arrivée, occupation libérée, écart calculé ; tolérance réglable dans les réglages « Parc » (50 km, Q138).

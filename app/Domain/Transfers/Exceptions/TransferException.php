@@ -41,6 +41,11 @@ final class TransferException extends RuntimeException
         return new self("Le véhicule {$label} est « {$status} » : il ne peut pas partir en transfert.");
     }
 
+    public static function insuranceInvalid(string $label): self
+    {
+        return new self("Le véhicule {$label} n'a pas d'assurance valide aujourd'hui : il ne peut pas rouler jusqu'à l'autre agence.");
+    }
+
     public static function vehicleMoved(): self
     {
         return new self('Le véhicule n\'est plus dans l\'agence de départ du transfert.');

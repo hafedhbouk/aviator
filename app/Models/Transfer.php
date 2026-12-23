@@ -37,6 +37,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property CarbonImmutable|null $departed_at
  * @property int|null $departure_mileage
  * @property int|null $departure_fuel_eighths
+ * @property string|null $departure_document_warning
  * @property int|null $departed_by
  * @property CarbonImmutable|null $arrived_at
  * @property int|null $arrival_mileage

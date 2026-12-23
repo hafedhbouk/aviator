@@ -44,6 +44,9 @@
                                 <span>{{ \App\Support\Ui\Format::km($transfer->departure_mileage) }} · carburant {{ $this->fuel($transfer->departure_fuel_eighths) }}</span>
                                 <span>{{ $transfer->driver_kind?->label() }} : {{ $transfer->driver_name }}</span>
                                 <span class="text-caption text-ink-700">Arrivée prévue {{ \App\Support\Ui\Format::dateTime($transfer->planned_arrival_at) }}</span>
+                                @if ($transfer->departure_document_warning !== null)
+                                    <x-av.alert tone="warning">{{ $transfer->departure_document_warning }}.</x-av.alert>
+                                @endif
                             @else
                                 <span class="text-muted">Pas encore parti</span>
                             @endif

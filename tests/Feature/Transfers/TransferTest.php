@@ -7,6 +7,8 @@ use App\Domain\Availability\Exceptions\VehicleUnavailable;
 use App\Domain\Availability\Period;
 use App\Domain\Availability\Planning\PlanningBlockType;
 use App\Domain\Availability\Planning\PlanningQuery;
+use App\Domain\Fleet\DocumentStatusSync;
+use App\Domain\Fleet\VehicleStatusService;
 use App\Domain\Transfers\Actions\CancelTransfer;
 use App\Domain\Transfers\Actions\DepartTransfer;
 use App\Domain\Transfers\Actions\ReceiveTransfer;
@@ -27,6 +29,7 @@ use App\Models\Transfer;
 use App\Models\TransferPhoto;
 use App\Models\Vehicle;
 use App\Models\VehicleCategory;
+use App\Models\VehicleDocument;
 use App\Support\Authorization\Role;
 use App\Support\Files\PrivateFiles;
 use App\Support\Sequences\SequenceAllocator;
@@ -61,11 +64,19 @@ beforeEach(function () {
 
     $this->category = VehicleCategory::factory()->create(['code' => 'CIT', 'name' => 'Citadine']);
     $this->vehicle = Vehicle::factory()->create(['agency_id' => $this->sfax->id, 'vehicle_category_id' => $this->category->id, 'mileage' => 42000])->refresh();
+    transferDocuments($this->vehicle, insurance: '2027-12-31', inspection: '2027-12-31');
 
     app(SequenceAllocator::class)->prepare(RequestTransfer::sequence());
 });
 
 afterEach(fn () => CarbonImmutable::setTestNow());
+
+function transferDocuments(Vehicle $vehicle, string $insurance, string $inspection): void
+{
+    foreach (['insurance' => $insurance, 'technical_inspection' => $inspection] as $type => $until) {
+        VehicleDocument::query()->create(['vehicle_id' => $vehicle->id, 'type' => $type, 'valid_from' => '2026-01-01', 'valid_until' => $until]);
+    }
+}
 
 /** Demande de Sousse pour le véhicule de Sfax. */
 function requestTransfer(array $overrides = []): Transfer
@@ -268,4 +279,44 @@ it('réserve la fiche et les photos aux deux agences concernées', function () {
     $this->actingAs($this->agentTunis)->get(TransferResource::getUrl('view', ['record' => $transfer]))->assertNotFound();
     $this->actingAs($this->agentTunis)->get($file)->assertNotFound();
     Livewire::actingAs($this->agentTunis)->test(ListTransfers::class)->assertCanNotSeeTableRecords([$transfer]);
+});
+
+it('laisse partir un véhicule indisponible pour sa seule visite technique, avec l\'avertissement noté (Q143)', function () {
+    $vehicle = Vehicle::factory()->create(['agency_id' => $this->sfax->id, 'vehicle_category_id' => $this->category->id, 'mileage' => 51000])->refresh();
+    transferDocuments($vehicle, insurance: '2027-12-31', inspection: '2027-04-30');
+    expect(app(DocumentStatusSync::class)->sync($vehicle->refresh()))->toBe(VehicleStatus::Unavailable);
+
+    $transfer = requestTransfer(['vehicle_id' => $vehicle->id, 'reason' => 'Visite technique à passer à Sousse']);
+    app(DecideApproval::class)->approve($transfer->approvalRequest, $this->superAdmin, 'Accordé');
+    $departed = app(DepartTransfer::class)->handle($transfer->fresh(), [
+        'mileage' => 51010, 'fuel_eighths' => 6, 'driver_kind' => 'employee', 'driver_name' => 'Karim Trabelsi',
+        'planned_arrival_at' => '2027-05-03 14:00',
+    ], $this->agentSfax);
+
+    expect($departed->status)->toBe(TransferStatus::InTransit)
+        ->and($departed->departure_document_warning)->toBe('Parti sans visite technique valide');
+
+    Livewire::actingAs($this->agentSousse)->test(ViewTransfer::class, ['record' => $departed->getRouteKey()])
+        ->assertSee('Parti sans visite technique valide');
+});
+
+it('refuse le départ sans assurance valide, ou d\'un véhicule indisponible pour une autre raison (Q143)', function () {
+    $uninsured = Vehicle::factory()->create(['agency_id' => $this->sfax->id, 'vehicle_category_id' => $this->category->id, 'mileage' => 51000])->refresh();
+    transferDocuments($uninsured, insurance: '2027-04-30', inspection: '2027-12-31');
+    app(DocumentStatusSync::class)->sync($uninsured->refresh());
+
+    $broken = Vehicle::factory()->create(['agency_id' => $this->sfax->id, 'vehicle_category_id' => $this->category->id, 'mileage' => 51000])->refresh();
+    transferDocuments($broken, insurance: '2027-12-31', inspection: '2027-12-31');
+    app(VehicleStatusService::class)->transition($broken, VehicleStatus::Unavailable, actor: $this->admin, reason: 'Pare-brise fissuré');
+
+    foreach ([$uninsured, $broken] as $vehicle) {
+        $transfer = requestTransfer(['vehicle_id' => $vehicle->id]);
+        app(DecideApproval::class)->approve($transfer->approvalRequest, $this->superAdmin, 'Accordé');
+
+        expect(fn () => app(DepartTransfer::class)->handle($transfer->fresh(), [
+            'mileage' => 51010, 'fuel_eighths' => 6, 'driver_kind' => 'employee', 'driver_name' => 'Karim Trabelsi',
+            'planned_arrival_at' => '2027-05-03 14:00',
+        ], $this->agentSfax))->toThrow(TransferException::class, $vehicle->is($uninsured) ? 'assurance' : 'Indisponible');
+        expect($transfer->fresh()->status)->toBe(TransferStatus::Approved);
+    }
 });

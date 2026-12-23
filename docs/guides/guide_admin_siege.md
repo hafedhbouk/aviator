@@ -87,23 +87,23 @@ Le statut du véhicule (disponible, réservé, loué, en maintenance, indisponib
 
 Sur la fiche, l'onglet **Synthèse** montre la carte **Rentabilité · 12 mois** (chiffre d'affaires HT, charges, marge, rentabilité) et la **Valeur nette de gestion** (prix d'achat réparti sur la durée de détention prévue). Ce sont des **estimations de gestion**, pas un résultat ni un amortissement comptables. Le détail mois par mois est dans l'onglet **Charges et rentabilité**.
 
-L'onglet **Santé** regroupe les échéances, l'entretien préventif, le kilométrage, les immobilisations et les alertes du véhicule. Le bouton **Santé du parc**, en haut de la liste des véhicules, les classe tous par urgence : « Action requise », « À surveiller », « Bon état ».
+L'onglet **Santé** regroupe les échéances, l'entretien préventif, le kilométrage, les immobilisations et les alertes du véhicule. Le menu **Parc → Santé du parc** les classe tous par urgence : « Action requise », « À surveiller », « Bon état ».
 
 ### Quand céder un véhicule
 
 ![Fiche de décision « Garder ou céder »](captures/siege-renouvellement.png)
 
-Le bouton **Renouvellement du parc**, en haut de la liste des véhicules, liste les véhicules proches des seuils fixés par la direction (âge, kilométrage, marge sur 12 mois). La fiche de décision de chaque véhicule montre la tendance sur 24 mois et compare « garder un an de plus » et « céder maintenant », avec le prix de revente saisi par le super admin (**Saisir les prix de revente**). La fiscalité de la cession n'entre pas dans ces calculs.
+Le menu **Parc → Renouvellement du parc** liste tous les véhicules du parc, sauf ceux qui en sont sortis, avec une recommandation d'après les seuils fixés par la direction (âge, kilométrage, marge sur 12 mois) : « Céder », « À examiner », « Option à décider » (fin de leasing proche) ou « Garder », les plus urgents en tête. La fiche de décision de chaque véhicule montre la tendance sur 24 mois et compare « garder un an de plus » et « céder maintenant », avec le prix de revente saisi par le super admin (**Saisir les prix de revente**). La fiscalité de la cession n'entre pas dans ces calculs.
 
 ### Transferts entre agences
 
-Le bouton **Transferts**, en haut de la liste des véhicules, ouvre le suivi des transferts. Une agence demande un véhicule d'une autre agence ; le super admin accorde ou refuse la demande. Une fois accordé, l'agence de départ clique sur **Remettre au convoyeur** et l'agence d'arrivée sur **Réceptionner le véhicule** (voir le guide de l'utilisateur d'agence). Le siège peut faire chacune de ces étapes pour une agence. Pendant le trajet, le véhicule apparaît « ⇄ Transfert » au planning et ne peut pas être loué. Un écart de kilométrage au-delà de la tolérance (réglages « Parc », 50 km par défaut) est signalé sur la fiche du transfert.
+Le menu **Parc → Transferts entre agences** ouvre le suivi des transferts. Une agence demande un véhicule d'une autre agence ; le super admin accorde ou refuse la demande. Une fois accordé, l'agence de départ clique sur **Remettre au convoyeur** et l'agence d'arrivée sur **Réceptionner le véhicule** (voir le guide de l'utilisateur d'agence). Le siège peut faire chacune de ces étapes pour une agence. Pendant le trajet, le véhicule apparaît « ⇄ Transfert » au planning et ne peut pas être loué. Un écart de kilométrage au-delà de la tolérance (réglages « Parc », 50 km par défaut) est signalé sur la fiche du transfert.
 
 ### Amendes
 
 ![Fiche d'une amende à vérifier](captures/siege-amende.png)
 
-Le bouton **Amendes**, en haut de la liste des véhicules, ouvre le registre.
+Le menu **Parc → Amendes** ouvre le registre.
 
 1. **+ Nouvelle amende** : n° de l'avis, autorité, immatriculation, date et heure de l'infraction, nature, lieu, montant, date limite de paiement, avis scanné.
 2. L'application cherche le contrat en cours à ce moment-là : « Contrat trouvé » (client et conducteurs autorisés), « À vérifier » (infraction proche d'un départ ou d'un retour, ou deux contrats possibles : cliquez sur **Rattacher le contrat**), ou « Hors location ».
@@ -221,7 +221,7 @@ Ces éléments sont modifiés par le super admin. Les règles fiscales ne se sai
 - Pilotage : Tableau de bord, Statistiques
 - Opérations : Planning, Réservations, Contrats et états des lieux, Cautions
 - Finances : Factures et avoirs, Encaissements et caisse, Impayés et relances, Exports comptables
-- Parc : Véhicules, Leasing et financements, Maintenance et sinistres, Dépenses et fournisseurs
+- Parc : Véhicules, Santé du parc, Transferts entre agences, Leasing et financements, Maintenance et sinistres, Amendes, Dépenses et fournisseurs, Renouvellement du parc
 - Clients : Recherche de clients, Recommandations, Suivi clients
 - Administration : Paramétrage
 <!-- menu:fin -->
