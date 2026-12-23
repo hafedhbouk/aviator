@@ -127,6 +127,7 @@ final class SettingsCatalog
                 'health_watch_days' => ['rules' => ['required', 'integer', 'between:1,365'], 'cast' => 'int'],
                 'health_financing_watch_days' => ['rules' => ['required', 'integer', 'between:1,365'], 'cast' => 'int'],
                 'mechanical_checklist' => ['rules' => ['present', 'array', 'max:12', self::lines(80)], 'cast' => 'lines'],
+                'photo_angles' => ['rules' => ['present', 'array', 'max:12', self::lines(40)], 'cast' => 'lines'],
             ],
             LogRetentionSettings::class => [
                 'audit_months' => ['rules' => ['nullable', 'integer', 'between:12,240'], 'cast' => '?int'],

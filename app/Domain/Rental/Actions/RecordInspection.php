@@ -38,7 +38,8 @@ use InvalidArgumentException;
  * - Kilométrage : au départ, jamais inférieur au dernier relevé du véhicule ; au retour,
  *   jamais inférieur au départ (RG-04). Carburant en huitièmes (0 à 8).
  * - Photos (D44) : 8 Mo au plus à l'envoi, ré-encodées (ImageReencoder), au plus
- *   `inspections.max_photos` ; rangées sur le disque privé.
+ *   `inspections.max_photos` ; rangées sur le disque privé ; angle facultatif pris dans
+ *   `fleet.photo_angles` (avenant « Évolutions du parc », lot E4, D141).
  * - Signature (D45) : image PNG dessinée sur la tablette, ré-encodée ; ou, au retour
  *   seulement, client absent (boîte à clés, Q73) avec motif.
  * - Check-list mécanique (avenant « Évolutions du parc », lot E3b) : au retour seulement,
@@ -181,9 +182,10 @@ final class RecordInspection
         );
     }
 
-    public function addPhoto(Inspection $inspection, string $uploadedPath, User $actor): InspectionPhoto
+    public function addPhoto(Inspection $inspection, string $uploadedPath, User $actor, ?string $angle = null): InspectionPhoto
     {
         $this->editable($inspection, $actor);
+        $angle = $this->angle($angle);
         $disk = Storage::disk(PrivateFiles::DISK);
 
         if (! str_starts_with($uploadedPath, PrivateFiles::UPLOAD_DIRECTORY.'/') || str_contains($uploadedPath, '..')
@@ -215,12 +217,25 @@ final class RecordInspection
         return InspectionPhoto::query()->create([
             'inspection_id' => $inspection->id,
             'path' => $path,
+            'angle' => $angle,
             'size_bytes' => strlen($image['bytes']),
             'sha256' => hash('sha256', $image['bytes']),
             'width' => $image['width'],
             'height' => $image['height'],
             'created_by' => $actor->id,
         ]);
+    }
+
+    /**
+     * Classe une photo sous un angle de la liste réglée, ou la déclasse (null), tant que
+     * l'état des lieux n'est pas validé (lot E4).
+     */
+    public function setPhotoAngle(InspectionPhoto $photo, ?string $angle, User $actor): InspectionPhoto
+    {
+        $this->editable($photo->inspection, $actor);
+        $photo->forceFill(['angle' => $this->angle($angle)])->save();
+
+        return $photo;
     }
 
     public function removePhoto(InspectionPhoto $photo, User $actor): void
@@ -288,6 +303,22 @@ final class RecordInspection
         $inspection->fill(['customer_absent_reason' => $reason])->save();
 
         return $inspection;
+    }
+
+    /**
+     * Angle de prise de vue : vide, ou un libellé de la liste réglée (`fleet.photo_angles`, D141).
+     */
+    private function angle(?string $angle): ?string
+    {
+        if ($angle === null || trim($angle) === '') {
+            return null;
+        }
+
+        if (! in_array($angle, $this->fleet->photo_angles, true)) {
+            throw new InvalidArgumentException('Angle inconnu : rechargez la page.');
+        }
+
+        return $angle;
     }
 
     private function editable(Inspection $inspection, User $actor): Contract

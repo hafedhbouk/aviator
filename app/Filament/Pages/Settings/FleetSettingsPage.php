@@ -12,7 +12,7 @@ use Filament\Schemas\Components\Section;
 
 /**
  * Parc (avenant « Évolutions du parc », D146) : seuils de la santé du véhicule (lot E3),
- * check-list mécanique au retour (lot E3b, Q133).
+ * check-list mécanique au retour (lot E3b, Q133), angles des photos (lot E4, Q132).
  */
 class FleetSettingsPage extends SettingsPage
 {
@@ -41,6 +41,11 @@ class FleetSettingsPage extends SettingsPage
                         ->integer()->required(),
                     TextInput::make('health_financing_watch_days')->label('Fin de leasing ou de crédit « à décider » (jours avant)')
                         ->integer()->required(),
+                ]),
+            Section::make('Photos des états des lieux')
+                ->description('Angle choisi à chaque photo, facultatif ; la comparaison départ / retour suit cet ordre. Vide : photos sans angle.')
+                ->schema([
+                    TagsInput::make('photo_angles')->label('Angles')->placeholder('Ajouter un angle')->reorderable(),
                 ]),
             Section::make('Check-list mécanique au retour')
                 ->description('Points contrôlés à l\'état des lieux de retour : bon, à surveiller ou à réparer. Vide : pas de check-list. Liste à confirmer avec les agences.')

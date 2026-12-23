@@ -35,6 +35,7 @@ use App\Models\CustomerRequest;
 use App\Models\Driver;
 use App\Models\Incident;
 use App\Models\InspectionDamage;
+use App\Models\InspectionPhoto;
 use App\Models\MaintenanceOrder;
 use App\Models\Supplier;
 use App\Models\User;
@@ -137,6 +138,13 @@ class ViewContract extends ViewRecord
                 ->visible(fn (Contract $record): bool => $record->status === ContractStatus::Active && (auth()->user()?->can('update', $record) ?? false)
                     || $record->inspections()->where('type', InspectionType::Return->value)->exists())
                 ->url(fn (Contract $record): string => ContractResource::getUrl('inspect', ['record' => $record, 'type' => InspectionType::Return->value])),
+            // Avenant « Évolutions du parc », lot E4 : photos du départ et du retour côte à côte.
+            Action::make('comparePhotos')
+                ->label('Photos départ / retour')
+                ->icon(Heroicon::OutlinedPhoto)
+                ->color('gray')
+                ->visible(fn (Contract $record): bool => InspectionPhoto::query()->whereHas('inspection', fn ($query) => $query->where('contract_id', $record->id))->exists())
+                ->url(fn (Contract $record): string => ContractResource::getUrl('photos', ['record' => $record])),
             Action::make('extend')
                 ->label('Prolonger')
                 ->icon(Heroicon::OutlinedCalendarDays)

@@ -198,6 +198,23 @@
         </x-av.card>
 
         <x-av.card title="3. Photos" x-data="window.aviatorInspection.photoField($wire)">
+            @if ($editable && $this->photoAngles() !== [])
+                {{-- Angle de la prochaine photo (lot E4, D141) : facultatif, pour la comparaison départ / retour. --}}
+                <fieldset class="mb-3">
+                    <legend class="mb-1 text-label font-semibold text-ink-700">Angle de la photo</legend>
+                    <div role="radiogroup" aria-label="Angle de la photo" class="flex flex-wrap gap-1.5">
+                        @foreach ($this->photoAngles() as $angle)
+                            <button type="button" role="radio" aria-checked="{{ $photoAngle === $angle ? 'true' : 'false' }}"
+                                wire:click="choosePhotoAngle(@js($angle))"
+                                @class([
+                                    'min-h-12 rounded-md border px-4 text-label font-semibold transition duration-150',
+                                    'border-lagon bg-lagon text-white' => $photoAngle === $angle,
+                                    'border-line-strong bg-surface text-ink hover:bg-bg' => $photoAngle !== $angle,
+                                ])>{{ $angle }}</button>
+                        @endforeach
+                    </div>
+                </fieldset>
+            @endif
             @if ($editable)
                 <label class="inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-md border border-dashed border-dropzone-line bg-dropzone-bg px-5 font-semibold text-lagon-700 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-lagon">
                     <input type="file" accept="image/*" capture="environment" multiple class="sr-only" @change="pick($event)">
@@ -208,7 +225,17 @@
             <div class="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
                 @forelse ($inspection->photos as $photo)
                     <div class="flex flex-col gap-1">
-                        <img src="{{ $this->photoUrl($photo) }}" alt="Photo de l'état des lieux" loading="lazy" class="aspect-[4/3] w-full rounded-md border border-success object-cover">
+                        <img src="{{ $this->photoUrl($photo) }}" alt="Photo de l'état des lieux{{ $photo->angle ? ' · '.$photo->angle : '' }}" loading="lazy" class="aspect-[4/3] w-full rounded-md border border-success object-cover">
+                        @if ($editable && $this->photoAngles() !== [])
+                            <select aria-label="Angle de la photo" wire:change="setPhotoAngle({{ $photo->id }}, $event.target.value)" class="{{ $field }}">
+                                <option value="" @selected($photo->angle === null)>Non classée</option>
+                                @foreach (array_unique([...$this->photoAngles(), ...array_filter([$photo->angle])]) as $angle)
+                                    <option value="{{ $angle }}" @selected($photo->angle === $angle)>{{ $angle }}</option>
+                                @endforeach
+                            </select>
+                        @else
+                            <span class="text-caption text-muted">{{ $photo->angle ?? 'Non classée' }}</span>
+                        @endif
                         @if ($editable)
                             <x-av.button size="lg" variant="danger-soft" block wire:click="removePhoto({{ $photo->id }})">Retirer</x-av.button>
                         @endif

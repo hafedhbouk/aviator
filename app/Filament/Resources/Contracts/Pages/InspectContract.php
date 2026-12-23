@@ -76,6 +76,9 @@ class InspectContract extends Page
 
     public ?string $severity = null;
 
+    /** Angle des prochaines photos (lot E4) ; null : sans angle. */
+    public ?string $photoAngle = null;
+
     /** @var array<int, string|null> notes de la check-list mécanique, par rang du point */
     public array $checkNotes = [];
 
@@ -251,7 +254,7 @@ class InspectContract extends Page
         Storage::disk(PrivateFiles::DISK)->put($path, (string) $photo->get());
         $photo->delete();
 
-        $this->attempt(fn (User $actor) => app(RecordInspection::class)->addPhoto($this->inspection(), $path, $actor), 'Photo ajoutée.');
+        $this->attempt(fn (User $actor) => app(RecordInspection::class)->addPhoto($this->inspection(), $path, $actor, $this->photoAngle), 'Photo ajoutée.');
     }
 
     /**
@@ -274,6 +277,30 @@ class InspectContract extends Page
         }
 
         $this->attempt(fn (User $actor) => app(RecordInspection::class)->setCheck($this->inspection(), $point, $value, $this->checkNotes[$index] ?? null, $actor));
+    }
+
+    /**
+     * Angles proposés pour les photos (réglage `fleet.photo_angles`, lot E4).
+     *
+     * @return list<string>
+     */
+    public function photoAngles(): array
+    {
+        return app(FleetSettings::class)->photo_angles;
+    }
+
+    public function choosePhotoAngle(?string $angle): void
+    {
+        $this->photoAngle = $this->photoAngle === $angle ? null : $angle;
+    }
+
+    public function setPhotoAngle(int $photoId, ?string $angle): void
+    {
+        $photo = $this->inspection()->photos()->whereKey($photoId)->first();
+
+        if ($photo !== null) {
+            $this->attempt(fn (User $actor) => app(RecordInspection::class)->setPhotoAngle($photo, $angle === '' ? null : $angle, $actor));
+        }
     }
 
     public function removePhoto(int $photoId): void

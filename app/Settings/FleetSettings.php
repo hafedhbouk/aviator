@@ -26,6 +26,14 @@ class FleetSettings extends Settings
      */
     public array $mechanical_checklist;
 
+    /**
+     * Angles des photos d'état des lieux (E4, D141, Q132) : un par photo, facultatif ; la
+     * comparaison départ / retour les suit dans cet ordre.
+     *
+     * @var list<string>
+     */
+    public array $photo_angles;
+
     public static function group(): string
     {
         return 'fleet';
