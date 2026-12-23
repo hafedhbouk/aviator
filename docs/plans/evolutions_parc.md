@@ -9,7 +9,7 @@
 | Accord | **Accord oral** de la direction le 22/12/2026, rapporté par Hafedh, qui autorise le travail sur tous les lots ; **accord écrit attendu**, à déposer dans `docs/` (Q131) |
 | Branche | `phase/12-evolutions-parc`, depuis `main` (`5a3a45f`) |
 | Statut | **Validé** (22/12/2026, Hafedh), décisions D139 à D146. Démarrage des lots E1 et E2 demandé par Hafedh le 22/12/2026 ; accord écrit de la direction (Q131) toujours attendu pour le reste de l'avenant |
-| Avancement | E1 et E2 réalisés le 22/12/2026 (pull request n° 23) ; E3 réalisé le 22/12/2026 (onglet « Santé », page « Santé du parc » hors menu, réglages « Parc ») ; E3b réalisé le 23/12/2026 (check-list mécanique au retour, liste par défaut à confirmer avec les agences) ; E4 réalisé le 23/12/2026 (angle des photos, écran « Photos départ / retour ») ; E5 réalisé le 23/12/2026 (réparation rattachée au sinistre, journal daté, relance de l'assureur, bilan, sinistralité du véhicule) ; E6 réalisé le 23/12/2026 (amendes, conducteur retrouvé d'après la date et l'heure) ; E8 réalisé le 23/12/2026 (liste « Renouvellement du parc », fiche de décision, garder ou céder, fin de leasing ; seuils de Q137 dans les réglages « Statistiques », règles de recommandation Q142, §6) ; E7 réalisé le 23/12/2026 (demande, accord du super admin, départ et réception avec photos, « Transfert » au planning, écart de kilométrage, tolérance 50 km dans les réglages « Parc ») ; E0 au fil des lots, fiche d'écran `docs/ui/ecrans/11-parc-leasing.md` (BO-Vehicule-Fiche) ; Q3 = oui (E7 retenu), E3b retenu ; suite : l'ordre du §2 |
+| Avancement | E1 et E2 réalisés le 22/12/2026 (pull request n° 23) ; E3 réalisé le 22/12/2026 (onglet « Santé », page « Santé du parc » hors menu, réglages « Parc ») ; E3b réalisé le 23/12/2026 (check-list mécanique au retour, liste par défaut à confirmer avec les agences) ; E4 réalisé le 23/12/2026 (angle des photos, écran « Photos départ / retour ») ; E5 réalisé le 23/12/2026 (réparation rattachée au sinistre, journal daté, relance de l'assureur, bilan, sinistralité du véhicule) ; E6 réalisé le 23/12/2026 (amendes, conducteur retrouvé d'après la date et l'heure) ; E8 réalisé le 23/12/2026 (liste « Renouvellement du parc », fiche de décision, garder ou céder, fin de leasing ; seuils de Q137 dans les réglages « Statistiques », règles de recommandation Q142, §6) ; E9 réalisé le 23/12/2026 (revue des droits, deux fuites corrigées, §7 ; captures comparées aux vidéos reportées à E10) ; E7 réalisé le 23/12/2026 (demande, accord du super admin, départ et réception avec photos, « Transfert » au planning, écart de kilométrage, tolérance 50 km dans les réglages « Parc ») ; E0 au fil des lots, fiche d'écran `docs/ui/ecrans/11-parc-leasing.md` (BO-Vehicule-Fiche) ; Q3 = oui (E7 retenu), E3b retenu ; suite : l'ordre du §2 |
 | Critère d'acceptation | Chaque écran reproduit la vidéo qui le présente, sans les éléments marqués « à décider ». Aucun chiffre calculé dans une vue. Aucune règle fiscale ni juridique inventée : ce qui en dépend reste désactivé jusqu'à la réponse écrite. Droits par agence respectés (`AgencyScope`, policies), tests à l'appui |
 
 ## 1. Constat : ce qui existe et ce qui manque
@@ -114,3 +114,21 @@ Un véhicule en leasing n'est jamais « Céder » (il n'appartient pas à Aviato
 **Droits** : liste et fiche réservées aux profils qui voient la rentabilité des statistiques (super admin, admin) ; prix de revente saisis par le super admin seulement ; pages hors menu normatif (bouton « Renouvellement du parc » de la liste des véhicules, comme « Santé du parc »).
 
 Règles de recommandation, de proximité et de remboursement de l'option : Q142 (valeurs par défaut ci-dessus).
+
+## 7. Lot E9 (droits et sécurité) : revue du 23/12/2026
+
+Revue de tout ce que la phase ajoute au back-office, contre RG-13 (portée par agence) et RG-14 (carnet d'adresses).
+
+| Point | Constat |
+| --- | --- |
+| Écrans sans paramètre | Tous classés par profil dans `RouteSweepTest` (amendes, transferts, santé, renouvellement, réglages « Parc ») |
+| Fiches | Policy à l'ouverture : sinistre, amende, transfert (deux agences concernées), photos départ / retour, fiche de décision (profils qui voient la rentabilité), onglets « Santé » et « Rentabilité » du véhicule ; une fiche hors de portée répond 404 ou 403, prouvé par les tests des lots E3 à E8 |
+| Fichiers privés | Pièce d'étape de sinistre, avis d'amende, photo de transfert : servis après la policy, désignés par l'enregistrement, jamais par un chemin, double authentification des profils privilégiés ; hors de portée : 404 |
+| Recherche globale et exports | Amendes et transferts hors recherche globale ; aucun export ajouté ; filtre « Véhicule » des dépenses limité aux véhicules de la portée |
+| Sélecteurs | Agences limitées à celles de l'utilisateur ; véhicule d'une autre agence proposé seulement pour une demande de transfert (plaque, agence, statut) ; aucun sélecteur de clients ajouté |
+| **Corrigé** | Fiche du sinistre, « Sinistralité du véhicule » : l'agent voyait le numéro, la date et l'état des sinistres du même véhicule enregistrés par une autre agence ; ne restent que ceux qu'il peut ouvrir (IncidentPolicy) |
+| **Corrigé** | Fiche de l'amende, « Contrats à vérifier » : l'agent voyait le numéro et la période de contrats d'une autre agence ; ne restent que ceux qu'il peut ouvrir (ContractPolicy). Le siège, qui décide, les voit tous |
+| Reporté à E10 | Captures des écrans de la phase comparées aux vidéos (décision de Hafedh, 23/12/2026) |
+
+Tests : `IncidentJourneyTest` et `FineTest`, un test chacun, qui échouent sans la correction et passent avec.
+

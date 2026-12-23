@@ -191,17 +191,22 @@ class ViewIncident extends ViewRecord
 
     /**
      * Sinistralité du véhicule (lot E5) : sinistres des 24 derniers mois, celui-ci compris.
+     * Seulement ceux que l'utilisateur peut ouvrir (IncidentPolicy, RG-13) : un véhicule passé
+     * par une autre agence n'en montre pas les sinistres à l'agent (lot E9).
      *
      * @return list<array{number: string, date: string, status: IncidentStatus, url: string, current: bool}>
      */
     public function vehicleIncidents(): array
     {
         $incident = $this->incident();
+        $user = auth()->user();
 
         return Incident::query()->withoutGlobalScopes()
             ->where('vehicle_id', $incident->vehicle_id)
             ->where('occurred_at', '>=', CarbonImmutable::now()->subMonths(24))
             ->orderByDesc('occurred_at')->get()
+            ->filter(fn (Incident $other): bool => $user instanceof User && $user->can('view', $other))
+            ->values()
             ->map(fn (Incident $other): array => [
                 'number' => $other->number,
                 'date' => Format::date($other->occurred_at),

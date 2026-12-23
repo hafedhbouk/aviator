@@ -322,6 +322,18 @@ it('affiche réparations, bilan, journal, relance et sinistralité, et note une 
     expect(IncidentStep::query()->where('incident_id', $incident->id)->sole()->created_by)->toBe($this->admin->id);
 });
 
+it('ne montre à l\'agent que les sinistres du véhicule de ses agences (lot E9, RG-13)', function () {
+    $incident = journeyIncident();
+    $elsewhere = journeyIncident(['occurred_at' => '2026-06-01 10:00']);
+    // Le véhicule est passé par Sousse : ce sinistre-là appartient à l'agence de Sousse.
+    Incident::query()->withoutGlobalScopes()->whereKey($elsewhere->id)->update(['agency_id' => $this->sousse->id]);
+
+    Livewire::actingAs($this->agentSfax)->test(ViewIncident::class, ['record' => $incident->getRouteKey()])
+        ->assertSee('Sinistralité du véhicule')->assertSee($incident->number)->assertDontSee($elsewhere->number);
+    Livewire::actingAs($this->admin)->test(ViewIncident::class, ['record' => $incident->getRouteKey()])
+        ->assertSee($elsewhere->number);
+});
+
 it('ouvre une réparation depuis la fiche du sinistre', function () {
     $incident = journeyIncident();
 

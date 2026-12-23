@@ -112,15 +112,24 @@ class ViewFine extends ViewRecord
     }
 
     /**
-     * Contrats proches de l'infraction, à vérifier (recalculés avec la marge actuelle).
+     * Contrats proches de l'infraction, à vérifier (recalculés avec la marge actuelle) ;
+     * seulement ceux que l'utilisateur peut ouvrir (ContractPolicy, RG-13, lot E9).
      *
      * @return list<Contract>
      */
     public function candidates(): array
     {
         $fine = $this->fine();
+        $user = auth()->user();
 
-        return $fine->match_state === FineMatchState::ToCheck ? app(FineLookup::class)->find($fine->vehicle, $fine->offence_at)->candidates : [];
+        if ($fine->match_state !== FineMatchState::ToCheck || ! $user instanceof User) {
+            return [];
+        }
+
+        return array_values(array_filter(
+            app(FineLookup::class)->find($fine->vehicle, $fine->offence_at)->candidates,
+            fn (Contract $contract): bool => $user->can('view', $contract),
+        ));
     }
 
     public function contractPeriod(Contract $contract): string

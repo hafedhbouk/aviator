@@ -187,6 +187,20 @@ it('demande une vérification près d\'un départ ou d\'un retour, puis rattache
     expect(fn () => app(DecideFine::class)->assignContract($foreign, $contract->id, $this->admin))->toThrow(FineException::class);
 });
 
+it('ne propose à l\'agent que les contrats à vérifier de ses agences (lot E9, RG-13)', function () {
+    $contract = fineContract('2027-03-04 14:30', '2027-03-07 18:00');
+    $fine = recordFine();
+    expect($fine->match_state)->toBe(FineMatchState::ToCheck);
+
+    Livewire::actingAs($this->agentSfax)->test(ViewFine::class, ['record' => $fine->getRouteKey()])->assertSee($contract->number);
+
+    // Le contrat relève d'une autre agence que l'amende : l'agent de Sfax n'en voit plus le numéro.
+    Contract::query()->withoutGlobalScopes()->whereKey($contract->id)->update(['agency_id' => $this->sousse->id]);
+
+    Livewire::actingAs($this->agentSfax)->test(ViewFine::class, ['record' => $fine->getRouteKey()])->assertDontSee($contract->number);
+    Livewire::actingAs($this->admin)->test(ViewFine::class, ['record' => $fine->getRouteKey()])->assertSee($contract->number);
+});
+
 it('suit la marge réglée : à 0 h, le même contrat est trouvé sans vérification', function () {
     $settings = app(FleetSettings::class);
     $settings->fines_margin_hours = 0;
