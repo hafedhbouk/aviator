@@ -126,6 +126,7 @@ final class SettingsCatalog
             FleetSettings::class => [
                 'health_watch_days' => ['rules' => ['required', 'integer', 'between:1,365'], 'cast' => 'int'],
                 'health_financing_watch_days' => ['rules' => ['required', 'integer', 'between:1,365'], 'cast' => 'int'],
+                'incident_reminder_days' => ['rules' => ['required', 'integer', 'between:0,180'], 'cast' => 'int'],
                 'mechanical_checklist' => ['rules' => ['present', 'array', 'max:12', self::lines(80)], 'cast' => 'lines'],
                 'photo_angles' => ['rules' => ['present', 'array', 'max:12', self::lines(40)], 'cast' => 'lines'],
             ],

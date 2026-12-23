@@ -42,6 +42,12 @@ class FleetSettingsPage extends SettingsPage
                     TextInput::make('health_financing_watch_days')->label('Fin de leasing ou de crédit « à décider » (jours avant)')
                         ->integer()->required(),
                 ]),
+            Section::make('Sinistres')
+                ->description('Relance de l\'assureur : notification push aux gestionnaires de la maintenance quand un sinistre non clos reste sans nouvelle de l\'assureur. 0 : pas de relance.')
+                ->schema([
+                    TextInput::make('incident_reminder_days')->label('Relancer l\'assureur après (jours sans nouvelle)')
+                        ->integer()->required(),
+                ]),
             Section::make('Photos des états des lieux')
                 ->description('Angle choisi à chaque photo, facultatif ; la comparaison départ / retour suit cet ordre. Vide : photos sans angle.')
                 ->schema([

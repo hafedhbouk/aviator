@@ -34,6 +34,12 @@ class FleetSettings extends Settings
      */
     public array $photo_angles;
 
+    /**
+     * Sinistre (E5, Q139) : sans nouvelle de l'assureur depuis ce nombre de jours, relance
+     * proposée par notification push ; 0 : pas de relance.
+     */
+    public int $incident_reminder_days;
+
     public static function group(): string
     {
         return 'fleet';
