@@ -202,6 +202,19 @@ Le **Journal de caisse** retrace toutes les opérations du jour. La flèche **�
 
 - Menu **Parc → Véhicules** : les véhicules de votre agence, **en lecture**, avec leurs documents (assurance, visite technique) et leurs échéances. Depuis la fiche, vous pouvez **Déclarer un sinistre**. Le kilométrage se relève à chaque état des lieux ; les autres modifications sont faites par le siège.
 - Menu **Parc → Maintenance et sinistres** : les interventions et les sinistres de votre agence. Le siège fixe les montants, termine et annule les interventions.
+- Bouton **Santé du parc**, en haut de la liste des véhicules : les véhicules de votre agence, classés par urgence (documents échus, entretien dépassé, immobilisations).
+- Bouton **Amendes** : les amendes des véhicules de votre agence, en lecture. Le siège les saisit et les traite.
+
+### Demander ou recevoir un véhicule d'une autre agence
+
+![Fiche d'un transfert reçu](captures/agence-transfert.png)
+
+1. Bouton **Transferts**, en haut de la liste des véhicules, puis **+ Demander un transfert** : votre agence, la date souhaitée, le véhicule d'une autre agence, la distance du trajet et le motif. La demande part au super admin.
+2. Accordé : l'agence qui détient le véhicule clique sur **Remettre au convoyeur** : kilométrage, carburant, convoyeur (salarié d'Aviator ou prestataire), arrivée prévue, photos. Une réservation déjà posée sur le trajet empêche le départ : elle se réaffecte d'abord.
+3. Pendant le trajet, le véhicule est « ⇄ Transfert » au planning.
+4. À l'arrivée, votre agence clique sur **Réceptionner le véhicule** : kilométrage, carburant, photos. Le véhicule passe dans votre agence. Un écart de kilométrage trop grand avec la distance prévue est signalé.
+
+Tant que le véhicule n'est pas parti, l'agence qui l'a demandé peut **Annuler le transfert**, avec un motif.
 
 ## 13. Recommandations et suivi des clients
 

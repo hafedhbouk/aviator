@@ -16,6 +16,7 @@ use App\Enums\ApprovalStatus;
 use App\Enums\ApprovalType;
 use App\Enums\TransferStatus;
 use App\Enums\VehicleStatus;
+use App\Filament\Resources\ApprovalRequests\ApprovalRequestResource;
 use App\Filament\Resources\Transfers\Pages\CreateTransfer;
 use App\Filament\Resources\Transfers\Pages\ListTransfers;
 use App\Filament\Resources\Transfers\Pages\ViewTransfer;
@@ -118,6 +119,10 @@ it('enregistre la demande de l\'agence qui a besoin du véhicule et l\'envoie au
         ->and($approval->payload['from_agency'])->toBe('Sfax')
         ->and($approval->payload['to_agency'])->toBe('Sousse')
         ->and($transfer->approval_request_id)->toBe($approval->id);
+
+    // Fiche de l'approbation : le transfert demandé, sans la section « Client » (sans objet).
+    $this->actingAs($this->superAdmin)->get(ApprovalRequestResource::getUrl('view', ['record' => $approval]))
+        ->assertOk()->assertSee('Transfert demandé')->assertSee('130 km')->assertDontSee('Locations dans le réseau');
 });
 
 it('refuse la demande pour son agence, pour une autre agence, un véhicule cédé ou déjà en transfert', function () {

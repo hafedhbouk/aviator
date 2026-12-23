@@ -97,7 +97,7 @@ class ApprovalRequestInfolist
                         ->visible(fn (ApprovalRequest $record): bool => is_string($record->payload['ends_at'] ?? null)),
                     TextEntry::make('reason')->label('Motif du demandeur')->columnSpanFull(),
                 ]),
-                Section::make('Client')->columnSpanFull()->columns(['default' => 2, 'lg' => 3])->schema([
+                Section::make('Client')->columnSpanFull()->hidden($transfer)->columns(['default' => 2, 'lg' => 3])->schema([
                     TextEntry::make('customer_name')->label('Client')
                         ->state(fn (ApprovalRequest $record): string => self::customer($record)?->displayName() ?? '—')
                         ->url(fn (ApprovalRequest $record): ?string => $record->subject instanceof Customer && CustomerRecommendationResource::canOpen($record->subject)

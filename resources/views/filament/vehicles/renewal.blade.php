@@ -56,7 +56,7 @@
         </div>
 
         <x-av.card title="Tendance" flush>
-            <div class="grid grid-cols-1 gap-4 pb-4 lg:grid-cols-[2fr_1fr_1fr]">
+            <div class="grid grid-cols-1 gap-4 pb-4 pr-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)]">
                 <div>
                     @include('filament.vehicles.profitability-months', ['months' => $trend['months']])
                     @if ($trend['months'] === [])

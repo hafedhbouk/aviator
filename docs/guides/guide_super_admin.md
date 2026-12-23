@@ -53,12 +53,13 @@ Les demandes arrivent :
 - dans le menu **Pilotage → Approbations**, avec un compteur ;
 - en notification push sur votre smartphone.
 
-Il y a quatre sortes de demandes :
+Il y a cinq sortes de demandes :
 
 - **une remise** au-delà du seuil fixé dans les règles d'approbation ;
 - **une dérogation** pour louer à un client sur liste noire ;
 - **une retenue sur caution**, avec le justificatif ;
-- **une proposition de liste noire**, faite par une agence ou par l'admin.
+- **une proposition de liste noire**, faite par une agence ou par l'admin ;
+- **un transfert entre agences** : le véhicule, l'agence de départ, celle qui le demande, la date souhaitée et la distance. Accordé, le transfert peut partir ; refusé, le véhicule reste où il est.
 
 Pour chaque demande :
 
