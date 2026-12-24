@@ -67,7 +67,7 @@ final class MonthlyVehicleKpis
     ];
 
     /** Natures réparties sur la période de couverture de leur document (Q58). */
-    private const SPREAD_NATURES = ['insurance', 'road_tax'];
+    public const SPREAD_NATURES = ['insurance', 'road_tax'];
 
     public function __construct(
         private readonly FinancingCharges $financing,
@@ -115,7 +115,7 @@ final class MonthlyVehicleKpis
         }
 
         foreach ($vehicles as $vehicle) {
-            $share = $this->purchaseShare($vehicle, $from);
+            $share = self::purchaseShare($vehicle, $from);
             if ($share !== null) {
                 $add($vehicle->id, 'charge_purchase', $share);
             }
@@ -382,13 +382,7 @@ final class MonthlyVehicleKpis
             ->get(['id', 'vehicle_id', 'first_due_on', 'installments_count', 'initial_payment_amount']);
 
         foreach ($financings as $financing) {
-            $amount = $financing->initial_payment_amount;
-            $vehicle = $vehicles[$financing->vehicle_id] ?? null;
-            if ($amount === null && $vehicle?->financing_mode === FinancingMode::Leasing) {
-                $amount = $vehicle->initial_contribution_amount;
-            }
-
-            $share = self::linearShare($amount, $financing->first_due_on, (int) $financing->installments_count, $month);
+            $share = self::initialPaymentShare($financing, $vehicles[$financing->vehicle_id] ?? null, $month);
             if ($share !== null) {
                 $shares[$financing->vehicle_id] = ($shares[$financing->vehicle_id] ?? Money::zero())->plus($share);
             }
@@ -397,16 +391,57 @@ final class MonthlyVehicleKpis
         return $shares;
     }
 
-    /** Prix d'achat d'un véhicule acheté (comptant ou à crédit), réparti sur sa détention (Q19). */
-    private function purchaseShare(Vehicle $vehicle, CarbonImmutable $month): ?Money
+    /**
+     * Apport initial d'un leasing (montant du financement, sinon apport saisi sur le
+     * véhicule en leasing) : montant et nombre de mois de répartition, null sans apport.
+     *
+     * @return array{amount: Money, start: CarbonImmutable, months: int}|null
+     */
+    public static function initialPaymentBasis(VehicleFinancing $financing, ?Vehicle $vehicle): ?array
     {
-        if (! in_array($vehicle->financing_mode, [FinancingMode::Cash, FinancingMode::Credit], true)) {
+        $amount = $financing->initial_payment_amount;
+        if ($amount === null && $vehicle?->financing_mode === FinancingMode::Leasing) {
+            $amount = $vehicle->initial_contribution_amount;
+        }
+
+        return $amount === null || ! $amount->isPositive()
+            ? null
+            : ['amount' => $amount, 'start' => self::monthStart($financing->first_due_on), 'months' => (int) $financing->installments_count];
+    }
+
+    /** Part du mois de l'apport initial d'un leasing (D81), null hors de sa répartition. */
+    public static function initialPaymentShare(VehicleFinancing $financing, ?Vehicle $vehicle, CarbonImmutable $month): ?Money
+    {
+        $basis = self::initialPaymentBasis($financing, $vehicle);
+
+        return $basis === null ? null : self::linearShare($basis['amount'], $basis['start'], $basis['months'], $month);
+    }
+
+    /**
+     * Prix d'achat d'un véhicule acheté (comptant ou à crédit) et durée de répartition :
+     * détention prévue, sinon `stats.default_holding_months` (Q19) ; null sans prix.
+     *
+     * @return array{amount: Money, start: CarbonImmutable, months: int, default_months: bool}|null
+     */
+    public static function purchaseBasis(Vehicle $vehicle): ?array
+    {
+        if (! in_array($vehicle->financing_mode, [FinancingMode::Cash, FinancingMode::Credit], true)
+            || $vehicle->purchase_amount === null || ! $vehicle->purchase_amount->isPositive() || $vehicle->acquired_on === null) {
             return null;
         }
 
+        $default = $vehicle->planned_holding_months === null;
         $months = $vehicle->planned_holding_months ?? (int) app(StatisticsSettings::class)->default_holding_months;
 
-        return self::linearShare($vehicle->purchase_amount, $vehicle->acquired_on, (int) $months, $month);
+        return ['amount' => $vehicle->purchase_amount, 'start' => self::monthStart($vehicle->acquired_on), 'months' => (int) $months, 'default_months' => $default];
+    }
+
+    /** Part du mois du prix d'achat d'un véhicule acheté (Q19), null hors de sa répartition. */
+    public static function purchaseShare(Vehicle $vehicle, CarbonImmutable $month): ?Money
+    {
+        $basis = self::purchaseBasis($vehicle);
+
+        return $basis === null ? null : self::linearShare($basis['amount'], $basis['start'], $basis['months'], $month);
     }
 
     /**

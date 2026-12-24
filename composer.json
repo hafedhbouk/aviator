@@ -114,6 +114,11 @@
         },
         "platform": {
             "php": "8.3.16"
+        },
+        "audit": {
+            "ignore": {
+                "GHSA-84qc-g7hh-cwgg": "D148, exception temporaire (revue le 23/01/2027) : openspout 4.x sans correctif, 5.16.1 exige PHP 8.4 ; lecteur XLSX réservé au super admin, fichiers contrôlés avant lecture (taille, taille décompressée)."
+            }
         }
     },
     "minimum-stability": "stable",

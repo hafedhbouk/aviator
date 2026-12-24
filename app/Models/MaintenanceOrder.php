@@ -32,6 +32,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property int|null $supplier_id
  * @property int|null $maintenance_plan_id
  * @property int|null $contract_id
+ * @property int|null $incident_id
  * @property CarbonImmutable $planned_start_at
  * @property CarbonImmutable $planned_end_at
  * @property CarbonImmutable|null $started_at
@@ -50,7 +51,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property CarbonImmutable $created_at
  */
 #[Fillable([
-    'number', 'vehicle_id', 'agency_id', 'type', 'supplier_id', 'maintenance_plan_id', 'contract_id',
+    'number', 'vehicle_id', 'agency_id', 'type', 'supplier_id', 'maintenance_plan_id', 'contract_id', 'incident_id',
     'planned_start_at', 'planned_end_at', 'started_at', 'ended_at', 'ended_mileage', 'amount_kind', 'amount',
     'charge_month', 'file_path', 'status', 'description', 'cancellation_reason', 'cancelled_at', 'cancelled_by', 'created_by',
 ])]
@@ -103,6 +104,16 @@ class MaintenanceOrder extends Model
     public function plan(): BelongsTo
     {
         return $this->belongsTo(MaintenancePlan::class, 'maintenance_plan_id');
+    }
+
+    /**
+     * Sinistre à l'origine de la réparation (lot E5).
+     *
+     * @return BelongsTo<Incident, $this>
+     */
+    public function incident(): BelongsTo
+    {
+        return $this->belongsTo(Incident::class)->withoutGlobalScopes();
     }
 
     /**

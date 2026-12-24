@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Filament\Resources\Vehicles\Schemas;
 
+use App\Domain\Statistics\VehicleProfitabilitySheet;
 use App\Enums\VehicleDocumentType;
 use App\Models\Vehicle;
 use App\Models\VehicleDocument;
@@ -19,8 +20,9 @@ use Filament\Schemas\Schema;
 /**
  * Synthèse de la fiche véhicule (BO-Vehicule-Fiche, onglet Synthèse) : cartes « libellé →
  * valeur » avec la référence du cahier (B-01, B-05, B-02, B-03), puis l'historique (B-06).
- * Lecture seule : mêmes données que le formulaire, aucune règle ici. Les cartes
- * « Financement en cours » et « Rentabilité · 12 mois » dépendent des phases 8 et 9.
+ * Lecture seule : mêmes données que le formulaire, aucune règle ici. Cartes « Rentabilité ·
+ * 12 mois » et « Valeur nette de gestion » (avenant « Évolutions du parc », E1 et E2) : lues
+ * dans App\Domain\Statistics, visibles par qui voit la rentabilité des statistiques.
  */
 class VehicleInfolist
 {
@@ -64,6 +66,13 @@ class VehicleInfolist
                     TextEntry::make('planned_holding_months')->label('Détention prévue')->inlineLabel()
                         ->formatStateUsing(fn (?int $state): string => $state === null ? '—' : $state.' mois')->placeholder('—'),
                 ]),
+                // Avenant « Évolutions du parc », lots E1 et E2 : mêmes droits que la rentabilité des statistiques.
+                Section::make('Rentabilité · 12 mois')
+                    ->visible(fn (): bool => VehicleProfitabilitySheet::visibleTo(auth()->user()))
+                    ->schema([View::make('filament.vehicles.profitability')]),
+                Section::make('Valeur nette de gestion')
+                    ->visible(fn (): bool => VehicleProfitabilitySheet::visibleTo(auth()->user()))
+                    ->schema([View::make('filament.vehicles.book-value')]),
             ]),
             Section::make('Historique')->columnSpanFull()
                 ->description('Statuts, kilométrage et documents, du plus récent au plus ancien.')

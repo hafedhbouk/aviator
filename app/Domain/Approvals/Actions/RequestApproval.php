@@ -45,6 +45,7 @@ final class RequestApproval
                 ApprovalType::BlacklistOverride => 'une demande de dérogation',
                 ApprovalType::Retention => 'une retenue sur caution',
                 ApprovalType::Blacklist => 'une proposition de liste noire',
+                ApprovalType::Transfer => 'une demande de transfert',
             }, self::MIN_REASON_LENGTH);
         }
 

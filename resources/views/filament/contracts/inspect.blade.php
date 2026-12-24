@@ -198,6 +198,23 @@
         </x-av.card>
 
         <x-av.card title="3. Photos" x-data="window.aviatorInspection.photoField($wire)">
+            @if ($editable && $this->photoAngles() !== [])
+                {{-- Angle de la prochaine photo (lot E4, D141) : facultatif, pour la comparaison départ / retour. --}}
+                <fieldset class="mb-3">
+                    <legend class="mb-1 text-label font-semibold text-ink-700">Angle de la photo</legend>
+                    <div role="radiogroup" aria-label="Angle de la photo" class="flex flex-wrap gap-1.5">
+                        @foreach ($this->photoAngles() as $angle)
+                            <button type="button" role="radio" aria-checked="{{ $photoAngle === $angle ? 'true' : 'false' }}"
+                                wire:click="choosePhotoAngle(@js($angle))"
+                                @class([
+                                    'min-h-12 rounded-md border px-4 text-label font-semibold transition duration-150',
+                                    'border-lagon bg-lagon text-white' => $photoAngle === $angle,
+                                    'border-line-strong bg-surface text-ink hover:bg-bg' => $photoAngle !== $angle,
+                                ])>{{ $angle }}</button>
+                        @endforeach
+                    </div>
+                </fieldset>
+            @endif
             @if ($editable)
                 <label class="inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-md border border-dashed border-dropzone-line bg-dropzone-bg px-5 font-semibold text-lagon-700 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-lagon">
                     <input type="file" accept="image/*" capture="environment" multiple class="sr-only" @change="pick($event)">
@@ -208,7 +225,17 @@
             <div class="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
                 @forelse ($inspection->photos as $photo)
                     <div class="flex flex-col gap-1">
-                        <img src="{{ $this->photoUrl($photo) }}" alt="Photo de l'état des lieux" loading="lazy" class="aspect-[4/3] w-full rounded-md border border-success object-cover">
+                        <img src="{{ $this->photoUrl($photo) }}" alt="Photo de l'état des lieux{{ $photo->angle ? ' · '.$photo->angle : '' }}" loading="lazy" class="aspect-[4/3] w-full rounded-md border border-success object-cover">
+                        @if ($editable && $this->photoAngles() !== [])
+                            <select aria-label="Angle de la photo" wire:change="setPhotoAngle({{ $photo->id }}, $event.target.value)" class="{{ $field }}">
+                                <option value="" @selected($photo->angle === null)>Non classée</option>
+                                @foreach (array_unique([...$this->photoAngles(), ...array_filter([$photo->angle])]) as $angle)
+                                    <option value="{{ $angle }}" @selected($photo->angle === $angle)>{{ $angle }}</option>
+                                @endforeach
+                            </select>
+                        @else
+                            <span class="text-caption text-muted">{{ $photo->angle ?? 'Non classée' }}</span>
+                        @endif
                         @if ($editable)
                             <x-av.button size="lg" variant="danger-soft" block wire:click="removePhoto({{ $photo->id }})">Retirer</x-av.button>
                         @endif
@@ -218,6 +245,40 @@
                 @endforelse
             </div>
         </x-av.card>
+
+        {{-- Check-list mécanique au retour (avenant « Évolutions du parc », lot E3b) : facultative. --}}
+        @if ($isReturn && $this->checklist() !== [])
+            @php($checks = $inspection->checks()->get()->keyBy('point'))
+            <x-av.card title="Contrôle mécanique">
+                <p class="mb-3 text-caption text-muted">Facultatif. Le résultat alimente la santé du véhicule.</p>
+                <div class="flex flex-col divide-y divide-line">
+                    @foreach ($this->checklist() as $index => $point)
+                        @php($current = $checks->get($point)?->result)
+                        <fieldset class="flex flex-col gap-2 py-3">
+                            <legend class="text-body font-semibold text-ink">{{ $point }}</legend>
+                            <div role="radiogroup" aria-label="{{ $point }}" class="grid grid-cols-3 gap-1.5">
+                                @foreach (\App\Enums\MechanicalCheckResult::cases() as $result)
+                                    <button type="button" role="radio" aria-checked="{{ $current === $result ? 'true' : 'false' }}"
+                                        wire:click="setCheck({{ $index }}, '{{ $result->value }}')" @disabled(! $editable)
+                                        data-test="check-{{ $index }}-{{ $result->value }}"
+                                        @class([
+                                            'min-h-12 rounded-md border text-label font-semibold transition duration-150',
+                                            'border-lagon bg-lagon text-white' => $current === $result,
+                                            'border-line-strong bg-surface text-ink hover:bg-bg' => $current !== $result,
+                                        ])><span aria-hidden="true">{{ $result->glyph() }}</span> {{ $result->label() }}</button>
+                                @endforeach
+                            </div>
+                            @if ($current !== null && $current !== \App\Enums\MechanicalCheckResult::Ok)
+                                <label class="flex flex-col gap-1 text-label font-semibold text-ink-700">Précision
+                                    <input type="text" maxlength="255" wire:model="checkNotes.{{ $index }}" wire:blur="setCheck({{ $index }}, '{{ $current->value }}')"
+                                        @disabled(! $editable) class="{{ $field }}" placeholder="Usure avancée, à contrôler sous 500 km…">
+                                </label>
+                            @endif
+                        </fieldset>
+                    @endforeach
+                </div>
+            </x-av.card>
+        @endif
 
         <x-av.card title="4. Signature du client">
             @if ($inspection->signature_path !== null)

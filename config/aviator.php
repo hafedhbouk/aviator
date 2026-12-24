@@ -70,6 +70,23 @@ return [
     |
     */
 
+    /*
+    |--------------------------------------------------------------------------
+    | Fichiers importés (import de clients, reprise des données)
+    |--------------------------------------------------------------------------
+    |
+    | Contrôlés côté serveur avant toute lecture (D148) : taille du fichier
+    | envoyé, et, pour un fichier Excel (archive ZIP), taille totale une fois
+    | décompressé. Garde-fou contre un fichier piégé qui saturerait la mémoire
+    | (avis openspout GHSA-84qc-g7hh-cwgg, sans correctif pour PHP 8.3).
+    |
+    */
+
+    'import' => [
+        'max_file_kb' => 5120,
+        'max_xlsx_uncompressed_mb' => 40,
+    ],
+
     'maintenance' => [
         'upcoming_days' => 30,
         'upcoming_km_percent' => 15,

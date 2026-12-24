@@ -58,7 +58,7 @@ it('montre au super admin le menu normatif complet', function (): void {
             'Tableau de bord', 'Approbations', 'Statistiques',
             'Planning', 'Réservations', 'Contrats et états des lieux', 'Cautions',
             'Factures et avoirs', 'Encaissements et caisse', 'Impayés et relances', 'Exports comptables',
-            'Véhicules', 'Leasing et financements', 'Maintenance et sinistres', 'Dépenses et fournisseurs',
+            'Véhicules', 'Santé du parc', 'Transferts entre agences', 'Leasing et financements', 'Maintenance et sinistres', 'Amendes', 'Dépenses et fournisseurs', 'Renouvellement du parc',
             'Recherche de clients', 'Carnet d’adresses', 'Recommandations', 'Suivi clients',
             'Paramétrage', 'Utilisateurs et droits', 'Journal d’audit', 'Import et sauvegarde',
         ])
@@ -86,7 +86,7 @@ it('retire à l’admin du siège les approbations, les utilisateurs et le journ
         'Tableau de bord', 'Statistiques',
         'Planning', 'Réservations', 'Contrats et états des lieux', 'Cautions',
         'Factures et avoirs', 'Encaissements et caisse', 'Impayés et relances', 'Exports comptables',
-        'Véhicules', 'Leasing et financements', 'Maintenance et sinistres', 'Dépenses et fournisseurs',
+        'Véhicules', 'Santé du parc', 'Transferts entre agences', 'Leasing et financements', 'Maintenance et sinistres', 'Amendes', 'Dépenses et fournisseurs', 'Renouvellement du parc',
         'Recherche de clients', 'Recommandations', 'Suivi clients',
         'Paramétrage',
     ])
@@ -106,7 +106,7 @@ it('donne à l’agence « Aujourd’hui » comme accueil et ses libellés court
             'Aujourd’hui', 'Statistiques',
             'Planning', 'Réservations', 'Contrats et états des lieux', 'Cautions',
             'Factures', 'Encaissements et caisse', 'Impayés',
-            'Véhicules', 'Maintenance et sinistres',
+            'Véhicules', 'Santé du parc', 'Transferts entre agences', 'Maintenance et sinistres', 'Amendes',
             'Recherche de clients', 'Recommandations', 'Suivi clients',
         ])
         ->and($navigation['tabs'])->toBe(['Aujourd’hui', 'Planning', 'Réservations', 'Clients', 'Plus']);
@@ -142,7 +142,8 @@ it('donne au rail de la tablette les libellés courts de la maquette', function 
 
     // « Factures » et « Impayés » sont déjà courts pour l'agence : pas de double libellé.
     // « Maintenance et sinistres » (phase 8) est abrégé comme « Contrats et états des lieux ».
-    expect($short[1])->toBe(['Stats', 'Contrats', 'Caisse', 'Maintenance', 'Clients', 'Recos', 'Suivi']);
+    // Avenant « Évolutions du parc » (23/12/2026) : « Santé du parc » et « Transferts entre agences ».
+    expect($short[1])->toBe(['Stats', 'Contrats', 'Caisse', 'Santé', 'Transferts', 'Maintenance', 'Clients', 'Recos', 'Suivi']);
 });
 
 it('range les sections du paramétrage dans l’ordre de la maquette, avec leur référence', function (): void {

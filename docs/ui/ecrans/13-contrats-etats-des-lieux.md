@@ -80,6 +80,10 @@ Profils : **SA** · **AS** (toutes agences) · **AG** (son agence, RG-13). Un co
 
 **États.** Photo en cours d'envoi : barre de progression sur la tuile ; échec : « Réessayer » sur la tuile. Validation impossible : raison affichée (« Il manque la signature de l'agent »).
 
+**Avenant « Évolutions du parc », lot E4 (D141, Q132).** Carte « 3. Photos » : boutons radio « Angle de la photo » (liste réglée par le super admin, réglages « Parc », par défaut Avant · Arrière · Côté gauche · Côté droit · Compteur · Intérieur ; facultatif, un second appui retire le choix) au-dessus de « Prendre une photo » ; sous chaque photo, liste « Non classée / angle » pour la reclasser tant que l'état des lieux n'est pas validé ; aucun calque sur la caméra. Écran **Photos départ / retour** (`ComparePhotos`, `/contrats/{contrat}/photos`) : une carte par angle (ordre du réglage, puis angles retirés de la liste, puis « Non classées »), colonnes Départ et Retour, case « Pas de photo » quand un côté manque, photo ouverte en grand dans un nouvel onglet ; accès par le bouton « Photos départ / retour » de la fiche du contrat (dès qu'une photo existe) et le lien « Comparer les photos départ / retour » de la section des dossiers de dommage ; mêmes droits que la fiche du contrat.
+
+**Avenant « Évolutions du parc », lot E3b (Q133).** Au **retour** seulement, carte « Contrôle mécanique » entre Photos et Signature : un point par ligne de la liste réglée par le super admin (réglages « Parc », par défaut Pneus · Freins · Niveaux · Voyants du tableau de bord, à confirmer avec les agences), trois boutons radio de 48 px « ● Bon », « ▲ À surveiller », « ! À réparer » ; champ « Précision » quand le point n'est pas bon. Facultative : la validation du retour n'en dépend pas. Une fois le retour validé, le résultat apparaît dans la carte « État mécanique » de l'onglet « Santé » de la fiche du véhicule (BO-Vehicule-Fiche). Liste vide : carte absente.
+
 **Dépendances.** BO-Contrat-Wizard (étape 7), BO-Restitution, BO-Contrat-Detail (PDF).
 
 ---

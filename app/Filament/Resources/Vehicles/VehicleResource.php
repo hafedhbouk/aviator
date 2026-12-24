@@ -6,10 +6,13 @@ use App\Filament\Concerns\FrenchTitles;
 use App\Filament\Resources\Vehicles\Pages\CreateVehicle;
 use App\Filament\Resources\Vehicles\Pages\EditVehicle;
 use App\Filament\Resources\Vehicles\Pages\ListVehicles;
+use App\Filament\Resources\Vehicles\Pages\VehicleRenewal;
 use App\Filament\Resources\Vehicles\Pages\ViewVehicle;
 use App\Filament\Resources\Vehicles\RelationManagers\DocumentsRelationManager;
+use App\Filament\Resources\Vehicles\RelationManagers\HealthRelationManager;
 use App\Filament\Resources\Vehicles\RelationManagers\MaintenancePlansRelationManager;
 use App\Filament\Resources\Vehicles\RelationManagers\MileageLogsRelationManager;
+use App\Filament\Resources\Vehicles\RelationManagers\ProfitabilityRelationManager;
 use App\Filament\Resources\Vehicles\RelationManagers\StatusLogsRelationManager;
 use App\Filament\Resources\Vehicles\Schemas\VehicleForm;
 use App\Filament\Resources\Vehicles\Schemas\VehicleInfolist;
@@ -68,8 +71,10 @@ class VehicleResource extends Resource
     public static function getRelations(): array
     {
         return [
+            HealthRelationManager::class,
             DocumentsRelationManager::class,
             MaintenancePlansRelationManager::class,
+            ProfitabilityRelationManager::class,
             StatusLogsRelationManager::class,
             MileageLogsRelationManager::class,
         ];
@@ -82,6 +87,8 @@ class VehicleResource extends Resource
             'create' => CreateVehicle::route('/create'),
             'view' => ViewVehicle::route('/{record}'),
             'edit' => EditVehicle::route('/{record}/edit'),
+            // Avenant « Évolutions du parc », lot E8 : fiche de décision « Quand céder ».
+            'renewal' => VehicleRenewal::route('/{record}/renouvellement'),
         ];
     }
 }

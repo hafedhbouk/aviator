@@ -1,6 +1,8 @@
 {{-- Fiche d'un sinistre (G-06, docs/ui/ecrans/16) : véhicule, sinistre, assurance et montants à gauche ; effet sur
      les réservations (D69) et suivi à droite. Actions dans l'en-tête de page, selon la policy (D70). Aucune
-     facturation ici (D76). Points de rupture md et xl seulement (C35). --}}
+     facturation ici (D76). Points de rupture md et xl seulement (C35).
+     Lot E5 : réparations rattachées et bilan à gauche ; journal des étapes, relance de l'assureur et sinistralité du
+     véhicule à droite. Montants calculés par IncidentBalance, jamais ici. --}}
 @php
     /** @var \App\Filament\Resources\Incidents\Pages\ViewIncident $this */
     $incident = $this->incident();
@@ -8,6 +10,10 @@
     $image = $this->vehicleImage();
     $affected = $this->affectedReservations();
     $uncovered = $this->uncovered();
+    $balance = $this->balance();
+    $steps = $this->steps();
+    $reminder = $this->reminder();
+    $claims = $this->vehicleIncidents();
 @endphp
 
 <x-filament-panels::page>
@@ -80,6 +86,60 @@
                     dépense « Sinistre non couvert ».
                 </p>
             </x-av.card>
+
+            <x-av.card title="Réparations">
+                @if ($balance->orders === [])
+                    <p class="text-body text-ink-700">Aucune réparation rattachée. « Ouvrir une réparation » retire le véhicule du planning sur la période prévue.</p>
+                @else
+                    <ul class="flex flex-col divide-y divide-line">
+                        @foreach ($balance->orders as $order)
+                            <li class="flex flex-wrap items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
+                                <div class="flex flex-col gap-1">
+                                    <a href="{{ $this->orderUrl($order) }}" class="font-semibold text-brand underline">{{ $order->number }}</a>
+                                    <span class="text-caption text-ink-700 tabular">
+                                        {{ \App\Support\Ui\Format::dateTime($order->planned_start_at) }} → {{ \App\Support\Ui\Format::dateTime($order->planned_end_at) }}
+                                        @if ($order->supplier !== null) · {{ $order->supplier->name }} @endif
+                                    </span>
+                                </div>
+                                <div class="flex items-center gap-3">
+                                    <span class="text-body font-semibold text-ink tabular">
+                                        @if ($order->amount !== null)
+                                            {{ $order->amount_kind?->label() }} {{ \App\Support\Ui\Format::money($order->amount) }} HT
+                                        @else
+                                            <span class="text-muted">Devis à saisir</span>
+                                        @endif
+                                    </span>
+                                    <x-av.badge :status="$order->status" />
+                                </div>
+                            </li>
+                        @endforeach
+                    </ul>
+                @endif
+            </x-av.card>
+
+            <x-av.card title="Bilan du sinistre">
+                <dl class="grid gap-4 text-body md:grid-cols-3">
+                    @foreach ([
+                        ($balance->repairsFromEstimate ? 'Réparations (estimation de l’expert)' : 'Réparations HT') => \App\Support\Ui\Format::money($balance->repairs),
+                        'Franchise facturée au client HT' => \App\Support\Ui\Format::money($balance->deductible),
+                        'Indemnité de l’assureur' => \App\Support\Ui\Format::money($balance->indemnity),
+                        'Reste à charge' => \App\Support\Ui\Format::money($balance->remaining),
+                        'Jours d’immobilisation' => $balance->immobilisedDays,
+                    ] as $label => $value)
+                        <div class="flex flex-col gap-1">
+                            <dt class="text-label text-ink-700">{{ $label }}</dt>
+                            <dd class="font-semibold text-ink tabular">{{ $value }}</dd>
+                        </div>
+                    @endforeach
+                </dl>
+                @if ($balance->provisional)
+                    <p class="mt-4 text-caption text-ink-700">
+                        Bilan provisoire :
+                        @if ($balance->ordersWithoutAmount > 0) {{ $balance->ordersWithoutAmount }} réparation(s) sans montant ; @endif
+                        définitif une fois l’indemnité saisie. Reste à charge = réparations − indemnité − franchise.
+                    </p>
+                @endif
+            </x-av.card>
         </div>
 
         <div class="flex flex-col gap-5">
@@ -96,6 +156,52 @@
 
             <x-av.card title="Suivi">
                 <x-av.timeline :items="$this->history()" />
+            </x-av.card>
+
+            <x-av.card title="Journal des étapes">
+                @if ($reminder !== null)
+                    <x-av.alert :tone="$reminder['late'] ? 'warning' : 'info'" class="mb-4">
+                        @if ($reminder['late'])
+                            Sans nouvelle de l’assureur depuis le {{ $reminder['since'] }} : relancez-le, puis notez la relance.
+                        @else
+                            Dernière nouvelle de l’assureur le {{ $reminder['since'] }} ; relance prévue le {{ $reminder['due'] }}.
+                        @endif
+                    </x-av.alert>
+                @endif
+                @if ($steps === [])
+                    <p class="text-body text-ink-700">Aucune étape notée. « Noter une étape » date la déclaration, l’expertise, le devis, la relance…</p>
+                @else
+                    <ol class="flex flex-col gap-3">
+                        @foreach ($steps as $step)
+                            <li class="flex flex-col gap-1">
+                                <span class="text-body font-semibold text-ink">{{ $step['kind'] }}</span>
+                                <span class="text-caption text-ink-700 tabular">{{ $step['date'] }} · {{ $step['author'] }}</span>
+                                @if ($step['note'] !== null)
+                                    <span class="whitespace-pre-line text-caption text-ink">{{ $step['note'] }}</span>
+                                @endif
+                                @if ($step['url'] !== null)
+                                    <a href="{{ $step['url'] }}" class="text-caption font-semibold text-brand underline" target="_blank" rel="noopener">Ouvrir la pièce</a>
+                                @endif
+                            </li>
+                        @endforeach
+                    </ol>
+                @endif
+            </x-av.card>
+
+            <x-av.card title="Sinistralité du véhicule">
+                <p class="mb-3 text-caption text-ink-700">{{ count($claims) }} sinistre(s) sur les 24 derniers mois.</p>
+                <ul class="flex flex-col gap-2">
+                    @foreach ($claims as $claim)
+                        <li class="flex items-center justify-between gap-3">
+                            @if ($claim['current'])
+                                <span class="font-semibold text-ink tabular">{{ $claim['number'] }} · {{ $claim['date'] }}</span>
+                            @else
+                                <a href="{{ $claim['url'] }}" class="font-semibold text-brand underline tabular">{{ $claim['number'] }} · {{ $claim['date'] }}</a>
+                            @endif
+                            <x-av.badge :status="$claim['status']" />
+                        </li>
+                    @endforeach
+                </ul>
             </x-av.card>
         </div>
     </div>

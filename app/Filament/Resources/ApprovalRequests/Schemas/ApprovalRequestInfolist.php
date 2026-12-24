@@ -11,12 +11,14 @@ use App\Filament\Resources\Customers\CustomerResource;
 use App\Filament\Resources\Deposits\DepositResource;
 use App\Filament\Resources\Invoices\InvoiceResource;
 use App\Filament\Resources\Reservations\ReservationResource;
+use App\Filament\Resources\Transfers\TransferResource;
 use App\Models\ApprovalRequest;
 use App\Models\Contract;
 use App\Models\ContractExtension;
 use App\Models\Customer;
 use App\Models\Deposit;
 use App\Models\Reservation;
+use App\Models\Transfer;
 use App\Support\Money\Money;
 use Carbon\CarbonImmutable;
 use Filament\Infolists\Components\TextEntry;
@@ -37,6 +39,7 @@ class ApprovalRequestInfolist
         $dt = fn ($state): string => is_string($state) ? Money::of($state)->format() : '—';
         $discount = fn (ApprovalRequest $record): bool => $record->type === ApprovalType::Discount;
         $retention = fn (ApprovalRequest $record): bool => $record->type === ApprovalType::Retention;
+        $transfer = fn (ApprovalRequest $record): bool => $record->type === ApprovalType::Transfer;
         $date = fn ($state): string => is_string($state) ? CarbonImmutable::parse($state)->timezone((string) config('app.timezone'))->format('d/m/Y H:i') : '—';
 
         return $schema
@@ -66,6 +69,15 @@ class ApprovalRequestInfolist
                             ? route('filament.admin.private-files.approval-file', ['approval' => $record->id]) : null, shouldOpenInNewTab: true)
                         ->color('primary'),
                 ]),
+                // Transfert entre agences (lot E7) : données figées de la demande.
+                Section::make('Transfert demandé')->columnSpanFull()->columns(['default' => 2, 'lg' => 5])->visible($transfer)->schema([
+                    TextEntry::make('payload.vehicle')->label('Véhicule')->placeholder('—'),
+                    TextEntry::make('payload.from_agency')->label('De l’agence')->placeholder('—'),
+                    TextEntry::make('payload.to_agency')->label('Vers l’agence')->placeholder('—'),
+                    TextEntry::make('payload.needed_on')->label('Souhaité pour le')->placeholder('—'),
+                    TextEntry::make('payload.distance_km')->label('Distance prévue')
+                        ->formatStateUsing(fn ($state): string => is_numeric($state) ? $state.' km' : '—'),
+                ]),
                 // Type, état et agence : titre et sous-titre de la page (C37).
                 Section::make('Demande')->columnSpanFull()->columns(['default' => 2, 'lg' => 4])->schema([
                     TextEntry::make('requester.name')->label('Demandeur'),
@@ -76,6 +88,7 @@ class ApprovalRequestInfolist
                             $record->subject instanceof Contract => ContractResource::getUrl('view', ['record' => $record->subject_id]),
                             $record->subject instanceof ContractExtension => ContractResource::getUrl('view', ['record' => $record->subject->contract_id]),
                             $record->subject instanceof Deposit => ContractResource::getUrl('view', ['record' => $record->subject->contract_id]),
+                            $record->subject instanceof Transfer => TransferResource::getUrl('view', ['record' => $record->subject_id]),
                             default => null,
                         }),
                     TextEntry::make('payload.starts_at')->label('Départ')->formatStateUsing($date)
@@ -84,7 +97,7 @@ class ApprovalRequestInfolist
                         ->visible(fn (ApprovalRequest $record): bool => is_string($record->payload['ends_at'] ?? null)),
                     TextEntry::make('reason')->label('Motif du demandeur')->columnSpanFull(),
                 ]),
-                Section::make('Client')->columnSpanFull()->columns(['default' => 2, 'lg' => 3])->schema([
+                Section::make('Client')->columnSpanFull()->hidden($transfer)->columns(['default' => 2, 'lg' => 3])->schema([
                     TextEntry::make('customer_name')->label('Client')
                         ->state(fn (ApprovalRequest $record): string => self::customer($record)?->displayName() ?? '—')
                         ->url(fn (ApprovalRequest $record): ?string => $record->subject instanceof Customer && CustomerRecommendationResource::canOpen($record->subject)

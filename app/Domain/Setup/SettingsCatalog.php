@@ -8,6 +8,7 @@ use App\Settings\ApprovalSettings;
 use App\Settings\BillingSettings;
 use App\Settings\ContractSettings;
 use App\Settings\CrmSettings;
+use App\Settings\FleetSettings;
 use App\Settings\InspectionSettings;
 use App\Settings\LogRetentionSettings;
 use App\Settings\NotificationSettings;
@@ -27,6 +28,23 @@ use Spatie\LaravelSettings\Settings;
  */
 final class SettingsCatalog
 {
+    /**
+     * Liste de libellés courts (check-list mécanique) : chaque ligne est un texte d'au plus
+     * $max caractères.
+     */
+    private static function lines(int $max): \Closure
+    {
+        return function (string $attribute, mixed $value, \Closure $fail) use ($max): void {
+            foreach (is_array($value) ? $value : [] as $line) {
+                if (! is_string($line) || mb_strlen(trim($line)) > $max) {
+                    $fail("Chaque point fait au plus {$max} caractères.");
+
+                    return;
+                }
+            }
+        };
+    }
+
     /**
      * @param  class-string<Settings>  $class
      * @return array<string, array{rules: list<mixed>, cast: string}>
@@ -104,6 +122,18 @@ final class SettingsCatalog
                 'repair_alert_threshold' => ['rules' => ['nullable', 'string', 'max:32'], 'cast' => '?money'],
                 'renewal_age_months' => ['rules' => ['nullable', 'integer', 'between:6,240'], 'cast' => '?int'],
                 'renewal_mileage' => ['rules' => ['nullable', 'integer', 'between:1000,2000000'], 'cast' => '?int'],
+                'renewal_margin_12_months' => ['rules' => ['nullable', 'string', 'max:32'], 'cast' => '?money'],
+                'renewal_near_percent' => ['rules' => ['required', 'integer', 'between:0,50'], 'cast' => 'int'],
+            ],
+            FleetSettings::class => [
+                'health_watch_days' => ['rules' => ['required', 'integer', 'between:1,365'], 'cast' => 'int'],
+                'health_financing_watch_days' => ['rules' => ['required', 'integer', 'between:1,365'], 'cast' => 'int'],
+                'incident_reminder_days' => ['rules' => ['required', 'integer', 'between:0,180'], 'cast' => 'int'],
+                'fines_margin_hours' => ['rules' => ['required', 'integer', 'between:0,24'], 'cast' => 'int'],
+                'fines_alert_days' => ['rules' => ['required', 'integer', 'between:1,60'], 'cast' => 'int'],
+                'transfer_mileage_tolerance_km' => ['rules' => ['required', 'integer', 'between:0,1000'], 'cast' => 'int'],
+                'mechanical_checklist' => ['rules' => ['present', 'array', 'max:12', self::lines(80)], 'cast' => 'lines'],
+                'photo_angles' => ['rules' => ['present', 'array', 'max:12', self::lines(40)], 'cast' => 'lines'],
             ],
             LogRetentionSettings::class => [
                 'audit_months' => ['rules' => ['nullable', 'integer', 'between:12,240'], 'cast' => '?int'],

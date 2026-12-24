@@ -16,14 +16,14 @@ use Illuminate\Support\Str;
 final class FrenchNoun
 {
     private const FEMININE = [
-        'affectation', 'agence', 'caisse', 'catégorie', 'caution', 'demande', 'dépense', 'échéance',
+        'affectation', 'agence', 'amende', 'caisse', 'catégorie', 'caution', 'demande', 'dépense', 'échéance',
         'entrée', 'facture', 'grille', 'intervention', 'offre', 'option', 'page', 'recommandation',
         'règle', 'réservation', 'saison',
     ];
 
     private const MASCULINE = [
         'avis', 'changement', 'client', 'code', 'contrat', 'document', 'encaissement', 'financement',
-        'fournisseur', 'lieu', 'moyen', 'plan', 'relevé', 'sinistre', 'utilisateur', 'véhicule',
+        'fournisseur', 'lieu', 'mois', 'moyen', 'plan', 'relevé', 'sinistre', 'transfert', 'utilisateur', 'véhicule',
     ];
 
     /** « Créer une offre du moment ». */

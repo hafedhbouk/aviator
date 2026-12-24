@@ -101,4 +101,14 @@ class Inspection extends Model
     {
         return $this->hasMany(InspectionPhoto::class)->orderBy('id');
     }
+
+    /**
+     * Check-list mécanique du retour (lot E3b).
+     *
+     * @return HasMany<InspectionCheck, $this>
+     */
+    public function checks(): HasMany
+    {
+        return $this->hasMany(InspectionCheck::class)->orderBy('id');
+    }
 }

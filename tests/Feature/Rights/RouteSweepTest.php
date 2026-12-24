@@ -163,11 +163,17 @@ function sweepScreens(): array
         'filament.admin.resources.parc.maintenance.create' => [200, 200, 200],
         'filament.admin.resources.parc.sinistres.index' => [200, 200, 200],
         'filament.admin.resources.parc.sinistres.create' => [200, 200, 200],
+        'filament.admin.resources.parc.amendes.index' => [200, 200, 200], // amendes (lot E6) : celles de l'agence pour l'agent (AgencyScope)
+        'filament.admin.resources.parc.amendes.create' => [200, 200, 403], // saisie de l'avis : le siège (fleet.manage)
+        'filament.admin.resources.parc.transferts.index' => [200, 200, 200], // transferts (lot E7) : ceux qui partent de ses agences ou y arrivent
+        'filament.admin.resources.parc.transferts.create' => [200, 200, 200], // demande par l'agence qui a besoin du véhicule (Q138)
         'filament.admin.resources.parc.depenses.index' => [200, 200, 403],
         'filament.admin.resources.parc.financements.index' => [200, 200, 403],
         'filament.admin.resources.parc.financements.create' => [200, 200, 403],
         // Statistiques (agence de l'utilisateur seulement, phase 9)
         'filament.admin.pages.statistiques' => [200, 200, 200],
+        'filament.admin.pages.parc.sante' => [200, 200, 200], // santé du parc (lot E3) : véhicules de l'agence pour l'agent (AgencyScope)
+        'filament.admin.pages.parc.renouvellement' => [200, 200, 403], // renouvellement du parc (lot E8) : profils qui voient la rentabilité
         // Paramétrage : référentiels lisibles par tous, modifiables par le siège
         'filament.admin.parametrage' => [302, 302, 302],
         'filament.admin.parametrage.resources.agences.index' => [200, 200, 200],
@@ -199,6 +205,7 @@ function sweepScreens(): array
         'filament.admin.parametrage.pages.reglages.reservation' => [200, 403, 403],
         'filament.admin.parametrage.pages.reglages.securite' => [200, 403, 403],
         'filament.admin.parametrage.pages.reglages.statistiques' => [200, 403, 403],
+        'filament.admin.parametrage.pages.reglages.parc' => [200, 403, 403], // seuils de l'avenant « Évolutions du parc » (D146)
         'filament.admin.parametrage.pages.reglages.espace-client' => [200, 403, 403],
         'filament.admin.parametrage.pages.reglages.espace-de-stockage' => [200, 403, 403],
         'filament.admin.parametrage.resources.site-pages.index' => [200, 403, 403], // site public (D122)

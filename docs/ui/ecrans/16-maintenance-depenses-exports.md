@@ -73,6 +73,8 @@ Action « Déclarer le sinistre ». Succès : bandeau `success` « Sinistre SN-0
 
 **Dépendances.** BO-Maintenance, BO-Vehicule-Fiche, BO-Contrat-Detail.
 
+**Avenant « Évolutions du parc », lot E5 (D142, Q139) : fiche du sinistre (`ViewIncident`).** Actions ajoutées dans l'en-tête : « Noter une étape » (étape : déclaration à l'assureur, passage de l'expert, devis du garage reçu, réparation commencée, réparation terminée, relance de l'assureur, indemnité reçue, autre ; date entre le jour du sinistre et aujourd'hui ; précision ; pièce privée facultative ; agence tant que le sinistre est ouvert, siège jusqu'à la clôture) et « Ouvrir une réparation » (garage, début, fin prévue, travaux : ordre de réparation rattaché au sinistre, même véhicule et même contrat, qui retire le véhicule du planning sur la période ; devis ou facture du garage saisi ensuite sur l'ordre). Cartes ajoutées : **Réparations** (n° de l'ordre vers sa fiche, période, garage, devis ou facture HT ou « Devis à saisir », statut), **Bilan du sinistre** (réparations HT — à défaut, estimation de l'expert —, franchise facturée au client HT, indemnité de l'assureur, reste à charge = réparations − indemnité − franchise, jours d'immobilisation dus au sinistre et à ses réparations ; mention « Bilan provisoire » tant que l'indemnité n'est pas saisie), **Journal des étapes** (bandeau de relance : dernière nouvelle de l'assureur et date de relance, ▲ quand elle est dépassée), **Sinistralité du véhicule** (sinistres des 24 derniers mois, statut). Relance : notification push « Sinistre à relancer » chaque jour à 06:10 aux gestionnaires de la maintenance, une fois par échéance, délai réglable (réglages « Parc », 15 jours par défaut, 0 = aucune relance) ; groupe « Relances des assureurs (sinistres) » dans « Mes notifications ».
+
 ---
 
 ## BO-Depenses · Dépenses et fournisseurs
@@ -121,3 +123,39 @@ Action « Déclarer le sinistre ». Succès : bandeau `success` « Sinistre SN-0
 **Responsive.** Ordinateur ; tablette en consultation (◐) ; smartphone non prévu (« Cet écran s'utilise sur ordinateur »).
 
 **Dépendances.** BO-Factures, BO-Caisse, BO-Cautions, BO-Depenses, BO-Dashboard-Admin.
+
+---
+
+## BO-Amendes · Amendes (avenant « Évolutions du parc », lot E6)
+
+| | |
+| --- | --- |
+| Maquette | Vidéo `scenario4_amendes.mp4` (D139) ; pas de maquette HTML |
+| Profils | SA, AS : saisie, rattachement, décision, paiement (`fleet.manage`) · AG : lecture des amendes de ses agences |
+| Filament | `FineResource` · `ListFines`, `CreateFine`, `ViewFine` ; menu Parc › Amendes (ajouté le 23/12/2026) |
+| Exigences | Plan `docs/plans/evolutions_parc.md` (E6), Q134, Q135, Q136, Q140 |
+
+**Registre (`ListFines`).** H1 « Amendes » ; sous-titre : nombre à traiter, nombre à échéance dans le délai d'alerte, montant à la charge d'Aviator (calculés par `FineRegister`). Tableau : n° (AM-), véhicule, infraction (date, heure, nature), contrat (ou « Hors location »), recherche (✓ Contrat trouvé, ▲ À vérifier, ! Hors location), montant, échéance, état, agence ; filtres état, recherche, agence.
+
+**Nouvelle amende (`CreateFine`).** N° de l'avis (unique), autorité, immatriculation, date et heure de l'infraction (pas dans le futur), infraction, lieu, montant, « À payer avant le », avis scanné (disque privé). Encadré « Après l'enregistrement » : recherche du contrat, marge, hors location, alerte.
+
+**Fiche (`ViewFine`).** Carte « Avis de contravention » ; carte « Qui conduisait le … à … ? » : contrat trouvé (n°, période réelle, client, agence de départ, conducteur principal et additionnels avec la validité du permis), ou contrats à vérifier avec leur période, ou hors location avec l'agence retenue ; carte « Suite » : échéance (bandeau `info`, `warning` dans le délai d'alerte, `danger` dépassée), état, décision, paiement, mention « Refacturation au client : non disponible » (Q135) et « désignation enregistrée, document à venir » (Q134). Actions : « Rattacher le contrat » (à traiter ou contestée), « Décider de la suite » (conducteur désigné — contrat requis —, à la charge d'Aviator, contestée, annulée), « Noter le paiement » (à la charge d'Aviator).
+
+**Règles (`FineLookup`).** Contrats réellement partis et non annulés, du départ au retour réel (en cours si non restitué). Un seul contrat, à plus de la marge (réglages « Parc », 2 h, Q136) de tout départ ou retour : contrat trouvé. Près d'une borne ou deux contrats : à vérifier, rien retenu d'office. Aucun : hors location, agence du retour du dernier contrat restitué avant l'infraction, sinon agence du véhicule. Alerte push « Amende à régler » chaque jour à 06:15 aux profils `fleet.manage`, une fois par échéance, délai réglable (7 jours, Q140) ; groupe « Échéances des amendes » dans « Mes notifications ».
+
+## BO-Transferts · Transferts entre agences (avenant « Évolutions du parc », lot E7)
+
+| | |
+| --- | --- |
+| Maquette | Vidéo `scenario5_transfert_entre_agences.mp4` (D139) ; pas de maquette HTML |
+| Profils | AG : demande pour son agence, départ depuis son agence, réception dans son agence, annulation avant le départ · SA : accord ou refus (approbations, `approvals.decide`) · SA, AS : toutes les actions (`fleet.manage`) |
+| Filament | `TransferResource` · `ListTransfers`, `CreateTransfer`, `ViewTransfer` ; menu Parc › Transferts entre agences (ajouté le 23/12/2026) |
+| Exigences | Plan `docs/plans/evolutions_parc.md` (E7), Q3, Q138 |
+
+**Liste (`ListTransfers`).** H1 « Transferts entre agences » ; transferts qui partent des agences de l'utilisateur ou y arrivent (tous pour le siège). Tableau : n° (TR-), véhicule, de, vers, souhaité pour le, état (◷ Demandé, ◆ Accordé, ✕ Refusé, ▶ En transfert, ✓ Reçu, ● Annulé) ; filtre état. Bouton « + Demander un transfert ».
+
+**Demande (`CreateTransfer`).** Agence qui a besoin du véhicule (celles de l'utilisateur), date souhaitée, véhicule d'une autre agence (tout le parc non cédé, avec son agence et son statut), distance du trajet (km), motif. Encadré « Ensuite » : accord du super admin, remise au convoyeur, « Transfert » au planning, réception et écart de kilométrage. La demande part au super admin comme demande d'approbation « Transfert entre agences » (fiche de l'approbation : section « Transfert demandé »).
+
+**Fiche (`ViewTransfer`).** Cartes « Trajet », « Départ et arrivée » (kilométrage, carburant, convoyeur salarié ou prestataire, heures, auteurs), « Photos » (départ, arrivée ; disque privé), « Accord » (lien vers l'approbation), « Kilométrage » (écart entre les kilomètres parcourus et la distance prévue, alerte `warning` au-delà de la tolérance), « Réservations à réaffecter » (réservations à venir du véhicule dans l'agence de départ). Actions : « Remettre au convoyeur » (accordé, agence de départ), « Réceptionner le véhicule » (en transfert, agence d'arrivée), « Annuler le transfert » (demandé ou accordé, agence demandeuse ; la demande d'approbation en attente est annulée).
+
+**Règles (`App\Domain\Transfers`).** Un seul transfert ouvert par véhicule ; ni véhicule cédé, ni véhicule déjà dans l'agence demandeuse. Départ : véhicule disponible, réservé plus tard ou indisponible pour ses seuls documents ; assurance valide obligatoire, visite technique échue acceptée et notée sur le transfert (« Parti sans visite technique valide », Q143) ; toujours dans l'agence de départ, arrivée prévue dans le futur ; une occupation « Transfert » (⇄) couvre le trajet dans le planning et le retire des disponibilités, une réservation qui chevauche refuse le départ (à réaffecter d'abord) ; le kilométrage est relevé dans le registre du véhicule. Réception : kilométrage au moins égal au départ, véhicule rattaché à l'agence d'arrivée, occupation libérée, écart calculé ; tolérance réglable dans les réglages « Parc » (50 km, Q138).

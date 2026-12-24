@@ -89,15 +89,16 @@ it('garde une préférence par utilisateur et par type, et une vérification par
     expect(fn () => ClosingCheckAcknowledgement::query()->create($ack))->toThrow(QueryException::class);
 });
 
-it('pose les valeurs par défaut de Q19, Q58, Q62 et Q77', function () {
+it('pose les valeurs par défaut de Q19, Q58, Q62, Q77 et Q137', function () {
     $stats = app(StatisticsSettings::class);
     $retention = app(LogRetentionSettings::class);
 
     expect($stats->spread_annual_costs)->toBeTrue()
         ->and($stats->default_holding_months)->toBe(48)
         ->and($stats->repair_alert_threshold)->toBeNull()
-        ->and($stats->renewal_age_months)->toBeNull()
-        ->and($stats->renewal_mileage)->toBeNull()
+        // Seuils de renouvellement vides en phase 9 (Q62), valeurs de Q137 depuis le lot E8.
+        ->and($stats->renewal_age_months)->toBe(60)
+        ->and($stats->renewal_mileage)->toBe(100000)
         ->and($retention->audit_months)->toBeNull()
         ->and($retention->security_months)->toBeNull()
         ->and($retention->customer_access_months)->toBeNull();

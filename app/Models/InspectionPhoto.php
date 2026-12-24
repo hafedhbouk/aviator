@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int $id
  * @property int $inspection_id
  * @property string $path
+ * @property string|null $angle
  * @property int $size_bytes
  * @property string $sha256
  * @property int $width
@@ -20,7 +21,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  */
 class InspectionPhoto extends Model
 {
-    protected $fillable = ['inspection_id', 'path', 'size_bytes', 'sha256', 'width', 'height', 'created_by'];
+    protected $fillable = ['inspection_id', 'path', 'angle', 'size_bytes', 'sha256', 'width', 'height', 'created_by'];
 
     /**
      * @return array<string, string>

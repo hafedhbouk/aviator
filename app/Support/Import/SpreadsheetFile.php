@@ -160,14 +160,61 @@ final class SpreadsheetFile
     }
 
     /**
+     * Garde-fou avant toute lecture (D148) : taille du fichier, puis, pour un fichier Excel,
+     * taille totale de l'archive une fois décompressée, lue dans l'index du ZIP sans rien
+     * décompresser. Un fichier piégé pour saturer la mémoire est refusé avant le lecteur.
+     *
+     * @throws SpreadsheetFileException
+     */
+    private static function assertSize(string $path, string $extension, string $unreadable): void
+    {
+        $maxKb = (int) config('aviator.import.max_file_kb', 5120);
+        $size = @filesize($path);
+
+        if ($size === false) {
+            throw new SpreadsheetFileException($unreadable);
+        }
+
+        if ($size > $maxKb * 1024) {
+            throw new SpreadsheetFileException('fichier trop volumineux : '.intdiv($maxKb, 1024).' Mo au plus, découpez le fichier');
+        }
+
+        if ($extension !== 'xlsx') {
+            return;
+        }
+
+        $zip = new \ZipArchive;
+        if ($zip->open($path, \ZipArchive::RDONLY) !== true) {
+            throw new SpreadsheetFileException($unreadable);
+        }
+
+        try {
+            $maxBytes = (int) config('aviator.import.max_xlsx_uncompressed_mb', 40) * 1024 * 1024;
+            $total = 0;
+
+            for ($index = 0; $index < $zip->numFiles; $index++) {
+                $stat = $zip->statIndex($index);
+                $total += $stat === false ? 0 : (int) $stat['size'];
+
+                if ($total > $maxBytes) {
+                    throw new SpreadsheetFileException('fichier trop volumineux une fois décompressé : découpez le fichier ou enregistrez-le de nouveau');
+                }
+            }
+        } finally {
+            $zip->close();
+        }
+    }
+
+    /**
      * @return Generator<int, list<string|DateTimeInterface|null>>
      *
      * @throws SpreadsheetFileException
      */
     private static function rawRows(string $path, string $extension): Generator
     {
-        $reader = self::reader($extension);
         $unreadable = 'fichier illisible : enregistrez-le de nouveau au format '.mb_strtoupper($extension);
+        self::assertSize($path, $extension, $unreadable);
+        $reader = self::reader($extension);
 
         try {
             $reader->open($path);

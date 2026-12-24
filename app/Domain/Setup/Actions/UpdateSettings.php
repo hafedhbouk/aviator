@@ -144,6 +144,7 @@ final class UpdateSettings
             '?money' => $value === null || $value === '' ? null : (string) $value,
             '?text' => $value === null || trim((string) $value) === '' ? null : str_replace("\r\n", "\n", trim((string) $value)),
             'alerts' => self::alerts(is_array($value) ? $value : []),
+            'lines' => array_values(array_unique(array_filter(array_map(fn (mixed $line): string => trim((string) $line), is_array($value) ? $value : []), fn (string $line): bool => $line !== ''))),
             default => (string) $value,
         };
     }

@@ -14,6 +14,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * Sinistre (G-06, numéro SN-) : déclaration à l'assureur, montants estimé et indemnisé.
@@ -107,5 +108,25 @@ class Incident extends Model
     public function insurer(): BelongsTo
     {
         return $this->belongsTo(Supplier::class, 'insurer_supplier_id');
+    }
+
+    /**
+     * Journal daté des étapes (lot E5, D142), du plus ancien au plus récent.
+     *
+     * @return HasMany<IncidentStep, $this>
+     */
+    public function steps(): HasMany
+    {
+        return $this->hasMany(IncidentStep::class)->orderBy('occurred_on')->orderBy('id');
+    }
+
+    /**
+     * Ordres de réparation rattachés au sinistre (lot E5).
+     *
+     * @return HasMany<MaintenanceOrder, $this>
+     */
+    public function repairOrders(): HasMany
+    {
+        return $this->hasMany(MaintenanceOrder::class)->withoutGlobalScopes()->orderBy('planned_start_at');
     }
 }

@@ -49,9 +49,13 @@ Onglets smartphone :
 | | Impayés et relances (agence : « Impayés ») | BO-Factures, filtre « Impayées » | ● | ● | ● |
 | | Exports comptables | BO-Exports | ● | ● | — |
 | Parc | Véhicules | BO-Parc-Liste | ● | ● | ● (lecture, D3 : déclarations) |
+| | Santé du parc | `ecrans/11-parc-leasing.md` (E3) | ● | ● | ● (son agence) |
+| | Transferts entre agences | BO-Transferts | ● | ● | ● (ses agences) |
 | | Leasing et financements | BO-Leasing | ● | ● | — |
 | | Maintenance et sinistres | BO-Maintenance | ● | ● | ● (son agence) |
+| | Amendes | BO-Amendes | ● | ● | ● (lecture, son agence) |
 | | Dépenses et fournisseurs | BO-Depenses | ● | ● | — |
+| | Renouvellement du parc | `ecrans/11-parc-leasing.md` (E8) | ● | ● | — |
 | Clients | Recherche de clients | BO-CRM-Recherche | ● | ● | ● |
 | | Carnet d'adresses (journalisé) | BO-Carnet | ● | — | — |
 | | Recommandations | BO-Recos | ● | ● | ● |

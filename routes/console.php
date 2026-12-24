@@ -4,9 +4,11 @@ use App\Domain\Administration\BackupAlert;
 use App\Domain\Administration\LogPurge;
 use App\Domain\Administration\StorageSpaceAlert;
 use App\Domain\Availability\Actions\CloseReservation;
+use App\Domain\Fines\FineAlerts;
 use App\Domain\Fleet\Alerts\DueDateAlerts;
 use App\Domain\Fleet\ReservedStatusSync;
 use App\Domain\Fleet\StatusConsistencyCheck;
+use App\Domain\Maintenance\IncidentReminders;
 use App\Domain\Notifications\CustomerRentalNotices;
 use App\Domain\Notifications\DailyReservationsAlert;
 use App\Domain\Rental\Alerts\LateReturnAlerts;
@@ -43,6 +45,16 @@ Schedule::call(fn (StatusConsistencyCheck $check) => $check->run())
 Schedule::call(fn (DueDateAlerts $alerts) => $alerts->run())
     ->name('fleet-alerts')
     ->dailyAt('06:05');
+
+// Relance de l'assureur d'un sinistre sans nouvelle (avenant « Évolutions du parc », E5, Q139).
+Schedule::call(fn (IncidentReminders $reminders) => $reminders->run())
+    ->name('incident-reminders')
+    ->dailyAt('06:10');
+
+// Alerte avant l'échéance de paiement d'une amende (avenant « Évolutions du parc », E6, Q140).
+Schedule::call(fn (FineAlerts $alerts) => $alerts->run())
+    ->name('fine-alerts')
+    ->dailyAt('06:15');
 
 // Expiration des brouillons et réservations en attente (C-09, lot L11).
 Schedule::call(fn (CloseReservation $reservations) => $reservations->expireDue())

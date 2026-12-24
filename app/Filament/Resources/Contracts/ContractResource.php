@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Contracts;
 
 use App\Filament\Concerns\FrenchTitles;
+use App\Filament\Resources\Contracts\Pages\ComparePhotos;
 use App\Filament\Resources\Contracts\Pages\InspectContract;
 use App\Filament\Resources\Contracts\Pages\ListContracts;
 use App\Filament\Resources\Contracts\Pages\ReturnContract;
@@ -65,6 +66,7 @@ class ContractResource extends Resource
             'view' => ViewContract::route('/{record}'),
             'inspect' => InspectContract::route('/{record}/etat-des-lieux/{type}'),
             'return' => ReturnContract::route('/{record}/restitution'),
+            'photos' => ComparePhotos::route('/{record}/photos'),
         ];
     }
 }

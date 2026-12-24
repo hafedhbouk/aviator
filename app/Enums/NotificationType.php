@@ -26,6 +26,8 @@ enum NotificationType: string
     case BackupMissing = 'backup_missing';
     case OnlineReservation = 'online_reservation';
     case CustomerRequest = 'customer_request';
+    case IncidentReminder = 'incident_reminder';
+    case FineDue = 'fine_due';
 
     public function label(): string
     {
@@ -44,6 +46,8 @@ enum NotificationType: string
             self::BackupMissing => 'Sauvegarde manquante',
             self::OnlineReservation => 'Demande de réservation en ligne',
             self::CustomerRequest => 'Demande de prolongation en ligne',
+            self::IncidentReminder => 'Relance de l\'assureur d\'un sinistre',
+            self::FineDue => 'Échéance de paiement d\'une amende',
         };
     }
 }

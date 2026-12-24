@@ -150,6 +150,24 @@ sha256_of() {
   fi
 }
 
+# Renomme le dossier de travail complet en jeu définitif. Sous Windows (poste, tests), un
+# dossier ne peut pas être renommé tant qu'un autre processus tient ouvert un fichier
+# qu'il contient. Le plus probable : l'analyse en temps réel de Microsoft Defender, qui
+# lit chaque fichier tout juste écrit (database.sql.gz, private-files.tar.gz…) ; « mv »
+# échoue alors (Permission denied) quelques instants. On réessaie donc brièvement ; sous Linux
+# (serveur), le premier essai réussit. Un échec qui persiste reste un échec, et le jeu
+# n'est jamais placé à moitié : le renommage est atomique.
+place_set() {
+  local try
+  for try in 1 2 3 4 5 6 7 8 9 10; do
+    mv "$WORK" "$BACKUP_ROOT/daily/$STAMP" 2>> "$ERROR_LOG" && return 0
+    [ -d "$WORK" ] && [ ! -e "$BACKUP_ROOT/daily/$STAMP" ] || return 1
+    [ "$try" -eq 1 ] && say "Dossier de travail encore occupé (antivirus ?) : nouvel essai."
+    [ "$try" -lt 10 ] && sleep 0.5
+  done
+  return 1
+}
+
 say "Sauvegarde $ENV_NAME ($STAMP)"
 
 # --- 1. Préalables ----------------------------------------------------------------
@@ -219,7 +237,7 @@ for file in database.sql.gz private-files.tar.gz; do
   printf '%s  %s\n' "$hash" "$file" >> "$WORK/SHA256SUMS"
 done
 printf 'environment=%s\ndatabase=%s\ncreated=%s\n' "$ENV_NAME" "$DB_NAME" "$STAMP" > "$WORK/INFO" || fail "Fichier INFO impossible à écrire."
-mv "$WORK" "$BACKUP_ROOT/daily/$STAMP" || fail "Impossible de placer le jeu $STAMP."
+place_set || fail "Impossible de placer le jeu $STAMP." "Lire $ERROR_LOG ; relancer la sauvegarde."
 WORK=""
 say "Jeu complet : $BACKUP_ROOT/daily/$STAMP"
 

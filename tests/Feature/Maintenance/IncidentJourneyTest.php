@@ -1,0 +1,362 @@
+<?php
+
+use App\Domain\Availability\AvailabilityQuery;
+use App\Domain\Availability\Period;
+use App\Domain\Maintenance\Actions\DeclareIncident;
+use App\Domain\Maintenance\Actions\OpenIncidentRepair;
+use App\Domain\Maintenance\Actions\PlanMaintenanceOrder;
+use App\Domain\Maintenance\Actions\RecordIncidentStep;
+use App\Domain\Maintenance\Actions\SetMaintenanceAmount;
+use App\Domain\Maintenance\Actions\SettleIncident;
+use App\Domain\Maintenance\Actions\StartMaintenanceOrder;
+use App\Domain\Maintenance\Exceptions\MaintenanceException;
+use App\Domain\Maintenance\IncidentBalance;
+use App\Domain\Maintenance\IncidentReminders;
+use App\Domain\Notifications\MyNotifications;
+use App\Domain\Rental\Actions\ManageDamageFile;
+use App\Domain\Rental\Actions\OpenContract;
+use App\Domain\Rental\Actions\RecordInspection;
+use App\Domain\Rental\Actions\RegisterReturn;
+use App\Domain\Rental\Actions\SaveContractDriver;
+use App\Domain\Rental\Actions\StartRental;
+use App\Domain\Setup\Actions\SaveRatePlan;
+use App\Domain\Setup\Actions\SaveSeason;
+use App\Enums\IncidentStatus;
+use App\Enums\IncidentStepKind;
+use App\Enums\InspectionType;
+use App\Enums\MaintenanceType;
+use App\Filament\Resources\Incidents\Pages\ViewIncident;
+use App\Models\Agency;
+use App\Models\Customer;
+use App\Models\Incident;
+use App\Models\IncidentStep;
+use App\Models\MaintenanceOrder;
+use App\Models\SentAlert;
+use App\Models\Supplier;
+use App\Models\Vehicle;
+use App\Models\VehicleCategory;
+use App\Models\VehicleDocument;
+use App\Notifications\IncidentReminderNotification;
+use App\Settings\FleetSettings;
+use App\Support\Authorization\Role;
+use App\Support\Files\PrivateFiles;
+use App\Support\Sequences\SequenceAllocator;
+use Carbon\CarbonImmutable;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
+use Livewire\Livewire;
+
+uses(RefreshDatabase::class);
+
+/*
+ * Avenant « Évolutions du parc », lot E5 : sinistre de bout en bout. Réparation rattachée au
+ * sinistre qui retire réellement le véhicule du planning (AvailabilityQuery), journal daté
+ * des étapes (D142) et sa pièce privée, relance de l'assureur (Q139, une fois par échéance),
+ * bilan (réparations, franchise, indemnité, reste à charge, immobilisation), fiche du sinistre.
+ */
+
+beforeEach(function () {
+    customersFoundByAllUsers();
+    CarbonImmutable::setTestNow('2027-03-10 10:00');
+    Storage::fake(PrivateFiles::DISK);
+    // Compteurs créés avant la transaction du test : celui des sinistres verrouillé ne bloque
+    // pas la création de celui des ordres (SequenceAllocator::prepare).
+    app(SequenceAllocator::class)->prepare(PlanMaintenanceOrder::sequence());
+    app(SequenceAllocator::class)->prepare(DeclareIncident::sequence());
+    app(SequenceAllocator::class)->prepare(OpenContract::sequence());
+
+    $this->admin = withTwoFactor(userWithProfile(Role::Admin));
+    $this->sfax = Agency::factory()->create(['code' => 'SFX', 'name' => 'Sfax']);
+    $this->sousse = Agency::factory()->create(['code' => 'SOU', 'name' => 'Sousse']);
+    $this->agentSfax = userWithProfile(Role::AgencyUser, ['agency_id' => $this->sfax->id]);
+    $this->agentSousse = userWithProfile(Role::AgencyUser, ['agency_id' => $this->sousse->id]);
+    $this->insurer = Supplier::query()->create(['type' => 'insurer', 'name' => 'Assurances Horizon', 'is_active' => true]);
+    $this->garage = Supplier::query()->create(['type' => 'garage', 'name' => 'Garage Ben Salah', 'tax_id' => '1234567A', 'is_active' => true]);
+    $this->category = VehicleCategory::factory()->create(['code' => 'CIT', 'name' => 'Citadine', 'insurance_excess_amount' => '1000.000']);
+    $this->vehicle = Vehicle::factory()->create(['agency_id' => $this->sfax->id, 'vehicle_category_id' => $this->category->id, 'mileage' => 42000])->refresh();
+
+    foreach (['insurance', 'technical_inspection'] as $type) {
+        VehicleDocument::query()->create(['vehicle_id' => $this->vehicle->id, 'type' => $type, 'supplier_id' => $type === 'insurance' ? $this->insurer->id : null, 'valid_from' => '2027-01-01', 'valid_until' => '2027-12-31']);
+    }
+});
+
+afterEach(fn () => CarbonImmutable::setTestNow());
+
+/**
+ * @param  array<string, mixed>  $data
+ */
+function journeyIncident(array $data = []): Incident
+{
+    return app(DeclareIncident::class)->handle($data + [
+        'vehicle_id' => test()->vehicle->id, 'occurred_at' => '2027-03-10 09:15', 'location' => 'Sfax',
+        'description' => 'Choc à l\'avant gauche en manœuvre, véhicule roulant.',
+    ], test()->agentSfax);
+}
+
+/**
+ * @param  array<string, mixed>  $data
+ */
+function journeyRepair(Incident $incident, array $data = []): MaintenanceOrder
+{
+    return app(OpenIncidentRepair::class)->handle($incident, $data + [
+        'supplier_id' => test()->garage->id,
+        'planned_start_at' => '2027-03-15 08:00', 'planned_end_at' => '2027-03-18 18:00',
+        'description' => 'Remplacement de l\'aile et du phare avant gauche',
+    ], test()->agentSfax)->order;
+}
+
+/** @return list<int> */
+function journeyAvailableIds(string $from, string $to): array
+{
+    return array_column(app(AvailabilityQuery::class)->vehicles(test()->sfax->id, test()->category->id, Period::between($from, $to)), 'vehicle_id');
+}
+
+function journeyUpload(string $name = 'devis.pdf'): string
+{
+    $path = PrivateFiles::UPLOAD_DIRECTORY.'/'.$name;
+    Storage::disk(PrivateFiles::DISK)->put($path, "%PDF-1.4\n1 0 obj << /Type /Catalog >> endobj\ntrailer << /Root 1 0 R >>\n%%EOF");
+
+    return $path;
+}
+
+it('ouvre une réparation rattachée au sinistre qui retire le véhicule du planning sur sa période', function () {
+    $incident = journeyIncident();
+    // Expertise : le véhicule sort de l'indisponibilité due au sinistre.
+    app(SettleIncident::class)->assess($incident, ['estimated_amount' => '1800.000'], $this->admin);
+
+    expect(journeyAvailableIds('2027-03-16 09:00', '2027-03-17 09:00'))->toContain($this->vehicle->id);
+
+    $order = journeyRepair($incident->fresh());
+
+    expect($order->incident_id)->toBe($incident->id)
+        ->and($order->type)->toBe(MaintenanceType::Repair)
+        ->and($order->vehicle_id)->toBe($this->vehicle->id)
+        ->and($incident->fresh()->repairOrders()->pluck('id')->all())->toBe([$order->id])
+        // Bloqué pendant la réparation, libre après.
+        ->and(journeyAvailableIds('2027-03-16 09:00', '2027-03-17 09:00'))->not->toContain($this->vehicle->id)
+        ->and(journeyAvailableIds('2027-03-20 09:00', '2027-03-22 09:00'))->toContain($this->vehicle->id);
+});
+
+it('refuse la réparation d\'un sinistre clos ou hors de l\'agence', function () {
+    $incident = journeyIncident();
+
+    expect(fn () => app(OpenIncidentRepair::class)->handle($incident, [
+        'planned_start_at' => '2027-03-15 08:00', 'planned_end_at' => '2027-03-18 18:00', 'description' => 'Réparation de la carrosserie avant',
+    ], $this->agentSousse))->toThrow(MaintenanceException::class);
+
+    app(SettleIncident::class)->close($incident, $this->admin);
+
+    expect(fn () => journeyRepair($incident->fresh()))->toThrow(MaintenanceException::class)
+        ->and(MaintenanceOrder::query()->withoutGlobalScopes()->count())->toBe(0);
+});
+
+it('date chaque étape au journal, avec son auteur et sa pièce privée', function () {
+    $incident = journeyIncident();
+
+    $step = app(RecordIncidentStep::class)->handle($incident, [
+        'kind' => 'quote_received', 'occurred_on' => '2027-03-10', 'note' => 'Devis 1 850 DT', 'file' => [journeyUpload()],
+    ], $this->agentSfax);
+
+    expect($step->kind)->toBe(IncidentStepKind::QuoteReceived)
+        ->and($step->occurred_on->toDateString())->toBe('2027-03-10')
+        ->and($step->created_by)->toBe($this->agentSfax->id)
+        ->and($step->file_path)->toStartWith("incidents/{$incident->id}/steps/")
+        ->and(Storage::disk(PrivateFiles::DISK)->exists((string) $step->file_path))->toBeTrue();
+
+    // Pièce servie après la policy du sinistre : l'agence du sinistre oui, une autre agence 404.
+    $url = route('filament.admin.private-files.incident-step', ['step' => $step->id]);
+    $this->actingAs($this->agentSfax)->get($url)->assertOk();
+    $this->actingAs($this->agentSousse)->get($url)->assertNotFound();
+});
+
+it('refuse une étape datée avant le sinistre ou dans le futur, hors de l\'agence ou sur un sinistre clos', function () {
+    $incident = journeyIncident();
+    $record = app(RecordIncidentStep::class);
+
+    expect(fn () => $record->handle($incident, ['kind' => 'expert_visit', 'occurred_on' => '2027-03-09'], $this->agentSfax))->toThrow(ValidationException::class)
+        ->and(fn () => $record->handle($incident, ['kind' => 'expert_visit', 'occurred_on' => '2027-03-11'], $this->agentSfax))->toThrow(ValidationException::class)
+        ->and(fn () => $record->handle($incident, ['kind' => 'unknown', 'occurred_on' => '2027-03-10'], $this->agentSfax))->toThrow(ValidationException::class)
+        ->and(fn () => $record->handle($incident, ['kind' => 'expert_visit', 'occurred_on' => '2027-03-10'], $this->agentSousse))->toThrow(MaintenanceException::class);
+
+    // Après l'expertise, l'agence ne complète plus le sinistre, le siège note encore.
+    app(SettleIncident::class)->assess($incident, ['estimated_amount' => '900.000'], $this->admin);
+    expect(fn () => $record->handle($incident->fresh(), ['kind' => 'other', 'occurred_on' => '2027-03-10'], $this->agentSfax))->toThrow(MaintenanceException::class);
+    $record->handle($incident->fresh(), ['kind' => 'other', 'occurred_on' => '2027-03-10'], $this->admin);
+
+    app(SettleIncident::class)->close($incident->fresh(), $this->admin);
+    expect(fn () => $record->handle($incident->fresh(), ['kind' => 'other', 'occurred_on' => '2027-03-10'], $this->admin))->toThrow(MaintenanceException::class)
+        ->and(IncidentStep::query()->count())->toBe(1);
+});
+
+it('relance l\'assureur une fois par échéance, aux gestionnaires de la maintenance seulement', function () {
+    Notification::fake();
+    $incident = journeyIncident();
+    $reminders = app(IncidentReminders::class);
+
+    // Délai par défaut : 15 jours après la déclaration (Q139).
+    expect(app(FleetSettings::class)->incident_reminder_days)->toBe(15)
+        ->and($reminders->run(CarbonImmutable::parse('2027-03-24')))->toBe(0)
+        ->and($reminders->run(CarbonImmutable::parse('2027-03-25')))->toBe(1)
+        ->and($reminders->run(CarbonImmutable::parse('2027-03-26')))->toBe(0);
+
+    Notification::assertSentTo($this->admin, IncidentReminderNotification::class, fn (IncidentReminderNotification $notification): bool => $notification->incidentId === $incident->id && $notification->since === '10/03/2027');
+    Notification::assertNotSentTo([$this->agentSfax, $this->agentSousse], IncidentReminderNotification::class);
+    expect(SentAlert::query()->where('event', IncidentReminders::EVENT)->sole()->due_on->toDateString())->toBe('2027-03-25');
+
+    // La relance notée au journal fait partir le délai suivant.
+    CarbonImmutable::setTestNow('2027-03-26 10:00');
+    app(RecordIncidentStep::class)->handle($incident, ['kind' => 'insurer_reminded', 'occurred_on' => '2027-03-26'], $this->admin);
+    expect($reminders->run(CarbonImmutable::parse('2027-04-09')))->toBe(0)
+        ->and($reminders->run(CarbonImmutable::parse('2027-04-10')))->toBe(1);
+
+    // Une étape sans lien avec l'assureur ne repousse rien ; une fois indemnisé, plus de relance.
+    app(SettleIncident::class)->assess($incident->fresh(), ['estimated_amount' => '900.000'], $this->admin);
+    app(SettleIncident::class)->indemnify($incident->fresh(), ['indemnified_amount' => '700.000'], $this->admin);
+    expect($reminders->run(CarbonImmutable::parse('2027-06-01')))->toBe(0);
+});
+
+it('propose de couper le push des relances aux seuls gestionnaires de la maintenance', function () {
+    $keys = fn ($user): array => array_column(app(MyNotifications::class)->groups($user), 'key');
+
+    expect($keys($this->admin))->toContain('incident_reminders')
+        ->and($keys($this->agentSfax))->not->toContain('incident_reminders');
+});
+
+it('ne relance rien quand le délai est à 0', function () {
+    Notification::fake();
+    journeyIncident();
+    $settings = app(FleetSettings::class);
+    $settings->incident_reminder_days = 0;
+    $settings->save();
+
+    expect(app(IncidentReminders::class)->run(CarbonImmutable::parse('2027-06-01')))->toBe(0);
+    Notification::assertNothingSent();
+});
+
+it('fait le bilan : réparations, franchise, indemnité, reste à charge et jours d\'immobilisation', function () {
+    // Contrat restitué avec un dommage nouveau chiffré 650 DT : dossier de dommage et frais au client.
+    $agent = $this->agentSfax;
+    $admin = $this->admin;
+    $season = app(SaveSeason::class)->handle(null, ['name' => 'Année 2027', 'starts_on' => '2027-01-01', 'ends_on' => '2027-12-31'], $admin);
+    app(SaveRatePlan::class)->handle(null, [
+        'vehicle_category_id' => $this->category->id, 'season_id' => $season->id, 'agency_id' => null,
+        'valid_from' => '2027-01-01', 'valid_to' => null, 'is_active' => true,
+        'lines' => [['min_days' => 1, 'max_days' => null, 'daily_amount' => '100,000']],
+    ], $admin);
+    $customer = Customer::factory()->create(['origin_agency_id' => $this->sfax->id]);
+    $inspections = app(RecordInspection::class);
+    $contract = app(OpenContract::class)->atCounter([
+        'customer_id' => $customer->id, 'agency_id' => $this->sfax->id, 'vehicle_id' => $this->vehicle->id,
+        'starts_at' => '2027-03-10 10:00', 'ends_at' => '2027-03-13 10:00',
+    ], $agent);
+    app(SaveContractDriver::class)->handle($contract, [
+        'first_name' => 'Amel', 'last_name' => 'Trabelsi', 'license_number' => '12/345678',
+        'birth_date' => '1990-01-15', 'license_issued_on' => '2010-01-15', 'license_expires_on' => '2032-01-15', 'is_primary' => true,
+    ], $agent);
+    $departure = $inspections->open($contract, InspectionType::Departure, $agent);
+    $inspections->update($departure, ['mileage' => 42100, 'fuel_eighths' => 8], $agent);
+    $inspections->sign($departure, journeySignature(), $agent);
+    app(StartRental::class)->handle($contract, $agent);
+
+    CarbonImmutable::setTestNow('2027-03-13 10:00');
+    $return = $inspections->open($contract->fresh(), InspectionType::Return, $agent);
+    $inspections->update($return, ['mileage' => 42500, 'fuel_eighths' => 8], $agent);
+    $inspections->sign($return, journeySignature(), $agent);
+    $damage = $inspections->addDamage($return, ['zone' => 'front_left', 'x' => '10', 'y' => '30', 'description' => 'Aile enfoncée', 'severity' => 'major'], $agent);
+    app(RegisterReturn::class)->handle($contract->fresh(), ['damage_amounts' => [$damage->id => '650,000']], $agent);
+    $file = app(ManageDamageFile::class)->open($contract->fresh(), $damage->id, $agent);
+
+    $incident = journeyIncident(['contract_id' => $contract->id, 'damage_file_id' => $file->id, 'occurred_at' => '2027-03-12 18:00']);
+
+    // Avant tout montant : rien à calculer, bilan provisoire ; immobilisé depuis la déclaration.
+    CarbonImmutable::setTestNow('2027-03-14 10:00');
+    $first = IncidentBalance::for($incident->fresh());
+    expect($first->repairs)->toBeNull()
+        ->and($first->remaining)->toBeNull()
+        ->and($first->provisional)->toBeTrue()
+        ->and((string) $first->deductible)->toBe('650.000')
+        ->and($first->immobilisedDays)->toBe('2');
+
+    // Expertise le 14 (le véhicule redevient disponible), réparation du 15 au 18 avec un devis de 1 800 DT HT.
+    app(SettleIncident::class)->assess($incident->fresh(), ['estimated_amount' => '2000.000'], $admin);
+    $order = journeyRepair($incident->fresh());
+    app(SetMaintenanceAmount::class)->handle($order, ['amount_kind' => 'quote', 'amount' => '1800.000', 'charge_month' => '2027-03-15', 'file' => [journeyUpload()]], $admin);
+    CarbonImmutable::setTestNow('2027-03-15 08:00');
+    app(StartMaintenanceOrder::class)->handle($order->fresh(), $admin);
+
+    CarbonImmutable::setTestNow('2027-03-17 08:00');
+    $during = IncidentBalance::for($incident->fresh());
+    expect((string) $during->repairs)->toBe('1800.000')
+        ->and($during->repairsFromEstimate)->toBeFalse()
+        ->and((string) $during->remaining)->toBe('1150.000')
+        ->and($during->provisional)->toBeTrue()
+        // 13 et 14 mars (sinistre), puis 15, 16 et 17 mars (réparation en cours).
+        ->and($during->immobilisedDays)->toBe('5');
+
+    app(SettleIncident::class)->indemnify($incident->fresh(), ['indemnified_amount' => '1000.000'], $admin);
+    $settled = IncidentBalance::for($incident->fresh());
+    expect((string) $settled->indemnity)->toBe('1000.000')
+        // 1 800 − 1 000 − 650.
+        ->and((string) $settled->remaining)->toBe('150.000')
+        ->and($settled->provisional)->toBeFalse();
+});
+
+it('affiche réparations, bilan, journal, relance et sinistralité, et note une étape depuis la fiche', function () {
+    $incident = journeyIncident();
+    app(SettleIncident::class)->assess($incident, ['estimated_amount' => '900.000'], $this->admin);
+    $order = journeyRepair($incident->fresh());
+    $older = journeyIncident(['occurred_at' => '2026-06-01 10:00']);
+
+    $page = Livewire::actingAs($this->admin)->test(ViewIncident::class, ['record' => $incident->getRouteKey()])
+        ->assertSee('Réparations')->assertSee($order->number)->assertSee('Devis à saisir')
+        ->assertSee('Bilan du sinistre')->assertSee('Réparations (estimation de l’expert)')
+        ->assertSee('Journal des étapes')->assertSee('relance prévue le 25/03/2027')
+        ->assertSee('Sinistralité du véhicule')->assertSee('2 sinistre(s) sur les 24 derniers mois.')->assertSee($older->number);
+
+    $page->callAction('recordStep', ['kind' => 'expert_visit', 'occurred_on' => '2027-03-10', 'note' => 'Expert du cabinet Horizon'])
+        ->assertHasNoActionErrors()
+        ->assertSee('Passage de l\'expert')->assertSee('Expert du cabinet Horizon');
+
+    expect(IncidentStep::query()->where('incident_id', $incident->id)->sole()->created_by)->toBe($this->admin->id);
+});
+
+it('ne montre à l\'agent que les sinistres du véhicule de ses agences (lot E9, RG-13)', function () {
+    $incident = journeyIncident();
+    $elsewhere = journeyIncident(['occurred_at' => '2026-06-01 10:00']);
+    // Le véhicule est passé par Sousse : ce sinistre-là appartient à l'agence de Sousse.
+    Incident::query()->withoutGlobalScopes()->whereKey($elsewhere->id)->update(['agency_id' => $this->sousse->id]);
+
+    Livewire::actingAs($this->agentSfax)->test(ViewIncident::class, ['record' => $incident->getRouteKey()])
+        ->assertSee('Sinistralité du véhicule')->assertSee($incident->number)->assertDontSee($elsewhere->number);
+    Livewire::actingAs($this->admin)->test(ViewIncident::class, ['record' => $incident->getRouteKey()])
+        ->assertSee($elsewhere->number);
+});
+
+it('ouvre une réparation depuis la fiche du sinistre', function () {
+    $incident = journeyIncident();
+
+    Livewire::actingAs($this->agentSfax)->test(ViewIncident::class, ['record' => $incident->getRouteKey()])
+        ->callAction('openRepair', [
+            'supplier_id' => $this->garage->id, 'planned_start_at' => '2027-03-15 08:00', 'planned_end_at' => '2027-03-18 18:00',
+            'description' => 'Remplacement de l\'aile avant gauche',
+        ])
+        ->assertHasNoActionErrors();
+
+    $order = MaintenanceOrder::query()->withoutGlobalScopes()->sole();
+    expect($order->incident_id)->toBe($incident->id)
+        ->and($order->supplier_id)->toBe($this->garage->id)
+        ->and($incident->fresh()->status)->toBe(IncidentStatus::Open);
+});
+
+function journeySignature(): string
+{
+    $image = imagecreatetruecolor(200, 80);
+    imagefill($image, 0, 0, (int) imagecolorallocate($image, 255, 255, 255));
+    imageline($image, 5, 70, 190, 10, (int) imagecolorallocate($image, 0, 0, 0));
+    ob_start();
+    imagepng($image);
+
+    return 'data:image/png;base64,'.base64_encode((string) ob_get_clean());
+}

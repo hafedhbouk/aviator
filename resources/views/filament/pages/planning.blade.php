@@ -78,6 +78,7 @@
         <li class="inline-flex items-center gap-2"><span class="av-plan-reservation inline-block h-3 w-5 rounded-sm" aria-hidden="true"></span>◆ Réservation confirmée</li>
         <li class="inline-flex items-center gap-2"><span class="av-plan-maintenance inline-block h-3 w-5 rounded-sm" aria-hidden="true"></span>▲ Maintenance</li>
         <li class="inline-flex items-center gap-2"><span class="av-plan-unavailability inline-block h-3 w-5 rounded-sm" aria-hidden="true"></span>■ Immobilisation</li>
+        <li class="inline-flex items-center gap-2"><span class="av-plan-occupied inline-block h-3 w-5 rounded-sm" aria-hidden="true"></span>⇄ Transfert entre agences</li>
         <li class="inline-flex items-center gap-2"><span class="av-plan-hatch inline-block h-3 w-5 rounded-sm" aria-hidden="true"></span>Délai de préparation</li>
         <li class="inline-flex items-center gap-2"><span class="planning-late inline-block h-3 w-5 rounded-sm" aria-hidden="true"></span>! Retard</li>
         <li class="inline-flex items-center gap-2"><span class="av-plan-occupied inline-block h-3 w-5 rounded-sm" aria-hidden="true"></span>○ Occupé (autre agence)</li>

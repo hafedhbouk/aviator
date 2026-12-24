@@ -7,6 +7,7 @@ use App\Domain\Rental\Actions\ManageDamageFile;
 use App\Enums\ApprovalStatus;
 use App\Enums\ContractStatus;
 use App\Enums\InvoiceStatus;
+use App\Filament\Resources\Contracts\ContractResource;
 use App\Filament\Resources\Reservations\ReservationResource;
 use App\Models\Contract;
 use App\Models\ContractAmendment;
@@ -112,6 +113,10 @@ class ContractInfolist
                                     .' — '.($file->isComplete() ? 'complet' : 'incomplet : '.e(implode(', ', app(ManageDamageFile::class)->missing($file))).' à joindre')
                                     .($documents === '' ? '' : ' — '.$documents);
                             })->all()),
+                        // Avenant « Évolutions du parc », lot E4 : comparer les photos du départ et du retour.
+                        TextEntry::make('damage_files_photos')->hiddenLabel()->html()
+                            ->state(fn (Contract $record): string => '<a class="font-semibold text-lagon-700 underline" href="'
+                                .e(ContractResource::getUrl('photos', ['record' => $record])).'">Comparer les photos départ / retour</a>'),
                     ]),
                 Section::make('Avenants')->columnSpanFull()
                     ->visible(fn (Contract $record): bool => $record->amendments()->exists())

@@ -166,6 +166,12 @@ it('compte les jours d\'immobilisation par motif (I-15)', function () {
 });
 
 it('présente l\'âge et le kilométrage du parc, sans véhicule à renouveler tant que les seuils sont vides (I-16, Q62)', function () {
+    // Seuils vidés par le super admin (valeurs de Q137 posées par défaut depuis le lot E8).
+    $empty = app(StatisticsSettings::class);
+    $empty->renewal_age_months = null;
+    $empty->renewal_mileage = null;
+    $empty->save();
+
     $fleet = app(ActivityReport::class)->fleet($this->march, CarbonImmutable::parse('2027-04-02'));
 
     expect($fleet['vehicles'])->toBe(3)

@@ -36,6 +36,8 @@ final class MyNotifications
         'approval_decisions' => ['Réponses à mes demandes d\'approbation', [NotificationType::ApprovalDecision]],
         'search_limit' => ['Limite de recherches de clients atteinte', [NotificationType::CustomerSearchLimit]],
         'online_reservations' => ['Demandes en ligne (réservations, prolongations, rattachements)', [NotificationType::OnlineReservation, NotificationType::CustomerRequest]],
+        'incident_reminders' => ['Relances des assureurs (sinistres)', [NotificationType::IncidentReminder]],
+        'fines' => ['Échéances des amendes', [NotificationType::FineDue]],
     ];
 
     public function __construct(private readonly NotificationSettings $settings) {}
@@ -126,6 +128,10 @@ final class MyNotifications
             NotificationType::CustomerSearchLimit => $user->hasRole(Role::SuperAdmin->value),
             // Tout profil traite les réservations de ses agences (ReservationPolicy, D114).
             NotificationType::OnlineReservation, NotificationType::CustomerRequest => true,
+            // Sinistres suivis par le siège (IncidentPolicy::settle, lot E5).
+            NotificationType::IncidentReminder => $user->can(Permission::MaintenanceManage->value),
+            // Amendes suivies par le siège (FinePolicy, lot E6).
+            NotificationType::FineDue => $user->can(Permission::FleetManage->value),
             default => $this->alertReaches($user, $type->value),
         };
     }
