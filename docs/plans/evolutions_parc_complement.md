@@ -4,7 +4,7 @@
 | --- | --- |
 | Origine | Rapport `docs/rapports/evolutions_parc.md` §5 : ce que les vidéos montrent et que l'avenant ne livre pas. Complément chiffré demandé par Hafedh le 23/12/2026 |
 | Périmètre | Lots C1 à C6 ci-dessous ; rien d'autre. La refacturation des amendes reste exclue (Q135, bloquante) |
-| Charge estimée | **22,5 j**, seuil d'alerte **27 j** (+20 %) |
+| Charge estimée | **25,5 j**, seuil d'alerte **30,6 j** (+20 %) ; 23 j sans le calque au retour (C2a, repli au §4) |
 | Prix | À fixer par la direction (Q144) ; travail nouveau, hors lots 1 et 2 et hors avenant D147 |
 | Accord | **Aucun code avant** l'accord de la direction sur la charge et le prix, et la validation de ce plan |
 | Branche | `phase/13-complement-parc`, depuis `main` une fois la pull request n° 23 fusionnée |
@@ -14,17 +14,18 @@
 
 | Lot | Contenu | Vidéo | Charge (j) |
 | --- | --- | --- | --- |
-| **C1** | **Frises d'étapes** : un composant `x-av.steps` (étapes numérotées, date sous chaque étape faite, étape en cours mise en avant), posé sur la fiche du sinistre (Déclaré, Expertisé, Indemnisé, Clos), de l'amende (Reçue, Conducteur identifié, Payée) et du transfert (Demandé, Accordé, Parti, Arrivé, Réceptionné). Les étapes sont lues dans les données existantes, sans nouveau statut | 3, 4, 5 | 1,5 |
-| **C2** | **Photos départ / retour** : (a) au retour, sur la tablette, la photo du départ du même angle en calque dans le viseur ; (b) sur l'écran de comparaison, un curseur qui superpose les deux photos ; (c) bandeau kilométrage, carburant et nombre de dommages, départ contre retour ; (d) dossier photo imprimable en PDF (contrat, angles, dates), depuis l'écran de comparaison et le dossier de dommage | 1 | 5 |
+| **C1** | **Frises d'étapes** : un composant `x-av.steps` (étapes numérotées, date sous chaque étape faite, étape en cours mise en avant), lu dans les états et les dates existants, sans nouveau statut. **Sinistre** : Déclaré, Expertisé, Indemnisé, Clos ; une étape sautée (clos sans indemnité) est marquée « sans objet ». **Amende** : Reçue, Contrat retrouvé (contrat rattaché), Décision (conducteur désigné, à la charge d'Aviator ou contestée, avec son libellé), Payée (seulement à la charge d'Aviator). **Transfert** : Demandé, Accordé, Parti, Réceptionné (l'arrivée et la réception sont une seule action, `Received`). **Fins alternatives** : transfert refusé ou annulé, amende annulée : la frise s'arrête à la dernière étape faite et se termine par l'état final, avec son glyphe et son libellé | 3, 4, 5 | 1,5 |
+| **C2a** | **Calque au retour** : la photo du départ du même angle en transparence dans le viseur de la tablette. Aujourd'hui la photo est prise par l'appareil photo du système (`<input type="file" capture>`), dont l'application ne maîtrise pas le viseur : il faut une prise de vue dans la page (caméra du navigateur, aperçu, déclenchement, envoi par le circuit actuel des photos), à essayer sur les tablettes des agences. Repli : 0,5 j (§4) | 1 | 3 |
+| **C2** | **Photos départ / retour** : (b) sur l'écran de comparaison, un curseur qui superpose les deux photos ; (c) bandeau kilométrage, carburant et nombre de dommages, départ contre retour ; (d) dossier photo imprimable en PDF (contrat, angles, dates), depuis l'écran de comparaison et le dossier de dommage | 1 | 3,5 |
 | **C3** | **Sinistre** : photos du départ et du retour du contrat jointes d'office au dossier ; liste des pièces du dossier cochée au fil des étapes (constat, devis, facture de réparation, photos) | 3 | 2 |
-| **C4** | **Amendes** : frise des contrats du véhicule autour de l'infraction (quelques jours avant et après, l'heure de l'infraction marquée) ; tableau de l'année, toutes agences : nombre à traiter, échéances proches, montant à la charge d'Aviator, clients récidivistes signalés | 4 | 2,5 |
-| **C5** | **Transferts** : (a) au planning, **manque de véhicules** détecté par agence et par catégorie (réservations confirmées sans véhicule libre), avec les véhicules libres des autres agences et un lien « Demander un transfert » prérempli ; (b) schéma du trajet entre les agences (dessin des quatre agences, sans fond de carte ni service extérieur) ; (c) signatures de l'agent et du convoyeur au départ et à l'arrivée ; (d) dommages comparés à l'arrivée (même schéma que l'état des lieux) ; (e) frais du trajet (carburant, péage, prestataire) enregistrés comme dépenses rattachées au transfert ; (f) tableau du mois : nombre de transferts, kilomètres, frais | 5 | 10 |
-| **C6** | Droits et sécurité des nouveaux écrans, captures comparées aux vidéos, guides, rapport | — | 1,5 |
-| | **Total** | | **22,5** |
+| **C4** | **Amendes** : frise des contrats du véhicule autour de l'infraction (quelques jours avant et après, l'heure de l'infraction marquée) ; tableau de l'année : nombre à traiter, échéances proches, montant à la charge d'Aviator, clients récidivistes signalés. **Droits** : tableau toutes agences pour le siège (`fleet.manage`) ; l'agent voit les chiffres de ses agences, **sans** la colonne des récidivistes (RG-13, RG-14). Le signalement d'un récidiviste est une information : il ne déclenche rien, ni liste noire, ni refus de location, ni notification ; sa base légale est à confirmer (Q149) | 4 | 2,5 |
+| **C5** | **Transferts** : (a) au planning, **manque de véhicules** détecté par agence et par catégorie (réservations confirmées sans véhicule libre), avec les véhicules libres des autres agences et un lien « Demander un transfert » prérempli ; (b) schéma du trajet entre les agences (dessin des quatre agences, sans fond de carte ni service extérieur) ; (c) signatures de l'agent et du convoyeur au départ et à l'arrivée ; (d) dommages comparés à l'arrivée (même schéma que l'état des lieux) ; (e) frais du trajet (carburant, péage, prestataire) enregistrés comme dépenses rattachées au transfert ; (f) tableau du mois : nombre de transferts, kilomètres, frais ; (g) au planning, une couleur propre au transfert, au lieu de celle des blocs « occupé » (rapport §5) : token à ajouter d'abord à la référence UI (`docs/ui/tokens/`), le thème n'en étant qu'une copie (Q150) ; sans token, le bloc reste tel quel, avec son glyphe ⇄ | 5 | 10,5 |
+| **C6** | Droits et sécurité des nouveaux écrans, captures comparées aux vidéos, essai sur tablette (C2a, C5c), guides, rapport ; 2,5 j comme E9 et E10 de l'avenant | — | 2,5 |
+| | **Total** | | **25,5** |
 
 « Quand céder » (vidéo 6) : rien à compléter, la vérification du rapport §5 le confirme.
 
-Ordre proposé : C1 (réutilisé par C3, C4, C5), C5a (le plus utile aux agences), C2, C3, C4, le reste de C5, C6.
+Ordre proposé : C1 (réutilisé par C3, C4, C5), C5a (le plus utile aux agences), C2a (essai sur tablette tôt, pour choisir entre le calque et le repli), C2, C3, C4, le reste de C5, C6.
 
 ## 2. Règles et contraintes
 
@@ -45,17 +46,20 @@ Ordre proposé : C1 (réutilisé par C3, C4, C5), C5a (le plus utile aux agences
 | Q146 | Frais d'un transfert (C5e) : quelles natures (carburant, péage, prestataire, autre), à la charge de quelle agence | Direction | Les trois natures, à la charge de l'agence demandeuse |
 | Q147 | Dossier photo imprimable (C2d) : contenu (toutes les photos ou seulement les angles avec dommage), signatures | Direction | Toutes les photos, signatures de l'état des lieux |
 | Q148 | Clients récidivistes (C4) : à partir de combien d'amendes, sur quelle période | Direction | 2 amendes sur 12 mois |
+| Q149 | Clients récidivistes (C4) : base légale du signalement d'un client d'après ses amendes (données personnelles), durée de conservation | Conseil juridique | Colonne absente tant que la réponse écrite n'est pas reçue |
+| Q150 | Couleur du transfert au planning (C5g) : token à ajouter à la référence UI | Responsable de la charte | Aucun token : bloc « occupé » avec le glyphe ⇄ |
 
 ## 4. Risques
 
-- **Calque au retour (C2a)** : le viseur dépend de l'appareil photo des tablettes ; à essayer sur une vraie tablette des agences avant d'en dépendre. Repli : la photo du départ affichée à côté du viseur.
+- **Calque au retour (C2a)** : la prise de vue dans la page dépend du navigateur et de la caméra des tablettes ; à essayer sur une vraie tablette des agences dès le début du lot. Repli : la photo du départ du même angle affichée au-dessus du bouton « Prendre une photo », l'appareil photo du système restant utilisé (0,5 j au lieu de 3 j).
 - **Manque de véhicules (C5a)** : sur le planning, un calcul de plus par affichage ; à mesurer sur un mois de 50 véhicules (condition 3 de D35).
-- **Charge C5** : 10 j, le plus gros lot ; il peut être découpé (C5a seul : 3 j).
+- **Charge C5** : 10,5 j, le plus gros lot ; il peut être découpé (C5a seul : 3 j).
 
 ## 5. Charge par lot, si une partie seulement est retenue
 
 | Choix | Lots | Charge (j) |
 | --- | --- | --- |
-| Minimal | C1, C5a, C6 | 6 |
-| Agences d'abord | C1, C5 (tout), C6 | 13 |
-| Complet | C1 à C6 | 22,5 |
+| Minimal | C1, C5a, C6 | 7 |
+| Agences d'abord | C1, C5 (tout), C6 | 14,5 |
+| Complet, avec le repli de C2a | C1 à C6 | 23 |
+| Complet | C1 à C6 | 25,5 |
