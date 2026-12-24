@@ -3,7 +3,7 @@
 > Lue par Claude Code au début de chaque session. Mettez-la à jour à chaque validation de phase.
 > Les valeurs `[À COMPLÉTER]` sont demandées au moment de la phase qui en a besoin.
 
-Dernière mise à jour : 22/12/2026 (évolutions du parc : E1 et E2 livrés, avenant accordé oralement)
+Dernière mise à jour : 24/12/2026 (avenant « Évolutions du parc » validé et fusionné, pull request n° 23)
 
 ## 1. Projet
 
@@ -140,6 +140,7 @@ Statuts : À démarrer · En cours · En attente de validation · Validée · Va
 | 22/12/2026 | **Plan des évolutions du parc validé** (`docs/plans/evolutions_parc.md`, avenant) : lots E0 à E10, 27 j (seuil d'alerte 32,4 j), lot facultatif E3b ; décisions D139 à D146 ; questions Q131 à Q141. Branche `phase/12-evolutions-parc`. Lots E1 (rentabilité sur la fiche du véhicule) et E2 (valeur nette de gestion) démarrés à la demande de Hafedh ; prix et accord écrit de la direction attendus (Q131) ; lot E7 conditionné à Q3 | Hafedh |
 | 22/12/2026 | **Avenant « Évolutions du parc » accordé oralement par la direction** (rapporté par Hafedh, accord écrit attendu) : 10 000 DT HT, tous les lots, E3b et E7 compris, 28,5 j (seuil 34,2 j) ; Q3 = oui (transferts, lot E7 ; aller simple accepté mais hors avenant) ; Q132 à Q141 : valeurs par défaut, Q138 tolérance 50 km ; Q135 reste bloquante (D147) | Hafedh |
 | 23/12/2026 | **Avis de sécurité openspout GHSA-84qc-g7hh-cwgg** : exception temporaire de `composer audit` (revue le 23/01/2027) et contrôle de taille des fichiers importés avant lecture (D148) | Hafedh |
+| 24/12/2026 | **Avenant « Évolutions du parc » validé** (`docs/rapports/evolutions_parc.md`, pull request n° 23, fusionnée dans `main` le 24/12/2026) : lots E0 à E10 et E3b, 28,5 j estimés pour 28,5 j (seuil 34,2 j) ; écrans de l'avenant dans le menu Parc ; Q143 répondue (D149). En attente : accord écrit de la direction (Q131), check-list mécanique à confirmer avec les agences (Q133), réponses juridiques et fiscales (Q134, Q135 : refacturation des amendes désactivée), essai sur tablette. Écarts aux vidéos : complément chiffré à 22,5 j (`docs/plans/evolutions_parc_complement.md`), à valider par la direction avant tout code | Hafedh |
 
 ## 7. Points à confirmer avec Oxahost avant commande
 

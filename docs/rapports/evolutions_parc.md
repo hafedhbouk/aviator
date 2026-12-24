@@ -6,7 +6,7 @@
 | Branche | `phase/12-evolutions-parc`, depuis `main` (`5a3a45f`) ; pull request n° 23 |
 | Dates | 22/12/2026 au 23/12/2026 |
 | Prix | 10 000 DT HT, accord oral de la direction (D147) ; **accord écrit attendu** (Q131) |
-| Statut | **En attente de validation** par le responsable technique |
+| Statut | **Validé** le 24/12/2026 par le responsable technique (Hafedh) ; pull request n° 23 fusionnée dans `main` |
 | Critère d'acceptation | Chaque écran reproduit la vidéo qui le présente, sans les éléments « à décider » : **en partie**, écarts au §5. Aucun chiffre calculé dans une vue : oui (services de `app/Domain`). Aucune règle fiscale ni juridique inventée : oui, la refacturation des amendes reste désactivée (Q135). Droits par agence respectés : oui, revue E9 et tests (§4) |
 
 **En bref** :
@@ -168,4 +168,4 @@ Réponses de Hafedh du 23/12/2026 :
 - **Q143** : oui, contrôle des documents propre au transfert (D149).
 - **Date de l'accord oral** de la direction : le 22/12/2026, confirmée.
 
-Reste à valider : l'avenant tel que livré, avec ces quatre réponses, et le chiffrage du complément.
+L'avenant tel que livré, avec ces quatre réponses, est **validé le 24/12/2026** (Hafedh) ; pull request n° 23 fusionnée dans `main`. Reste à valider : le chiffrage du complément, par la direction.
