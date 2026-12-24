@@ -3,7 +3,7 @@
 > Lue par Claude Code au début de chaque session. Mettez-la à jour à chaque validation de phase.
 > Les valeurs `[À COMPLÉTER]` sont demandées au moment de la phase qui en a besoin.
 
-Dernière mise à jour : 24/12/2026 (avenant « Évolutions du parc » validé et fusionné, pull request n° 23)
+Dernière mise à jour : 24/12/2026 (supports de formation Word et PowerPoint livrés, pull request n° 25)
 
 ## 1. Projet
 
@@ -141,6 +141,7 @@ Statuts : À démarrer · En cours · En attente de validation · Validée · Va
 | 22/12/2026 | **Avenant « Évolutions du parc » accordé oralement par la direction** (rapporté par Hafedh, accord écrit attendu) : 10 000 DT HT, tous les lots, E3b et E7 compris, 28,5 j (seuil 34,2 j) ; Q3 = oui (transferts, lot E7 ; aller simple accepté mais hors avenant) ; Q132 à Q141 : valeurs par défaut, Q138 tolérance 50 km ; Q135 reste bloquante (D147) | Hafedh |
 | 23/12/2026 | **Avis de sécurité openspout GHSA-84qc-g7hh-cwgg** : exception temporaire de `composer audit` (revue le 23/01/2027) et contrôle de taille des fichiers importés avant lecture (D148) | Hafedh |
 | 24/12/2026 | **Avenant « Évolutions du parc » validé** (`docs/rapports/evolutions_parc.md`, pull request n° 23, fusionnée dans `main` le 24/12/2026) : lots E0 à E10 et E3b, 28,5 j estimés pour 28,5 j (seuil 34,2 j) ; écrans de l'avenant dans le menu Parc ; Q143 répondue (D149). En attente : accord écrit de la direction (Q131), check-list mécanique à confirmer avec les agences (Q133), réponses juridiques et fiscales (Q134, Q135 : refacturation des amendes désactivée), essai sur tablette. Écarts aux vidéos : complément chiffré à 22,5 j (`docs/plans/evolutions_parc_complement.md`), à valider par la direction avant tout code | Hafedh |
+| 24/12/2026 | **Supports de formation livrés** (pull request n° 25, fusionnée dans `main` le 24/12/2026), imputés à la formation de la phase 10 : guides Word détaillés de l'utilisateur d'agence, de l'admin du siège et du super admin, guide du formateur et présentation PowerPoint de 40 diapositives avec notes de l'animateur. Sources et 72 captures de la base de développement dans `docs/formation/supports/` (liste des utilisateurs et carnet d'adresses floutés) ; génération par `scripts/formation/build.sh` (documents dans `/d/aviator-builds/formation`, non versionnés) ; captures par `scripts/formation/shoot.mjs` (identifiants hors du dépôt) ; contrôle par `TrainingSupportsTest`. Ajout d'une séance 5 « Les évolutions du parc » (exercices P1 à P9) : +2 h 15 d'animation et environ 1 h de préparation sur les 1,5 j prévus ; exercices P1 à P9 pas encore déroulés en séance. Charge de rédaction non chiffrée. Les séances de formation restent une réserve de la phase 10 | Hafedh |
 
 ## 7. Points à confirmer avec Oxahost avant commande
 
