@@ -10,6 +10,7 @@ Un guide par profil, organisé par tâche, et un guide d'une page pour les clien
 | [Réserver en ligne avec Aviator](guide_client.md) | Les clients, une page à remettre ou à afficher en agence, après l'ouverture de l'espace client (lot 2) |
 
 La formation des utilisateurs s'appuie sur ces guides : [plan de formation](../formation/plan_de_formation.md) et [cahier d'exercices](../formation/exercices.md).
+Les supports remis en formation (guides détaillés par profil et guide du formateur en Word, présentation PowerPoint) se génèrent à partir de [docs/formation/supports](../formation/supports/README.md).
 
 ## Règles de rédaction
 
