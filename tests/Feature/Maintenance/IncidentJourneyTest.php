@@ -11,6 +11,7 @@ use App\Domain\Maintenance\Actions\SettleIncident;
 use App\Domain\Maintenance\Actions\StartMaintenanceOrder;
 use App\Domain\Maintenance\Exceptions\MaintenanceException;
 use App\Domain\Maintenance\IncidentBalance;
+use App\Domain\Maintenance\IncidentProgress;
 use App\Domain\Maintenance\IncidentReminders;
 use App\Domain\Notifications\MyNotifications;
 use App\Domain\Rental\Actions\ManageDamageFile;
@@ -47,6 +48,7 @@ use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use Livewire\Livewire;
+use Spatie\Activitylog\Models\Activity;
 
 uses(RefreshDatabase::class);
 
@@ -360,3 +362,50 @@ function journeySignature(): string
 
     return 'data:image/png;base64,'.base64_encode((string) ob_get_clean());
 }
+
+it('date chaque étape du sinistre sur la frise et marque « sans objet » une étape sautée (lot C1)', function () {
+    $incident = journeyIncident();
+    expect(progressRows(app(IncidentProgress::class)->for($incident->fresh())))->toBe([
+        ['Déclaré', 'done', '10/03 10:00', null],
+        ['Expertisé', 'current', null, null],
+        ['Indemnisé', 'todo', null, null],
+        ['Clos', 'todo', null, null],
+    ]);
+
+    CarbonImmutable::setTestNow('2027-03-12 11:30');
+    app(SettleIncident::class)->assess($incident, ['estimated_amount' => '900.000'], $this->admin);
+    CarbonImmutable::setTestNow('2027-03-20 16:00');
+    app(SettleIncident::class)->indemnify($incident->fresh(), ['indemnified_amount' => '700.000'], $this->admin);
+    expect(progressRows(app(IncidentProgress::class)->for($incident->fresh())))->toBe([
+        ['Déclaré', 'done', '10/03 10:00', null],
+        ['Expertisé', 'done', '12/03 11:30', null],
+        ['Indemnisé', 'done', '20/03 16:00', null],
+        ['Clos', 'current', null, null],
+    ]);
+
+    CarbonImmutable::setTestNow('2027-03-22 09:00');
+    app(SettleIncident::class)->close($incident->fresh(), $this->admin);
+    expect(progressRows(app(IncidentProgress::class)->for($incident->fresh()))[3])->toBe(['Clos', 'done', '22/03 09:00', null]);
+
+    Livewire::actingAs($this->admin)->test(ViewIncident::class, ['record' => $incident->getRouteKey()])
+        ->assertSeeHtml('aria-label="Étapes du sinistre"')->assertSee('12/03/2027')->assertSee('20/03/2027')->assertSee('22/03/2027');
+
+    // Clos sans expertise ni indemnité : ces deux étapes sont sans objet.
+    $direct = journeyIncident(['occurred_at' => '2027-03-21 08:00']);
+    app(SettleIncident::class)->close($direct, $this->admin);
+    expect(progressRows(app(IncidentProgress::class)->for($direct->fresh())))->toBe([
+        ['Déclaré', 'done', '22/03 09:00', null],
+        ['Expertisé', 'skipped', null, null],
+        ['Indemnisé', 'skipped', null, null],
+        ['Clos', 'done', '22/03 09:00', null],
+    ]);
+
+    // Journal d'audit purgé (Q77) : l'indemnité montre que les étapes ont eu lieu, sans leur date.
+    Activity::query()->where('subject_type', $incident->getMorphClass())->where('subject_id', $incident->id)->delete();
+    expect(progressRows(app(IncidentProgress::class)->for($incident->fresh())))->toBe([
+        ['Déclaré', 'done', '10/03 10:00', null],
+        ['Expertisé', 'done', null, null],
+        ['Indemnisé', 'done', null, null],
+        ['Clos', 'done', '22/03 09:00', null],
+    ]);
+});

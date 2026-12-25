@@ -9,6 +9,8 @@ use App\Models\CustomerSearchGrant;
 use App\Models\ExportPeriod;
 use App\Models\User;
 use App\Support\Authorization\Role;
+use App\Support\Ui\Progress;
+use App\Support\Ui\ProgressStep;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Artisan;
 use Minishlink\WebPush\VAPID;
@@ -150,4 +152,24 @@ function guideAnchors(string $markdown): array
         fn (string $heading): string => (string) preg_replace('/\s/u', '-', (string) preg_replace('/[^\p{L}\p{N}\s-]/u', '', mb_strtolower($heading))),
         $headings[1],
     );
+}
+
+/**
+ * Frise d'étapes (lot C1) mise à plat pour les assertions : libellé, état, date « JJ/MM HH:MM »
+ * et précision ; puis l'état final et sa date, s'il y en a un.
+ *
+ * @return list<list<string|null>>
+ */
+function progressRows(Progress $progress): array
+{
+    $rows = array_map(
+        fn (ProgressStep $step): array => [$step->label, $step->state->value, $step->at?->format('d/m H:i'), $step->note],
+        $progress->steps,
+    );
+
+    if ($progress->ending !== null) {
+        $rows[] = [$progress->ending->label(), 'end', $progress->endedAt?->format('d/m H:i'), null];
+    }
+
+    return $rows;
 }

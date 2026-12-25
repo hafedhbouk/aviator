@@ -14,6 +14,7 @@ use App\Domain\Transfers\Actions\DepartTransfer;
 use App\Domain\Transfers\Actions\ReceiveTransfer;
 use App\Domain\Transfers\Actions\RequestTransfer;
 use App\Domain\Transfers\Exceptions\TransferException;
+use App\Domain\Transfers\TransferProgress;
 use App\Enums\ApprovalStatus;
 use App\Enums\ApprovalType;
 use App\Enums\TransferStatus;
@@ -319,4 +320,56 @@ it('refuse le départ sans assurance valide, ou d\'un véhicule indisponible pou
         ], $this->agentSfax))->toThrow(TransferException::class, $vehicle->is($uninsured) ? 'assurance' : 'Indisponible');
         expect($transfer->fresh()->status)->toBe(TransferStatus::Approved);
     }
+});
+
+it('suit le transfert sur une frise datée jusqu\'à la réception, ou jusqu\'au refus ou à l\'annulation (lot C1)', function () {
+    CarbonImmutable::setTestNow('2027-05-02 08:00');
+    $transfer = requestTransfer();
+    expect(progressRows(app(TransferProgress::class)->for($transfer->fresh())))->toBe([
+        ['Demandé', 'done', '02/05 08:00', null],
+        ['Accordé', 'current', null, null],
+        ['Parti', 'todo', null, null],
+        ['Réceptionné', 'todo', null, null],
+    ]);
+
+    CarbonImmutable::setTestNow('2027-05-02 17:00');
+    app(DecideApproval::class)->approve($transfer->approvalRequest, $this->superAdmin, 'Accordé');
+    CarbonImmutable::setTestNow('2027-05-03 09:00');
+    $transfer = app(DepartTransfer::class)->handle($transfer->fresh(), [
+        'mileage' => 42010, 'fuel_eighths' => 6, 'driver_kind' => 'employee', 'driver_name' => 'Karim Trabelsi',
+        'planned_arrival_at' => '2027-05-03 14:00', 'photos' => [transferPhotoUpload()],
+    ], $this->agentSfax);
+    expect(array_slice(progressRows(app(TransferProgress::class)->for($transfer->fresh())), 1))->toBe([
+        ['Accordé', 'done', '02/05 17:00', null],
+        ['Parti', 'done', '03/05 09:00', null],
+        ['Réceptionné', 'current', null, null],
+    ]);
+
+    CarbonImmutable::setTestNow('2027-05-03 13:30');
+    $transfer = app(ReceiveTransfer::class)->handle($transfer, ['mileage' => 42200, 'fuel_eighths' => 4, 'photos' => [transferPhotoUpload()]], $this->agentSousse);
+    expect(progressRows(app(TransferProgress::class)->for($transfer->fresh()))[3])->toBe(['Réceptionné', 'done', '03/05 13:30', null]);
+    Livewire::actingAs($this->agentSousse)->test(ViewTransfer::class, ['record' => $transfer->getRouteKey()])
+        ->assertSeeHtml('aria-label="Étapes du transfert"')->assertSee('02/05/2027')->assertSee('03/05/2027');
+
+    // Refusé : la frise s'arrête à la demande et se termine par « Refusé ».
+    $other = Vehicle::factory()->create(['agency_id' => $this->sfax->id, 'vehicle_category_id' => $this->category->id]);
+    $refused = requestTransfer(['vehicle_id' => $other->id]);
+    CarbonImmutable::setTestNow('2027-05-04 10:00');
+    app(DecideApproval::class)->reject($refused->approvalRequest, $this->superAdmin, 'Sfax en a besoin');
+    expect(progressRows(app(TransferProgress::class)->for($refused->fresh())))->toBe([
+        ['Demandé', 'done', '03/05 13:30', null],
+        ['Refusé', 'end', '04/05 10:00', null],
+    ]);
+
+    // Annulé après l'accord : demande et accord, puis « Annulé ».
+    $third = Vehicle::factory()->create(['agency_id' => $this->sfax->id, 'vehicle_category_id' => $this->category->id]);
+    $cancelled = requestTransfer(['vehicle_id' => $third->id]);
+    app(DecideApproval::class)->approve($cancelled->approvalRequest, $this->superAdmin, 'Accordé');
+    CarbonImmutable::setTestNow('2027-05-04 12:00');
+    app(CancelTransfer::class)->handle($cancelled->fresh(), 'Réservations annulées', $this->agentSousse);
+    expect(progressRows(app(TransferProgress::class)->for($cancelled->fresh())))->toBe([
+        ['Demandé', 'done', '04/05 10:00', null],
+        ['Accordé', 'done', '04/05 10:00', null],
+        ['Annulé', 'end', '04/05 12:00', null],
+    ]);
 });

@@ -12,6 +12,7 @@ use App\Domain\Maintenance\Actions\SettleIncident;
 use App\Domain\Maintenance\Actions\UpdateIncident;
 use App\Domain\Maintenance\AffectedReservations;
 use App\Domain\Maintenance\IncidentBalance;
+use App\Domain\Maintenance\IncidentProgress;
 use App\Domain\Maintenance\IncidentReminders;
 use App\Enums\IncidentStatus;
 use App\Enums\IncidentStepKind;
@@ -34,6 +35,7 @@ use App\Support\Files\PrivateFiles;
 use App\Support\Money\AmountInput;
 use App\Support\Money\Money;
 use App\Support\Ui\Format;
+use App\Support\Ui\Progress;
 use App\Support\Ui\VehicleIllustration;
 use Carbon\CarbonImmutable;
 use Filament\Actions\Action;
@@ -77,6 +79,14 @@ class ViewIncident extends ViewRecord
         $incident = $this->getRecord();
 
         return $incident->loadMissing(['vehicle.category', 'vehicle.agency', 'vehicle.currentAgency', 'contract', 'insurer', 'agency']);
+    }
+
+    /**
+     * Frise d'étapes du sinistre (complément « Évolutions du parc », lot C1), lue par IncidentProgress.
+     */
+    public function progress(): Progress
+    {
+        return app(IncidentProgress::class)->for($this->incident());
     }
 
     /**

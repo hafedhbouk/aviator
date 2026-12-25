@@ -8,6 +8,7 @@ use App\Domain\Maintenance\AffectedReservations;
 use App\Domain\Transfers\Actions\CancelTransfer;
 use App\Domain\Transfers\Actions\DepartTransfer;
 use App\Domain\Transfers\Actions\ReceiveTransfer;
+use App\Domain\Transfers\TransferProgress;
 use App\Enums\TransferDriverKind;
 use App\Enums\TransferStatus;
 use App\Filament\Concerns\DocumentHeading;
@@ -23,6 +24,7 @@ use App\Settings\FleetSettings;
 use App\Settings\InspectionSettings;
 use App\Support\Files\PrivateFiles;
 use App\Support\Ui\Format;
+use App\Support\Ui\Progress;
 use Carbon\CarbonImmutable;
 use Filament\Actions\Action;
 use Filament\Forms\Components\DateTimePicker;
@@ -56,6 +58,14 @@ class ViewTransfer extends ViewRecord
         $transfer = $this->getRecord();
 
         return $transfer->loadMissing(['vehicle', 'fromAgency', 'toAgency', 'requester', 'photos']);
+    }
+
+    /**
+     * Frise d'étapes du transfert (complément « Évolutions du parc », lot C1), lue par TransferProgress.
+     */
+    public function progress(): Progress
+    {
+        return app(TransferProgress::class)->for($this->transfer());
     }
 
     /**

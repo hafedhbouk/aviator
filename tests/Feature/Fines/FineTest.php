@@ -4,6 +4,7 @@ use App\Domain\Fines\Actions\DecideFine;
 use App\Domain\Fines\Actions\RecordFine;
 use App\Domain\Fines\Exceptions\FineException;
 use App\Domain\Fines\FineAlerts;
+use App\Domain\Fines\FineProgress;
 use App\Domain\Fines\FineRegister;
 use App\Domain\Notifications\MyNotifications;
 use App\Domain\Rental\Actions\OpenContract;
@@ -344,4 +345,53 @@ it('réserve la fiche et l\'avis scanné aux agences concernées et les actions 
 
     Livewire::actingAs($this->agentSfax)->test(ViewFine::class, ['record' => $fine->getRouteKey()])
         ->assertActionHidden('decide')->assertActionHidden('assignContract')->assertActionHidden('markPaid');
+});
+
+it('suit l\'amende sur une frise : contrat, décision avec son libellé, paiement, ou fin « Annulée » (lot C1)', function () {
+    fineContract('2027-03-02 10:00', '2027-03-07 18:00');
+    $decide = app(DecideFine::class);
+    $fine = recordFine();
+    expect(progressRows(app(FineProgress::class)->for($fine->fresh())))->toBe([
+        ['Reçue', 'done', '01/04 09:00', null],
+        ['Contrat retrouvé', 'done', '01/04 09:00', null],
+        ['Décision', 'current', null, null],
+        ['Payée', 'todo', null, null],
+    ]);
+
+    // Contestée : l'amende reste à l'étape de la décision.
+    CarbonImmutable::setTestNow('2027-04-02 10:00');
+    $fine = $decide->decide($fine, ['status' => 'contested', 'note' => 'Photo radar illisible'], $this->admin);
+    expect(array_slice(progressRows(app(FineProgress::class)->for($fine->fresh())), 2))->toBe([
+        ['Décision', 'current', '02/04 10:00', 'Contestée'],
+        ['Payée', 'todo', null, null],
+    ]);
+
+    CarbonImmutable::setTestNow('2027-04-05 15:00');
+    $fine = $decide->decide($fine, ['status' => 'charged_to_aviator'], $this->admin);
+    expect(array_slice(progressRows(app(FineProgress::class)->for($fine->fresh())), 2))->toBe([
+        ['Décision', 'done', '05/04 15:00', 'À la charge d\'Aviator'],
+        ['Payée', 'current', null, null],
+    ]);
+    $fine = $decide->markPaid($fine, '2027-04-05', $this->admin);
+    expect(progressRows(app(FineProgress::class)->for($fine->fresh()))[3])->toBe(['Payée', 'done', '05/04 00:00', null]);
+
+    // Conducteur désigné : rien à payer pour Aviator.
+    $designated = $decide->decide(recordFine(['notice_number' => 'N-10']), ['status' => 'driver_designated'], $this->admin);
+    expect(array_slice(progressRows(app(FineProgress::class)->for($designated->fresh())), 2))->toBe([
+        ['Décision', 'done', '05/04 15:00', 'Conducteur désigné'],
+        ['Payée', 'skipped', null, null],
+    ]);
+
+    // Hors location, puis annulée : la frise s'arrête aux étapes franchies.
+    $outside = recordFine(['notice_number' => 'N-9', 'offence_at' => '2027-03-20 08:00']);
+    expect(progressRows(app(FineProgress::class)->for($outside->fresh()))[1])->toBe(['Contrat retrouvé', 'skipped', null, 'Hors location']);
+    $outside = $decide->decide($outside, ['status' => 'cancelled', 'note' => 'Avis adressé par erreur'], $this->admin);
+    expect(progressRows(app(FineProgress::class)->for($outside->fresh())))->toBe([
+        ['Reçue', 'done', '05/04 15:00', null],
+        ['Contrat retrouvé', 'skipped', null, 'Hors location'],
+        ['Annulée', 'end', '05/04 15:00', null],
+    ]);
+
+    Livewire::actingAs($this->admin)->test(ViewFine::class, ['record' => $outside->getRouteKey()])
+        ->assertSeeHtml('aria-label="Étapes de l’amende"')->assertSee('sans objet')->assertSee('Annulée');
 });

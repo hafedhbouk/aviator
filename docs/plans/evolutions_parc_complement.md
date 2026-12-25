@@ -7,7 +7,8 @@
 | Charge estimée | **25,5 j**, seuil d'alerte **30,6 j** (+20 %) ; 23 j sans le calque au retour (C2a, repli au §4) |
 | Prix | **8 000 DT HT** (accord oral de la direction du 25/12/2026, D150, Q144) ; travail nouveau, hors lots 1 et 2 et hors avenant D147 |
 | Accord | Accord oral de la direction par téléphone le 25/12/2026 (D150) : formule complète ; **accord écrit attendu**, à déposer dans `docs/` |
-| Branche | `phase/13-complement-parc`, depuis `main` une fois la pull request n° 23 fusionnée |
+| Branche | `phase/13-complement-parc`, créée le 25/12/2026 depuis `main` (`eff410c`) |
+| Avancement | C1 réalisé le 25/12/2026 (frises du sinistre, de l'amende et du transfert, §7) ; suite : C5a, puis l'essai de C2a sur tablette (ordre du §1) |
 | Statut | **Validé** (25/12/2026, D150) |
 
 ## 1. Lots
@@ -63,3 +64,19 @@ Reportées dans `docs/questions_ouvertes.md` le 25/12/2026, avec les réponses d
 | Agences d'abord | C1, C5 (tout), C6 | 14,5 |
 | Complet, avec le repli de C2a | C1 à C6 | 23 |
 | Complet | C1 à C6 | 25,5 |
+
+## 6. Suivi de la charge
+
+Charge estimée en jours, faute de relevé horaire. Seuil d'alerte : 30,6 j.
+
+| Lot | Prévu (j) | Réalisé (j, estimé) | Cumul réalisé (j) | Cumul prévu (j) |
+| --- | --- | --- | --- | --- |
+| C1 | 1,5 | 1,5 | 1,5 | 1,5 |
+
+## 7. Lot C1 (frises d'étapes) : choix de réalisation
+
+- **Composant** `x-av.steps`, sur le modèle de la barre d'étapes de l'assistant (`docs/ui/02-composants.md` §3) : pastille ✓ `lagon` pour une étape faite, `marine` pour l'étape en cours, blanche bordée pour une étape à venir, filet `lagon` entre étapes franchies. La vidéo montre des étapes faites en vert (`success`) : la référence UI prime, l'écart est noté pour le rapport. Jamais la couleur seule : ✓, numéro ou « – », texte « en cours » ou « sans objet », `aria-current="step"`, état lu par les lecteurs d'écran.
+- **Préparation par le domaine** : `IncidentProgress`, `FineProgress`, `TransferProgress` ; la vue n'affiche que le résultat (`App\Support\Ui\Progress`).
+- **Dates** : colonnes existantes (déclaration, décision, paiement, départ, arrivée, clôture, annulation, décision du super admin) ; à défaut, date du passage au statut dans le journal d'audit (`StatusChanges`, comme l'historique du contrat). Journal purgé (Q77) : l'étape reste faite, sans date.
+- **Amende contestée** : l'étape « Décision » reste en cours, avec « Contestée » et sa date, jusqu'à la décision suivante. Amende décidée sans contrat retrouvé (à vérifier) : « Contrat retrouvé » passe « sans objet », précisé « Non rattaché ».
+- **Emplacement** : en tête de la fiche, sur toute la largeur, comme dans les vidéos 3, 4 et 5.

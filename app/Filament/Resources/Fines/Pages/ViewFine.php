@@ -6,6 +6,7 @@ namespace App\Filament\Resources\Fines\Pages;
 
 use App\Domain\Fines\Actions\DecideFine;
 use App\Domain\Fines\FineLookup;
+use App\Domain\Fines\FineProgress;
 use App\Enums\FineMatchState;
 use App\Enums\FineStatus;
 use App\Filament\Concerns\DocumentHeading;
@@ -19,6 +20,7 @@ use App\Models\Fine;
 use App\Models\User;
 use App\Settings\FleetSettings;
 use App\Support\Ui\Format;
+use App\Support\Ui\Progress;
 use Carbon\CarbonImmutable;
 use Filament\Actions\Action;
 use Filament\Forms\Components\DatePicker;
@@ -50,6 +52,14 @@ class ViewFine extends ViewRecord
         $fine = $this->getRecord();
 
         return $fine->loadMissing(['vehicle', 'agency', 'contract.agency', 'decider']);
+    }
+
+    /**
+     * Frise d'étapes de l'amende (complément « Évolutions du parc », lot C1), lue par FineProgress.
+     */
+    public function progress(): Progress
+    {
+        return app(FineProgress::class)->for($this->fine());
     }
 
     /**

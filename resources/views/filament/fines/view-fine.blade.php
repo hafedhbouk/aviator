@@ -10,6 +10,11 @@
 @endphp
 
 <x-filament-panels::page>
+    {{-- Lot C1 : frise d'étapes préparée par le domaine (page::progress). --}}
+    <x-av.card>
+        <x-av.steps :progress="$this->progress()" label="Étapes de l’amende" />
+    </x-av.card>
+
     <div class="grid items-start gap-5 xl:grid-cols-3">
         <div class="flex flex-col gap-5 xl:col-span-2">
             <x-av.card title="Avis de contravention">
