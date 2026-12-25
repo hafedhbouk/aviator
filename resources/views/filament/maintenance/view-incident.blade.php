@@ -2,7 +2,9 @@
      les réservations (D69) et suivi à droite. Actions dans l'en-tête de page, selon la policy (D70). Aucune
      facturation ici (D76). Points de rupture md et xl seulement (C35).
      Lot E5 : réparations rattachées et bilan à gauche ; journal des étapes, relance de l'assureur et sinistralité du
-     véhicule à droite. Montants calculés par IncidentBalance, jamais ici. --}}
+     véhicule à droite. Montants calculés par IncidentBalance, jamais ici.
+     Complément, lot C3 : photos du contrat jointes d'office (à gauche) et pièces du dossier cochées au fil des étapes
+     (à droite), préparées par IncidentPieces ; état toujours écrit, jamais la couleur seule. --}}
 @php
     /** @var \App\Filament\Resources\Incidents\Pages\ViewIncident $this */
     $incident = $this->incident();
@@ -14,6 +16,14 @@
     $steps = $this->steps();
     $reminder = $this->reminder();
     $claims = $this->vehicleIncidents();
+    $pieces = $this->pieces();
+    $photos = $this->contractPhotos();
+    $pieceStates = [
+        \App\Domain\Maintenance\IncidentPieces::PRESENT => [\App\Support\Ui\Tone::Success, '✓'],
+        \App\Domain\Maintenance\IncidentPieces::MISSING => [\App\Support\Ui\Tone::Warning, '!'],
+        \App\Domain\Maintenance\IncidentPieces::LATER => [\App\Support\Ui\Tone::Neutral, '○'],
+        \App\Domain\Maintenance\IncidentPieces::NOT_APPLICABLE => [\App\Support\Ui\Tone::Neutral, '–'],
+    ];
 @endphp
 
 <x-filament-panels::page>
@@ -70,6 +80,31 @@
                     </div>
                 </dl>
             </x-av.card>
+
+            @if ($photos !== null)
+                <x-av.card title="Photos de l’état des lieux du contrat">
+                    <div class="flex flex-col gap-3">
+                        @foreach ($photos['rows'] as $row)
+                            <div class="grid grid-cols-2 gap-2">
+                                @foreach (['departure' => 'Départ', 'return' => 'Retour'] as $side => $label)
+                                    <figure class="flex flex-col gap-1">
+                                        @if ($row[$side] !== null)
+                                            <img src="{{ $row[$side] }}" alt="{{ $label }} · {{ $row['angle'] }}" loading="lazy" class="aspect-[4/3] w-full rounded-md border border-line object-cover">
+                                        @else
+                                            <div class="flex aspect-[4/3] w-full items-center justify-center rounded-md border border-dashed border-line-strong bg-bg text-caption text-muted">Pas de photo</div>
+                                        @endif
+                                        <figcaption class="text-caption text-ink-700">{{ $row['angle'] }} · {{ $label }}</figcaption>
+                                    </figure>
+                                @endforeach
+                            </div>
+                        @endforeach
+                        <p class="flex flex-wrap gap-4 text-caption">
+                            <a href="{{ $photos['compare'] }}" class="font-semibold text-brand underline">Comparer les photos départ / retour</a>
+                            <a href="{{ $photos['pdf'] }}" class="font-semibold text-brand underline">Dossier photo (PDF)</a>
+                        </p>
+                    </div>
+                </x-av.card>
+            @endif
 
             <x-av.card title="Assurance et montants">
                 <dl class="grid gap-4 text-body md:grid-cols-3">
@@ -161,6 +196,28 @@
 
             <x-av.card title="Suivi">
                 <x-av.timeline :items="$this->history()" />
+            </x-av.card>
+
+            <x-av.card title="Pièces du dossier">
+                <ul class="flex flex-col gap-3">
+                    @foreach ($pieces as $piece)
+                        @php([$tone, $glyph] = $pieceStates[$piece['state']])
+                        <li class="flex items-start gap-3">
+                            <span aria-hidden="true" class="{{ $tone->softCircleClasses() }} flex size-7 shrink-0 items-center justify-center rounded-pill text-label font-bold">{{ $glyph }}</span>
+                            <div class="flex min-w-0 flex-col gap-1">
+                                <span class="text-body font-semibold text-ink">{{ $piece['label'] }}</span>
+                                <span class="text-caption {{ $tone->textClass() }}">{{ $piece['note'] }}</span>
+                                @foreach ($piece['links'] as $link)
+                                    @if ($link['url'] !== null)
+                                        <a href="{{ $link['url'] }}" class="text-caption font-semibold text-brand underline" target="_blank" rel="noopener">{{ $link['label'] }}</a>
+                                    @else
+                                        <span class="text-caption text-muted">{{ $link['label'] }}</span>
+                                    @endif
+                                @endforeach
+                            </div>
+                        </li>
+                    @endforeach
+                </ul>
             </x-av.card>
 
             <x-av.card title="Journal des étapes">

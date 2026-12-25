@@ -12,17 +12,22 @@ use App\Domain\Maintenance\Actions\SettleIncident;
 use App\Domain\Maintenance\Actions\UpdateIncident;
 use App\Domain\Maintenance\AffectedReservations;
 use App\Domain\Maintenance\IncidentBalance;
+use App\Domain\Maintenance\IncidentPieces;
 use App\Domain\Maintenance\IncidentProgress;
 use App\Domain\Maintenance\IncidentReminders;
+use App\Domain\Rental\PhotoComparison;
 use App\Enums\IncidentStatus;
 use App\Enums\IncidentStepKind;
 use App\Enums\VehicleStatus;
 use App\Filament\Concerns\DocumentHeading;
 use App\Filament\Forms\AmountField;
+use App\Filament\Resources\Contracts\ContractResource;
 use App\Filament\Resources\Incidents\IncidentResource;
 use App\Filament\Resources\MaintenanceOrders\MaintenanceOrderResource;
 use App\Filament\Resources\MaintenanceOrders\MaintenanceScreens;
 use App\Filament\Resources\MaintenanceOrders\ReassignsReservations;
+use App\Models\Contract;
+use App\Models\DamageFileDocument;
 use App\Models\Incident;
 use App\Models\IncidentStep;
 use App\Models\MaintenanceOrder;
@@ -58,6 +63,10 @@ use Illuminate\Contracts\Support\Htmlable;
  * Avenant « Évolutions du parc », lot E5 : réparations rattachées (ordre ouvert d'ici), journal
  * daté des étapes (D142), bilan (IncidentBalance), relance de l'assureur (Q139) et
  * sinistralité du véhicule sur 24 mois.
+ *
+ * Complément, lot C3 : pièces du dossier cochées au fil des étapes (IncidentPieces) et photos
+ * du départ et du retour du contrat jointes d'office ; un lien n'apparaît que si l'utilisateur
+ * peut ouvrir le fichier (policy du sinistre, de la réparation ou du contrat).
  */
 class ViewIncident extends ViewRecord
 {
@@ -224,6 +233,72 @@ class ViewIncident extends ViewRecord
                 'url' => IncidentResource::getUrl('view', ['record' => $other]),
                 'current' => $other->id === $incident->id,
             ])->all();
+    }
+
+    /**
+     * Pièces du dossier (lot C3), avec les liens que l'utilisateur peut ouvrir.
+     *
+     * @return list<array{label: string, state: string, note: string, links: list<array{label: string, url: string|null}>}>
+     */
+    public function pieces(): array
+    {
+        return array_map(fn (array $piece): array => [
+            'label' => $piece['label'],
+            'state' => $piece['state'],
+            'note' => $piece['note'],
+            'links' => array_map(fn (array $source): array => ['label' => $source['label'], 'url' => $this->sourceUrl($source['type'], $source['id'])], $piece['sources']),
+        ], app(IncidentPieces::class)->for($this->incident()));
+    }
+
+    /**
+     * Photos du contrat jointes d'office (lot C3) : première photo du départ et du retour par
+     * angle, seulement si l'utilisateur voit le contrat (photos servies sous sa policy).
+     *
+     * @return array{compare: string, pdf: string, rows: list<array{angle: string, departure: string|null, return: string|null}>}|null
+     */
+    public function contractPhotos(): ?array
+    {
+        $contract = $this->visibleContract();
+
+        if ($contract === null) {
+            return null;
+        }
+
+        $url = fn (array $photos): ?string => $photos === [] ? null : route('filament.admin.private-files.inspection-photo', ['photo' => $photos[0]->id]);
+        $rows = array_map(fn (array $row): array => ['angle' => $row['angle'], 'departure' => $url($row['departure']), 'return' => $url($row['return'])],
+            app(PhotoComparison::class)->for($contract));
+
+        return $rows === [] ? null : [
+            'compare' => ContractResource::getUrl('photos', ['record' => $contract]),
+            'pdf' => route('filament.admin.documents.photo-file', ['contract' => $contract->id]),
+            'rows' => $rows,
+        ];
+    }
+
+    private function visibleContract(): ?Contract
+    {
+        $incident = $this->incident();
+        $contract = $incident->contract_id === null ? null : Contract::query()->find($incident->contract_id);
+
+        return $contract !== null && (auth()->user()?->can('view', $contract) ?? false) ? $contract : null;
+    }
+
+    private function sourceUrl(string $type, int $id): ?string
+    {
+        $user = auth()->user();
+
+        return match ($type) {
+            'incident-report' => $this->reportUrl(),
+            'incident-step' => route('filament.admin.private-files.incident-step', ['step' => $id]),
+            'maintenance-order' => ($order = MaintenanceOrder::query()->withoutGlobalScopes()->find($id)) !== null && $user?->can('view', $order)
+                ? route('filament.admin.private-files.maintenance-order', ['order' => $id]) : null,
+            // Même contrôle que DamageFileDocumentController : contrat du dossier de dommage, avec la portée.
+            'damage-document' => ($document = DamageFileDocument::query()->with('file')->find($id)) !== null
+                && ($contract = Contract::query()->find($document->file->contract_id)) !== null && $user?->can('view', $contract)
+                ? route('filament.admin.private-files.damage-document', ['document' => $id]) : null,
+            'contract-photos' => $this->visibleContract() !== null ? ContractResource::getUrl('photos', ['record' => $id]) : null,
+            default => null,
+        };
     }
 
     public function orderUrl(MaintenanceOrder $order): string

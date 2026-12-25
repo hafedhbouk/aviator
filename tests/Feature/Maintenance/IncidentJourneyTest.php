@@ -11,6 +11,7 @@ use App\Domain\Maintenance\Actions\SettleIncident;
 use App\Domain\Maintenance\Actions\StartMaintenanceOrder;
 use App\Domain\Maintenance\Exceptions\MaintenanceException;
 use App\Domain\Maintenance\IncidentBalance;
+use App\Domain\Maintenance\IncidentPieces;
 use App\Domain\Maintenance\IncidentProgress;
 use App\Domain\Maintenance\IncidentReminders;
 use App\Domain\Notifications\MyNotifications;
@@ -409,3 +410,101 @@ it('date chaque étape du sinistre sur la frise et marque « sans objet » une �
         ['Clos', 'done', '22/03 09:00', null],
     ]);
 });
+
+/**
+ * @return list<array{string, string, string, list<string>}> pièce, état, note, sources
+ */
+function journeyPieces(Incident $incident): array
+{
+    return array_map(fn (array $piece): array => [$piece['key'], $piece['state'], $piece['note'], array_column($piece['sources'], 'type')],
+        app(IncidentPieces::class)->for($incident->fresh()));
+}
+
+it('coche les pièces du dossier au fil des étapes du sinistre (lot C3)', function () {
+    $incident = journeyIncident();
+
+    // À la déclaration : le constat est attendu, le devis et la facture plus tard, pas de photos sans contrat.
+    expect(journeyPieces($incident))->toBe([
+        ['report', IncidentPieces::MISSING, 'À joindre', []],
+        ['quote', IncidentPieces::LATER, 'Attendue plus tard · à l’expertise', []],
+        ['invoice', IncidentPieces::LATER, 'Attendue plus tard · à la fin de la réparation', []],
+        ['photos', IncidentPieces::NOT_APPLICABLE, 'Sinistre sans contrat', []],
+    ]);
+
+    // Expertise : le devis devient attendu ; il est coché avec la pièce de l'étape « Devis reçu ».
+    app(SettleIncident::class)->assess($incident, ['estimated_amount' => '900.000'], $this->admin);
+    expect(journeyPieces($incident)[1])->toBe(['quote', IncidentPieces::MISSING, 'À joindre', []]);
+
+    // Sinistre expertisé : le journal est tenu par le siège.
+    app(RecordIncidentStep::class)->handle($incident->fresh(), ['kind' => 'quote_received', 'occurred_on' => '2027-03-10', 'file' => [journeyUpload()]], $this->admin);
+    // Étape sans pièce : ne coche rien.
+    app(RecordIncidentStep::class)->handle($incident->fresh(), ['kind' => 'repair_done', 'occurred_on' => '2027-03-10'], $this->admin);
+
+    expect(journeyPieces($incident)[1])->toBe(['quote', IncidentPieces::PRESENT, 'Jointe', ['incident-step']])
+        // Réparation terminée (étape notée) : la facture est attendue.
+        ->and(journeyPieces($incident)[2])->toBe(['invoice', IncidentPieces::MISSING, 'À joindre', []]);
+
+    // Facture saisie sur la réparation rattachée, avec son justificatif.
+    $order = journeyRepair($incident->fresh());
+    app(SetMaintenanceAmount::class)->handle($order, ['amount_kind' => 'invoice', 'amount' => '850.000', 'charge_month' => '2027-03-15', 'file' => [journeyUpload('facture.pdf')]], $this->admin);
+    expect(journeyPieces($incident)[2])->toBe(['invoice', IncidentPieces::PRESENT, 'Jointe', ['maintenance-order']]);
+
+    // Sinistre clos sans réparation : facture sans objet ; constat joint dès la déclaration.
+    $closed = journeyIncident(['report_file' => [journeyUpload('constat.pdf')]]);
+    app(SettleIncident::class)->close($closed, $this->admin);
+    expect(journeyPieces($closed)[0])->toBe(['report', IncidentPieces::PRESENT, 'Jointe', ['incident-report']])
+        ->and(journeyPieces($closed)[2])->toBe(['invoice', IncidentPieces::NOT_APPLICABLE, 'Sinistre clos sans réparation', []]);
+});
+
+it('joint d’office les photos du départ et du retour du contrat au dossier du sinistre (lot C3)', function () {
+    $agent = $this->agentSfax;
+    $season = app(SaveSeason::class)->handle(null, ['name' => 'Année 2027', 'starts_on' => '2027-01-01', 'ends_on' => '2027-12-31'], $this->admin);
+    app(SaveRatePlan::class)->handle(null, [
+        'vehicle_category_id' => $this->category->id, 'season_id' => $season->id, 'agency_id' => null,
+        'valid_from' => '2027-01-01', 'valid_to' => null, 'is_active' => true,
+        'lines' => [['min_days' => 1, 'max_days' => null, 'daily_amount' => '100,000']],
+    ], $this->admin);
+    $contract = app(OpenContract::class)->atCounter([
+        'customer_id' => Customer::factory()->create(['origin_agency_id' => $this->sfax->id])->id, 'agency_id' => $this->sfax->id,
+        'vehicle_id' => $this->vehicle->id, 'starts_at' => '2027-03-10 10:00', 'ends_at' => '2027-03-13 10:00',
+    ], $agent);
+    app(SaveContractDriver::class)->handle($contract, [
+        'first_name' => 'Amel', 'last_name' => 'Trabelsi', 'license_number' => '12/345678',
+        'birth_date' => '1990-01-15', 'license_issued_on' => '2010-01-15', 'license_expires_on' => '2032-01-15', 'is_primary' => true,
+    ], $agent);
+    $inspections = app(RecordInspection::class);
+    $departure = $inspections->open($contract, InspectionType::Departure, $agent);
+    $inspections->update($departure, ['mileage' => 42100, 'fuel_eighths' => 8], $agent);
+    $front = $inspections->addPhoto($departure, journeyPhoto(), $agent, 'Avant');
+    $inspections->addPhoto($departure, journeyPhoto(), $agent, 'Arrière');
+    $inspections->sign($departure, journeySignature(), $agent);
+    app(StartRental::class)->handle($contract, $agent);
+    CarbonImmutable::setTestNow('2027-03-13 10:00');
+    $return = $inspections->open($contract->fresh(), InspectionType::Return, $agent);
+    $back = $inspections->addPhoto($return, journeyPhoto(), $agent, 'Avant');
+
+    $incident = journeyIncident(['contract_id' => $contract->id, 'occurred_at' => '2027-03-12 18:00']);
+
+    expect(journeyPieces($incident)[3])->toBe(['photos', IncidentPieces::PRESENT, 'Jointes d’office : 2 au départ, 1 au retour', ['contract-photos']]);
+
+    $this->actingAs($this->admin);
+    Livewire::test(ViewIncident::class, ['record' => $incident->getRouteKey()])
+        ->assertSee('Pièces du dossier')
+        ->assertSee('Photos de l’état des lieux du contrat')
+        ->assertSee(route('filament.admin.private-files.inspection-photo', ['photo' => $front->id]), false)
+        ->assertSee(route('filament.admin.private-files.inspection-photo', ['photo' => $back->id]), false)
+        ->assertSee(route('filament.admin.documents.photo-file', ['contract' => $contract->id]), false)
+        ->assertSee('Jointes d’office : 2 au départ, 1 au retour');
+});
+
+function journeyPhoto(): string
+{
+    $image = imagecreatetruecolor(400, 300);
+    imagefill($image, 0, 0, (int) imagecolorallocate($image, 30, 120, 130));
+    ob_start();
+    imagejpeg($image);
+    $path = PrivateFiles::UPLOAD_DIRECTORY.'/'.uniqid('photo', true).'.jpg';
+    Storage::disk(PrivateFiles::DISK)->put($path, (string) ob_get_clean());
+
+    return $path;
+}

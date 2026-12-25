@@ -8,7 +8,7 @@
 | Prix | **8 000 DT HT** (accord oral de la direction du 25/12/2026, D150, Q144) ; travail nouveau, hors lots 1 et 2 et hors avenant D147 |
 | Accord | Accord oral de la direction par téléphone le 25/12/2026 (D150) : formule complète ; **accord écrit attendu**, à déposer dans `docs/` |
 | Branche | `phase/13-complement-parc`, créée le 25/12/2026 depuis `main` (`eff410c`) |
-| Avancement | C1 réalisé le 25/12/2026 (frises du sinistre, de l'amende et du transfert, §7) ; C5a réalisé le 25/12/2026 (manque de véhicules au planning, §8) ; page d'essai du calque prête le 25/12/2026, à essayer sur une tablette d'agence (§9) ; C2b, C2c et C2d réalisés le 25/12/2026 (§9) ; suite : C3 |
+| Avancement | C1 réalisé le 25/12/2026 (frises du sinistre, de l'amende et du transfert, §7) ; C5a réalisé le 25/12/2026 (manque de véhicules au planning, §8) ; page d'essai du calque prête le 25/12/2026, à essayer sur une tablette d'agence (§9) ; C2b, C2c et C2d réalisés le 25/12/2026 (§9) ; C3 réalisé le 25/12/2026 (§10) ; suite : C4 |
 | Statut | **Validé** (25/12/2026, D150) |
 
 ## 1. Lots
@@ -75,6 +75,7 @@ Charge estimée en jours, faute de relevé horaire. Seuil d'alerte : 30,6 j.
 | C5a | 3 | 2,5 | 4 | 4,5 |
 | C2a (page d'essai) | 0,5 sur 3 | 0,5 | 4,5 | 5 |
 | C2 | 3,5 | 2,5 | 7 | 8,5 |
+| C3 | 2 | 1,5 | 8,5 | 10,5 |
 
 ## 7. Lot C1 (frises d'étapes) : choix de réalisation
 
@@ -100,3 +101,11 @@ Charge estimée en jours, faute de relevé horaire. Seuil d'alerte : 30,6 j.
 - **Bandeau (C2c)** : `App\Domain\Rental\InspectionDelta`, kilométrage, carburant et nombre de dommages relevés au départ et au retour, avec l'écart (kilomètres parcourus, huitièmes de carburant, dommages nouveaux). Les dommages du départ sont repris au retour (D-06) : « nouveaux » = ceux marqués nouveaux au retour, comme les frais du retour. Une valeur non relevée reste « — », sans écart.
 - **Dossier photo (C2d)** : PDF généré à la demande par `ContractDocuments::photoFilePdf()` (dompdf, sans ressource distante, comme les autres PDF), jamais figé. Contenu (Q147, valeur par défaut) : contrat, client, véhicule, dates de validation des deux états des lieux, kilométrage, carburant et dommages, puis **toutes** les photos rangées par angle (départ à gauche, retour à droite, réduites comme celles de l'état des lieux, date de prise), puis les signatures du client au départ et au retour (ou le motif d'absence). Ouvert depuis l'écran de comparaison (« Dossier photo (PDF) ») et depuis la section « Dossiers de dommage » de la fiche du contrat ; même contrôle que les autres PDF du contrat (policy du contrat, 404 hors portée, 2FA des profils privilégiés).
 - **Charge** : page d'essai 0,5 j, prise sur les 3 j de C2a (le viseur est réutilisable tel quel) ; C2 2,5 j pour 3,5 j prévus (PDF et miniatures existants réutilisés). Le reste de C2a (2,5 j, ou rien avec le repli) attend l'essai sur tablette.
+
+## 10. Lot C3 (pièces du dossier de sinistre) : choix de réalisation
+
+- **Pièces retrouvées, pas ressaisies** : `App\Domain\Maintenance\IncidentPieces` cherche chaque pièce là où elle est déjà jointe. Constat : celui du sinistre, ou la pièce « constat » du dossier de dommage rattaché. Devis : pièce de l'étape « Devis du garage reçu », justificatif d'une réparation rattachée saisie en devis, ou pièce « devis » du dossier de dommage. Facture : justificatif d'une réparation saisie en facture, pièce de l'étape « Réparation terminée », ou pièce « facture » du dossier de dommage. Aucune nouvelle table, aucun nouveau téléversement.
+- **Cochée au fil des étapes** : une pièce absente n'est « à joindre » qu'à partir de l'étape où elle est attendue. Le constat est attendu dès la déclaration. Le devis l'est dès l'expertise, ou dès qu'une réparation est ouverte ou un devis noté. La facture l'est dès qu'une réparation est terminée (ordre terminé ou étape notée). Avant, la pièce est « attendue plus tard ». Sinistre clos sans réparation : facture « sans objet ». Sinistre sans contrat : photos « sans objet ». État toujours écrit, avec un glyphe (✓, !, ○, –).
+- **Photos jointes d'office** : les photos du départ et du retour du contrat du sinistre, par angle (première de chaque côté), dans une carte de la fiche, avec les liens vers la comparaison et le dossier photo en PDF (C2d). Rien n'est copié : les photos restent celles de l'état des lieux, servies sous la policy du contrat.
+- **Droits** : un lien n'apparaît que si l'utilisateur peut ouvrir le fichier (sinistre, réparation, ou contrat du dossier de dommage, avec la portée par agence), comme le contrôleur de chaque fichier ; sinon la pièce est nommée sans lien.
+- **Charge** : 1,5 j pour 2 j prévus.
