@@ -5,10 +5,10 @@
 | Origine | Rapport `docs/rapports/evolutions_parc.md` §5 : ce que les vidéos montrent et que l'avenant ne livre pas. Complément chiffré demandé par Hafedh le 23/12/2026 |
 | Périmètre | Lots C1 à C6 ci-dessous ; rien d'autre. La refacturation des amendes reste exclue (Q135, bloquante) |
 | Charge estimée | **25,5 j**, seuil d'alerte **30,6 j** (+20 %) ; 23 j sans le calque au retour (C2a, repli au §4) |
-| Prix | À fixer par la direction (Q144) ; travail nouveau, hors lots 1 et 2 et hors avenant D147 |
-| Accord | **Aucun code avant** l'accord de la direction sur la charge et le prix, et la validation de ce plan |
+| Prix | **8 000 DT HT** (accord oral de la direction du 25/12/2026, D150, Q144) ; travail nouveau, hors lots 1 et 2 et hors avenant D147 |
+| Accord | Accord oral de la direction par téléphone le 25/12/2026 (D150) : formule complète ; **accord écrit attendu**, à déposer dans `docs/` |
 | Branche | `phase/13-complement-parc`, depuis `main` une fois la pull request n° 23 fusionnée |
-| Statut | **Proposé**, à valider |
+| Statut | **Validé** (25/12/2026, D150) |
 
 ## 1. Lots
 
@@ -19,7 +19,7 @@
 | **C2** | **Photos départ / retour** : (b) sur l'écran de comparaison, un curseur qui superpose les deux photos ; (c) bandeau kilométrage, carburant et nombre de dommages, départ contre retour ; (d) dossier photo imprimable en PDF (contrat, angles, dates), depuis l'écran de comparaison et le dossier de dommage | 1 | 3,5 |
 | **C3** | **Sinistre** : photos du départ et du retour du contrat jointes d'office au dossier ; liste des pièces du dossier cochée au fil des étapes (constat, devis, facture de réparation, photos) | 3 | 2 |
 | **C4** | **Amendes** : frise des contrats du véhicule autour de l'infraction (quelques jours avant et après, l'heure de l'infraction marquée) ; tableau de l'année : nombre à traiter, échéances proches, montant à la charge d'Aviator, clients récidivistes signalés. **Droits** : tableau toutes agences pour le siège (`fleet.manage`) ; l'agent voit les chiffres de ses agences, **sans** la colonne des récidivistes (RG-13, RG-14). Le signalement d'un récidiviste est une information : il ne déclenche rien, ni liste noire, ni refus de location, ni notification ; sa base légale est à confirmer (Q149) | 4 | 2,5 |
-| **C5** | **Transferts** : (a) au planning, **manque de véhicules** détecté par agence et par catégorie (réservations confirmées sans véhicule libre), avec les véhicules libres des autres agences et un lien « Demander un transfert » prérempli ; (b) schéma du trajet entre les agences (dessin des quatre agences, sans fond de carte ni service extérieur) ; (c) signatures de l'agent et du convoyeur au départ et à l'arrivée ; (d) dommages comparés à l'arrivée (même schéma que l'état des lieux) ; (e) frais du trajet (carburant, péage, prestataire) enregistrés comme dépenses rattachées au transfert ; (f) tableau du mois : nombre de transferts, kilomètres, frais ; (g) au planning, une couleur propre au transfert, au lieu de celle des blocs « occupé » (rapport §5) : token à ajouter d'abord à la référence UI (`docs/ui/tokens/`), le thème n'en étant qu'une copie (Q150) ; sans token, le bloc reste tel quel, avec son glyphe ⇄ | 5 | 10,5 |
+| **C5** | **Transferts** : (a) au planning, **manque de véhicules** détecté par agence et par catégorie (réservations confirmées sans véhicule libre), avec les véhicules libres des autres agences et un lien « Demander un transfert » prérempli ; (b) schéma du trajet entre les agences (dessin des quatre agences, sans fond de carte ni service extérieur) ; (c) signatures de l'agent et du convoyeur au départ et à l'arrivée ; (d) dommages comparés à l'arrivée (même schéma que l'état des lieux) ; (e) frais du trajet (carburant, péage, prestataire, autre : Q146) enregistrés comme dépenses rattachées au transfert ; (f) tableau du mois : nombre de transferts, kilomètres, frais ; (g) au planning, une couleur propre au transfert, au lieu de celle des blocs « occupé » (rapport §5) : token à ajouter d'abord à la référence UI (`docs/ui/tokens/`), le thème n'en étant qu'une copie (Q150) ; sans token, le bloc reste tel quel, avec son glyphe ⇄ | 5 | 10,5 |
 | **C6** | Droits et sécurité des nouveaux écrans, captures comparées aux vidéos, essai sur tablette (C2a, C5c), guides, rapport ; 2,5 j comme E9 et E10 de l'avenant | — | 2,5 |
 | | **Total** | | **25,5** |
 
@@ -37,17 +37,17 @@ Ordre proposé : C1 (réutilisé par C3, C4, C5), C5a (le plus utile aux agences
 
 ## 3. Questions
 
-À reporter dans `docs/questions_ouvertes.md` à la validation du plan.
+Reportées dans `docs/questions_ouvertes.md` le 25/12/2026, avec les réponses de la direction (D150).
 
-| N° | Question | À qui | Valeur par défaut |
-| --- | --- | --- | --- |
-| Q144 | Accord et prix du complément | Direction | Aucun développement sans accord |
-| Q145 | Manque de véhicules (C5a) : horizon (combien de jours à l'avance), par catégorie ou par modèle, alerte push à l'agence ou affichage seul | Direction, agences | 7 jours, par catégorie, affichage seul |
-| Q146 | Frais d'un transfert (C5e) : quelles natures (carburant, péage, prestataire, autre), à la charge de quelle agence | Direction | Les trois natures, à la charge de l'agence demandeuse |
-| Q147 | Dossier photo imprimable (C2d) : contenu (toutes les photos ou seulement les angles avec dommage), signatures | Direction | Toutes les photos, signatures de l'état des lieux |
-| Q148 | Clients récidivistes (C4) : à partir de combien d'amendes, sur quelle période | Direction | 2 amendes sur 12 mois |
-| Q149 | Clients récidivistes (C4) : base légale du signalement d'un client d'après ses amendes (données personnelles), durée de conservation | Conseil juridique | Colonne absente tant que la réponse écrite n'est pas reçue |
-| Q150 | Couleur du transfert au planning (C5g) : token à ajouter à la référence UI | Responsable de la charte | Aucun token : bloc « occupé » avec le glyphe ⇄ |
+| N° | Question | À qui | Valeur par défaut | Réponse (25/12/2026) |
+| --- | --- | --- | --- | --- |
+| Q144 | Accord et prix du complément | Direction | Aucun développement sans accord | Formule complète, 8 000 DT HT ; accord oral, écrit attendu |
+| Q145 | Manque de véhicules (C5a) : horizon (combien de jours à l'avance), par catégorie ou par modèle, alerte push à l'agence ou affichage seul | Direction, agences | 7 jours, par catégorie, affichage seul | Valeur par défaut |
+| Q146 | Frais d'un transfert (C5e) : quelles natures (carburant, péage, prestataire, autre), à la charge de quelle agence | Direction | Les trois natures, à la charge de l'agence demandeuse | Toute nature (carburant, péage, prestataire, autre), à la charge de l'agence demandeuse |
+| Q147 | Dossier photo imprimable (C2d) : contenu (toutes les photos ou seulement les angles avec dommage), signatures | Direction | Toutes les photos, signatures de l'état des lieux | Valeur par défaut |
+| Q148 | Clients récidivistes (C4) : à partir de combien d'amendes, sur quelle période | Direction | 2 amendes sur 12 mois | Valeur par défaut |
+| Q149 | Clients récidivistes (C4) : base légale du signalement d'un client d'après ses amendes (données personnelles), durée de conservation | Conseil juridique | Colonne absente tant que la réponse écrite n'est pas reçue | Ouverte ; valeur par défaut acceptée |
+| Q150 | Couleur du transfert au planning (C5g) : token à ajouter à la référence UI | Responsable de la charte | Aucun token : bloc « occupé » avec le glyphe ⇄ | Ouverte ; valeur par défaut acceptée |
 
 ## 4. Risques
 
