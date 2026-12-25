@@ -123,6 +123,24 @@ final class ReservationHold
     }
 
     /**
+     * Unités libres pour une réservation sans véhicule déjà enregistrée, en lecture seule et
+     * sans verrou (manque de véhicules au planning, complément lot C5a) : véhicules disponibles
+     * de son agence et de sa catégorie sur sa période, moins les **autres** réservations sans
+     * véhicule qui la chevauchent (même décompte prudent que l'étape 3). Sous 1, la réservation
+     * n'a plus de véhicule libre : un véhicule est parti en maintenance, en transfert ou est
+     * devenu indisponible depuis qu'elle a été prise.
+     */
+    public function freeUnitsFor(Reservation $reservation): int
+    {
+        $category = VehicleCategory::query()->findOrFail($reservation->vehicle_category_id);
+        $buffer = CategoryRules::for($category)->preparationBufferMinutes;
+        $period = new Period($reservation->starts_at, $reservation->ends_at);
+        $available = count($this->availability->vehicles($reservation->agency_id, $category->id, $period));
+
+        return $available - $this->unassignedOverlapping($category, $reservation->agency_id, $period, $buffer, $reservation->id, locking: false);
+    }
+
+    /**
      * Étape 5, après l'enregistrement : occupe ou libère selon le véhicule de la réservation.
      */
     public function apply(Reservation $reservation, int $buffer): void

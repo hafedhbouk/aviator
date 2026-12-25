@@ -10,6 +10,7 @@ use App\Filament\Resources\MaintenanceOrders\MaintenanceScreens;
 use App\Filament\Resources\Transfers\TransferResource;
 use App\Filament\Resources\Vehicles\VehicleResource;
 use App\Models\Agency;
+use App\Models\Reservation;
 use App\Models\User;
 use App\Models\Vehicle;
 use Carbon\CarbonImmutable;
@@ -25,6 +26,7 @@ use Filament\Schemas\Components\Text;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Validator;
 
 /**
  * Demande de transfert (lot E7, Q138) : l'agence qui a besoin du véhicule le choisit parmi
@@ -58,7 +60,45 @@ class CreateTransfer extends CreateRecord
         $this->form->fill([
             'to_agency_id' => count($agencies) === 1 ? $agencies[0] : null,
             'needed_on' => CarbonImmutable::today((string) config('app.timezone'))->addDay()->toDateString(),
+            ...$this->fromShortage($actor instanceof User ? $actor : null),
         ]);
+    }
+
+    /**
+     * Préremplissage depuis le manque de véhicules du planning (lot C5a) : véhicule, agence qui en a
+     * besoin, date et motif, lus dans le lien et repris seulement s'ils sont valables pour
+     * l'utilisateur. Rien n'est enregistré ici : RequestTransfer refait tous les contrôles.
+     *
+     * @return array<string, mixed>
+     */
+    private function fromShortage(?User $actor): array
+    {
+        $query = request()->query();
+        $values = [];
+        $toAgencyId = filter_var($query['to_agency_id'] ?? null, FILTER_VALIDATE_INT);
+
+        if ($actor === null || $toAgencyId === false || ! $actor->canActOnAgency($toAgencyId)) {
+            return [];
+        }
+
+        $values['to_agency_id'] = $toAgencyId;
+        $vehicleId = filter_var($query['vehicle_id'] ?? null, FILTER_VALIDATE_INT);
+
+        if ($vehicleId !== false && Vehicle::query()->withoutGlobalScopes()->whereKey($vehicleId)->where('current_agency_id', '!=', $toAgencyId)->exists()) {
+            $values['vehicle_id'] = $vehicleId;
+        }
+
+        if (Validator::make(['needed_on' => $query['needed_on'] ?? null], ['needed_on' => ['required', 'string', 'date_format:Y-m-d', 'after_or_equal:today']])->passes()) {
+            $values['needed_on'] = $query['needed_on'];
+        }
+
+        $number = is_string($query['reservation'] ?? null) ? $query['reservation'] : null;
+
+        if ($number !== null && Reservation::query()->where('number', $number)->where('agency_id', $toAgencyId)->exists()) {
+            $values['reason'] = "Réservation {$number} sans véhicule libre (manque signalé au planning).";
+        }
+
+        return $values;
     }
 
     public function form(Schema $schema): Schema

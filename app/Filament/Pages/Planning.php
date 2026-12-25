@@ -8,17 +8,22 @@ use App\Domain\Availability\Actions\AssignVehicle;
 use App\Domain\Availability\Planning\PlanningEntry;
 use App\Domain\Availability\Planning\PlanningProjection;
 use App\Domain\Availability\Planning\PlanningQuery;
+use App\Domain\Availability\VehicleShortage;
+use App\Domain\Availability\VehicleShortages;
 use App\Enums\ReservationStatus;
 use App\Filament\Pages\Today\TodayBoard;
 use App\Filament\Pages\Today\TodayMovement;
 use App\Filament\Resources\Reservations\ReservationResource;
 use App\Filament\Resources\Reservations\ReservationScreens;
+use App\Filament\Resources\Transfers\TransferResource;
 use App\Models\Agency;
 use App\Models\Reservation;
+use App\Models\Transfer;
 use App\Models\User;
 use App\Models\Vehicle;
 use App\Models\VehicleCategory;
 use App\Support\Ui\AgencyColor;
+use App\Support\Ui\Format;
 use BackedEnum;
 use Carbon\CarbonImmutable;
 use Filament\Actions\Action;
@@ -176,6 +181,50 @@ class Planning extends Page
             ->get()
             ->filter(fn (Reservation $reservation): bool => auth()->user()?->can('update', $reservation) ?? false)
             ->all());
+    }
+
+    /**
+     * Manque de véhicules (complément, lot C5a, Q145) : réservations confirmées sans véhicule
+     * libre des prochains jours, dans la portée de l'utilisateur (AgencyScope) et les filtres de
+     * la page, avec les véhicules libres des autres agences. Détection par VehicleShortages ;
+     * lien « Demander un transfert » prérempli seulement pour qui peut demander un transfert
+     * pour l'agence de la réservation (TransferPolicy, RequestTransfer).
+     *
+     * @return list<array{number: string, url: string, category: string, agency: string, starts_at: string, candidates: list<array{label: string, agency: string, inspection_due: bool, transfer_url: string|null}>}>
+     */
+    public function shortages(): array
+    {
+        $actor = auth()->user();
+        $agencies = $this->agencies();
+        $categories = VehicleCategory::query()->pluck('name', 'id')->all();
+        $reservations = Reservation::query()
+            ->when($this->agencyFilter() !== null, fn ($query) => $query->where('agency_id', $this->agencyFilter()))
+            ->when($this->categoryFilter() !== null, fn ($query) => $query->where('vehicle_category_id', $this->categoryFilter()));
+
+        return array_map(function (VehicleShortage $shortage) use ($actor, $agencies, $categories): array {
+            $reservation = $shortage->reservation;
+            $canRequest = $actor instanceof User && $actor->can('create', Transfer::class) && $actor->canActOnAgency($reservation->agency_id);
+            $neededOn = $reservation->starts_at->timezone((string) config('app.timezone'))->toDateString();
+
+            return [
+                'number' => $reservation->number,
+                'url' => ReservationResource::getUrl('view', ['record' => $reservation]),
+                'category' => $categories[$reservation->vehicle_category_id] ?? '—',
+                'agency' => $agencies[$reservation->agency_id] ?? '—',
+                'starts_at' => Format::dateTime($reservation->starts_at),
+                'candidates' => array_map(fn (array $candidate): array => [
+                    'label' => $candidate['label'],
+                    'agency' => $candidate['agency_name'],
+                    'inspection_due' => $candidate['inspection_due'],
+                    'transfer_url' => $canRequest ? TransferResource::getUrl('create', [
+                        'vehicle_id' => $candidate['vehicle_id'],
+                        'to_agency_id' => $reservation->agency_id,
+                        'needed_on' => $neededOn,
+                        'reservation' => $reservation->number,
+                    ]) : null,
+                ], $shortage->candidates),
+            ];
+        }, app(VehicleShortages::class)->among($reservations));
     }
 
     /**

@@ -57,9 +57,11 @@ class FleetSettingsPage extends SettingsPage
                         ->integer()->required(),
                 ]),
             Section::make('Transferts entre agences')
-                ->description('À la réception, l\'écart entre le kilométrage parcouru et la distance prévue est signalé au-delà de cette tolérance.')
+                ->description('À la réception, l\'écart entre le kilométrage parcouru et la distance prévue est signalé au-delà de cette tolérance. Au planning, les réservations sans véhicule libre sont signalées avec les véhicules libres des autres agences ; 0 jour : pas de signalement.')
                 ->schema([
                     TextInput::make('transfer_mileage_tolerance_km')->label('Écart de kilométrage toléré (km)')
+                        ->integer()->required(),
+                    TextInput::make('shortage_horizon_days')->label('Manque de véhicules signalé pour les départs des prochains (jours)')
                         ->integer()->required(),
                 ]),
             Section::make('Photos des états des lieux')

@@ -55,6 +55,13 @@ class FleetSettings extends Settings
      */
     public int $transfer_mileage_tolerance_km;
 
+    /**
+     * Manque de véhicules au planning (complément, lot C5a, Q145) : réservations confirmées sans
+     * véhicule libre qui partent dans ce nombre de jours, par catégorie, affichage seul ; 0 : pas
+     * de détection.
+     */
+    public int $shortage_horizon_days;
+
     public static function group(): string
     {
         return 'fleet';

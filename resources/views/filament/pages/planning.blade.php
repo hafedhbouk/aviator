@@ -70,6 +70,49 @@
         </section>
     @endif
 
+    {{-- Lot C5a (Q145) : réservations confirmées sans véhicule libre, véhicules libres des autres agences et lien
+         « Demander un transfert » prérempli. Affichage seul ; détection par VehicleShortages, préparée par la page. --}}
+    @php($shortages = $this->shortages())
+    @if ($shortages !== [])
+        <section aria-labelledby="shortages" class="rounded-lg border border-warning-200 bg-warning-50 px-4 py-3">
+            <h2 id="shortages" class="text-body font-semibold text-ink">
+                <span aria-hidden="true" class="text-warning">▲</span>
+                Manque de véhicules : {{ count($shortages) }} réservation{{ count($shortages) > 1 ? 's' : '' }} sans véhicule libre
+            </h2>
+            <ul class="mt-2 flex flex-col divide-y divide-warning-200">
+                @foreach ($shortages as $shortage)
+                    <li wire:key="shortage-{{ $shortage['number'] }}" class="flex flex-col gap-2 py-2 text-body">
+                        <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
+                            <a href="{{ $shortage['url'] }}" class="font-semibold text-lagon-700 underline tabular">{{ $shortage['number'] }}</a>
+                            <span class="text-ink">{{ $shortage['category'] }}</span>
+                            <span class="text-ink-700">{{ $shortage['agency'] }}</span>
+                            <span class="text-ink-700 tabular">départ {{ $shortage['starts_at'] }}</span>
+                        </div>
+                        @if ($shortage['candidates'] === [])
+                            <p class="text-caption text-ink-700">Aucun véhicule de cette catégorie n’est libre dans les autres agences sur la période.</p>
+                        @else
+                            <ul aria-label="Véhicules libres des autres agences pour {{ $shortage['number'] }}" class="flex flex-col gap-1">
+                                @foreach ($shortage['candidates'] as $candidate)
+                                    <li class="flex flex-wrap items-center gap-x-3 gap-y-1">
+                                        <span class="text-ink">{{ $candidate['label'] }}</span>
+                                        <span class="text-ink-700">libre à {{ $candidate['agency'] }}</span>
+                                        @if ($candidate['inspection_due'])
+                                            <x-av.badge tone="warning" glyph="▲" label="visite technique échue" />
+                                        @endif
+                                        @if ($candidate['transfer_url'] !== null)
+                                            <a href="{{ $candidate['transfer_url'] }}" class="ms-auto font-semibold text-lagon-700 underline">Demander un transfert</a>
+                                        @endif
+                                    </li>
+                                @endforeach
+                            </ul>
+                        @endif
+                    </li>
+                @endforeach
+            </ul>
+            <p class="mt-1 text-caption text-ink-700">Un véhicule est parti en maintenance, en transfert ou est devenu indisponible depuis la réservation.</p>
+        </section>
+    @endif
+
     <div class="flex flex-col gap-6 max-md:hidden">
     @livewire(\App\Filament\Planning\PlanningCalendar::class, ['agencyId' => $this->agencyFilter(), 'categoryId' => $this->categoryFilter()], key('planning-'.($this->agencyFilter() ?? 'all').'-'.($this->categoryFilter() ?? 'all').'-'.$this->revision))
 

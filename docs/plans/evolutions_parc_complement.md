@@ -8,7 +8,7 @@
 | Prix | **8 000 DT HT** (accord oral de la direction du 25/12/2026, D150, Q144) ; travail nouveau, hors lots 1 et 2 et hors avenant D147 |
 | Accord | Accord oral de la direction par téléphone le 25/12/2026 (D150) : formule complète ; **accord écrit attendu**, à déposer dans `docs/` |
 | Branche | `phase/13-complement-parc`, créée le 25/12/2026 depuis `main` (`eff410c`) |
-| Avancement | C1 réalisé le 25/12/2026 (frises du sinistre, de l'amende et du transfert, §7) ; suite : C5a, puis l'essai de C2a sur tablette (ordre du §1) |
+| Avancement | C1 réalisé le 25/12/2026 (frises du sinistre, de l'amende et du transfert, §7) ; C5a réalisé le 25/12/2026 (manque de véhicules au planning, §8) ; suite : l'essai de C2a sur tablette (ordre du §1) |
 | Statut | **Validé** (25/12/2026, D150) |
 
 ## 1. Lots
@@ -72,6 +72,7 @@ Charge estimée en jours, faute de relevé horaire. Seuil d'alerte : 30,6 j.
 | Lot | Prévu (j) | Réalisé (j, estimé) | Cumul réalisé (j) | Cumul prévu (j) |
 | --- | --- | --- | --- | --- |
 | C1 | 1,5 | 1,5 | 1,5 | 1,5 |
+| C5a | 3 | 2,5 | 4 | 4,5 |
 
 ## 7. Lot C1 (frises d'étapes) : choix de réalisation
 
@@ -80,3 +81,11 @@ Charge estimée en jours, faute de relevé horaire. Seuil d'alerte : 30,6 j.
 - **Dates** : colonnes existantes (déclaration, décision, paiement, départ, arrivée, clôture, annulation, décision du super admin) ; à défaut, date du passage au statut dans le journal d'audit (`StatusChanges`, comme l'historique du contrat). Journal purgé (Q77) : l'étape reste faite, sans date.
 - **Amende contestée** : l'étape « Décision » reste en cours, avec « Contestée » et sa date, jusqu'à la décision suivante. Amende décidée sans contrat retrouvé (à vérifier) : « Contrat retrouvé » passe « sans objet », précisé « Non rattaché ».
 - **Emplacement** : en tête de la fiche, sur toute la largeur, comme dans les vidéos 3, 4 et 5.
+
+## 8. Lot C5a (manque de véhicules) : choix de réalisation
+
+- **Détection** : `App\Domain\Availability\VehicleShortages`, réservations confirmées sans véhicule dont le départ tombe dans l'horizon réglé (Q145 : 7 jours, « Réglages › Parc », 0 = pas de signalement), par catégorie. Une réservation est signalée quand le décompte de `ReservationHold` (véhicules disponibles moins les autres réservations sans véhicule qui la chevauchent) tombe sous 1. Comme la prise d'une réservation interdit la surréservation (Q36), un manque vient toujours d'un véhicule parti ensuite (maintenance, transfert, indisponibilité). Les réservations qui ont déjà un véhicule ne sont pas reprises : la réaffectation d'un véhicule immobilisé est déjà proposée sur la fiche de l'intervention et du sinistre (D69).
+- **Véhicules proposés** : même catégorie, libres sur toute la période de la réservation, dans une agence qui en garde au moins un libre pour ses propres réservations sans véhicule. Ne sont pas proposés : un véhicule sans assurance valide au départ (D149), un véhicule déjà pris par un transfert ouvert. Une visite technique échue est signalée. Le délai du trajet n'est pas estimé : le départ du transfert reste contrôlé par `DepartTransfer`.
+- **Affichage seul** (Q145) : encart du planning, sous celui des réservations à affecter, dans la portée de l'utilisateur et les filtres de la page ; aucune notification, aucun nom de client.
+- **Lien « Demander un transfert »** : seulement pour qui peut demander un transfert pour l'agence de la réservation ; il préremplit véhicule, agence, date et motif. Le formulaire ne reprend que les valeurs valables pour l'utilisateur, et `RequestTransfer` refait tous les contrôles. La distance reste à saisir.
+- **Charge** : 2,5 j pour 3 j prévus (pas de nouvelle table, décompte de `ReservationHold` réutilisé).
