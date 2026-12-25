@@ -23,6 +23,7 @@ use App\Models\VehicleCategory;
 use App\Models\VehicleDocument;
 use App\Support\Authorization\Role;
 use App\Support\Files\PrivateFiles;
+use App\Support\Files\SpreadsheetWriters;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -92,7 +93,7 @@ function importXlsx(array $lines, ?array $header = null): string
         $writer->addRow(Row::fromValues(array_map(fn (string $column) => $line[$column] ?? null, $header)));
     }
 
-    $writer->close();
+    SpreadsheetWriters::close($writer);
 
     return $path;
 }

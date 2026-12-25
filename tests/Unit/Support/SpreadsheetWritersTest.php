@@ -145,10 +145,13 @@ it('ferme un vrai tableur : fichier complet, dossier de travail supprimé', func
     }
 });
 
-it('fait fermer chaque tableur produit par l\'application par SpreadsheetWriters', function () {
+it('fait fermer chaque tableur produit par l\'application ou par les tests par SpreadsheetWriters', function () {
     $offenders = [];
+    $files = new AppendIterator;
+    $files->append(new RecursiveIteratorIterator(new RecursiveDirectoryIterator(app_path(), FilesystemIterator::SKIP_DOTS)));
+    $files->append(new RecursiveIteratorIterator(new RecursiveDirectoryIterator(base_path('tests'), FilesystemIterator::SKIP_DOTS)));
 
-    foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator(app_path(), FilesystemIterator::SKIP_DOTS)) as $file) {
+    foreach ($files as $file) {
         $code = (string) file_get_contents($file->getPathname());
 
         if ($file->getPathname() === app_path('Support'.DIRECTORY_SEPARATOR.'Files'.DIRECTORY_SEPARATOR.'SpreadsheetWriters.php')

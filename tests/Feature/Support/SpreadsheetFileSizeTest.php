@@ -1,5 +1,6 @@
 <?php
 
+use App\Support\Files\SpreadsheetWriters;
 use App\Support\Import\SpreadsheetFile;
 use App\Support\Import\SpreadsheetFileException;
 use OpenSpout\Common\Entity\Row;
@@ -34,7 +35,7 @@ it('lit un fichier Excel ordinaire', function () {
     $writer->openToFile($path);
     $writer->addRow(Row::fromValues(['Nom']));
     $writer->addRow(Row::fromValues(['Amel Trabelsi']));
-    $writer->close();
+    SpreadsheetWriters::close($writer);
 
     expect(sizeOpen($path, 'xlsx')->rowCount)->toBe(1);
 });
