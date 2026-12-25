@@ -4,12 +4,15 @@ use App\Domain\Rental\Actions\OpenContract;
 use App\Domain\Rental\Actions\RecordInspection;
 use App\Domain\Rental\Actions\SaveContractDriver;
 use App\Domain\Rental\Actions\StartRental;
+use App\Domain\Rental\Documents\ContractDocuments;
 use App\Domain\Rental\Exceptions\ContractException;
+use App\Domain\Rental\InspectionDelta;
 use App\Domain\Rental\PhotoComparison;
 use App\Domain\Setup\Actions\SaveRatePlan;
 use App\Domain\Setup\Actions\SaveSeason;
 use App\Domain\Setup\Actions\UpdateSettings;
 use App\Enums\InspectionType;
+use App\Filament\Pages\CameraTrialPage;
 use App\Filament\Resources\Contracts\ContractResource;
 use App\Filament\Resources\Contracts\Pages\InspectContract;
 use App\Models\Agency;
@@ -22,6 +25,7 @@ use App\Settings\FleetSettings;
 use App\Support\Authorization\Role;
 use App\Support\Files\PrivateFiles;
 use App\Support\Sequences\SequenceAllocator;
+use App\Support\Ui\Format;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Storage;
@@ -176,4 +180,133 @@ it('choisit l’angle sur la tablette et reclasse une photo prise', function () 
         ->call('setPhotoAngle', $photo->id, 'Compteur');
 
     expect($photo->fresh()->angle)->toBe('Compteur');
+});
+
+it('ouvre la page d’essai du calque avec la photo du départ de l’angle choisi, sans rien enregistrer', function () {
+    // Lot C2a du complément (D150) : essai sur tablette avant de remplacer l'appareil photo du système.
+    $front = $this->record->addPhoto($this->departure, cmpUpload(), $this->agent, 'Avant');
+    $back = $this->record->addPhoto($this->departure, cmpUpload(), $this->agent, 'Arrière');
+    $vehicle = $this->contract->vehicle;
+    $photos = InspectionPhoto::query()->count();
+    $this->actingAs($this->agent);
+
+    $this->get(CameraTrialPage::getUrl())->assertOk()
+        ->assertSee('Essai sans enregistrement')
+        ->assertSee($vehicle->label());
+
+    Livewire::test(CameraTrialPage::class)
+        ->set('vehicleId', $vehicle->id)
+        ->assertSet('angle', 'Avant')
+        ->assertSee(route('filament.admin.private-files.inspection-photo', ['photo' => $front->id]), false)
+        ->assertSee('Ouvrir le viseur avec calque')
+        ->assertSee('Repli : photo du départ au-dessus du bouton')
+        ->set('angle', 'Arrière')
+        ->assertSee(route('filament.admin.private-files.inspection-photo', ['photo' => $back->id]), false);
+
+    expect(InspectionPhoto::query()->count())->toBe($photos);
+});
+
+it('ne montre à l’essai que les véhicules et les photos de la portée', function () {
+    $this->record->addPhoto($this->departure, cmpUpload(), $this->agent, 'Avant');
+    $vehicle = $this->contract->vehicle;
+    $this->actingAs($this->agentSousse);
+
+    $this->get(CameraTrialPage::getUrl())->assertOk()
+        ->assertDontSee($vehicle->label())
+        ->assertSee('Aucun véhicule avec des photos de départ');
+
+    // Véhicule d'une autre agence forcé dans la requête : ni contrat, ni photo.
+    Livewire::test(CameraTrialPage::class)
+        ->set('vehicleId', $vehicle->id)
+        ->assertSet('angle', null)
+        ->assertDontSee('Ouvrir le viseur avec calque');
+});
+
+it('compare kilométrage, carburant et dommages du départ et du retour', function () {
+    // Lot C2c du complément (D150) : bandeau de l'écran de comparaison.
+    $this->record->addDamage($this->departure, ['zone' => 'hood', 'x' => '50', 'y' => '20', 'description' => 'Éclat capot', 'severity' => 'minor'], $this->agent);
+    $this->record->sign($this->departure, cmpSignature(), $this->agent);
+    $contract = app(StartRental::class)->handle($this->contract, $this->agent);
+
+    // Retour pas encore commencé : départ seul, sans écart.
+    expect(app(InspectionDelta::class)->for($contract))->toBe([
+        'mileage' => ['departure' => 42100, 'return' => null, 'difference' => null],
+        'fuel' => ['departure' => 8, 'return' => null, 'difference' => null],
+        'damages' => ['departure' => 1, 'return' => null, 'new' => null],
+    ]);
+
+    CarbonImmutable::setTestNow('2027-03-13 09:00');
+    $return = $this->record->open($contract->fresh(), InspectionType::Return, $this->agent);
+    $this->record->update($return, ['mileage' => 42650, 'fuel_eighths' => 6], $this->agent);
+    $this->record->addDamage($return, ['zone' => 'front_left', 'x' => '10', 'y' => '30', 'description' => 'Portière enfoncée', 'severity' => 'major'], $this->agent);
+
+    // Le dommage du départ est repris au retour, non nouveau.
+    expect(app(InspectionDelta::class)->for($contract))->toBe([
+        'mileage' => ['departure' => 42100, 'return' => 42650, 'difference' => 550],
+        'fuel' => ['departure' => 8, 'return' => 6, 'difference' => -2],
+        'damages' => ['departure' => 1, 'return' => 2, 'new' => 1],
+    ]);
+
+    $this->actingAs($this->agent)->get(ContractResource::getUrl('photos', ['record' => $contract]))->assertOk()
+        ->assertSee(Format::km(42100).' → '.Format::km(42650))
+        ->assertSee('+'.Format::km(550).' parcourus')
+        ->assertSee('Plein → 3/4')
+        ->assertSee('−2/8')
+        ->assertSee('1 → 2')
+        ->assertSee('1 nouveau dommage');
+});
+
+it('propose la vue superposée seulement pour un angle photographié au départ et au retour', function () {
+    // Lot C2b du complément (D150) : curseur départ à gauche, retour à droite.
+    $front = $this->record->addPhoto($this->departure, cmpUpload(), $this->agent, 'Avant');
+    $this->record->addPhoto($this->departure, cmpUpload(), $this->agent, 'Intérieur');
+    $this->record->sign($this->departure, cmpSignature(), $this->agent);
+    $contract = app(StartRental::class)->handle($this->contract, $this->agent);
+    CarbonImmutable::setTestNow('2027-03-13 09:00');
+    $return = $this->record->open($contract->fresh(), InspectionType::Return, $this->agent);
+    $back = $this->record->addPhoto($return, cmpUpload(), $this->agent, 'Avant');
+
+    $this->actingAs($this->agent)->get(ContractResource::getUrl('photos', ['record' => $contract]))->assertOk()
+        ->assertSee('Superposées')
+        ->assertSee('Curseur départ / retour · Avant')
+        ->assertDontSee('Curseur départ / retour · Intérieur')
+        ->assertSee(route('filament.admin.private-files.inspection-photo', ['photo' => $front->id]), false)
+        ->assertSee(route('filament.admin.private-files.inspection-photo', ['photo' => $back->id]), false);
+});
+
+it('imprime le dossier photo avec toutes les photos par angle et les signatures, dans la portée', function () {
+    // Lot C2d du complément (D150, Q147) : toutes les photos, signatures des états des lieux.
+    foreach (range(1, 7) as $i) {
+        $this->record->addPhoto($this->departure, cmpUpload(), $this->agent, 'Avant');
+    }
+    $this->record->sign($this->departure, cmpSignature(), $this->agent);
+    $contract = app(StartRental::class)->handle($this->contract, $this->agent);
+    CarbonImmutable::setTestNow('2027-03-13 09:00');
+    $return = $this->record->open($contract->fresh(), InspectionType::Return, $this->agent);
+    $this->record->update($return, ['mileage' => 42650, 'fuel_eighths' => 6], $this->agent);
+    $this->record->addPhoto($return, cmpUpload(), $this->agent, 'Intérieur');
+    $this->record->markCustomerAbsent($return, 'Clés déposées dans la boîte', $this->agent);
+
+    $documents = app(ContractDocuments::class);
+    $html = view('pdf.photo-file', $documents->viewData([
+        'contract' => $contract->fresh(),
+        'rows' => app(PhotoComparison::class)->for($contract),
+        'delta' => app(InspectionDelta::class)->for($contract),
+        'inspections' => ['departure' => $documents->inspection($contract, InspectionType::Departure), 'return' => $documents->inspection($contract, InspectionType::Return)],
+    ]))->render();
+
+    // Sept photos au départ (au-delà des six de l'état des lieux) et une au retour.
+    expect(substr_count($html, 'data:image/jpeg;base64,'))->toBe(8)
+        ->and($html)->toContain('Dossier photo')
+        ->toContain('Avant')->toContain('Intérieur')
+        ->toContain('42 100 km')->toContain('42 650 km')
+        ->toContain('data:image/png;base64,')
+        ->toContain('Client absent : Clés déposées dans la boîte')
+        ->and(str_starts_with($documents->photoFilePdf($contract->fresh()), '%PDF-'))->toBeTrue();
+
+    $url = route('filament.admin.documents.photo-file', ['contract' => $contract->id]);
+    $this->actingAs($this->agentSousse)->get($url)->assertNotFound();
+    $this->actingAs($this->agent)->get($url)->assertOk()->assertHeader('Content-Type', 'application/pdf');
+    $this->get(ContractResource::getUrl('photos', ['record' => $contract]))->assertOk()
+        ->assertSee('Dossier photo (PDF)')->assertSee($url, false);
 });

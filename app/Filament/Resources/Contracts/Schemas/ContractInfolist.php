@@ -116,7 +116,10 @@ class ContractInfolist
                         // Avenant « Évolutions du parc », lot E4 : comparer les photos du départ et du retour.
                         TextEntry::make('damage_files_photos')->hiddenLabel()->html()
                             ->state(fn (Contract $record): string => '<a class="font-semibold text-lagon-700 underline" href="'
-                                .e(ContractResource::getUrl('photos', ['record' => $record])).'">Comparer les photos départ / retour</a>'),
+                                .e(ContractResource::getUrl('photos', ['record' => $record])).'">Comparer les photos départ / retour</a>'
+                                // Complément, lot C2d : dossier photo imprimable.
+                                .' · <a class="font-semibold text-lagon-700 underline" href="'
+                                .e(route('filament.admin.documents.photo-file', ['contract' => $record->id])).'">Dossier photo (PDF)</a>'),
                     ]),
                 Section::make('Avenants')->columnSpanFull()
                     ->visible(fn (Contract $record): bool => $record->amendments()->exists())

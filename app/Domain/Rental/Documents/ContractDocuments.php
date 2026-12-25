@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace App\Domain\Rental\Documents;
 
+use App\Domain\Rental\InspectionDelta;
+use App\Domain\Rental\PhotoComparison;
 use App\Enums\InspectionType;
 use App\Models\Company;
 use App\Models\Contract;
 use App\Models\Customer;
 use App\Models\Inspection;
+use App\Models\InspectionPhoto;
 use App\Settings\ContractSettings;
 use App\Support\Files\PrivateFiles;
 use Barryvdh\DomPDF\Facade\Pdf;
@@ -25,7 +28,10 @@ use Illuminate\Support\Facades\Storage;
  * - **état des lieux** : relevés, dommages, photos réduites, signature ; à la validation,
  *   l'exemplaire signé est **figé** sur le disque privé avec son empreinte, puis servi
  *   tel quel (un paramètre modifié ensuite ne le change pas) ;
- * - **conditions générales** : texte saisi par le super admin (`contracts.terms_text`).
+ * - **conditions générales** : texte saisi par le super admin (`contracts.terms_text`) ;
+ * - **dossier photo** (complément « Évolutions du parc », lot C2d, Q147) : relevés du départ et
+ *   du retour, **toutes** les photos rangées par angle (réduites), signatures des deux états
+ *   des lieux ; généré à la demande, jamais figé.
  *
  * Tant que `contracts.template_validated` est faux, chaque page porte « Modèle non
  * validé » (Q15). Le contrat imprime l'identité du client, sa pièce et les permis ; ni
@@ -50,6 +56,19 @@ final class ContractDocuments
         $contract = Contract::query()->withoutGlobalScopes()->findOrFail($inspection->contract_id);
 
         return $this->render('pdf.inspection', ['contract' => $contract, 'inspection' => $inspection->load(['damages', 'photos'])]);
+    }
+
+    public function photoFilePdf(Contract $contract): string
+    {
+        return $this->render('pdf.photo-file', [
+            'contract' => $contract,
+            'rows' => app(PhotoComparison::class)->for($contract),
+            'delta' => app(InspectionDelta::class)->for($contract),
+            'inspections' => [
+                InspectionType::Departure->value => $this->inspection($contract, InspectionType::Departure),
+                InspectionType::Return->value => $this->inspection($contract, InspectionType::Return),
+            ],
+        ]);
     }
 
     public function termsPdf(): string
@@ -137,24 +156,37 @@ final class ContractDocuments
         $uris = [];
 
         foreach ($inspection->photos->take(self::PDF_PHOTOS) as $photo) {
-            $bytes = Storage::disk(PrivateFiles::DISK)->get($photo->path);
-            $image = $bytes === null ? false : @imagecreatefromstring($bytes);
+            $uri = $this->photoDataUri($photo);
 
-            if (! $image instanceof GdImage) {
-                continue;
+            if ($uri !== null) {
+                $uris[] = $uri;
             }
-
-            $largest = max(imagesx($image), imagesy($image), self::PDF_PHOTO_SIDE);
-            $width = max(1, intdiv(imagesx($image) * self::PDF_PHOTO_SIDE, $largest));
-            $height = max(1, intdiv(imagesy($image) * self::PDF_PHOTO_SIDE, $largest));
-            $thumb = imagecreatetruecolor($width, $height);
-            imagecopyresampled($thumb, $image, 0, 0, 0, 0, $width, $height, imagesx($image), imagesy($image));
-
-            ob_start();
-            imagejpeg($thumb, null, 70);
-            $uris[] = 'data:image/jpeg;base64,'.base64_encode((string) ob_get_clean());
         }
 
         return $uris;
+    }
+
+    /**
+     * Une photo réduite pour le PDF, en image intégrée ; null si elle est illisible.
+     */
+    public function photoDataUri(InspectionPhoto $photo): ?string
+    {
+        $bytes = Storage::disk(PrivateFiles::DISK)->get($photo->path);
+        $image = $bytes === null ? false : @imagecreatefromstring($bytes);
+
+        if (! $image instanceof GdImage) {
+            return null;
+        }
+
+        $largest = max(imagesx($image), imagesy($image), self::PDF_PHOTO_SIDE);
+        $width = max(1, intdiv(imagesx($image) * self::PDF_PHOTO_SIDE, $largest));
+        $height = max(1, intdiv(imagesy($image) * self::PDF_PHOTO_SIDE, $largest));
+        $thumb = imagecreatetruecolor($width, $height);
+        imagecopyresampled($thumb, $image, 0, 0, 0, 0, $width, $height, imagesx($image), imagesy($image));
+
+        ob_start();
+        imagejpeg($thumb, null, 70);
+
+        return 'data:image/jpeg;base64,'.base64_encode((string) ob_get_clean());
     }
 }

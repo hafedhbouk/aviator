@@ -202,6 +202,10 @@ class AdminPanelProvider extends PanelProvider
                     ->whereNumber('contract')
                     ->middleware(EnsurePrivilegedTwoFactor::class)
                     ->name('documents.contract');
+                Route::get('documents/contrats/{contract}/dossier-photo', [ContractDocumentController::class, 'photoFile'])
+                    ->whereNumber('contract')
+                    ->middleware(EnsurePrivilegedTwoFactor::class)
+                    ->name('documents.photo-file');
                 Route::get('documents/etats-des-lieux/{inspection}', [ContractDocumentController::class, 'inspection'])
                     ->whereNumber('inspection')
                     ->middleware(EnsurePrivilegedTwoFactor::class)

@@ -8,7 +8,7 @@
 | Prix | **8 000 DT HT** (accord oral de la direction du 25/12/2026, D150, Q144) ; travail nouveau, hors lots 1 et 2 et hors avenant D147 |
 | Accord | Accord oral de la direction par téléphone le 25/12/2026 (D150) : formule complète ; **accord écrit attendu**, à déposer dans `docs/` |
 | Branche | `phase/13-complement-parc`, créée le 25/12/2026 depuis `main` (`eff410c`) |
-| Avancement | C1 réalisé le 25/12/2026 (frises du sinistre, de l'amende et du transfert, §7) ; C5a réalisé le 25/12/2026 (manque de véhicules au planning, §8) ; suite : l'essai de C2a sur tablette (ordre du §1) |
+| Avancement | C1 réalisé le 25/12/2026 (frises du sinistre, de l'amende et du transfert, §7) ; C5a réalisé le 25/12/2026 (manque de véhicules au planning, §8) ; page d'essai du calque prête le 25/12/2026, à essayer sur une tablette d'agence (§9) ; C2b, C2c et C2d réalisés le 25/12/2026 (§9) ; suite : C3 |
 | Statut | **Validé** (25/12/2026, D150) |
 
 ## 1. Lots
@@ -73,6 +73,8 @@ Charge estimée en jours, faute de relevé horaire. Seuil d'alerte : 30,6 j.
 | --- | --- | --- | --- | --- |
 | C1 | 1,5 | 1,5 | 1,5 | 1,5 |
 | C5a | 3 | 2,5 | 4 | 4,5 |
+| C2a (page d'essai) | 0,5 sur 3 | 0,5 | 4,5 | 5 |
+| C2 | 3,5 | 2,5 | 7 | 8,5 |
 
 ## 7. Lot C1 (frises d'étapes) : choix de réalisation
 
@@ -89,3 +91,12 @@ Charge estimée en jours, faute de relevé horaire. Seuil d'alerte : 30,6 j.
 - **Affichage seul** (Q145) : encart du planning, sous celui des réservations à affecter, dans la portée de l'utilisateur et les filtres de la page ; aucune notification, aucun nom de client.
 - **Lien « Demander un transfert »** : seulement pour qui peut demander un transfert pour l'agence de la réservation ; il préremplit véhicule, agence, date et motif. Le formulaire ne reprend que les valeurs valables pour l'utilisateur, et `RequestTransfer` refait tous les contrôles. La distance reste à saisir.
 - **Charge** : 2,5 j pour 3 j prévus (pas de nouvelle table, décompte de `ReservationHold` réutilisé).
+
+## 9. Lots C2a et C2 (photos départ / retour) : choix de réalisation
+
+- **Essai du calque (C2a)** : page hors menu « Essai de l’appareil photo », ouverte par son adresse (`/admin/parc/essai-appareil-photo`), pour tout utilisateur qui voit les contrats. On y choisit un véhicule de sa portée et un angle ; la photo du départ du dernier contrat du véhicule sert de calque. Le viseur s'ouvre dans la page (caméra arrière du navigateur, plein écran), avec un réglage de transparence ; la photo prise s'affiche à côté de celle du départ, avec la caméra et la résolution obtenues. La même page montre le repli : photo du départ au-dessus du bouton « Prendre une photo » habituel. **Rien n'est enregistré ni envoyé.** Le viseur (`resources/js/overlay-camera.js`) sera repris tel quel dans l'état des lieux si l'essai est concluant ; la photo prise suivra alors le circuit actuel (compression, envoi, angle).
+- **À relever sur la tablette** (par le responsable technique, en https) : la caméra s'ouvre-t-elle, la caméra arrière est-elle choisie, le calque est-il lisible au parking, la photo est-elle nette, et la résolution affichée. Le choix entre le calque (3 j) et le repli (0,5 j) se fait sur ce résultat (§4).
+- **Curseur (C2b)** : sur l'écran de comparaison, pour un angle photographié au départ et au retour, vue « Superposées » à côté de la vue « Côte à côte » ; la première photo de chaque côté, départ à gauche du curseur, retour à droite. Curseur au clavier (champ de plage natif, valeur annoncée aux lecteurs d'écran).
+- **Bandeau (C2c)** : `App\Domain\Rental\InspectionDelta`, kilométrage, carburant et nombre de dommages relevés au départ et au retour, avec l'écart (kilomètres parcourus, huitièmes de carburant, dommages nouveaux). Les dommages du départ sont repris au retour (D-06) : « nouveaux » = ceux marqués nouveaux au retour, comme les frais du retour. Une valeur non relevée reste « — », sans écart.
+- **Dossier photo (C2d)** : PDF généré à la demande par `ContractDocuments::photoFilePdf()` (dompdf, sans ressource distante, comme les autres PDF), jamais figé. Contenu (Q147, valeur par défaut) : contrat, client, véhicule, dates de validation des deux états des lieux, kilométrage, carburant et dommages, puis **toutes** les photos rangées par angle (départ à gauche, retour à droite, réduites comme celles de l'état des lieux, date de prise), puis les signatures du client au départ et au retour (ou le motif d'absence). Ouvert depuis l'écran de comparaison (« Dossier photo (PDF) ») et depuis la section « Dossiers de dommage » de la fiche du contrat ; même contrôle que les autres PDF du contrat (policy du contrat, 404 hors portée, 2FA des profils privilégiés).
+- **Charge** : page d'essai 0,5 j, prise sur les 3 j de C2a (le viseur est réutilisable tel quel) ; C2 2,5 j pour 3,5 j prévus (PDF et miniatures existants réutilisés). Le reste de C2a (2,5 j, ou rien avec le repli) attend l'essai sur tablette.

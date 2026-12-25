@@ -29,6 +29,16 @@ class ContractDocumentController extends Controller
         return $this->pdf($this->documents->contractPdf($record), "contrat-{$record->number}");
     }
 
+    /**
+     * Dossier photo du contrat (complément « Évolutions du parc », lot C2d).
+     */
+    public function photoFile(int $contract): Response
+    {
+        $record = $this->visibleContract($contract);
+
+        return $this->pdf($this->documents->photoFilePdf($record), "dossier-photo-{$record->number}");
+    }
+
     public function inspection(int $inspection): Response|BinaryFileResponse
     {
         $record = Inspection::query()->find($inspection);

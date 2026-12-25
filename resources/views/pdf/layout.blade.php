@@ -20,6 +20,8 @@
         .watermark { position: fixed; top: 105mm; left: -10mm; width: 200mm; text-align: center; font-size: 46pt; color: #dc2626; opacity: 0.16; transform: rotate(-30deg); }
         .signature { height: 26mm; }
         .photos img { width: 58mm; margin: 0 2mm 2mm 0; }
+        .half { width: 50%; }
+        .photo-large { width: 85mm; }
     </style>
 </head>
 <body>
