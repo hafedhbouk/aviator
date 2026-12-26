@@ -6,6 +6,8 @@ use App\Domain\Fines\Exceptions\FineException;
 use App\Domain\Fines\FineAlerts;
 use App\Domain\Fines\FineProgress;
 use App\Domain\Fines\FineRegister;
+use App\Domain\Fines\FineVehicleTimeline;
+use App\Domain\Fines\FineYearBoard;
 use App\Domain\Notifications\MyNotifications;
 use App\Domain\Rental\Actions\OpenContract;
 use App\Domain\Rental\Actions\RecordInspection;
@@ -17,14 +19,19 @@ use App\Domain\Setup\Actions\SaveSeason;
 use App\Enums\FineMatchState;
 use App\Enums\FineStatus;
 use App\Enums\InspectionType;
+use App\Filament\Resources\Contracts\ContractResource;
 use App\Filament\Resources\Fines\FineResource;
 use App\Filament\Resources\Fines\Pages\CreateFine;
 use App\Filament\Resources\Fines\Pages\ListFines;
 use App\Filament\Resources\Fines\Pages\ViewFine;
+use App\Filament\Resources\MaintenanceOrders\MaintenanceOrderResource;
+use App\Filament\Resources\Transfers\TransferResource;
 use App\Models\Agency;
 use App\Models\Contract;
 use App\Models\Customer;
 use App\Models\Fine;
+use App\Models\MaintenanceOrder;
+use App\Models\Transfer;
 use App\Models\Vehicle;
 use App\Models\VehicleCategory;
 use App\Models\VehicleDocument;
@@ -394,4 +401,144 @@ it('suit l\'amende sur une frise : contrat, décision avec son libellé, paiemen
 
     Livewire::actingAs($this->admin)->test(ViewFine::class, ['record' => $outside->getRouteKey()])
         ->assertSeeHtml('aria-label="Étapes de l’amende"')->assertSee('sans objet')->assertSee('Annulée');
+});
+
+it('dessine les contrats, réparations et transferts du véhicule autour de l’infraction, l’heure marquée (lot C4)', function () {
+    $before = fineContract('2027-02-24 10:00', '2027-02-27 18:00');
+    $hit = fineContract('2027-03-02 10:00', '2027-03-07 18:00');
+    $later = fineContract('2027-03-20 10:00', '2027-03-22 10:00');
+    $order = MaintenanceOrder::query()->withoutGlobalScopes()->create([
+        'number' => 'OR-TEST-1', 'vehicle_id' => $this->vehicle->id, 'agency_id' => $this->sousse->id, 'type' => 'repair',
+        'planned_start_at' => '2027-03-08 08:00', 'planned_end_at' => '2027-03-09 18:00', 'started_at' => '2027-03-08 08:00', 'ended_at' => '2027-03-09 18:00',
+        'status' => 'done', 'description' => 'Plaquettes de frein',
+    ]);
+    MaintenanceOrder::query()->withoutGlobalScopes()->create([
+        'number' => 'OR-TEST-ANNULE', 'vehicle_id' => $this->vehicle->id, 'agency_id' => $this->sfax->id, 'type' => 'repair',
+        'planned_start_at' => '2027-03-01 08:00', 'planned_end_at' => '2027-03-01 18:00', 'started_at' => '2027-03-01 08:00',
+        'status' => 'cancelled', 'description' => 'Annulée après départ', 'cancelled_at' => '2027-03-01 09:00',
+    ]);
+    $transfer = Transfer::query()->withoutGlobalScopes()->create([
+        'number' => 'TR-TEST-1', 'vehicle_id' => $this->vehicle->id, 'from_agency_id' => $this->sfax->id, 'to_agency_id' => $this->sousse->id,
+        'status' => 'received', 'reason' => 'Renfort', 'needed_on' => '2027-03-10', 'distance_km' => 150,
+        'departed_at' => '2027-03-10 09:00', 'arrived_at' => '2027-03-10 14:00',
+    ]);
+    $fine = recordFine();
+    expect($fine->contract_id)->toBe($hit->id);
+
+    // Fenêtre du 25/02 00:00 au 12/03 00:00 (15 jours, 360 h) ; positions en pourcentage.
+    $timeline = app(FineVehicleTimeline::class)->for($fine);
+    expect(array_map(fn (array $block): array => [$block['type'], $block['reference'], $block['left'], $block['width'], $block['hit']], $timeline['blocks']))->toBe([
+        // Parti avant la fenêtre : coupé au bord gauche.
+        ['contract', $before->number, '0.00', '18.33', false],
+        ['contract', $hit->number, '36.11', '35.56', true],
+        ['maintenance', 'OR-TEST-1', '75.56', '9.44', false],
+        ['transfer', 'TR-TEST-1', '89.17', '1.39', false],
+    ])
+        ->and($timeline['offence']['left'])->toBe('51.05')
+        ->and($timeline['from']->format('d/m/Y H:i'))->toBe('25/02/2027 00:00')
+        ->and(count($timeline['ticks']))->toBe(15);
+
+    Livewire::actingAs($this->admin)->test(ViewFine::class, ['record' => $fine->getRouteKey()])
+        ->assertSee('le véhicule autour de l’infraction')->assertSee('du 25/02/2027 au 11/03/2027')
+        ->assertSee('Infraction · 04/03/2027 15:47')
+        ->assertSee($before->number)->assertSee('✓ en cours au moment de l’infraction')
+        ->assertSee(ContractResource::getUrl('view', ['record' => $hit]), false)
+        ->assertSee(MaintenanceOrderResource::getUrl('view', ['record' => $order]), false)
+        ->assertSee(TransferResource::getUrl('view', ['record' => $transfer]), false)
+        ->assertDontSee($later->number)->assertDontSee('OR-TEST-ANNULE');
+});
+
+it('masque à l’agent le numéro et le lien d’un contrat ou d’une réparation d’une autre agence sur la frise (lot C4)', function () {
+    $before = fineContract('2027-02-24 10:00', '2027-02-27 18:00');
+    fineContract('2027-03-02 10:00', '2027-03-07 18:00');
+    Contract::query()->withoutGlobalScopes()->whereKey($before->id)->update(['agency_id' => $this->sousse->id]);
+    $order = MaintenanceOrder::query()->withoutGlobalScopes()->create([
+        'number' => 'OR-TEST-1', 'vehicle_id' => $this->vehicle->id, 'agency_id' => $this->sousse->id, 'type' => 'repair',
+        'planned_start_at' => '2027-03-08 08:00', 'planned_end_at' => '2027-03-09 18:00', 'started_at' => '2027-03-08 08:00', 'ended_at' => '2027-03-09 18:00',
+        'status' => 'done', 'description' => 'Plaquettes de frein',
+    ]);
+    $fine = recordFine();
+
+    $page = Livewire::actingAs($this->agentSfax)->test(ViewFine::class, ['record' => $fine->getRouteKey()])
+        ->assertSee('Contrat d’une autre agence')
+        ->assertDontSee($before->number)->assertDontSee('OR-TEST-1')
+        ->assertDontSee(ContractResource::getUrl('view', ['record' => $before]), false)
+        ->assertDontSee(MaintenanceOrderResource::getUrl('view', ['record' => $order]), false);
+    $blocks = $page->instance()->vehicleTimeline()['blocks'];
+
+    expect(array_map(fn (array $block): array => [$block['label'], $block['glyph'], $block['url'] !== null], $blocks))->toBe([
+        ['Contrat d’une autre agence', '○', false],
+        [$fine->contract?->number, '▶', true],
+        ['Maintenance', '▲', false],
+    ]);
+});
+
+/**
+ * Quatre amendes : deux de Sfax en 2027 sur le contrat d'Amine Ben Salah (une à traiter, à
+ * échéance proche ; une à la charge d'Aviator), une de Sousse en 2027, une de 2026 hors location.
+ *
+ * @return list<Fine>
+ */
+function fineYear(): array
+{
+    fineContract('2027-03-02 10:00', '2027-03-07 18:00');
+    $first = recordFine(['due_on' => '2027-04-05']);
+    $charged = recordFine(['notice_number' => 'N-2', 'offence_at' => '2027-03-05 10:00', 'amount' => '30,000', 'due_on' => '2027-05-30']);
+    app(DecideFine::class)->decide($charged, ['status' => 'charged_to_aviator'], test()->admin);
+    $sousse = recordFine(['notice_number' => 'N-3', 'offence_at' => '2027-03-15 10:00', 'due_on' => '2027-04-20']);
+    Fine::query()->withoutGlobalScopes()->whereKey($sousse->id)->update(['agency_id' => test()->sousse->id]);
+    $old = recordFine(['notice_number' => 'N-4', 'offence_at' => '2026-12-20 10:00', 'due_on' => '2027-01-15']);
+
+    return [$first, $charged->fresh(), $sousse->fresh(), $old];
+}
+
+it('fait le tableau de l’année par agence, toutes agences au siège, les siennes pour l’agent (lot C4)', function () {
+    fineYear();
+    $today = CarbonImmutable::parse('2027-04-01');
+
+    $this->actingAs($this->admin);
+    $board = app(FineYearBoard::class)->for(2027, true, $today);
+    expect(app(FineYearBoard::class)->years($today))->toBe([2027, 2026])
+        ->and([$board['total']['count'], $board['total']['pending'], $board['total']['due_soon'], (string) $board['total']['charged']])->toBe([3, 2, 1, '30.000'])
+        ->and(array_map(fn (array $row): array => [$row['agency'], $row['count'], $row['pending'], $row['due_soon'], (string) $row['charged']], $board['agencies']))->toBe([
+            ['Sfax', 2, 1, 1, '30.000'],
+            ['Sousse', 1, 1, 0, '0.000'],
+        ])
+        // Q149 : paramètre désactivé, rien n'est calculé, même pour le siège.
+        ->and($board['repeat_offenders'])->toBeNull()
+        ->and(app(FineYearBoard::class)->for(2026, true, $today)['total']['count'])->toBe(1);
+
+    Livewire::actingAs($this->admin)->test(ListFines::class)
+        ->assertSee('Amendes · 2027 · toutes agences')->assertSee('Amendes de l’année')->assertSee('À la charge d’Aviator')
+        ->assertDontSee('Clients récidivistes signalés')
+        ->set('year', 2026)->assertSee('Amendes · 2026 · toutes agences');
+
+    $this->actingAs($this->agentSfax);
+    $agent = app(FineYearBoard::class)->for(2027, false, $today);
+    expect($agent['total']['count'])->toBe(2)
+        ->and(array_column($agent['agencies'], 'agency'))->toBe(['Sfax']);
+    Livewire::actingAs($this->agentSfax)->test(ListFines::class)->assertSee('Amendes · 2027 · vos agences');
+});
+
+it('signale les clients récidivistes au siège seulement, une fois le paramètre activé (lot C4, Q148, Q149)', function () {
+    [$first, $charged] = fineYear();
+    config(['aviator.fines.repeat_offenders.enabled' => true]);
+    $today = CarbonImmutable::parse('2027-04-01');
+
+    $this->actingAs($this->admin);
+    // 2 amendes sur 12 mois rattachées au même client ; celle de 2026, hors location, ne compte pas.
+    expect(app(FineYearBoard::class)->for(2027, true, $today)['repeat_offenders'])->toBe([
+        ['customer' => 'Amine Ben Salah', 'count' => 2, 'fines' => [$first->number, $charged->number]],
+    ])
+        ->and(app(FineYearBoard::class)->for(2027, false, $today)['repeat_offenders'])->toBeNull();
+    config(['aviator.fines.repeat_offenders.min_fines' => 3]);
+    expect(app(FineYearBoard::class)->for(2027, true, $today)['repeat_offenders'])->toBe([]);
+    config(['aviator.fines.repeat_offenders.min_fines' => 2]);
+
+    Livewire::actingAs($this->admin)->test(ListFines::class)
+        ->assertSee('Clients récidivistes signalés')->assertSee('Amine Ben Salah')->assertSee('Information seulement');
+    // L'agent n'a pas la liste (RG-14), même paramètre activé.
+    Livewire::actingAs($this->agentSfax)->test(ListFines::class)
+        ->assertDontSee('Clients récidivistes signalés')->assertDontSee('Amine Ben Salah');
+    expect(Fine::query()->withoutGlobalScopes()->count())->toBe(4);
 });

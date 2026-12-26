@@ -8,7 +8,7 @@
 | Prix | **8 000 DT HT** (accord oral de la direction du 25/12/2026, D150, Q144) ; travail nouveau, hors lots 1 et 2 et hors avenant D147 |
 | Accord | Accord oral de la direction par téléphone le 25/12/2026 (D150) : formule complète ; **accord écrit attendu**, à déposer dans `docs/` |
 | Branche | `phase/13-complement-parc`, créée le 25/12/2026 depuis `main` (`eff410c`) |
-| Avancement | C1 réalisé le 25/12/2026 (frises du sinistre, de l'amende et du transfert, §7) ; C5a réalisé le 25/12/2026 (manque de véhicules au planning, §8) ; page d'essai du calque prête le 25/12/2026, à essayer sur une tablette d'agence (§9) ; C2b, C2c et C2d réalisés le 25/12/2026 (§9) ; C3 réalisé le 25/12/2026 (§10) ; suite : C4 |
+| Avancement | C1 réalisé le 25/12/2026 (frises du sinistre, de l'amende et du transfert, §7) ; C5a réalisé le 25/12/2026 (manque de véhicules au planning, §8) ; page d'essai du calque prête le 25/12/2026, à essayer sur une tablette d'agence (§9) ; C2b, C2c et C2d réalisés le 25/12/2026 (§9) ; C3 réalisé le 25/12/2026 (§10), tests complétés le 26/12/2026 après relecture ; C4 réalisé le 26/12/2026 (§11) ; suite : reste de C5 |
 | Statut | **Validé** (25/12/2026, D150) |
 
 ## 1. Lots
@@ -76,6 +76,8 @@ Charge estimée en jours, faute de relevé horaire. Seuil d'alerte : 30,6 j.
 | C2a (page d'essai) | 0,5 sur 3 | 0,5 | 4,5 | 5 |
 | C2 | 3,5 | 2,5 | 7 | 8,5 |
 | C3 | 2 | 1,5 | 8,5 | 10,5 |
+| C3 (tests après relecture) | — | 0,5 | 9 | 10,5 |
+| C4 | 2,5 | 2 | 11 | 13 |
 
 ## 7. Lot C1 (frises d'étapes) : choix de réalisation
 
@@ -109,3 +111,18 @@ Charge estimée en jours, faute de relevé horaire. Seuil d'alerte : 30,6 j.
 - **Photos jointes d'office** : les photos du départ et du retour du contrat du sinistre, par angle (première de chaque côté), dans une carte de la fiche, avec les liens vers la comparaison et le dossier photo en PDF (C2d). Rien n'est copié : les photos restent celles de l'état des lieux, servies sous la policy du contrat.
 - **Droits** : un lien n'apparaît que si l'utilisateur peut ouvrir le fichier (sinistre, réparation, ou contrat du dossier de dommage, avec la portée par agence), comme le contrôleur de chaque fichier ; sinon la pièce est nommée sans lien.
 - **Charge** : 1,5 j pour 2 j prévus.
+
+## 11. Lot C4 (amendes) : choix de réalisation
+
+- **Frise du véhicule** : `App\Domain\Fines\FineVehicleTimeline`, en tête de la carte « Qui conduisait ? » de la fiche, comme dans la vidéo 4. Fenêtre de 15 jours : le jour de l'infraction, avec 7 jours avant et 7 jours après (`DAYS_AROUND`), en heure de Tunis. Blocs :
+  - contrats réellement partis, du départ au retour réel, comme la recherche du contrat (E6) ; le contrat de l'amende est entouré et marqué « en cours au moment de l'infraction » ;
+  - réparations commencées et transferts partis, hors annulés ;
+  - un bloc encore en cours va jusqu'à maintenant.
+  L'instant de l'infraction est un trait `danger` avec son étiquette. Positions calculées par le domaine en centièmes de pour cent entiers, sans flottant. Couleurs des blocs du planning (`av-plan-*`). Le dessin est doublé d'une liste lisible : glyphe, numéro, période.
+- **Droits sur la frise** : un contrat que l'utilisateur ne peut pas ouvrir devient « Contrat d'une autre agence », sans numéro ni lien ; une réparation devient « Maintenance » et un transfert « Transfert », sans numéro ni lien. C'est la règle du planning (Q38). Aucun nom de client sur la frise.
+- **Tableau de l'année** : `App\Domain\Fines\FineYearBoard`, au-dessus du registre des amendes, avec le choix de l'année (paramètre `annee`). Il porte sur les amendes dont l'infraction tombe dans l'année :
+  - nombre, à traiter, échéance proche ou dépassée (délai d'alerte, Q140), montant à la charge d'Aviator (comme `FineRegister`) ;
+  - le même décompte par agence.
+  Portée par `AgencyScope` : « toutes agences » pour le siège, « vos agences » pour l'agent. Le sous-titre du registre (toutes années) est inchangé.
+- **Clients récidivistes** (Q148, Q149) : paramètre isolé `aviator.fines.repeat_offenders`, `enabled` à `false` avec `TODO(Q149)`. Seuil de 2 amendes sur 12 mois (Q148), en paramètre. Désactivé, rien n'est calculé ni affiché. Activé, la liste des clients (amendes non annulées rattachées à un de leurs contrats) n'est calculée et affichée que pour le siège (`fleet.manage`) ; l'agent ne la voit jamais (RG-14). C'est une simple information : rien n'est enregistré ni déclenché. Le paramètre s'active à la réception de la réponse écrite du conseil juridique.
+- **Charge** : 2 j pour 2,5 j prévus ; 0,5 j de plus pour les tests de C3 ajoutés après relecture.

@@ -7,16 +7,21 @@ namespace App\Filament\Resources\Fines\Pages;
 use App\Domain\Fines\Actions\DecideFine;
 use App\Domain\Fines\FineLookup;
 use App\Domain\Fines\FineProgress;
+use App\Domain\Fines\FineVehicleTimeline;
 use App\Enums\FineMatchState;
 use App\Enums\FineStatus;
 use App\Filament\Concerns\DocumentHeading;
 use App\Filament\Resources\Contracts\ContractResource;
 use App\Filament\Resources\Fines\FineResource;
+use App\Filament\Resources\MaintenanceOrders\MaintenanceOrderResource;
 use App\Filament\Resources\MaintenanceOrders\MaintenanceScreens;
+use App\Filament\Resources\Transfers\TransferResource;
 use App\Filament\Resources\Vehicles\VehicleResource;
 use App\Models\Contract;
 use App\Models\Driver;
 use App\Models\Fine;
+use App\Models\MaintenanceOrder;
+use App\Models\Transfer;
 use App\Models\User;
 use App\Settings\FleetSettings;
 use App\Support\Ui\Format;
@@ -60,6 +65,57 @@ class ViewFine extends ViewRecord
     public function progress(): Progress
     {
         return app(FineProgress::class)->for($this->fine());
+    }
+
+    /**
+     * Frise du véhicule autour de l'infraction (lot C4), lue par FineVehicleTimeline. Un contrat,
+     * une réparation ou un transfert que l'utilisateur ne peut pas ouvrir reste un bloc « occupé »,
+     * sans numéro ni lien (comme le planning, Q38).
+     *
+     * @return array{
+     *     period: string,
+     *     ticks: list<array{left: string, label: string, major: bool}>,
+     *     offence: array{left: string, label: string},
+     *     blocks: list<array{class: string, glyph: string, label: string, period: string, left: string, width: string, hit: bool, url: string|null}>,
+     * }
+     */
+    public function vehicleTimeline(): array
+    {
+        $timeline = app(FineVehicleTimeline::class)->for($this->fine());
+        $user = auth()->user();
+        $blocks = [];
+
+        foreach ($timeline['blocks'] as $block) {
+            $record = match ($block['type']) {
+                FineVehicleTimeline::CONTRACT => Contract::query()->withoutGlobalScopes()->find($block['id']),
+                FineVehicleTimeline::MAINTENANCE => MaintenanceOrder::query()->withoutGlobalScopes()->find($block['id']),
+                default => Transfer::query()->withoutGlobalScopes()->find($block['id']),
+            };
+            $visible = $record !== null && $user instanceof User && $user->can('view', $record);
+            [$glyph, $class, $hidden, $url] = match ($block['type']) {
+                FineVehicleTimeline::CONTRACT => ['▶', 'av-plan-contract', 'Contrat d’une autre agence', $visible ? ContractResource::getUrl('view', ['record' => $block['id']]) : null],
+                FineVehicleTimeline::MAINTENANCE => ['▲', 'av-plan-maintenance', 'Maintenance', $visible ? MaintenanceOrderResource::getUrl('view', ['record' => $block['id']]) : null],
+                default => ['⇄', 'av-plan-occupied', 'Transfert', $visible ? TransferResource::getUrl('view', ['record' => $block['id']]) : null],
+            };
+
+            $blocks[] = [
+                'class' => $visible || $block['type'] !== FineVehicleTimeline::CONTRACT ? $class : 'av-plan-occupied',
+                'glyph' => $visible || $block['type'] !== FineVehicleTimeline::CONTRACT ? $glyph : '○',
+                'label' => $visible ? $block['reference'] : $hidden,
+                'period' => Format::dateTime($block['starts_at']).' → '.($block['ends_at'] !== null ? Format::dateTime($block['ends_at']) : 'en cours'),
+                'left' => $block['left'],
+                'width' => $block['width'],
+                'hit' => $block['hit'],
+                'url' => $url,
+            ];
+        }
+
+        return [
+            'period' => 'du '.Format::date($timeline['from']).' au '.Format::date($timeline['to']),
+            'ticks' => array_map(fn (array $tick): array => ['left' => $tick['left'], 'label' => $tick['date']->format('d/m'), 'major' => $tick['major']], $timeline['ticks']),
+            'offence' => ['left' => $timeline['offence']['left'], 'label' => 'Infraction · '.Format::dateTime($timeline['offence']['at'])],
+            'blocks' => $blocks,
+        ];
     }
 
     /**

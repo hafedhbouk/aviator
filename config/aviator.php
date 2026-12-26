@@ -95,6 +95,27 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Amendes : clients récidivistes (complément « Évolutions du parc », lot C4)
+    |--------------------------------------------------------------------------
+    |
+    | Signalement, au siège seulement, des clients qui cumulent les amendes : une
+    | information, qui ne déclenche rien (ni liste noire, ni refus, ni notification).
+    | Seuil et période : valeurs par défaut acceptées par la direction (Q148, D150).
+    | TODO(Q149) : base légale et durée de conservation à confirmer par écrit par le
+    | conseil juridique ; tant que ce n'est pas fait, rien n'est calculé ni affiché.
+    |
+    */
+
+    'fines' => [
+        'repeat_offenders' => [
+            'enabled' => false,
+            'min_fines' => 2,
+            'months' => 12,
+        ],
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Journaux comptables (H-01 à H-05, phase 8)
     |--------------------------------------------------------------------------
     |
