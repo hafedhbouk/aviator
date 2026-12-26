@@ -67,8 +67,9 @@ class PlanningCalendar extends CalendarWidget
         'contract' => ['▶', 'av-plan-contract', 'marine'],
         'maintenance' => ['▲', 'av-plan-maintenance', 'warning-50'],
         'unavailability' => ['■', 'av-plan-unavailability', 'danger-50'],
-        // Lot E7 : aucune couleur propre dans les tokens, celle des blocs « occupé » est reprise.
-        'transfer' => ['⇄', 'av-plan-occupied', 'neutral-50'],
+        // Lot E7, C5g : aucune couleur propre dans les tokens (TODO(Q150)) ; couleurs du bloc « occupé »,
+        // classe propre pour le glyphe ⇄ affiché par le thème.
+        'transfer' => ['⇄', 'av-plan-transfer', 'neutral-50'],
         'occupied' => ['○', 'av-plan-occupied', 'neutral-50'],
     ];
 

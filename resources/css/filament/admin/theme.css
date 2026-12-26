@@ -503,6 +503,12 @@ html.fi {
     @apply border border-line bg-neutral-50 text-neutral-700;
 }
 
+/* Complément « Évolutions du parc », C5g : TODO(Q150), aucun token propre au transfert ; couleurs
+   du bloc « occupé », glyphe ⇄ pour le distinguer. */
+.av-plan-transfer {
+    @apply border border-line bg-neutral-50 text-neutral-700;
+}
+
 .av-plan-hatch {
     @apply border border-line bg-[repeating-linear-gradient(135deg,var(--color-line-strong)_0_3px,transparent_3px_7px)];
 }
@@ -531,6 +537,10 @@ html.fi {
 
     &.av-plan-occupied .ec-event-title::before {
         content: '○ ';
+    }
+
+    &.av-plan-transfer .ec-event-title::before {
+        content: '⇄ ';
     }
 
     &.planning-late .ec-event-title::before {

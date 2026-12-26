@@ -8,7 +8,7 @@
 | Prix | **8 000 DT HT** (accord oral de la direction du 25/12/2026, D150, Q144) ; travail nouveau, hors lots 1 et 2 et hors avenant D147 |
 | Accord | Accord oral de la direction par téléphone le 25/12/2026 (D150) : formule complète ; **accord écrit attendu**, à déposer dans `docs/` |
 | Branche | `phase/13-complement-parc`, créée le 25/12/2026 depuis `main` (`eff410c`) |
-| Avancement | C1 réalisé le 25/12/2026 (frises du sinistre, de l'amende et du transfert, §7) ; C5a réalisé le 25/12/2026 (manque de véhicules au planning, §8) ; page d'essai du calque prête le 25/12/2026, à essayer sur une tablette d'agence (§9) ; C2b, C2c et C2d réalisés le 25/12/2026 (§9) ; C3 réalisé le 25/12/2026 (§10), tests complétés le 26/12/2026 après relecture ; C4 réalisé le 26/12/2026 (§11) ; C5b réalisé le 26/12/2026 (§12) ; C5e réalisé le 26/12/2026 (§13) ; C5f réalisé le 26/12/2026 (§14) ; suite : C5g, puis C5c et C5d |
+| Avancement | C1 réalisé le 25/12/2026 (frises du sinistre, de l'amende et du transfert, §7) ; C5a réalisé le 25/12/2026 (manque de véhicules au planning, §8) ; page d'essai du calque prête le 25/12/2026, à essayer sur une tablette d'agence (§9) ; C2b, C2c et C2d réalisés le 25/12/2026 (§9) ; C3 réalisé le 25/12/2026 (§10), tests complétés le 26/12/2026 après relecture ; C4 réalisé le 26/12/2026 (§11) ; C5b réalisé le 26/12/2026 (§12) ; C5e réalisé le 26/12/2026 (§13) ; C5f réalisé le 26/12/2026 (§14) ; C5g réalisé le 26/12/2026 (§15) ; suite : C5c et C5d |
 | Statut | **Validé** (25/12/2026, D150) |
 
 ## 1. Lots
@@ -91,6 +91,7 @@ Charge estimée en jours, faute de relevé horaire. Seuil d'alerte : 30,6 j.
 | C5b | 1,25 | 1 | 12,25 | 14,25 |
 | C5e | 1 | 1 | 13,25 | 15,25 |
 | C5f | 1 | 1 | 14,25 | 16,25 |
+| C5g | 0,25 | 0,25 | 14,5 | 16,5 |
 
 Prévision du reste de C5, avec les valeurs par défaut de Q151 à Q159 (26/12/2026). C5 = 10,5 j, dont 3 j prévus pour C5a, donc 7,5 j pour C5b à C5g :
 
@@ -183,3 +184,10 @@ Risque : C5d. Si la confirmation du départ (Q153) demande un schéma complet au
 - **Portée** (`TODO(Q158)`) : le siège voit tous les transferts ; l'agent, ceux qui partent de ses agences ou y arrivent, et seulement les lignes de ses agences.
 - **Frais et écart signalé** : la valeur par défaut de Q158 montre à l'agent les frais à la charge de ses agences, mais D70 (cahier des charges §3.1, BO-Depenses) réserve les dépenses au siège. Le cahier des charges fait foi : les frais ne sont montrés qu'au siège (`expenses.manage`). Le paramètre isolé `aviator.transfers.month_board.agent_costs` (faux) les montre à l'agent, pour ses agences seulement, si la direction revient sur D70.
 - **Charge** : 1 j pour 1 j prévu.
+
+## 15. Lot C5g (transfert au planning) : choix de réalisation
+
+- **Sans token** (Q150, `TODO(Q150)`) : aucune couleur propre au transfert n'est ajoutée à la référence UI ; le bloc garde les couleurs du bloc « occupé » (`neutral-50`).
+- **Écart corrigé** : vérification faite, le calendrier du poste fixe affichait devant un transfert le glyphe ○ des blocs « occupé » (le thème met le glyphe d'après la classe), alors que la légende et la vue mobile annoncent ⇄. Une classe `av-plan-transfer` reprend les couleurs du bloc « occupé » et affiche ⇄. Une autre agence voit toujours un simple bloc « Occupé » (○), sans détail (Q38).
+- **Quand le token arrivera** : il s'ajoute d'abord à `docs/ui/tokens/`, puis au thème (copie exacte), et seule la règle `.av-plan-transfer` change.
+- **Charge** : 0,25 j pour 0,25 j prévu.

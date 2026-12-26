@@ -28,6 +28,8 @@ use App\Enums\ApprovalType;
 use App\Enums\ExpenseNature;
 use App\Enums\TransferStatus;
 use App\Enums\VehicleStatus;
+use App\Filament\Pages\Planning;
+use App\Filament\Planning\PlanningCalendar;
 use App\Filament\Resources\ApprovalRequests\ApprovalRequestResource;
 use App\Filament\Resources\Expenses\Pages\ListExpenses;
 use App\Filament\Resources\Transfers\Pages\CreateTransfer;
@@ -675,4 +677,35 @@ it('affiche le tableau du mois au-dessus de la liste des transferts (C5f)', func
         ->assertSee('140 km')
         ->assertDontSee('Frais du trajet')
         ->assertDontSee('Frais à sa charge');
+});
+
+/*
+ * Complément « Évolutions du parc », lot C5g (Q150) : sans token propre, le transfert garde les
+ * couleurs du bloc « occupé », avec sa classe pour le glyphe ⇄ ; une autre agence n'en voit
+ * qu'un bloc « Occupé » (Q38).
+ */
+it('marque le transfert au planning par le glyphe ⇄, sans couleur propre (C5g, Q150)', function () {
+    departedTransfer();
+    $events = function (mixed $user): array {
+        test()->actingAs($user);
+
+        return Livewire::test(PlanningCalendar::class)->instance()
+            ->getEventsJs(['startStr' => '2027-05-03T00:00:00', 'endStr' => '2027-05-04T00:00:00', 'tzOffset' => 60]);
+    };
+
+    $seen = collect($events($this->agentSfax))->sole();
+    $other = collect($events($this->agentTunis))->sole();
+
+    expect($seen['title'])->toBe('Transfert')
+        ->and($seen['classNames'])->toContain('av-plan-transfer')
+        ->and($seen['classNames'])->not->toContain('av-plan-occupied')
+        ->and($other['classNames'])->toContain('av-plan-occupied')
+        ->and($other['classNames'])->not->toContain('av-plan-transfer')
+        ->and(PlanningCalendar::STYLES['transfer'])->toBe(['⇄', 'av-plan-transfer', 'neutral-50']);
+
+    $theme = (string) file_get_contents(resource_path('css/filament/admin/theme.css'));
+    expect($theme)->toContain("&.av-plan-transfer .ec-event-title::before {\n        content: '⇄ ';")
+        ->and($theme)->toContain(".av-plan-transfer {\n    @apply border border-line bg-neutral-50 text-neutral-700;");
+
+    $this->actingAs($this->agentSfax)->get(Planning::getUrl())->assertOk()->assertSee('av-plan-transfer', false);
 });
