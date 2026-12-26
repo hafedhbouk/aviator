@@ -74,7 +74,7 @@ class ListFines extends ListRecords
             'tiles' => [
                 ['label' => 'Amendes de l’année', 'value' => (string) $board['total']['count'], 'tone' => null],
                 ['label' => 'À traiter', 'value' => (string) $board['total']['pending'], 'tone' => $board['total']['pending'] > 0 ? 'info' : null],
-                ['label' => '▲ Échéance dans '.$days.' j ou moins', 'value' => (string) $board['total']['due_soon'], 'tone' => $board['total']['due_soon'] > 0 ? 'warning' : null],
+                ['label' => '▲ Échéance proche ou dépassée ('.$days.' j)', 'value' => (string) $board['total']['due_soon'], 'tone' => $board['total']['due_soon'] > 0 ? 'warning' : null],
                 ['label' => 'À la charge d’Aviator', 'value' => Format::money($board['total']['charged']), 'tone' => null],
             ],
             'agencies' => array_map(fn (array $row): array => ['charged' => Format::money($row['charged'])] + $row, $board['agencies']),

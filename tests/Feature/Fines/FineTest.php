@@ -542,3 +542,97 @@ it('signale les clients récidivistes au siège seulement, une fois le paramètr
         ->assertDontSee('Clients récidivistes signalés')->assertDontSee('Amine Ben Salah');
     expect(Fine::query()->withoutGlobalScopes()->count())->toBe(4);
 });
+
+it('écarte des récidivistes une amende annulée et une amende de plus de 12 mois (relecture C4, Q148)', function () {
+    config(['aviator.fines.repeat_offenders.enabled' => true]);
+    $today = CarbonImmutable::parse('2027-04-01');
+    fineContract('2027-03-02 10:00', '2027-03-07 18:00');
+    $this->actingAs($this->admin);
+    $offenders = fn (): ?array => app(FineYearBoard::class)->for(2027, true, $today)['repeat_offenders'];
+
+    // Une amende retenue et une annulée, toutes deux rattachées à son contrat : pas signalé.
+    $kept = recordFine();
+    $cancelled = recordFine(['notice_number' => 'N-ANNULEE', 'offence_at' => '2027-03-05 10:00']);
+    app(DecideFine::class)->decide($cancelled, ['status' => 'cancelled', 'note' => 'Avis annulé par l’autorité'], $this->admin);
+    expect($cancelled->fresh()->status)->toBe(FineStatus::Cancelled)
+        ->and($offenders())->toBe([]);
+
+    // Une amende rattachée au même contrat, datée du 31/03/2026 : plus de 12 mois avant le 01/04/2027.
+    $old = recordFine(['notice_number' => 'N-ANCIENNE', 'offence_at' => '2027-03-06 10:00']);
+    Fine::query()->withoutGlobalScopes()->whereKey($old->id)->update(['offence_at' => '2026-03-31 10:00']);
+    expect($old->fresh()->contract_id)->not->toBeNull()
+        ->and($offenders())->toBe([]);
+
+    // Au 02/04/2026, dans les 12 mois : elle compte.
+    Fine::query()->withoutGlobalScopes()->whereKey($old->id)->update(['offence_at' => '2026-04-02 10:00']);
+    expect($offenders())->toBe([
+        ['customer' => 'Amine Ben Salah', 'count' => 2, 'fines' => [$old->number, $kept->number]],
+    ]);
+});
+
+it('compte dans le tableau de l’année une échéance dépassée d’une amende à régler, pas celle d’une amende payée (relecture C4)', function () {
+    fineContract('2027-03-02 10:00', '2027-03-07 18:00');
+    $today = CarbonImmutable::parse('2027-04-01');
+    // À traiter, échéance dépassée le 15/03 (Sfax).
+    recordFine(['due_on' => '2027-03-15']);
+    // À la charge d'Aviator, payée, échéance dépassée le 15/03 : ne compte plus.
+    $paid = recordFine(['notice_number' => 'N-PAYEE', 'offence_at' => '2027-03-05 10:00', 'due_on' => '2027-03-15']);
+    app(DecideFine::class)->decide($paid, ['status' => 'charged_to_aviator'], $this->admin);
+    app(DecideFine::class)->markPaid($paid->fresh(), '2027-03-14', $this->admin);
+    // À la charge d'Aviator, échéance dépassée le 20/03, à Sousse.
+    $sousse = recordFine(['notice_number' => 'N-SOUSSE', 'offence_at' => '2027-03-06 10:00', 'due_on' => '2027-03-20', 'amount' => '20,000']);
+    app(DecideFine::class)->decide($sousse, ['status' => 'charged_to_aviator'], $this->admin);
+    Fine::query()->withoutGlobalScopes()->whereKey($sousse->id)->update(['agency_id' => $this->sousse->id]);
+
+    $this->actingAs($this->admin);
+    $board = app(FineYearBoard::class)->for(2027, false, $today);
+    expect($paid->fresh()->status)->toBe(FineStatus::Paid)
+        ->and([$board['total']['count'], $board['total']['pending'], $board['total']['due_soon'], (string) $board['total']['charged']])->toBe([3, 1, 2, '70.000'])
+        ->and(array_map(fn (array $row): array => [$row['agency'], $row['due_soon']], $board['agencies']))->toBe([['Sfax', 1], ['Sousse', 1]]);
+
+    Livewire::actingAs($this->admin)->test(ListFines::class)->assertSee('▲ Échéance proche ou dépassée (7 j)');
+});
+
+it('masque à l’agent le numéro et le lien d’un transfert entre deux autres agences (relecture C4)', function () {
+    $tunis = Agency::factory()->create(['code' => 'TUN', 'name' => 'Tunis']);
+    fineContract('2027-03-02 10:00', '2027-03-07 18:00');
+    $transfer = Transfer::query()->withoutGlobalScopes()->create([
+        'number' => 'TR-TEST-2', 'vehicle_id' => $this->vehicle->id, 'from_agency_id' => $this->sousse->id, 'to_agency_id' => $tunis->id,
+        'status' => 'received', 'reason' => 'Renfort', 'needed_on' => '2027-03-10', 'distance_km' => 140,
+        'departed_at' => '2027-03-10 09:00', 'arrived_at' => '2027-03-10 14:00',
+    ]);
+    $fine = recordFine();
+
+    $page = Livewire::actingAs($this->agentSfax)->test(ViewFine::class, ['record' => $fine->getRouteKey()])
+        ->assertDontSee('TR-TEST-2')
+        ->assertDontSee(TransferResource::getUrl('view', ['record' => $transfer]), false);
+    $blocks = $page->instance()->vehicleTimeline()['blocks'];
+
+    expect(array_map(fn (array $block): array => [$block['label'], $block['glyph'], $block['url'] !== null], $blocks))->toBe([
+        [$fine->contract?->number, '▶', true],
+        ['Transfert', '⇄', false],
+    ]);
+
+    // Le siège voit le numéro et le lien.
+    Livewire::actingAs($this->admin)->test(ViewFine::class, ['record' => $fine->getRouteKey()])
+        ->assertSee('TR-TEST-2')->assertSee(TransferResource::getUrl('view', ['record' => $transfer]), false);
+});
+
+it('arrête à maintenant une réparation encore en cours sur la frise, sans dépasser le bord droit (relecture C4)', function () {
+    MaintenanceOrder::query()->withoutGlobalScopes()->create([
+        'number' => 'OR-EN-COURS', 'vehicle_id' => $this->vehicle->id, 'agency_id' => $this->sfax->id, 'type' => 'repair',
+        'planned_start_at' => '2027-03-05 08:00', 'planned_end_at' => '2027-03-20 18:00', 'started_at' => '2027-03-05 08:00',
+        'status' => 'in_progress', 'description' => 'Boîte de vitesses',
+    ]);
+    $fine = recordFine();
+    $block = fn (string $now): array => app(FineVehicleTimeline::class)->for($fine, CarbonImmutable::parse($now))['blocks'][0];
+
+    // Fenêtre du 25/02 00:00 au 12/03 00:00 (360 h) : départ au 05/03 08:00 (200 h, 55,56 %).
+    // Maintenant au 06/03 12:00 (228 h, 63,33 %) : le bloc s'arrête là.
+    expect([$block('2027-03-06 12:00')['left'], $block('2027-03-06 12:00')['width'], $block('2027-03-06 12:00')['ends_at']])->toBe(['55.56', '7.77', null])
+        // Maintenant après la fenêtre : jusqu'au bord droit (100 %), pas au-delà.
+        ->and([$block('2027-04-01 09:00')['left'], $block('2027-04-01 09:00')['width']])->toBe(['55.56', '44.44']);
+
+    Livewire::actingAs($this->admin)->test(ViewFine::class, ['record' => $fine->getRouteKey()])
+        ->assertSee('OR-EN-COURS')->assertSee('05/03/2027 08:00 → en cours');
+});

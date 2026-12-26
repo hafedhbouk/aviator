@@ -78,6 +78,7 @@ Charge estimée en jours, faute de relevé horaire. Seuil d'alerte : 30,6 j.
 | C3 | 2 | 1,5 | 8,5 | 10,5 |
 | C3 (tests après relecture) | — | 0,5 | 9 | 10,5 |
 | C4 | 2,5 | 2 | 11 | 13 |
+| C4 (tests après relecture) | — | 0,25 | 11,25 | 13 |
 
 ## 7. Lot C1 (frises d'étapes) : choix de réalisation
 
@@ -125,4 +126,4 @@ Charge estimée en jours, faute de relevé horaire. Seuil d'alerte : 30,6 j.
   - le même décompte par agence.
   Portée par `AgencyScope` : « toutes agences » pour le siège, « vos agences » pour l'agent. Le sous-titre du registre (toutes années) est inchangé.
 - **Clients récidivistes** (Q148, Q149) : paramètre isolé `aviator.fines.repeat_offenders`, `enabled` à `false` avec `TODO(Q149)`. Seuil de 2 amendes sur 12 mois (Q148), en paramètre. Désactivé, rien n'est calculé ni affiché. Activé, la liste des clients (amendes non annulées rattachées à un de leurs contrats) n'est calculée et affichée que pour le siège (`fleet.manage`) ; l'agent ne la voit jamais (RG-14). C'est une simple information : rien n'est enregistré ni déclenché. Le paramètre s'active à la réception de la réponse écrite du conseil juridique.
-- **Charge** : 2 j pour 2,5 j prévus ; 0,5 j de plus pour les tests de C3 ajoutés après relecture.
+- **Charge** : 2 j pour 2,5 j prévus ; 0,5 j de plus pour les tests de C3 ajoutés après relecture, 0,25 j pour ceux de C4 (récidivistes : amende annulée et limite des 12 mois ; échéance dépassée ; transfert entre deux autres agences ; réparation encore en cours).
