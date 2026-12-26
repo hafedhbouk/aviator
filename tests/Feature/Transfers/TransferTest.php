@@ -20,6 +20,7 @@ use App\Domain\Transfers\Actions\ReceiveTransfer;
 use App\Domain\Transfers\Actions\RequestTransfer;
 use App\Domain\Transfers\Exceptions\TransferException;
 use App\Domain\Transfers\TransferCosts;
+use App\Domain\Transfers\TransferMonthBoard;
 use App\Domain\Transfers\TransferProgress;
 use App\Domain\Transfers\TransferRouteDiagram;
 use App\Enums\ApprovalStatus;
@@ -44,6 +45,7 @@ use App\Models\VehicleDocument;
 use App\Support\Authorization\Role;
 use App\Support\Files\PrivateFiles;
 use App\Support\Sequences\SequenceAllocator;
+use App\Support\Ui\Format;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Storage;
@@ -577,4 +579,100 @@ it('saisit et montre les frais sur la fiche du transfert, pour le siège seuleme
 
     Livewire::actingAs($this->admin)->test(ListExpenses::class)
         ->assertSee('Transfert '.$transfer->number);
+});
+
+/*
+ * Complément « Évolutions du parc », lot C5f (Q157, Q158) : tableau du mois des transferts.
+ * Mai 2027 : Sfax → Sousse reçu (140 km relevés pour 130 prévus) ; Tunis → Sfax en route
+ * (400 km prévus). Avril 2027 : Sousse → Tunis, en route.
+ */
+
+function monthBoardTransfers(): array
+{
+    $first = departedTransfer();
+    app(ReceiveTransfer::class)->handle($first, ['mileage' => 42150, 'fuel_eighths' => 5, 'photos' => [transferPhotoUpload()]], test()->agentSousse);
+
+    $tunisVehicle = Vehicle::factory()->create(['agency_id' => test()->tunis->id, 'vehicle_category_id' => test()->category->id, 'mileage' => 30000])->refresh();
+    transferDocuments($tunisVehicle, insurance: '2027-12-31', inspection: '2027-12-31');
+    $second = app(RequestTransfer::class)->handle(['vehicle_id' => $tunisVehicle->id, 'to_agency_id' => test()->sfax->id, 'needed_on' => '2027-05-04', 'distance_km' => 400, 'reason' => 'Renfort pour Sfax'], test()->agentSfax);
+    app(DecideApproval::class)->approve($second->approvalRequest, test()->superAdmin, 'Accordé');
+    $second = app(DepartTransfer::class)->handle($second->fresh(), ['mileage' => 30000, 'fuel_eighths' => 8, 'driver_kind' => 'employee', 'driver_name' => 'Sami Ben Ali', 'planned_arrival_at' => '2027-05-03 18:00', 'photos' => [transferPhotoUpload()]], test()->agentTunis);
+
+    $third = app(RequestTransfer::class)->handle(['vehicle_id' => test()->vehicle->id, 'to_agency_id' => test()->tunis->id, 'needed_on' => '2027-05-06', 'distance_km' => 150, 'reason' => 'Retour vers Tunis'], test()->agentTunis);
+    app(DecideApproval::class)->approve($third->approvalRequest, test()->superAdmin, 'Accordé');
+    $third = app(DepartTransfer::class)->handle($third->fresh(), ['mileage' => 42150, 'fuel_eighths' => 6, 'driver_kind' => 'employee', 'driver_name' => 'Karim Trabelsi', 'planned_arrival_at' => '2027-05-03 20:00', 'photos' => [transferPhotoUpload()]], test()->agentSousse);
+    $third->forceFill(['departed_at' => '2027-04-28 10:00'])->save();
+
+    app(RecordExpense::class)->handle(transferCost(['nature' => 'conveyance', 'amount_excl_tax' => '150.000']), test()->admin, transfer: $first->fresh());
+    app(RecordExpense::class)->handle(transferCost(['amount_excl_tax' => '50.000']), test()->admin, transfer: $second);
+
+    return [$first, $second, $third];
+}
+
+it('compte les transferts partis dans le mois, les kilomètres relevés et les frais, par agence (C5f)', function () {
+    monthBoardTransfers();
+    $board = app(TransferMonthBoard::class);
+    $may = $board->for('2027-05', $this->admin);
+    $rows = collect($may['agencies'])->mapWithKeys(fn (array $row): array => [$row['agency'] => [$row['departures'], $row['arrivals'], $row['kilometres'], $row['costs']?->toDecimalString()]])->all();
+
+    expect([$may['total']['count'], $may['total']['in_transit'], $may['total']['kilometres'], $may['total']['planned'], $may['total']['costs']?->toDecimalString()])->toBe([2, 1, 540, 1, '200.000'])
+        ->and($may['shows_costs'])->toBeTrue()
+        ->and($rows)->toBe([
+            'Sfax' => [1, 1, 540, '50.000'],
+            'Sousse' => [0, 1, 140, '150.000'],
+            'Tunis' => [1, 0, 400, '0.000'],
+        ])
+        ->and($board->months($this->admin))->toBe(['2027-05', '2027-04']);
+
+    $april = $board->for('2027-04', $this->admin);
+    expect([$april['total']['count'], $april['total']['in_transit'], $april['total']['kilometres']])->toBe([1, 1, 150]);
+
+    // Distance prévue partout (Q157, paramètre isolé).
+    config(['aviator.transfers.month_board.kilometres' => 'planned']);
+    $planned = $board->for('2027-05', $this->admin);
+    expect([$planned['total']['kilometres'], $planned['total']['planned']])->toBe([530, 0]);
+});
+
+it('limite l\'agent aux transferts de ses agences, sans les frais tant que D70 tient (C5f, Q158)', function () {
+    monthBoardTransfers();
+    $board = app(TransferMonthBoard::class);
+    $sousse = $board->for('2027-05', $this->agentSousse);
+
+    expect([$sousse['total']['count'], $sousse['total']['in_transit'], $sousse['total']['kilometres'], $sousse['total']['costs']])->toBe([1, 0, 140, null])
+        ->and($sousse['shows_costs'])->toBeFalse()
+        ->and(collect($sousse['agencies'])->map(fn (array $row): array => [$row['agency'], $row['departures'], $row['arrivals'], $row['costs']])->all())->toBe([['Sousse', 0, 1, null]])
+        ->and($board->months($this->agentSousse))->toBe(['2027-05', '2027-04']);
+
+    $tunis = $board->for('2027-05', $this->agentTunis);
+    expect([$tunis['total']['count'], $tunis['total']['in_transit'], $tunis['total']['kilometres']])->toBe([1, 1, 400])
+        ->and(array_column($tunis['agencies'], 'agency'))->toBe(['Tunis']);
+
+    // Paramètre isolé : l'agent voit les frais à la charge de ses agences seulement.
+    config(['aviator.transfers.month_board.agent_costs' => true]);
+    $sfax = $board->for('2027-05', $this->agentSfax);
+
+    expect($sfax['total']['costs']?->toDecimalString())->toBe('50.000')
+        ->and(collect($sfax['agencies'])->map(fn (array $row): array => [$row['agency'], $row['costs']?->toDecimalString()])->all())->toBe([['Sfax', '50.000']]);
+});
+
+it('affiche le tableau du mois au-dessus de la liste des transferts (C5f)', function () {
+    monthBoardTransfers();
+
+    Livewire::actingAs($this->admin)->test(ListTransfers::class)
+        ->assertSee('Transferts · mai 2027 · toutes agences')
+        ->assertSee('540 km')
+        ->assertSee('Frais du trajet (HT)')
+        ->assertSee(Format::money('200.000'))
+        ->assertSee('distance prévue pour le transfert encore en route')
+        ->set('month', '2027-04')
+        ->assertSee('Transferts · avril 2027 · toutes agences')
+        ->assertSee('150 km')
+        ->set('month', '2019-01')
+        ->assertSee('Transferts · mai 2027 · toutes agences');
+
+    Livewire::actingAs($this->agentSousse)->test(ListTransfers::class)
+        ->assertSee('Transferts · mai 2027 · vos agences')
+        ->assertSee('140 km')
+        ->assertDontSee('Frais du trajet')
+        ->assertDontSee('Frais à sa charge');
 });

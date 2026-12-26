@@ -140,6 +140,19 @@ return [
             'charged_to' => 'requesting',
         ],
 
+        /*
+         * Tableau du mois des transferts (C5f). TODO(Q157) : kilomètres réels (arrivée − départ)
+         * d'un transfert reçu, distance prévue pour un transfert encore en route (« actual ») ;
+         * « planned » : distance prévue partout. TODO(Q158) : l'agent voit les transferts au départ
+         * ou à l'arrivée de ses agences ; les frais, seulement si `agent_costs` est vrai (et ceux à
+         * la charge de ses agences) : faux tant que la direction ne revient pas sur D70 (dépenses
+         * réservées au siège, cahier des charges §3.1).
+         */
+        'month_board' => [
+            'kilometres' => 'actual',
+            'agent_costs' => false,
+        ],
+
         'route_diagram' => [
             'cities' => [
                 'tunis' => ['latitude' => 36806, 'longitude' => 10181],

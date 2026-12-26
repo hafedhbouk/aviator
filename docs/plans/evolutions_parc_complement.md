@@ -8,7 +8,7 @@
 | Prix | **8 000 DT HT** (accord oral de la direction du 25/12/2026, D150, Q144) ; travail nouveau, hors lots 1 et 2 et hors avenant D147 |
 | Accord | Accord oral de la direction par téléphone le 25/12/2026 (D150) : formule complète ; **accord écrit attendu**, à déposer dans `docs/` |
 | Branche | `phase/13-complement-parc`, créée le 25/12/2026 depuis `main` (`eff410c`) |
-| Avancement | C1 réalisé le 25/12/2026 (frises du sinistre, de l'amende et du transfert, §7) ; C5a réalisé le 25/12/2026 (manque de véhicules au planning, §8) ; page d'essai du calque prête le 25/12/2026, à essayer sur une tablette d'agence (§9) ; C2b, C2c et C2d réalisés le 25/12/2026 (§9) ; C3 réalisé le 25/12/2026 (§10), tests complétés le 26/12/2026 après relecture ; C4 réalisé le 26/12/2026 (§11) ; C5b réalisé le 26/12/2026 (§12) ; C5e réalisé le 26/12/2026 (§13) ; suite : C5f, C5g, puis C5c et C5d |
+| Avancement | C1 réalisé le 25/12/2026 (frises du sinistre, de l'amende et du transfert, §7) ; C5a réalisé le 25/12/2026 (manque de véhicules au planning, §8) ; page d'essai du calque prête le 25/12/2026, à essayer sur une tablette d'agence (§9) ; C2b, C2c et C2d réalisés le 25/12/2026 (§9) ; C3 réalisé le 25/12/2026 (§10), tests complétés le 26/12/2026 après relecture ; C4 réalisé le 26/12/2026 (§11) ; C5b réalisé le 26/12/2026 (§12) ; C5e réalisé le 26/12/2026 (§13) ; C5f réalisé le 26/12/2026 (§14) ; suite : C5g, puis C5c et C5d |
 | Statut | **Validé** (25/12/2026, D150) |
 
 ## 1. Lots
@@ -90,6 +90,7 @@ Charge estimée en jours, faute de relevé horaire. Seuil d'alerte : 30,6 j.
 | C4 (tests après relecture) | — | 0,25 | 11,25 | 13 |
 | C5b | 1,25 | 1 | 12,25 | 14,25 |
 | C5e | 1 | 1 | 13,25 | 15,25 |
+| C5f | 1 | 1 | 14,25 | 16,25 |
 
 Prévision du reste de C5, avec les valeurs par défaut de Q151 à Q159 (26/12/2026). C5 = 10,5 j, dont 3 j prévus pour C5a, donc 7,5 j pour C5b à C5g :
 
@@ -173,4 +174,12 @@ Risque : C5d. Si la confirmation du départ (Q153) demande un schéma complet au
 - **Qui saisit** : le siège (`expenses.manage`, D70), depuis la fiche du transfert (« Ajouter un frais »), une fois le véhicule parti (en transfert ou reçu, contrôlé de nouveau sous verrou). La carte « Frais du trajet » (natures, dates, fournisseur ou libellé, HT, TTC, frais annulés marqués, total des frais enregistrés) n'apparaît qu'au siège : les agents ne voient pas les dépenses (D70). Une erreur s'annule depuis la liste des dépenses, comme toute dépense ; la liste indique l'origine « Transfert TR-… ».
 - **Natures** (Q146, `TODO(Q155)`) : carburant, péage, convoyage (prestataire), autre. « Péage » et « Convoyage » sont deux natures nouvelles, derrière le paramètre isolé `aviator.transfers.costs.toll_and_conveyance` (vrai par défaut ; faux : carburant et autre seulement, et les deux natures ne sont plus proposées nulle part). Aucune règle fiscale nouvelle : le journal des dépenses montre le libellé de la nature. Statistiques : comptées avec les autres charges (`charge_other`), comme au rapport des coûts.
 - **Agence de la dépense** (Q146, `TODO(Q156)`) : l'agence demandeuse (arrivée), même si l'agence de départ ou le convoyeur a payé, avec la pièce jointe à la dépense ; paramètre isolé `aviator.transfers.costs.charged_to` (`requesting` ou `departure`).
+- **Charge** : 1 j pour 1 j prévu.
+
+## 14. Lot C5f (tableau du mois) : choix de réalisation
+
+- **Tableau** : `App\Domain\Transfers\TransferMonthBoard`, au-dessus de la liste des transferts, avec le choix du mois (paramètre `mois`, du premier départ au mois en cours). Il porte sur les transferts partis dans le mois (en route ou reçus), en heure de Tunis : nombre, encore en route, kilomètres, frais du trajet (HT, frais enregistrés), puis par agence : départs, arrivées, kilomètres, frais à sa charge. Un transfert compte dans la ligne de son agence de départ et dans celle de son agence d'arrivée.
+- **Kilomètres** (`TODO(Q157)`) : relevés (arrivée − départ) pour un transfert reçu, distance prévue pour un transfert encore en route, signalée sous les tuiles. Paramètre isolé `aviator.transfers.month_board.kilometres` (`actual` ou `planned`).
+- **Portée** (`TODO(Q158)`) : le siège voit tous les transferts ; l'agent, ceux qui partent de ses agences ou y arrivent, et seulement les lignes de ses agences.
+- **Frais et écart signalé** : la valeur par défaut de Q158 montre à l'agent les frais à la charge de ses agences, mais D70 (cahier des charges §3.1, BO-Depenses) réserve les dépenses au siège. Le cahier des charges fait foi : les frais ne sont montrés qu'au siège (`expenses.manage`). Le paramètre isolé `aviator.transfers.month_board.agent_costs` (faux) les montre à l'agent, pour ses agences seulement, si la direction revient sur D70.
 - **Charge** : 1 j pour 1 j prévu.
