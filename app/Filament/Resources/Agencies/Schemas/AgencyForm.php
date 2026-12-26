@@ -3,6 +3,8 @@
 namespace App\Filament\Resources\Agencies\Schemas;
 
 use App\Models\Agency;
+use App\Models\User;
+use App\Support\Authorization\Role;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Section;
@@ -45,6 +47,23 @@ class AgencyForm
                             ->disabled(fn (?Agency $record): bool => $record !== null && $record->is_head_office)
                             ->helperText('Une agence ne se supprime pas : elle se désactive.'),
                     ]),
+                // C5b, TODO(Q159) : place sur le schéma du trajet des transferts, réglée par le
+                // super admin seul (SaveAgency le contrôle aussi côté serveur).
+                Section::make('Place sur le schéma des transferts')
+                    ->description('En pour cent du dessin : 0 à gauche ou en haut, 100 à droite ou en bas. Laissez vide pour placer l’agence selon sa ville, du nord au sud.')
+                    ->columns(2)
+                    ->visible(fn (): bool => self::isSuperAdmin())
+                    ->schema([
+                        TextInput::make('diagram_x')->label('D’ouest en est (%)')->integer()->minValue(0)->maxValue(100),
+                        TextInput::make('diagram_y')->label('Du nord au sud (%)')->integer()->minValue(0)->maxValue(100),
+                    ]),
             ]);
+    }
+
+    private static function isSuperAdmin(): bool
+    {
+        $user = auth()->user();
+
+        return $user instanceof User && $user->hasProfile(Role::SuperAdmin);
     }
 }

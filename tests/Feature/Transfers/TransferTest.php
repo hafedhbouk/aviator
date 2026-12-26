@@ -15,6 +15,7 @@ use App\Domain\Transfers\Actions\ReceiveTransfer;
 use App\Domain\Transfers\Actions\RequestTransfer;
 use App\Domain\Transfers\Exceptions\TransferException;
 use App\Domain\Transfers\TransferProgress;
+use App\Domain\Transfers\TransferRouteDiagram;
 use App\Enums\ApprovalStatus;
 use App\Enums\ApprovalType;
 use App\Enums\TransferStatus;
@@ -372,4 +373,81 @@ it('suit le transfert sur une frise datée jusqu\'à la réception, ou jusqu\'au
         ['Accordé', 'done', '04/05 10:00', null],
         ['Annulé', 'end', '04/05 12:00', null],
     ]);
+});
+
+/*
+ * Complément « Évolutions du parc », lot C5b (Q159) : schéma du trajet, sans fond de carte.
+ * Places selon la ville (config aviator.transfers.route_diagram.cities), en pour cent entiers :
+ * nord en haut (10), sud en bas (90), ouest à gauche (20), est à droite (80).
+ */
+
+it('place les agences du nord au sud selon leur ville et trace le trajet (C5b)', function () {
+    $this->sfax->update(['city' => 'Sfax']);
+    $this->sousse->update(['city' => 'Sousse']);
+    $this->tunis->update(['city' => 'Tunis']);
+    $djerba = Agency::factory()->create(['code' => 'DJE', 'name' => 'Djerba', 'city' => 'DJERBA ']);
+    Agency::factory()->create(['code' => 'GAB', 'name' => 'Gabès', 'city' => 'Tunis', 'is_active' => false]);
+
+    $diagram = app(TransferRouteDiagram::class)->for(requestTransfer());
+    $places = collect($diagram['agencies'])->mapWithKeys(fn (array $agency): array => [$agency['name'] => [$agency['x'], $agency['y'], $agency['role'], $agency['placed']]])->all();
+
+    expect($places)->toBe([
+        'Djerba' => [80, 90, 'other', 'city'],
+        'Sfax' => [71, 66, 'from', 'city'],
+        'Sousse' => [60, 37, 'to', 'city'],
+        'Tunis' => [20, 10, 'other', 'city'],
+    ])
+        ->and($diagram['route'])->toBe(['x1' => 71, 'y1' => 66, 'x2' => 60, 'y2' => 37])
+        ->and($diagram['unplaced'])->toBeFalse();
+
+    // L'agence d'arrivée désactivée depuis reste sur le schéma de son transfert.
+    $this->sousse->update(['is_active' => false]);
+
+    expect(collect(app(TransferRouteDiagram::class)->for(Transfer::query()->sole())['agencies'])->pluck('name')->all())
+        ->toBe(['Djerba', 'Sfax', 'Sousse', 'Tunis']);
+});
+
+it('garde la place réglée par le super admin et met de côté une ville inconnue (C5b, Q159)', function () {
+    $this->sfax->update(['city' => 'Sfax']);
+    $this->sousse->update(['city' => 'Sousse']);
+    $this->tunis->update(['city' => 'Tunis']);
+    $this->tunis->forceFill(['diagram_x' => 50, 'diagram_y' => 5])->save();
+    Agency::factory()->create(['code' => 'DJE', 'name' => 'Djerba', 'city' => 'Djerba']);
+    Agency::factory()->create(['code' => 'KAI', 'name' => 'Kairouan', 'city' => 'Kairouan']);
+
+    $diagram = app(TransferRouteDiagram::class)->for(requestTransfer());
+    $places = collect($diagram['agencies'])->mapWithKeys(fn (array $agency): array => [$agency['name'] => [$agency['x'], $agency['y'], $agency['placed']]])->all();
+
+    // Échelle refaite sur les seules agences placées selon leur ville : Sousse au nord, Djerba au sud.
+    expect($places)->toBe([
+        'Djerba' => [80, 90, 'city'],
+        'Kairouan' => [5, 50, 'none'],
+        'Sfax' => [54, 55, 'city'],
+        'Sousse' => [20, 10, 'city'],
+        'Tunis' => [50, 5, 'manual'],
+    ])
+        ->and($diagram['route'])->toBe(['x1' => 54, 'y1' => 55, 'x2' => 20, 'y2' => 10])
+        ->and($diagram['unplaced'])->toBeTrue();
+
+    Livewire::actingAs($this->agentSousse)->test(ViewTransfer::class, ['record' => Transfer::query()->sole()->getRouteKey()])
+        ->assertSee('De Sfax vers Sousse · 130 km prévus')
+        ->assertSee('le super admin règle sa place dans la fiche agence');
+});
+
+it('dessine le schéma du trajet sur la fiche du transfert (C5b)', function () {
+    $this->sfax->update(['city' => 'Sfax']);
+    $this->sousse->update(['city' => 'Sousse']);
+    $this->tunis->update(['city' => 'Tunis']);
+    $transfer = requestTransfer();
+
+    Livewire::actingAs($this->agentSousse)->test(ViewTransfer::class, ['record' => $transfer->getRouteKey()])
+        ->assertSee('Schéma du trajet')
+        ->assertSee('De Sfax vers Sousse · 130 km prévus')
+        ->assertSee('⇄ 130 km')
+        ->assertSeeInOrder(['Sfax', '· départ'])
+        ->assertSeeInOrder(['Sousse', '· arrivée'])
+        ->assertSee('left: 80%; top: 90%', false)
+        ->assertSee('x1="80" y1="90" x2="67" y2="48"', false)
+        ->assertSee('left: 73%; top: 69%', false)
+        ->assertDontSee('le super admin règle sa place');
 });

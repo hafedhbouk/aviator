@@ -17,11 +17,13 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $name
  * @property bool $is_head_office
  * @property string $city
+ * @property int|null $diagram_x
+ * @property int|null $diagram_y
  * @property string|null $address
  * @property string|null $phone
  * @property bool $is_active
  */
-#[Fillable(['code', 'name', 'is_head_office', 'city', 'address', 'phone', 'email', 'is_active'])]
+#[Fillable(['code', 'name', 'is_head_office', 'city', 'diagram_x', 'diagram_y', 'address', 'phone', 'email', 'is_active'])]
 class Agency extends Model
 {
     use AuditsChanges;
@@ -37,6 +39,8 @@ class Agency extends Model
         return [
             'is_head_office' => 'boolean',
             'is_active' => 'boolean',
+            'diagram_x' => 'integer',
+            'diagram_y' => 'integer',
         ];
     }
 

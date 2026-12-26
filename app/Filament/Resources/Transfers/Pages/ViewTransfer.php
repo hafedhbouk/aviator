@@ -9,6 +9,7 @@ use App\Domain\Transfers\Actions\CancelTransfer;
 use App\Domain\Transfers\Actions\DepartTransfer;
 use App\Domain\Transfers\Actions\ReceiveTransfer;
 use App\Domain\Transfers\TransferProgress;
+use App\Domain\Transfers\TransferRouteDiagram;
 use App\Enums\TransferDriverKind;
 use App\Enums\TransferStatus;
 use App\Filament\Concerns\DocumentHeading;
@@ -100,6 +101,35 @@ class ViewTransfer extends ViewRecord
         return $approval !== null && (auth()->user()?->can('view', $approval) ?? false)
             ? ApprovalRequestResource::getUrl('view', ['record' => $transfer->approval_request_id])
             : null;
+    }
+
+    /**
+     * Schéma du trajet (lot C5b) : agences placées par TransferRouteDiagram (TODO(Q159)),
+     * trait du départ à l'arrivée, distance prévue au milieu du trait.
+     *
+     * @return array{
+     *     agencies: list<array{id: int, name: string, x: int, y: int, role: 'from'|'to'|'other', placed: 'manual'|'city'|'none'}>,
+     *     route: array{x1: int, y1: int, x2: int, y2: int}|null,
+     *     unplaced: bool,
+     *     distance: array{x: int, y: int, label: string}|null,
+     *     summary: string
+     * }
+     */
+    public function routeDiagram(): array
+    {
+        $transfer = $this->transfer();
+        $diagram = app(TransferRouteDiagram::class)->for($transfer);
+        $route = $diagram['route'];
+
+        return $diagram + [
+            'distance' => $route === null ? null : [
+                'x' => intdiv($route['x1'] + $route['x2'], 2),
+                'y' => intdiv($route['y1'] + $route['y2'], 2),
+                'label' => Format::km($transfer->distance_km),
+            ],
+            'summary' => 'De '.($transfer->fromAgency->name ?? '—').' vers '.($transfer->toAgency->name ?? '—')
+                .' · '.Format::km($transfer->distance_km).' prévus',
+        ];
     }
 
     /**

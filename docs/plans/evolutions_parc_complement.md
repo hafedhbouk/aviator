@@ -8,7 +8,7 @@
 | Prix | **8 000 DT HT** (accord oral de la direction du 25/12/2026, D150, Q144) ; travail nouveau, hors lots 1 et 2 et hors avenant D147 |
 | Accord | Accord oral de la direction par téléphone le 25/12/2026 (D150) : formule complète ; **accord écrit attendu**, à déposer dans `docs/` |
 | Branche | `phase/13-complement-parc`, créée le 25/12/2026 depuis `main` (`eff410c`) |
-| Avancement | C1 réalisé le 25/12/2026 (frises du sinistre, de l'amende et du transfert, §7) ; C5a réalisé le 25/12/2026 (manque de véhicules au planning, §8) ; page d'essai du calque prête le 25/12/2026, à essayer sur une tablette d'agence (§9) ; C2b, C2c et C2d réalisés le 25/12/2026 (§9) ; C3 réalisé le 25/12/2026 (§10), tests complétés le 26/12/2026 après relecture ; C4 réalisé le 26/12/2026 (§11) ; suite : reste de C5 |
+| Avancement | C1 réalisé le 25/12/2026 (frises du sinistre, de l'amende et du transfert, §7) ; C5a réalisé le 25/12/2026 (manque de véhicules au planning, §8) ; page d'essai du calque prête le 25/12/2026, à essayer sur une tablette d'agence (§9) ; C2b, C2c et C2d réalisés le 25/12/2026 (§9) ; C3 réalisé le 25/12/2026 (§10), tests complétés le 26/12/2026 après relecture ; C4 réalisé le 26/12/2026 (§11) ; C5b réalisé le 26/12/2026 (§12) ; suite : C5e, C5f, C5g, puis C5c et C5d |
 | Statut | **Validé** (25/12/2026, D150) |
 
 ## 1. Lots
@@ -38,7 +38,7 @@ Ordre proposé : C1 (réutilisé par C3, C4, C5), C5a (le plus utile aux agences
 
 ## 3. Questions
 
-Reportées dans `docs/questions_ouvertes.md` le 25/12/2026, avec les réponses de la direction (D150).
+Reportées dans `docs/questions_ouvertes.md` le 25/12/2026, avec les réponses de la direction (D150). Q151 à Q159 (reste de C5) : ouvertes le 26/12/2026 dans `docs/questions_ouvertes.md` sur la branche `docs/questions-par-destinataire` (non fusionnée) et ajoutées au brouillon du message à la direction ; reportées ici sans toucher à ce fichier sur cette branche. Leurs valeurs par défaut s'appliquent derrière un paramètre isolé, avec `TODO(Q15x)`, comme pour Q149.
 
 | N° | Question | À qui | Valeur par défaut | Réponse (25/12/2026) |
 | --- | --- | --- | --- | --- |
@@ -49,6 +49,15 @@ Reportées dans `docs/questions_ouvertes.md` le 25/12/2026, avec les réponses d
 | Q148 | Clients récidivistes (C4) : à partir de combien d'amendes, sur quelle période | Direction | 2 amendes sur 12 mois | Valeur par défaut |
 | Q149 | Clients récidivistes (C4) : base légale du signalement d'un client d'après ses amendes (données personnelles), durée de conservation | Conseil juridique | Colonne absente tant que la réponse écrite n'est pas reçue | Ouverte ; valeur par défaut acceptée |
 | Q150 | Couleur du transfert au planning (C5g) : token à ajouter à la référence UI | Responsable de la charte | Aucun token : bloc « occupé » avec le glyphe ⇄ | Ouverte ; valeur par défaut acceptée |
+| Q151 | Signatures du transfert (C5c) : le convoyeur prestataire, sans compte, signe-t-il sur la tablette avec son nom saisi ? | Direction | Oui | Ouverte |
+| Q152 | Signatures du transfert (C5c) : signatures de l'agent et du convoyeur, au départ et à l'arrivée, obligatoires ? Que faire en cas de refus ou d'absence ? | Direction | Les deux sont demandées ; s'il en manque une, motif obligatoire, noté sur le transfert | Ouverte |
+| Q153 | Dommages du transfert (C5d) : état de départ marqué sur le schéma au départ, ou repris du dernier état des lieux du véhicule ? | Direction, agences | Repris du dernier état des lieux, confirmé ou complété par l'agent de départ | Ouverte |
+| Q154 | Dommages du transfert (C5d) : un nouveau dommage à l'arrivée ne peut pas ouvrir de dossier de dommage (`damage_files.contract_id` obligatoire). Sinistre, retenue sur la facture du prestataire, ou simple note ? | Direction | Noté sur le transfert et signalé au siège ; l'admin peut ouvrir un sinistre (E5) depuis le transfert ; aucune refacturation | Ouverte |
+| Q155 | Frais du transfert (C5e) : natures de dépense « Péage » et « Convoyage » à ajouter (il n'existe que carburant et autre), visibles dans le journal des dépenses ; aucune règle fiscale nouvelle | Direction, cabinet pour information | Ajout des deux natures | Ouverte |
+| Q156 | Frais du transfert (C5e) : dépense au nom de l'agence demandeuse (Q146), même si l'agence de départ ou le convoyeur a payé ? | Direction | Oui, avec la pièce rattachée au transfert | Ouverte |
+| Q157 | Tableau mensuel des transferts (C5f) : kilomètres prévus (`distance_km`) ou réels (arrivée − départ) ? | Direction | Kilomètres réels ; distance prévue pour un transfert pas encore arrivé | Ouverte |
+| Q158 | Tableau mensuel des transferts (C5f) : que voit l'agent ? | Direction | Transferts au départ ou à l'arrivée de ses agences, et seulement les frais à leur charge ; le siège voit tout | Ouverte |
+| Q159 | Schéma du trajet (C5b) : place des quatre agences, sans carte (la fiche agence n'a que la ville) | Direction | Placées du nord au sud selon leur ville ; le super admin peut ajuster | Ouverte |
 
 ## 4. Risques
 
@@ -79,6 +88,21 @@ Charge estimée en jours, faute de relevé horaire. Seuil d'alerte : 30,6 j.
 | C3 (tests après relecture) | — | 0,5 | 9 | 10,5 |
 | C4 | 2,5 | 2 | 11 | 13 |
 | C4 (tests après relecture) | — | 0,25 | 11,25 | 13 |
+| C5b | 1,25 | 1 | 12,25 | 14,25 |
+
+Prévision du reste de C5, avec les valeurs par défaut de Q151 à Q159 (26/12/2026). C5 = 10,5 j, dont 3 j prévus pour C5a, donc 7,5 j pour C5b à C5g :
+
+| Lot | Estimé (j) | Ce qui pèse |
+| --- | --- | --- |
+| C5b schéma du trajet | 1,25 | Place des agences réglable par le super admin (Q159) |
+| C5e frais du trajet | 1 | Rattachement d'une dépense au transfert (nouvelle colonne), natures « Péage » et « Convoyage » (Q155), agence demandeuse (Q156) |
+| C5f tableau du mois | 1 | Kilomètres réels (Q157), portée de l'agent (Q158) |
+| C5g couleur au planning | 0,25 | Sans token tant que Q150 est ouverte : vérification seule |
+| C5c signatures | 1,5 | Quatre signatures par transfert au lieu d'une par état des lieux, nom du convoyeur prestataire, motif d'absence (Q151, Q152) |
+| C5d dommages à l'arrivée | 2,5 | État de départ repris du dernier état des lieux puis confirmé (Q153) ; nouveau dommage noté, signalé au siège, sinistre ouvert depuis le transfert (Q154) |
+| **Total** | **7,5** | Égal à la part prévue : aucun dépassement annoncé, mais aucune marge |
+
+Risque : C5d. Si la confirmation du départ (Q153) demande un schéma complet au départ, comme à l'état des lieux, compter 0,5 à 1 j de plus, soit C5 à 11 ou 11,5 j. Ce serait au plus 1 j au-dessus de C5, et la phase resterait sous le seuil d'alerte : 11,25 + 8,5 + 2,5 (C6) + 2,5 (reste de C2a, si le calque est retenu) = 24,75 j, contre 30,6 j. Ordre retenu : C5b, C5e, C5f, C5g, puis C5c et C5d.
 
 ## 7. Lot C1 (frises d'étapes) : choix de réalisation
 
@@ -127,3 +151,13 @@ Charge estimée en jours, faute de relevé horaire. Seuil d'alerte : 30,6 j.
   Portée par `AgencyScope` : « toutes agences » pour le siège, « vos agences » pour l'agent. Le sous-titre du registre (toutes années) est inchangé.
 - **Clients récidivistes** (Q148, Q149) : paramètre isolé `aviator.fines.repeat_offenders`, `enabled` à `false` avec `TODO(Q149)`. Seuil de 2 amendes sur 12 mois (Q148), en paramètre. Désactivé, rien n'est calculé ni affiché. Activé, la liste des clients (amendes non annulées rattachées à un de leurs contrats) n'est calculée et affichée que pour le siège (`fleet.manage`) ; l'agent ne la voit jamais (RG-14). C'est une simple information : rien n'est enregistré ni déclenché. Le paramètre s'active à la réception de la réponse écrite du conseil juridique.
 - **Charge** : 2 j pour 2,5 j prévus ; 0,5 j de plus pour les tests de C3 ajoutés après relecture, 0,25 j pour ceux de C4 (récidivistes : amende annulée et limite des 12 mois ; échéance dépassée ; transfert entre deux autres agences ; réparation encore en cours).
+
+## 12. Lot C5b (schéma du trajet) : choix de réalisation
+
+- **Dessin** : `App\Domain\Transfers\TransferRouteDiagram`, sous les informations de la carte « Trajet » de la fiche du transfert. Les agences actives, plus celles du transfert (même désactivées depuis), sont des points nommés sur un fond `bg`, sans carte ni service extérieur. Agence de départ en `marine` (« · départ »), d'arrivée en `lagon` (« · arrivée »), les autres en blanc. Trait pointillé `lagon` du départ à l'arrivée, distance prévue au milieu (« ⇄ 130 km »). Le dessin est doublé d'une phrase lisible : « De Sfax vers Sousse · 130 km prévus ».
+- **Place des agences** (Q159, `TODO(Q159)`), en pour cent entiers, sans flottant :
+  - réglée par le super admin dans la fiche agence (section « Place sur le schéma des transferts », colonnes `diagram_x` et `diagram_y`, de 0 à 100, toutes deux remplies ou toutes deux vides) ;
+  - sinon, selon la ville, d'après le paramètre isolé `aviator.transfers.route_diagram.cities` (latitude et longitude des quatre villes, en millièmes de degré) : la plus au nord en haut, la plus au sud en bas, d'ouest en est, à l'échelle des seules agences placées ainsi ;
+  - sinon (ville absente de la liste), sur le bord gauche, avec une phrase qui renvoie au super admin.
+- **Droits** : la section n'apparaît qu'au super admin ; `SaveAgency` refuse aussi, côté serveur, une autre place envoyée par un autre profil. Le schéma ne montre que des noms d'agences et la distance déjà affichée sur la fiche, lue selon `TransferPolicy`.
+- **Charge** : 1 j pour 1,25 j prévus.

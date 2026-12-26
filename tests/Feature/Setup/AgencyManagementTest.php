@@ -16,6 +16,7 @@ use App\Support\Authorization\Role;
 use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Validation\ValidationException;
 use Livewire\Livewire;
 use Spatie\Activitylog\Models\Activity;
 
@@ -263,4 +264,59 @@ it('refuse l\'écriture d\'un lieu d\'une autre agence même en contournant la p
     expect(fn () => AgencyLocation::query()->create([
         'agency_id' => $this->djerba->id, 'name' => 'Faux lieu', 'is_pickup' => true, 'is_return' => true, 'is_active' => true,
     ]))->toThrow(AgencyAccessException::class);
+});
+
+/*
+ * Complément « Évolutions du parc », lot C5b (Q159) : place de l'agence sur le schéma du
+ * trajet des transferts, réglée par le super admin seul, contrôlée aussi côté serveur.
+ */
+
+it('laisse le super admin régler la place de l\'agence sur le schéma des transferts, ou la vider (C5b)', function () {
+    $this->actingAs($this->superAdmin);
+
+    Livewire::test(EditAgency::class, ['record' => $this->sfax->getRouteKey()])
+        ->assertSee('Place sur le schéma des transferts')
+        ->fillForm(['diagram_x' => 30, 'diagram_y' => 40])
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    expect($this->sfax->fresh()?->diagram_x)->toBe(30)
+        ->and($this->sfax->fresh()?->diagram_y)->toBe(40);
+
+    app(SaveAgency::class)->handle($this->sfax->fresh(), ['name' => 'Sfax', 'city' => 'Sfax', 'diagram_x' => '', 'diagram_y' => null], $this->superAdmin);
+
+    expect($this->sfax->fresh()?->diagram_x)->toBeNull()
+        ->and($this->sfax->fresh()?->diagram_y)->toBeNull();
+
+    foreach ([['diagram_x' => 30, 'diagram_y' => null], ['diagram_x' => 101, 'diagram_y' => 40], ['diagram_x' => '-1', 'diagram_y' => 40], ['diagram_x' => '12.5', 'diagram_y' => 40]] as $position) {
+        expect(fn () => app(SaveAgency::class)->handle($this->sfax->fresh(), ['name' => 'Sfax', 'city' => 'Sfax'] + $position, $this->superAdmin))
+            ->toThrow(ValidationException::class);
+    }
+
+    expect($this->sfax->fresh()?->diagram_x)->toBeNull();
+});
+
+it('refuse la place sur le schéma à l\'admin : champs absents, autre place refusée côté serveur (C5b)', function () {
+    $this->sfax->forceFill(['diagram_x' => 30, 'diagram_y' => 40])->save();
+    $this->actingAs($this->admin);
+
+    Livewire::test(EditAgency::class, ['record' => $this->sfax->getRouteKey()])
+        ->assertDontSee('Place sur le schéma des transferts')
+        ->fillForm(['name' => 'Sfax centre'])
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    expect($this->sfax->fresh()?->name)->toBe('Sfax centre')
+        ->and($this->sfax->fresh()?->diagram_x)->toBe(30);
+
+    expect(fn () => app(SaveAgency::class)->handle($this->sfax->fresh(), ['name' => 'Sfax', 'city' => 'Sfax', 'diagram_x' => 50, 'diagram_y' => 40], $this->admin))
+        ->toThrow(SetupException::class, 'la place de l\'agence sur le schéma des transferts');
+    expect(fn () => app(SaveAgency::class)->handle($this->sfax->fresh(), ['name' => 'Sfax', 'city' => 'Sfax', 'diagram_x' => null, 'diagram_y' => null], $this->admin))
+        ->toThrow(SetupException::class);
+
+    // La même place renvoyée telle quelle passe : rien ne change.
+    app(SaveAgency::class)->handle($this->sfax->fresh(), ['name' => 'Sfax', 'city' => 'Sfax', 'diagram_x' => '30', 'diagram_y' => 40], $this->admin);
+
+    expect($this->sfax->fresh()?->diagram_x)->toBe(30)
+        ->and($this->sfax->fresh()?->diagram_y)->toBe(40);
 });

@@ -116,6 +116,30 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Schéma du trajet d'un transfert (complément « Évolutions du parc », C5b)
+    |--------------------------------------------------------------------------
+    |
+    | Dessin des agences, sans fond de carte ni service extérieur. Une agence sans
+    | place réglée par le super admin (fiche agence) est placée selon sa ville : du
+    | nord au sud par la latitude, d'ouest en est par la longitude, en millièmes de
+    | degré (entiers). Une ville absente de la liste reste à placer à la main.
+    | TODO(Q159) : place des agences à confirmer par la direction.
+    |
+    */
+
+    'transfers' => [
+        'route_diagram' => [
+            'cities' => [
+                'tunis' => ['latitude' => 36806, 'longitude' => 10181],
+                'sousse' => ['latitude' => 35825, 'longitude' => 10636],
+                'sfax' => ['latitude' => 34740, 'longitude' => 10760],
+                'djerba' => ['latitude' => 33876, 'longitude' => 10857],
+            ],
+        ],
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Journaux comptables (H-01 à H-05, phase 8)
     |--------------------------------------------------------------------------
     |

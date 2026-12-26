@@ -7,6 +7,7 @@
     $gap = $this->gap();
     $photos = $this->photos();
     $affected = $this->affectedReservations();
+    $route = $this->routeDiagram();
 @endphp
 
 <x-filament-panels::page>
@@ -37,6 +38,46 @@
                         <dd class="whitespace-pre-line text-ink">{{ $transfer->reason }}</dd>
                     </div>
                 </dl>
+
+                {{-- Lot C5b : schéma du trajet, sans fond de carte ni service extérieur. Places préparées
+                     par TransferRouteDiagram (TODO(Q159)) ; le dessin est doublé d'une phrase lisible. --}}
+                <section class="mt-5 flex flex-col gap-3 border-t border-line-soft pt-4" aria-labelledby="transfer-route">
+                    <div class="flex flex-wrap items-baseline justify-between gap-2">
+                        <h3 id="transfer-route" class="text-label font-semibold text-ink">Schéma du trajet</h3>
+                        <span class="text-caption text-ink-700 tabular">{{ $route['summary'] }}</span>
+                    </div>
+                    <div class="relative mx-auto h-80 w-full max-w-sm rounded-lg bg-bg" aria-hidden="true">
+                        @if ($route['route'])
+                            <svg class="absolute inset-0 h-full w-full" viewBox="0 0 100 100" preserveAspectRatio="none">
+                                <line x1="{{ $route['route']['x1'] }}" y1="{{ $route['route']['y1'] }}" x2="{{ $route['route']['x2'] }}" y2="{{ $route['route']['y2'] }}"
+                                      class="stroke-lagon" stroke-width="3" stroke-dasharray="6 4" stroke-linecap="round" vector-effect="non-scaling-stroke" />
+                            </svg>
+                        @endif
+                        @if ($route['distance'])
+                            <span class="absolute -translate-x-1/2 -translate-y-1/2 rounded-pill bg-surface px-2 text-caption font-semibold text-lagon-700 shadow-sm tabular"
+                                  style="left: {{ $route['distance']['x'] }}%; top: {{ $route['distance']['y'] }}%">⇄ {{ $route['distance']['label'] }}</span>
+                        @endif
+                        @foreach ($route['agencies'] as $agency)
+                            <div class="absolute flex -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-1"
+                                 style="left: {{ $agency['x'] }}%; top: {{ $agency['y'] }}%">
+                                <span @class([
+                                    'block size-3.5 rounded-pill border-2',
+                                    'border-marine bg-marine' => $agency['role'] === 'from',
+                                    'border-lagon bg-lagon' => $agency['role'] === 'to',
+                                    'border-line-strong bg-surface' => $agency['role'] === 'other',
+                                ])></span>
+                                <span @class([
+                                    'whitespace-nowrap text-caption',
+                                    'font-semibold text-ink' => $agency['role'] !== 'other',
+                                    'text-ink-700' => $agency['role'] === 'other',
+                                ])>{{ $agency['name'] }}@if ($agency['role'] === 'from') · départ @elseif ($agency['role'] === 'to') · arrivée @endif</span>
+                            </div>
+                        @endforeach
+                    </div>
+                    @if ($route['unplaced'])
+                        <p class="text-caption text-ink-700">Une agence dont la ville n’est pas connue est dessinée sur le bord gauche : le super admin règle sa place dans la fiche agence.</p>
+                    @endif
+                </section>
             </x-av.card>
 
             <x-av.card title="Départ et arrivée">

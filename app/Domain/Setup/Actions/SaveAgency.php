@@ -7,8 +7,10 @@ namespace App\Domain\Setup\Actions;
 use App\Domain\Setup\Exceptions\SetupException;
 use App\Models\Agency;
 use App\Models\User;
+use App\Support\Authorization\Role;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Crée ou modifie une agence (A-02 : ajout d'agences sans développement), avec les
@@ -21,12 +23,16 @@ use Illuminate\Support\Facades\Validator;
  *   siège ne peut pas être désactivé.
  * - Une agence ne se désactive pas tant que des utilisateurs actifs y sont rattachés
  *   par défaut. Aucune agence n'est supprimée.
+ * - Place sur le schéma du trajet des transferts (diagram_x, diagram_y, C5b, Q159) :
+ *   entiers de 0 à 100, tous deux remplis ou tous deux vides (place selon la ville).
+ *   Super admin seulement : un autre profil qui envoie une autre place est refusé.
  * - Modification journalisée dans « audit » (avant, après), par AuditsChanges.
  */
 final class SaveAgency
 {
     /**
-     * @param  array<string, mixed>  $data  code (création), name, city, address, phone, email, is_active
+     * @param  array<string, mixed>  $data  code (création), name, city, address, phone, email, is_active,
+     *                                      diagram_x, diagram_y (super admin)
      */
     public function handle(?Agency $agency, array $data, User $actor): Agency
     {
@@ -35,8 +41,9 @@ final class SaveAgency
         }
 
         $values = $this->validated($data);
+        $position = $this->position($agency, $data, $actor);
 
-        return DB::transaction(function () use ($agency, $data, $values): Agency {
+        return DB::transaction(function () use ($agency, $data, $values, $position): Agency {
             if ($agency === null) {
                 $agency = new Agency(['code' => $this->newCode($data['code'] ?? null), 'is_head_office' => false]);
             } else {
@@ -53,11 +60,61 @@ final class SaveAgency
                 $this->assertCanDeactivate($agency);
             }
 
-            $agency->fill($values + ['is_active' => $isActive]);
+            $agency->fill($values + $position + ['is_active' => $isActive]);
             $agency->save();
 
             return $agency;
         });
+    }
+
+    /**
+     * Place sur le schéma du trajet (Q159) : réglée par le super admin seul ; absente des
+     * données, elle ne change pas.
+     *
+     * @param  array<string, mixed>  $data
+     * @return array{diagram_x?: int|null, diagram_y?: int|null}
+     */
+    private function position(?Agency $agency, array $data, User $actor): array
+    {
+        if (! array_key_exists('diagram_x', $data) && ! array_key_exists('diagram_y', $data)) {
+            return [];
+        }
+
+        $x = self::coordinate($data['diagram_x'] ?? null);
+        $y = self::coordinate($data['diagram_y'] ?? null);
+
+        if (! $actor->hasProfile(Role::SuperAdmin)) {
+            if ($x !== $agency?->diagram_x || $y !== $agency?->diagram_y) {
+                throw SetupException::notAllowed('la place de l\'agence sur le schéma des transferts');
+            }
+
+            return [];
+        }
+
+        if (($x === null) !== ($y === null)) {
+            throw ValidationException::withMessages([
+                'diagram_x' => 'Remplissez les deux valeurs de la place, ou aucune (place selon la ville).',
+            ]);
+        }
+
+        return ['diagram_x' => $x, 'diagram_y' => $y];
+    }
+
+    private static function coordinate(mixed $value): ?int
+    {
+        $text = self::string($value);
+
+        if ($text === null) {
+            return null;
+        }
+
+        if (preg_match('/^\d{1,3}$/', $text) !== 1 || (int) $text > 100) {
+            throw ValidationException::withMessages([
+                'diagram_x' => 'La place sur le schéma se donne en pour cent, de 0 à 100.',
+            ]);
+        }
+
+        return (int) $text;
     }
 
     private function newCode(mixed $value): string
