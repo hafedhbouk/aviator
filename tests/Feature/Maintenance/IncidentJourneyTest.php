@@ -2,6 +2,7 @@
 
 use App\Domain\Availability\AvailabilityQuery;
 use App\Domain\Availability\Period;
+use App\Domain\Maintenance\Actions\CancelMaintenanceOrder;
 use App\Domain\Maintenance\Actions\DeclareIncident;
 use App\Domain\Maintenance\Actions\OpenIncidentRepair;
 use App\Domain\Maintenance\Actions\PlanMaintenanceOrder;
@@ -23,15 +24,21 @@ use App\Domain\Rental\Actions\SaveContractDriver;
 use App\Domain\Rental\Actions\StartRental;
 use App\Domain\Setup\Actions\SaveRatePlan;
 use App\Domain\Setup\Actions\SaveSeason;
+use App\Enums\DamageDocumentKind;
 use App\Enums\IncidentStatus;
 use App\Enums\IncidentStepKind;
 use App\Enums\InspectionType;
 use App\Enums\MaintenanceType;
+use App\Filament\Resources\Contracts\ContractResource;
 use App\Filament\Resources\Incidents\Pages\ViewIncident;
 use App\Models\Agency;
+use App\Models\Contract;
 use App\Models\Customer;
+use App\Models\DamageFile;
+use App\Models\DamageFileDocument;
 use App\Models\Incident;
 use App\Models\IncidentStep;
+use App\Models\InspectionPhoto;
 use App\Models\MaintenanceOrder;
 use App\Models\SentAlert;
 use App\Models\Supplier;
@@ -508,3 +515,207 @@ function journeyPhoto(): string
 
     return $path;
 }
+
+/**
+ * Contrat de Sfax restitué le 13/03 (relecture du lot C3) : photos « Avant » au départ et au
+ * retour si demandé, dommage nouveau au retour et son dossier de dommage, avec les pièces voulues.
+ *
+ * @param  list<DamageDocumentKind>  $documents
+ * @return array{contract: Contract, file: DamageFile, photos: list<InspectionPhoto>, documents: list<DamageFileDocument>}
+ */
+function journeyDossier(bool $photos = true, array $documents = []): array
+{
+    $agent = test()->agentSfax;
+    $season = app(SaveSeason::class)->handle(null, ['name' => 'Année 2027', 'starts_on' => '2027-01-01', 'ends_on' => '2027-12-31'], test()->admin);
+    app(SaveRatePlan::class)->handle(null, [
+        'vehicle_category_id' => test()->category->id, 'season_id' => $season->id, 'agency_id' => null,
+        'valid_from' => '2027-01-01', 'valid_to' => null, 'is_active' => true,
+        'lines' => [['min_days' => 1, 'max_days' => null, 'daily_amount' => '100,000']],
+    ], test()->admin);
+    $contract = app(OpenContract::class)->atCounter([
+        'customer_id' => Customer::factory()->create(['origin_agency_id' => test()->sfax->id])->id, 'agency_id' => test()->sfax->id,
+        'vehicle_id' => test()->vehicle->id, 'starts_at' => '2027-03-10 10:00', 'ends_at' => '2027-03-13 10:00',
+    ], $agent);
+    app(SaveContractDriver::class)->handle($contract, [
+        'first_name' => 'Amel', 'last_name' => 'Trabelsi', 'license_number' => '12/345678',
+        'birth_date' => '1990-01-15', 'license_issued_on' => '2010-01-15', 'license_expires_on' => '2032-01-15', 'is_primary' => true,
+    ], $agent);
+    $inspections = app(RecordInspection::class);
+    $taken = [];
+    $departure = $inspections->open($contract, InspectionType::Departure, $agent);
+    $inspections->update($departure, ['mileage' => 42100, 'fuel_eighths' => 8], $agent);
+    if ($photos) {
+        $taken[] = $inspections->addPhoto($departure, journeyPhoto(), $agent, 'Avant');
+    }
+    $inspections->sign($departure, journeySignature(), $agent);
+    app(StartRental::class)->handle($contract, $agent);
+
+    CarbonImmutable::setTestNow('2027-03-13 10:00');
+    $return = $inspections->open($contract->fresh(), InspectionType::Return, $agent);
+    $inspections->update($return, ['mileage' => 42500, 'fuel_eighths' => 8], $agent);
+    if ($photos) {
+        $taken[] = $inspections->addPhoto($return, journeyPhoto(), $agent, 'Avant');
+    }
+    $inspections->sign($return, journeySignature(), $agent);
+    $damage = $inspections->addDamage($return, ['zone' => 'front_left', 'x' => '10', 'y' => '30', 'description' => 'Aile enfoncée', 'severity' => 'major'], $agent);
+    app(RegisterReturn::class)->handle($contract->fresh(), ['damage_amounts' => [$damage->id => '650,000']], $agent);
+    $file = app(ManageDamageFile::class)->open($contract->fresh(), $damage->id, $agent);
+    $attached = array_map(fn (DamageDocumentKind $kind): DamageFileDocument => app(ManageDamageFile::class)->attach($file, $kind, journeyUpload($kind->value.'.pdf'), $agent), $documents);
+
+    return ['contract' => $contract->fresh(), 'file' => $file, 'photos' => $taken, 'documents' => $attached];
+}
+
+/**
+ * Sinistre de Sfax rattaché au contrat et au dossier de dommage de journeyDossier(), expertisé,
+ * avec une réparation rattachée dont la facture est saisie avec son justificatif.
+ *
+ * @return array{incident: Incident, order: MaintenanceOrder, contract: Contract, photos: list<InspectionPhoto>, documents: list<DamageFileDocument>}
+ */
+function journeyLinkedIncident(): array
+{
+    $dossier = journeyDossier(true, [DamageDocumentKind::Report]);
+    $incident = journeyIncident(['contract_id' => $dossier['contract']->id, 'damage_file_id' => $dossier['file']->id, 'occurred_at' => '2027-03-12 18:00']);
+    app(SettleIncident::class)->assess($incident, ['estimated_amount' => '900.000'], test()->admin);
+    $order = journeyRepair($incident->fresh());
+    app(SetMaintenanceAmount::class)->handle($order, ['amount_kind' => 'invoice', 'amount' => '850.000', 'charge_month' => '2027-03-15', 'file' => [journeyUpload('facture.pdf')]], test()->admin);
+
+    return ['incident' => $incident->fresh(), 'order' => $order->fresh()] + $dossier;
+}
+
+/**
+ * Liens de la fiche par pièce, tels que la page les prépare pour l'utilisateur connecté.
+ *
+ * @return array<string, list<string|null>>
+ */
+function journeyLinks(ViewIncident $page): array
+{
+    $links = [];
+    foreach ($page->pieces() as $index => $piece) {
+        $links[['report', 'quote', 'invoice', 'photos'][$index]] = array_column($piece['links'], 'url');
+    }
+
+    return $links;
+}
+
+it('ne donne à l’agent du sinistre aucun lien vers les pièces d’un contrat ou d’une réparation d’une autre agence (relecture C3)', function () {
+    $linked = journeyLinkedIncident();
+    // Le contrat (donc son dossier de dommage) et la réparation relèvent de Sousse ; le sinistre reste à Sfax.
+    Contract::query()->withoutGlobalScopes()->whereKey($linked['contract']->id)->update(['agency_id' => $this->sousse->id]);
+    MaintenanceOrder::query()->withoutGlobalScopes()->whereKey($linked['order']->id)->update(['agency_id' => $this->sousse->id]);
+    $hidden = [
+        route('filament.admin.private-files.inspection-photo', ['photo' => $linked['photos'][0]->id]),
+        route('filament.admin.private-files.inspection-photo', ['photo' => $linked['photos'][1]->id]),
+        route('filament.admin.documents.photo-file', ['contract' => $linked['contract']->id]),
+        route('filament.admin.private-files.damage-document', ['document' => $linked['documents'][0]->id]),
+        route('filament.admin.private-files.maintenance-order', ['order' => $linked['order']->id]),
+    ];
+
+    $agentPage = Livewire::actingAs($this->agentSfax)->test(ViewIncident::class, ['record' => $linked['incident']->getRouteKey()])
+        ->assertSee('Pièces du dossier')->assertDontSee('Photos de l’état des lieux du contrat');
+    foreach ($hidden as $url) {
+        $agentPage->assertDontSee($url, false);
+    }
+    $page = $agentPage->instance();
+    expect($page->contractPhotos())->toBeNull()
+        ->and(journeyLinks($page))->toBe(['report' => [null], 'quote' => [], 'invoice' => [null], 'photos' => [null]])
+        // Les pièces restent indiquées jointes, nommées sans lien.
+        ->and(array_column($page->pieces(), 'note'))->toBe(['Jointe', 'À joindre', 'Jointe', 'Jointes d’office : 1 au départ, 1 au retour']);
+
+    // Le siège voit tout.
+    $adminPage = Livewire::actingAs($this->admin)->test(ViewIncident::class, ['record' => $linked['incident']->getRouteKey()]);
+    foreach ($hidden as $url) {
+        $adminPage->assertSee($url, false);
+    }
+});
+
+it('donne à l’agent de l’agence du contrat les liens vers les photos, le dossier de dommage et la réparation (relecture C3)', function () {
+    $linked = journeyLinkedIncident();
+
+    $agentPage = Livewire::actingAs($this->agentSfax)->test(ViewIncident::class, ['record' => $linked['incident']->getRouteKey()])
+        ->assertSee('Photos de l’état des lieux du contrat')
+        ->assertSee(route('filament.admin.private-files.inspection-photo', ['photo' => $linked['photos'][0]->id]), false)
+        ->assertSee(route('filament.admin.private-files.inspection-photo', ['photo' => $linked['photos'][1]->id]), false)
+        ->assertSee(route('filament.admin.documents.photo-file', ['contract' => $linked['contract']->id]), false);
+    $page = $agentPage->instance();
+
+    expect($page->contractPhotos())->not->toBeNull()
+        ->and(journeyLinks($page))->toBe([
+            'report' => [route('filament.admin.private-files.damage-document', ['document' => $linked['documents'][0]->id])],
+            'quote' => [],
+            'invoice' => [route('filament.admin.private-files.maintenance-order', ['order' => $linked['order']->id])],
+            'photos' => [ContractResource::getUrl('photos', ['record' => $linked['contract']])],
+        ]);
+});
+
+it('coche constat, devis et facture joints au dossier de dommage rattaché, avec leur lien (relecture C3)', function () {
+    $dossier = journeyDossier(false, [DamageDocumentKind::Report, DamageDocumentKind::Quote, DamageDocumentKind::RepairInvoice]);
+    $incident = journeyIncident(['contract_id' => $dossier['contract']->id, 'damage_file_id' => $dossier['file']->id, 'occurred_at' => '2027-03-12 18:00']);
+
+    expect(array_slice(journeyPieces($incident), 0, 3))->toBe([
+        ['report', IncidentPieces::PRESENT, 'Jointe', ['damage-document']],
+        ['quote', IncidentPieces::PRESENT, 'Jointe', ['damage-document']],
+        ['invoice', IncidentPieces::PRESENT, 'Jointe', ['damage-document']],
+    ]);
+
+    $page = Livewire::actingAs($this->admin)->test(ViewIncident::class, ['record' => $incident->getRouteKey()]);
+    $urls = array_map(fn (DamageFileDocument $document): string => route('filament.admin.private-files.damage-document', ['document' => $document->id]), $dossier['documents']);
+    foreach ($urls as $url) {
+        $page->assertSee($url, false);
+    }
+    expect(journeyLinks($page->instance()))->toMatchArray(['report' => [$urls[0]], 'quote' => [$urls[1]], 'invoice' => [$urls[2]]]);
+});
+
+it('coche le devis d’une réparation rattachée et la facture de l’étape « Réparation terminée » (relecture C3)', function () {
+    $incident = journeyIncident();
+    $order = journeyRepair($incident);
+    app(SetMaintenanceAmount::class)->handle($order, ['amount_kind' => 'quote', 'amount' => '800.000', 'charge_month' => '2027-03-15', 'file' => [journeyUpload()]], $this->admin);
+    app(RecordIncidentStep::class)->handle($incident->fresh(), ['kind' => 'repair_done', 'occurred_on' => '2027-03-10', 'file' => [journeyUpload('facture.pdf')]], $this->agentSfax);
+    $step = IncidentStep::query()->where('incident_id', $incident->id)->sole();
+
+    expect(journeyPieces($incident)[1])->toBe(['quote', IncidentPieces::PRESENT, 'Jointe', ['maintenance-order']])
+        ->and(journeyPieces($incident)[2])->toBe(['invoice', IncidentPieces::PRESENT, 'Jointe', ['incident-step']]);
+
+    $page = Livewire::actingAs($this->admin)->test(ViewIncident::class, ['record' => $incident->getRouteKey()])->instance();
+    expect(journeyLinks($page))->toMatchArray([
+        'quote' => [route('filament.admin.private-files.maintenance-order', ['order' => $order->id])],
+        'invoice' => [route('filament.admin.private-files.incident-step', ['step' => $step->id])],
+    ]);
+});
+
+it('ignore une réparation annulée, compte deux sources et demande le devis d’une réparation ouverte (relecture C3)', function () {
+    // Réparation ouverte sur un sinistre encore ouvert : le devis est attendu.
+    $open = journeyIncident();
+    journeyRepair($open);
+    expect(journeyPieces($open)[1])->toBe(['quote', IncidentPieces::MISSING, 'À joindre', []]);
+
+    // Réparation annulée, même avec sa facture : rien de coché, ni devis ni facture attendus.
+    $cancelled = journeyIncident(['occurred_at' => '2027-03-09 08:00']);
+    $order = journeyRepair($cancelled, ['planned_start_at' => '2027-03-20 08:00', 'planned_end_at' => '2027-03-22 18:00']);
+    app(SetMaintenanceAmount::class)->handle($order, ['amount_kind' => 'invoice', 'amount' => '850.000', 'charge_month' => '2027-03-15', 'file' => [journeyUpload('facture.pdf')]], $this->admin);
+    app(CancelMaintenanceOrder::class)->handle($order->fresh(), 'Garage indisponible, réparation reportée', $this->admin);
+    expect(journeyPieces($cancelled)[1])->toBe(['quote', IncidentPieces::LATER, 'Attendue plus tard · à l’expertise', []])
+        ->and(journeyPieces($cancelled)[2])->toBe(['invoice', IncidentPieces::LATER, 'Attendue plus tard · à la fin de la réparation', []]);
+
+    // Clos avec seulement cette réparation annulée : facture sans objet.
+    app(SettleIncident::class)->close($cancelled->fresh(), $this->admin);
+    expect(journeyPieces($cancelled)[2])->toBe(['invoice', IncidentPieces::NOT_APPLICABLE, 'Sinistre clos sans réparation', []]);
+
+    // Deux sources pour le devis : étape « Devis reçu » avec pièce et devis saisi sur la réparation.
+    $twice = journeyIncident(['occurred_at' => '2027-03-08 08:00']);
+    $repair = journeyRepair($twice, ['planned_start_at' => '2027-03-25 08:00', 'planned_end_at' => '2027-03-26 18:00']);
+    app(RecordIncidentStep::class)->handle($twice->fresh(), ['kind' => 'quote_received', 'occurred_on' => '2027-03-10', 'file' => [journeyUpload()]], $this->agentSfax);
+    app(SetMaintenanceAmount::class)->handle($repair, ['amount_kind' => 'quote', 'amount' => '800.000', 'charge_month' => '2027-03-15', 'file' => [journeyUpload('devis-garage.pdf')]], $this->admin);
+    expect(journeyPieces($twice)[1])->toBe(['quote', IncidentPieces::PRESENT, '2 pièces jointes', ['incident-step', 'maintenance-order']]);
+});
+
+it('demande les photos d’un contrat qui n’en a pas, sans lien (relecture C3)', function () {
+    $dossier = journeyDossier(false);
+    $incident = journeyIncident(['contract_id' => $dossier['contract']->id, 'occurred_at' => '2027-03-12 18:00']);
+
+    expect(journeyPieces($incident)[3])->toBe(['photos', IncidentPieces::MISSING, 'Aucune photo au départ ni au retour du contrat', []]);
+
+    $page = Livewire::actingAs($this->admin)->test(ViewIncident::class, ['record' => $incident->getRouteKey()])
+        ->assertSee('Aucune photo au départ ni au retour du contrat')
+        ->assertDontSee(route('filament.admin.documents.photo-file', ['contract' => $dossier['contract']->id]), false);
+    expect(journeyLinks($page->instance())['photos'])->toBe([]);
+});
