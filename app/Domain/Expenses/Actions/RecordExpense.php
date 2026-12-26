@@ -8,11 +8,13 @@ use App\Domain\Billing\ClosedPeriodGuard;
 use App\Domain\Expenses\Exceptions\ExpenseException;
 use App\Domain\Expenses\ExpenseAmounts;
 use App\Domain\Expenses\ExpenseFiles;
+use App\Domain\Transfers\TransferCosts;
 use App\Enums\ExpenseNature;
 use App\Enums\ExpenseStatus;
 use App\Models\Expense;
 use App\Models\MaintenanceOrder;
 use App\Models\Supplier;
+use App\Models\Transfer;
 use App\Models\User;
 use App\Models\Vehicle;
 use App\Models\VehicleDocument;
@@ -30,6 +32,8 @@ use Illuminate\Validation\Rule;
  * Saisie par expenses.manage, ou par la fin d'une intervention (source), qui crée au plus
  * une dépense (clé unique). Depuis un document du véhicule (assurance, vignette, visite) :
  * une seule dépense par document, liée à lui (D67) ; le montant du document reste informatif.
+ * Frais du trajet d'un transfert (C5e, TransferCosts) : saisis par expenses.manage, une fois le
+ * véhicule parti ; véhicule du transfert, agence demandeuse (TODO(Q156)), nature du trajet.
  */
 final class RecordExpense
 {
@@ -38,13 +42,21 @@ final class RecordExpense
      *                                      amount_excl_tax, tax_rate, tax_amount, amount_incl_tax, payment_method_id,
      *                                      charge_month, file_path (pièce déjà rangée) ou file (dépôt), description
      */
-    public function handle(array $data, User $actor, ?MaintenanceOrder $source = null, ?VehicleDocument $document = null): Expense
+    public function handle(array $data, User $actor, ?MaintenanceOrder $source = null, ?VehicleDocument $document = null, ?Transfer $transfer = null): Expense
     {
         if ($source === null && ! $actor->can(Permission::ExpensesManage->value)) {
             throw ExpenseException::notAllowed();
         }
 
+        if ($transfer !== null) {
+            $data = ['vehicle_id' => $transfer->vehicle_id, 'agency_id' => TransferCosts::chargedAgencyId($transfer)] + $data;
+        }
+
         $values = $this->validate($data);
+
+        if ($transfer !== null) {
+            $this->assertTransferCost($transfer, $values);
+        }
 
         if ($document !== null && $values['vehicle_id'] !== $document->vehicle_id) {
             throw ExpenseException::documentWithoutVehicle();
@@ -60,7 +72,11 @@ final class RecordExpense
         $agencyId = $values['agency_id']
             ?? ($values['vehicle_id'] !== null ? Vehicle::query()->withoutGlobalScopes()->findOrFail($values['vehicle_id'])->current_agency_id : null);
 
-        return DB::transaction(function () use ($values, $amounts, $agencyId, $actor, $source, $document): Expense {
+        return DB::transaction(function () use ($values, $amounts, $agencyId, $actor, $source, $document, $transfer): Expense {
+            if ($transfer !== null && ! TransferCosts::acceptsCosts(Transfer::query()->lockForUpdate()->findOrFail($transfer->id))) {
+                throw ExpenseException::transferNotDeparted($transfer->number);
+            }
+
             $this->assertNotRecorded($values, $amounts, $document);
 
             $expense = Expense::query()->create([
@@ -79,6 +95,7 @@ final class RecordExpense
                 'file_path' => $values['file_path'],
                 'description' => $values['description'],
                 'maintenance_order_id' => $source?->id,
+                'transfer_id' => $transfer?->id,
                 'vehicle_document_id' => $document?->id,
                 'status' => ExpenseStatus::Recorded,
                 'created_by' => $actor->id,
@@ -93,6 +110,23 @@ final class RecordExpense
 
             return $expense;
         });
+    }
+
+    /**
+     * Frais du trajet (le véhicule et l'agence sont imposés par le transfert, plus haut) : nature
+     * du trajet, véhicule parti (contrôlé de nouveau sous verrou à l'enregistrement).
+     *
+     * @param  array{nature: ExpenseNature}  $values
+     */
+    private function assertTransferCost(Transfer $transfer, array $values): void
+    {
+        if (! TransferCosts::acceptsCosts($transfer)) {
+            throw ExpenseException::transferNotDeparted($transfer->number);
+        }
+
+        if (! in_array($values['nature'], TransferCosts::natures(), true)) {
+            throw ExpenseException::transferNature(TransferCosts::natureList());
+        }
     }
 
     /**
@@ -162,7 +196,7 @@ final class RecordExpense
             'vehicle_id' => ['nullable', 'integer', 'exists:vehicles,id', 'required_without:agency_id'],
             'agency_id' => ['nullable', 'integer', 'exists:agencies,id'],
             'supplier_id' => ['nullable', 'integer', Rule::exists('suppliers', 'id')->where('is_active', true)],
-            'nature' => ['required', Rule::enum(ExpenseNature::class)],
+            'nature' => ['required', Rule::in(array_map(fn (ExpenseNature $nature): string => $nature->value, ExpenseNature::offered()))],
             'document_number' => ['nullable', 'string', 'max:64'],
             'spent_on' => ['required', 'date'],
             'amount_excl_tax' => ['required', 'decimal:0,3', 'min:0', 'max:999999999.999'],

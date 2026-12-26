@@ -8,15 +8,19 @@ use App\Domain\Maintenance\AffectedReservations;
 use App\Domain\Transfers\Actions\CancelTransfer;
 use App\Domain\Transfers\Actions\DepartTransfer;
 use App\Domain\Transfers\Actions\ReceiveTransfer;
+use App\Domain\Transfers\TransferCosts;
 use App\Domain\Transfers\TransferProgress;
 use App\Domain\Transfers\TransferRouteDiagram;
+use App\Enums\ExpenseStatus;
 use App\Enums\TransferDriverKind;
 use App\Enums\TransferStatus;
 use App\Filament\Concerns\DocumentHeading;
 use App\Filament\Resources\ApprovalRequests\ApprovalRequestResource;
+use App\Filament\Resources\Expenses\ExpenseForm;
 use App\Filament\Resources\MaintenanceOrders\MaintenanceScreens;
 use App\Filament\Resources\Transfers\TransferResource;
 use App\Filament\Resources\Vehicles\VehicleResource;
+use App\Models\Expense;
 use App\Models\Reservation;
 use App\Models\Transfer;
 use App\Models\TransferPhoto;
@@ -133,6 +137,37 @@ class ViewTransfer extends ViewRecord
     }
 
     /**
+     * Frais du trajet (lot C5e), pour le siège seulement (dépenses, D70) : null pour un autre profil.
+     *
+     * @return array{rows: list<array{nature: string, date: string, supplier: string, excl_tax: string, incl_tax: string, cancelled: ExpenseStatus|null}>, total_excl_tax: string, total_incl_tax: string, agency: string}|null
+     */
+    public function costs(): ?array
+    {
+        $user = auth()->user();
+
+        if (! $user instanceof User || ! $user->can('viewAny', Expense::class)) {
+            return null;
+        }
+
+        $transfer = $this->transfer();
+        $costs = app(TransferCosts::class)->for($transfer);
+
+        return [
+            'rows' => array_map(fn (Expense $expense): array => [
+                'nature' => $expense->nature->label(),
+                'date' => Format::date($expense->spent_on),
+                'supplier' => $expense->supplier->name ?? ($expense->description ?? '—'),
+                'excl_tax' => Format::money($expense->amount_excl_tax),
+                'incl_tax' => Format::money($expense->amount_incl_tax),
+                'cancelled' => $expense->status === ExpenseStatus::Cancelled ? $expense->status : null,
+            ], $costs['expenses']),
+            'total_excl_tax' => Format::money($costs['total_excl_tax']),
+            'total_incl_tax' => Format::money($costs['total_incl_tax']),
+            'agency' => (TransferCosts::chargedAgencyId($transfer) === $transfer->from_agency_id ? $transfer->fromAgency : $transfer->toAgency)->name ?? '—',
+        ];
+    }
+
+    /**
      * Écart de kilométrage relevé (Q138) : signalé au-delà de la tolérance réglée.
      *
      * @return array{text: string, flagged: bool}|null
@@ -239,6 +274,16 @@ class ViewTransfer extends ViewRecord
                 ->action(function (Transfer $record, array $data) use ($actor): void {
                     MaintenanceScreens::run(fn () => app(ReceiveTransfer::class)->handle($record, $data, $actor()));
                     Notification::make()->success()->title('Véhicule reçu : il est maintenant dans votre agence.')->send();
+                }),
+            // Lot C5e : frais du trajet, dépense rattachée au transfert (siège, expenses.manage).
+            Action::make('recordCost')->label('Ajouter un frais')->color('gray')
+                ->visible(fn (Transfer $record): bool => $actor()->can('create', Expense::class) && TransferCosts::acceptsCosts($record))
+                ->modalHeading('Frais du trajet')
+                ->fillForm(fn (): array => ['spent_on' => CarbonImmutable::today()->toDateString(), 'charge_month' => CarbonImmutable::today()->startOfMonth()->toDateString()])
+                ->schema(ExpenseForm::components(fromTransfer: true))->modalWidth('3xl')
+                ->action(function (Transfer $record, array $data): void {
+                    ExpenseForm::record($data, transfer: $record);
+                    Notification::make()->success()->title('Frais enregistré : il compte dans les dépenses du véhicule.')->send();
                 }),
             Action::make('cancel')->label('Annuler le transfert')->color('gray')
                 ->visible(fn (Transfer $record): bool => $actor()->can('cancel', $record))

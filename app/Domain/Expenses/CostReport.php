@@ -52,7 +52,8 @@ final class CostReport
             ExpenseNature::Insurance => 'insurance',
             ExpenseNature::Maintenance => 'maintenance',
             ExpenseNature::UncoveredIncident => 'incidents',
-            ExpenseNature::RoadTax, ExpenseNature::TechnicalInspection, ExpenseNature::Fuel, ExpenseNature::Other => 'other',
+            ExpenseNature::RoadTax, ExpenseNature::TechnicalInspection, ExpenseNature::Fuel, ExpenseNature::Toll,
+            ExpenseNature::Conveyance, ExpenseNature::Other => 'other',
         };
     }
 

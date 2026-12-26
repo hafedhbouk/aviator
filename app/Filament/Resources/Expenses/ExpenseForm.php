@@ -6,6 +6,7 @@ namespace App\Filament\Resources\Expenses;
 
 use App\Domain\Expenses\Actions\RecordExpense;
 use App\Domain\Expenses\ExpenseAmounts;
+use App\Domain\Transfers\TransferCosts;
 use App\Enums\ExpenseNature;
 use App\Filament\Forms\AmountField;
 use App\Filament\Resources\MaintenanceOrders\MaintenanceScreens;
@@ -13,6 +14,7 @@ use App\Models\Agency;
 use App\Models\Expense;
 use App\Models\PaymentMethod;
 use App\Models\Supplier;
+use App\Models\Transfer;
 use App\Models\User;
 use App\Models\Vehicle;
 use App\Models\VehicleDocument;
@@ -28,8 +30,9 @@ use Filament\Schemas\Components\Utilities\Get;
 use InvalidArgumentException;
 
 /**
- * Formulaire d'une dépense (G-04, E18, D68), partagé par BO-Depenses (« + Dépense ») et par
- * l'action « Enregistrer la dépense » d'un document du véhicule (D67). Transcription de la
+ * Formulaire d'une dépense (G-04, E18, D68), partagé par BO-Depenses (« + Dépense »), par
+ * l'action « Enregistrer la dépense » d'un document du véhicule (D67) et par « Ajouter un frais »
+ * d'un transfert (C5e : véhicule et agence imposés, natures du trajet). Transcription de la
  * pièce : HT, taux, TVA (proposée, modifiable), TTC (contrôlé s'il est saisi). Aucune règle
  * ici : RecordExpense décide.
  */
@@ -38,20 +41,25 @@ final class ExpenseForm
     /**
      * @return list<Component|Field>
      */
-    public static function components(bool $fromDocument = false): array
+    public static function components(bool $fromDocument = false, bool $fromTransfer = false): array
     {
+        $natures = $fromTransfer ? TransferCosts::natures() : ExpenseNature::offered();
+
         return [
             Select::make('vehicle_id')->label('Véhicule')
+                ->hidden($fromTransfer)
                 ->options(fn (): array => Vehicle::query()->orderBy('plate_number')->get()->mapWithKeys(fn (Vehicle $vehicle): array => [$vehicle->id => $vehicle->label()])->all())
                 ->searchable()->live()->disabled($fromDocument)->dehydrated()
                 ->helperText($fromDocument ? 'Véhicule du document.' : 'Vide : frais de l\'agence, sans véhicule.'),
             Select::make('agency_id')->label('Agence')
                 ->options(fn (): array => Agency::query()->orderBy('name')->pluck('name', 'id')->all())
                 ->required(fn (Get $get): bool => blank($get('vehicle_id')))
-                ->visible(fn (Get $get): bool => blank($get('vehicle_id'))),
+                ->visible(fn (Get $get): bool => ! $fromTransfer && blank($get('vehicle_id'))),
             Select::make('nature')->label('Nature')->required()
-                ->options(collect(ExpenseNature::cases())->mapWithKeys(fn (ExpenseNature $nature): array => [$nature->value => $nature->label()])->all())
-                ->helperText('Les loyers de leasing et les mensualités de crédit viennent des échéances de financement.'),
+                ->options(collect($natures)->mapWithKeys(fn (ExpenseNature $nature): array => [$nature->value => $nature->label()])->all())
+                ->helperText($fromTransfer
+                    ? 'Frais du trajet, au nom de l’agence '.(config('aviator.transfers.costs.charged_to') === 'departure' ? 'de départ' : 'demandeuse').', même si une autre agence ou le convoyeur a payé.'
+                    : 'Les loyers de leasing et les mensualités de crédit viennent des échéances de financement.'),
             Select::make('supplier_id')->label('Fournisseur')
                 ->options(fn (): array => Supplier::query()->where('is_active', true)->orderBy('name')->pluck('name', 'id')->all())
                 ->searchable(),
@@ -87,7 +95,7 @@ final class ExpenseForm
      *
      * @param  array<string, mixed>  $data
      */
-    public static function record(array $data, ?VehicleDocument $document = null): Expense
+    public static function record(array $data, ?VehicleDocument $document = null, ?Transfer $transfer = null): Expense
     {
         foreach (['amount_excl_tax', 'tax_amount', 'amount_incl_tax'] as $field) {
             $data[$field] = self::amount($data[$field] ?? null);
@@ -100,7 +108,7 @@ final class ExpenseForm
         /** @var User $actor */
         $actor = auth()->user();
 
-        return MaintenanceScreens::run(fn (): Expense => app(RecordExpense::class)->handle($data, $actor, null, $document));
+        return MaintenanceScreens::run(fn (): Expense => app(RecordExpense::class)->handle($data, $actor, null, $document, $transfer));
     }
 
     /**

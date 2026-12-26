@@ -157,4 +157,14 @@ class Transfer extends Model
     {
         return $this->hasMany(TransferPhoto::class)->orderBy('id');
     }
+
+    /**
+     * Frais du trajet (C5e) : dépenses rattachées au transfert.
+     *
+     * @return HasMany<Expense, $this>
+     */
+    public function expenses(): HasMany
+    {
+        return $this->hasMany(Expense::class)->orderBy('spent_on')->orderBy('id');
+    }
 }

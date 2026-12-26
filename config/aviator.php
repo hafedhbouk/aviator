@@ -128,6 +128,18 @@ return [
     */
 
     'transfers' => [
+        /*
+         * Frais du trajet (C5e, Q146) : dépenses rattachées au transfert, saisies par le siège
+         * (expenses.manage). TODO(Q155) : natures « Péage » et « Convoyage » ajoutées tant que la
+         * direction ne dit pas autre chose (false : carburant et autre seulement). TODO(Q156) :
+         * dépense au nom de l'agence demandeuse (« requesting », agence d'arrivée), même si
+         * l'agence de départ ou le convoyeur a payé ; « departure » : agence de départ.
+         */
+        'costs' => [
+            'toll_and_conveyance' => true,
+            'charged_to' => 'requesting',
+        ],
+
         'route_diagram' => [
             'cities' => [
                 'tunis' => ['latitude' => 36806, 'longitude' => 10181],

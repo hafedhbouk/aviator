@@ -105,7 +105,7 @@ class ExpenseResource extends Resource
     }
 
     /**
-     * Origine de la dépense : intervention, document du véhicule ou motif d'annulation.
+     * Origine de la dépense : intervention, transfert (C5e), document du véhicule ou motif d'annulation.
      */
     private static function origin(Expense $record): ?string
     {
@@ -115,6 +115,10 @@ class ExpenseResource extends Resource
 
         if ($record->maintenance_order_id !== null) {
             return 'Intervention '.($record->maintenanceOrder->number ?? '');
+        }
+
+        if ($record->transfer_id !== null) {
+            return 'Transfert '.($record->transfer->number ?? '');
         }
 
         return $record->vehicle_document_id !== null ? 'Document du véhicule' : $record->description;

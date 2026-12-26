@@ -7,26 +7,35 @@ use App\Domain\Availability\Exceptions\VehicleUnavailable;
 use App\Domain\Availability\Period;
 use App\Domain\Availability\Planning\PlanningBlockType;
 use App\Domain\Availability\Planning\PlanningQuery;
+use App\Domain\Expenses\Actions\CancelExpense;
+use App\Domain\Expenses\Actions\RecordExpense;
+use App\Domain\Expenses\CostReport;
+use App\Domain\Expenses\Exceptions\ExpenseException;
 use App\Domain\Fleet\DocumentStatusSync;
 use App\Domain\Fleet\VehicleStatusService;
+use App\Domain\Statistics\MonthlyVehicleKpis;
 use App\Domain\Transfers\Actions\CancelTransfer;
 use App\Domain\Transfers\Actions\DepartTransfer;
 use App\Domain\Transfers\Actions\ReceiveTransfer;
 use App\Domain\Transfers\Actions\RequestTransfer;
 use App\Domain\Transfers\Exceptions\TransferException;
+use App\Domain\Transfers\TransferCosts;
 use App\Domain\Transfers\TransferProgress;
 use App\Domain\Transfers\TransferRouteDiagram;
 use App\Enums\ApprovalStatus;
 use App\Enums\ApprovalType;
+use App\Enums\ExpenseNature;
 use App\Enums\TransferStatus;
 use App\Enums\VehicleStatus;
 use App\Filament\Resources\ApprovalRequests\ApprovalRequestResource;
+use App\Filament\Resources\Expenses\Pages\ListExpenses;
 use App\Filament\Resources\Transfers\Pages\CreateTransfer;
 use App\Filament\Resources\Transfers\Pages\ListTransfers;
 use App\Filament\Resources\Transfers\Pages\ViewTransfer;
 use App\Filament\Resources\Transfers\TransferResource;
 use App\Models\Agency;
 use App\Models\ApprovalRequest;
+use App\Models\Expense;
 use App\Models\Transfer;
 use App\Models\TransferPhoto;
 use App\Models\Vehicle;
@@ -38,6 +47,7 @@ use App\Support\Sequences\SequenceAllocator;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 use Livewire\Livewire;
 use Tests\Fixtures\Models\AgencyDocument;
 
@@ -450,4 +460,121 @@ it('dessine le schéma du trajet sur la fiche du transfert (C5b)', function () {
         ->assertSee('x1="80" y1="90" x2="67" y2="48"', false)
         ->assertSee('left: 73%; top: 69%', false)
         ->assertDontSee('le super admin règle sa place');
+});
+
+/*
+ * Complément « Évolutions du parc », lot C5e (Q146, Q155, Q156) : frais du trajet, dépenses
+ * rattachées au transfert, saisies par le siège (expenses.manage) une fois le véhicule parti,
+ * au nom de l'agence demandeuse. Taux de TVA des pièces : données d'essai, recopiées (D68).
+ */
+
+function transferCost(array $overrides = []): array
+{
+    return array_merge(['nature' => 'fuel', 'spent_on' => '2027-05-03', 'amount_excl_tax' => '80.000', 'tax_rate' => '0', 'charge_month' => '2027-05-03'], $overrides);
+}
+
+it('enregistre les frais du trajet au nom de l\'agence demandeuse, sur le véhicule du transfert (C5e)', function () {
+    $transfer = departedTransfer();
+    $record = app(RecordExpense::class);
+
+    $fuel = $record->handle(transferCost(['vehicle_id' => 999, 'agency_id' => $this->sfax->id]), $this->admin, transfer: $transfer);
+    $record->handle(transferCost(['nature' => 'toll', 'amount_excl_tax' => '3.500']), $this->admin, transfer: $transfer);
+    $conveyance = $record->handle(transferCost(['nature' => 'conveyance', 'amount_excl_tax' => '150.000', 'tax_rate' => '19']), $this->superAdmin, transfer: $transfer);
+
+    expect($fuel->transfer_id)->toBe($transfer->id)
+        ->and($fuel->vehicle_id)->toBe($this->vehicle->id)
+        ->and($fuel->agency_id)->toBe($this->sousse->id)
+        ->and($fuel->charge_month->toDateString())->toBe('2027-05-01')
+        ->and($conveyance->amount_incl_tax->toDecimalString())->toBe('178.500');
+
+    app(CancelExpense::class)->handle($fuel, 'Ticket saisi deux fois par erreur', $this->admin);
+    $costs = app(TransferCosts::class)->for($transfer->fresh());
+
+    expect(array_map(fn (Expense $expense): string => $expense->nature->label(), $costs['expenses']))->toBe(['Carburant', 'Péage', 'Convoyage'])
+        ->and($costs['total_excl_tax']->toDecimalString())->toBe('153.500')
+        ->and($costs['total_incl_tax']->toDecimalString())->toBe('182.000');
+
+    // Le véhicule reçu, les frais se saisissent encore.
+    app(ReceiveTransfer::class)->handle($transfer->fresh(), ['mileage' => 42150, 'fuel_eighths' => 5, 'photos' => [transferPhotoUpload()]], $this->agentSousse);
+    $record->handle(transferCost(['nature' => 'other', 'amount_excl_tax' => '12.000']), $this->admin, transfer: $transfer->fresh());
+
+    expect(Expense::query()->where('transfer_id', $transfer->id)->count())->toBe(4);
+});
+
+it('refuse un frais avant le départ, hors des natures du trajet ou sans le droit des dépenses (C5e)', function () {
+    $record = app(RecordExpense::class);
+    $requested = requestTransfer();
+
+    expect(fn () => $record->handle(transferCost(), $this->admin, transfer: $requested))
+        ->toThrow(ExpenseException::class, 'n\'est pas parti');
+
+    app(CancelTransfer::class)->handle($requested, 'Réservations servies autrement', $this->agentSousse);
+    expect(fn () => $record->handle(transferCost(), $this->admin, transfer: $requested->fresh()))
+        ->toThrow(ExpenseException::class, 'n\'est pas parti');
+
+    $transfer = departedTransfer();
+
+    expect(fn () => $record->handle(transferCost(['nature' => 'repair']), $this->admin, transfer: $transfer))
+        ->toThrow(ExpenseException::class, 'carburant, péage, convoyage, autres')
+        ->and(fn () => $record->handle(transferCost(), $this->agentSousse, transfer: $transfer))
+        ->toThrow(ExpenseException::class, 'Action non autorisée')
+        ->and(fn () => $record->handle(transferCost(), $this->agentSfax, transfer: $transfer))
+        ->toThrow(ExpenseException::class, 'Action non autorisée');
+
+    expect(Expense::query()->count())->toBe(0);
+});
+
+it('suit les paramètres isolés : agence de départ (Q156), sans péage ni convoyage (Q155) (C5e)', function () {
+    config(['aviator.transfers.costs.charged_to' => 'departure', 'aviator.transfers.costs.toll_and_conveyance' => false]);
+    $transfer = departedTransfer();
+    $record = app(RecordExpense::class);
+
+    expect($record->handle(transferCost(), $this->admin, transfer: $transfer)->agency_id)->toBe($this->sfax->id)
+        ->and(TransferCosts::natures())->toBe([ExpenseNature::Fuel, ExpenseNature::Other])
+        ->and(ExpenseNature::offered())->not->toContain(ExpenseNature::Toll)
+        ->and(ExpenseNature::offered())->not->toContain(ExpenseNature::Conveyance);
+
+    expect(fn () => $record->handle(transferCost(['nature' => 'toll']), $this->admin, transfer: $transfer))->toThrow(ValidationException::class)
+        ->and(fn () => $record->handle(transferCost(['nature' => 'conveyance', 'vehicle_id' => $this->vehicle->id]), $this->admin))->toThrow(ValidationException::class);
+
+    // Statistiques et rapport des coûts : péage et convoyage comptés avec les autres charges.
+    expect(array_keys(MonthlyVehicleKpis::NATURE_COLUMNS))->toEqualCanonicalizing(array_map(fn (ExpenseNature $nature): string => $nature->value, ExpenseNature::cases()))
+        ->and(MonthlyVehicleKpis::NATURE_COLUMNS['toll'])->toBe('charge_other')
+        ->and(MonthlyVehicleKpis::NATURE_COLUMNS['conveyance'])->toBe('charge_other')
+        ->and(CostReport::natureGroup(ExpenseNature::Toll))->toBe('other')
+        ->and(CostReport::natureGroup(ExpenseNature::Conveyance))->toBe('other');
+});
+
+it('saisit et montre les frais sur la fiche du transfert, pour le siège seulement (C5e)', function () {
+    $requested = requestTransfer();
+    Livewire::actingAs($this->admin)->test(ViewTransfer::class, ['record' => $requested->getRouteKey()])
+        ->assertActionHidden('recordCost')
+        ->assertSee('Aucun frais enregistré pour ce transfert.');
+
+    app(CancelTransfer::class)->handle($requested, 'Réservations servies autrement', $this->agentSousse);
+    $transfer = departedTransfer();
+
+    Livewire::actingAs($this->admin)->test(ViewTransfer::class, ['record' => $transfer->getRouteKey()])
+        ->assertActionVisible('recordCost')
+        ->callAction('recordCost', ['nature' => 'toll', 'spent_on' => '2027-05-03', 'amount_excl_tax' => '3,500', 'tax_rate' => '0', 'charge_month' => '2027-05-01', 'description' => 'Péage de Hergla'])
+        ->assertHasNoActionErrors()
+        ->assertSee('Frais du trajet')
+        ->assertSee('Péage de Hergla')
+        ->assertSee('Dépenses au nom de l’agence Sousse');
+
+    $expense = Expense::query()->sole();
+
+    expect($expense->transfer_id)->toBe($transfer->id)
+        ->and($expense->agency_id)->toBe($this->sousse->id)
+        ->and($expense->amount_excl_tax->toDecimalString())->toBe('3.500');
+
+    foreach ([$this->agentSfax, $this->agentSousse] as $agent) {
+        Livewire::actingAs($agent)->test(ViewTransfer::class, ['record' => $transfer->getRouteKey()])
+            ->assertActionHidden('recordCost')
+            ->assertDontSee('Frais du trajet')
+            ->assertDontSee('Péage de Hergla');
+    }
+
+    Livewire::actingAs($this->admin)->test(ListExpenses::class)
+        ->assertSee('Transfert '.$transfer->number);
 });

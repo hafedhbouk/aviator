@@ -58,4 +58,17 @@ final class ExpenseException extends RuntimeException
     {
         return new self("La période {$month} est clôturée : aucune dépense ne peut y être imputée ni annulée.");
     }
+
+    /**
+     * Frais du trajet (C5e) : seulement pour un transfert parti ou reçu.
+     */
+    public static function transferNotDeparted(string $number): self
+    {
+        return new self("Le transfert {$number} n'est pas parti : ses frais se saisissent après la remise au convoyeur.");
+    }
+
+    public static function transferNature(string $allowed): self
+    {
+        return new self("Nature non admise pour un frais de transfert : choisissez {$allowed}.");
+    }
 }

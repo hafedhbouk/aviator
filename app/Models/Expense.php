@@ -39,6 +39,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string|null $file_path
  * @property string|null $description
  * @property int|null $maintenance_order_id
+ * @property int|null $transfer_id
  * @property int|null $vehicle_document_id
  * @property ExpenseStatus $status
  * @property string|null $cancellation_reason
@@ -50,7 +51,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 #[Fillable([
     'vehicle_id', 'agency_id', 'supplier_id', 'nature', 'document_number', 'spent_on', 'amount_excl_tax', 'tax_rate',
     'tax_amount', 'amount_incl_tax', 'payment_method_id', 'charge_month', 'file_path', 'description',
-    'maintenance_order_id', 'vehicle_document_id', 'status', 'cancellation_reason', 'cancelled_at', 'cancelled_by', 'created_by',
+    'maintenance_order_id', 'transfer_id', 'vehicle_document_id', 'status', 'cancellation_reason', 'cancelled_at', 'cancelled_by', 'created_by',
 ])]
 class Expense extends Model
 {
@@ -123,6 +124,16 @@ class Expense extends Model
     public function maintenanceOrder(): BelongsTo
     {
         return $this->belongsTo(MaintenanceOrder::class)->withoutGlobalScopes();
+    }
+
+    /**
+     * Transfert dont la dépense est un frais du trajet (C5e).
+     *
+     * @return BelongsTo<Transfer, $this>
+     */
+    public function transfer(): BelongsTo
+    {
+        return $this->belongsTo(Transfer::class);
     }
 
     /**

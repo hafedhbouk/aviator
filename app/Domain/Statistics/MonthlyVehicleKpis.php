@@ -62,6 +62,8 @@ final class MonthlyVehicleKpis
         'insurance' => 'charge_insurance',
         'road_tax' => 'charge_road_tax',
         'fuel' => 'charge_fuel',
+        'toll' => 'charge_other',
+        'conveyance' => 'charge_other',
         'uncovered_incident' => 'charge_uninsured_claim',
         'other' => 'charge_other',
     ];

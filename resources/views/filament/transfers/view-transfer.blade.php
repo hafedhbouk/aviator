@@ -8,6 +8,7 @@
     $photos = $this->photos();
     $affected = $this->affectedReservations();
     $route = $this->routeDiagram();
+    $costs = $this->costs();
 @endphp
 
 <x-filament-panels::page>
@@ -152,6 +153,31 @@
             @if ($gap !== null)
                 <x-av.card title="Kilométrage">
                     <x-av.alert :tone="$gap['flagged'] ? 'warning' : 'success'">{{ $gap['flagged'] ? 'Écart à vérifier : ' : '' }}{{ $gap['text'] }}</x-av.alert>
+                </x-av.card>
+            @endif
+
+            {{-- Lot C5e : frais du trajet, dépenses rattachées au transfert ; siège seulement (D70). --}}
+            @if ($costs !== null)
+                <x-av.card title="Frais du trajet">
+                    @if ($costs['rows'] === [])
+                        <x-av.state>Aucun frais enregistré pour ce transfert.</x-av.state>
+                    @else
+                        <ul class="flex flex-col gap-2">
+                            @foreach ($costs['rows'] as $row)
+                                <li @class(['flex items-start justify-between gap-3 text-body', 'text-muted' => $row['cancelled']])>
+                                    <span class="flex flex-col">
+                                        <span class="flex items-center gap-2 font-semibold">{{ $row['nature'] }}@if ($row['cancelled'])<x-av.badge :status="$row['cancelled']" />@endif</span>
+                                        <span class="text-caption text-ink-700">{{ $row['date'] }} · {{ $row['supplier'] }}</span>
+                                    </span>
+                                    <span class="text-right tabular">{{ $row['excl_tax'] }} HT<br><span class="text-caption text-ink-700">{{ $row['incl_tax'] }} TTC</span></span>
+                                </li>
+                            @endforeach
+                        </ul>
+                        <p class="mt-3 flex justify-between border-t border-line-soft pt-3 text-body font-semibold tabular">
+                            <span>Total</span><span>{{ $costs['total_excl_tax'] }} HT · {{ $costs['total_incl_tax'] }} TTC</span>
+                        </p>
+                    @endif
+                    <p class="mt-3 text-caption text-ink-700">Dépenses au nom de l’agence {{ $costs['agency'] }}, comptées avec les dépenses du véhicule.</p>
                 </x-av.card>
             @endif
 
