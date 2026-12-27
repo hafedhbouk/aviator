@@ -110,6 +110,7 @@ Menu **Clients → Carnet d'adresses**. Il est **réservé au super admin**, et 
 
 Menu **Administration → Paramétrage**.
 
+- **Agences**, section « Place sur le schéma des transferts » : la position de l'agence sur le dessin du trajet (deux valeurs de 0 à 100), si sa ville n'est pas reconnue ou si deux agences sont dans la même ville. Sans valeur, l'agence est placée d'après sa ville.
 - **Mentions des factures, Taxes, Timbre fiscal** : à saisir **seulement** à partir d'une règle validée par écrit par l'expert-comptable. Le **Rapport de configuration fiscale** résume ce qui est en vigueur, pour le cabinet.
 - **Numérotation des factures** : le préfixe et le modèle des séries de factures et d'avoirs, avec l'aperçu du prochain numéro. Un changement exige le nom de la personne qui l'a décidé, et la numérotation reste continue. Le format avec l'année et la remise à zéro annuelle restent grisés tant qu'une nouvelle version du référentiel fiscal n'est pas confirmée par écrit par le cabinet.
 - **Réglages** :

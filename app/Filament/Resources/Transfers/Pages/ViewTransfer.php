@@ -92,7 +92,7 @@ class ViewTransfer extends ViewRecord
      *     new_count: int,
      *     zones: array<string, string>,
      *     severities: array<string, string>,
-     *     incidents: list<array{number: string, url: string|null}>
+     *     incidents: list<array{number: string, url: string}>
      * }|null
      */
     public function damages(): ?array
@@ -130,10 +130,12 @@ class ViewTransfer extends ViewRecord
             'new_count' => count($stages[1]['rows']),
             'zones' => collect(VehicleZone::cases())->mapWithKeys(fn (VehicleZone $zone): array => [$zone->value => $zone->label()])->all(),
             'severities' => collect(DamageSeverity::cases())->mapWithKeys(fn (DamageSeverity $severity): array => [$severity->value => $severity->label()])->all(),
-            'incidents' => $transfer->incidents()->get()->map(fn (Incident $incident): array => [
-                'number' => $incident->number,
-                'url' => ($user?->can('view', $incident) ?? false) ? IncidentResource::getUrl('view', ['record' => $incident]) : null,
-            ])->all(),
+            // C6 : seulement les sinistres que l'utilisateur peut ouvrir (l'agence de départ ne voit
+            // pas le numéro d'un sinistre de l'agence d'arrivée, comme la sinistralité en E9).
+            'incidents' => array_values($transfer->incidents()->get()
+                ->filter(fn (Incident $incident): bool => $user?->can('view', $incident) ?? false)
+                ->map(fn (Incident $incident): array => ['number' => $incident->number, 'url' => IncidentResource::getUrl('view', ['record' => $incident])])
+                ->all()),
         ];
     }
 

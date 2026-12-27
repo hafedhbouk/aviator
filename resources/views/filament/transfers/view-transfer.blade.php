@@ -242,11 +242,7 @@
                 @if ($damages['incidents'] !== [])
                     <p class="mt-3 text-body text-ink-700">Sinistre déclaré :
                         @foreach ($damages['incidents'] as $incident)
-                            @if ($incident['url'])
-                                <a href="{{ $incident['url'] }}" class="font-semibold text-brand underline">{{ $incident['number'] }}</a>
-                            @else
-                                <span class="font-semibold">{{ $incident['number'] }}</span>
-                            @endif
+                            <a href="{{ $incident['url'] }}" class="font-semibold text-brand underline">{{ $incident['number'] }}</a>
                         @endforeach
                     </p>
                 @endif

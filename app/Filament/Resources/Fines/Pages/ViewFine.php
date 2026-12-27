@@ -95,7 +95,7 @@ class ViewFine extends ViewRecord
             [$glyph, $class, $hidden, $url] = match ($block['type']) {
                 FineVehicleTimeline::CONTRACT => ['▶', 'av-plan-contract', 'Contrat d’une autre agence', $visible ? ContractResource::getUrl('view', ['record' => $block['id']]) : null],
                 FineVehicleTimeline::MAINTENANCE => ['▲', 'av-plan-maintenance', 'Maintenance', $visible ? MaintenanceOrderResource::getUrl('view', ['record' => $block['id']]) : null],
-                default => ['⇄', 'av-plan-occupied', 'Transfert', $visible ? TransferResource::getUrl('view', ['record' => $block['id']]) : null],
+                default => ['⇄', 'av-plan-transfer', 'Transfert', $visible ? TransferResource::getUrl('view', ['record' => $block['id']]) : null],
             };
 
             $blocks[] = [

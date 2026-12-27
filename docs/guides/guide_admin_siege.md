@@ -99,6 +99,11 @@ Le menu **Parc → Renouvellement du parc** liste tous les véhicules du parc, s
 
 Le menu **Parc → Transferts entre agences** ouvre le suivi des transferts. Une agence demande un véhicule d'une autre agence ; le super admin accorde ou refuse la demande. Une fois accordé, l'agence de départ clique sur **Remettre au convoyeur** et l'agence d'arrivée sur **Réceptionner le véhicule** (voir le guide de l'utilisateur d'agence). Le siège peut faire chacune de ces étapes pour une agence. Pendant le trajet, le véhicule apparaît « ⇄ Transfert » au planning et ne peut pas être loué. Un écart de kilométrage au-delà de la tolérance (réglages « Parc », 50 km par défaut) est signalé sur la fiche du transfert.
 
+- **Tableau du mois**, en haut de la liste : nombre de transferts, en route, kilomètres (relevés à l'arrivée, prévus pour un transfert encore en route) et frais, par agence. Choisissez le mois dans la liste.
+- **Frais du trajet** : sur la fiche d'un transfert parti ou reçu, **Ajouter un frais** (carburant, péage, convoyage, autre) enregistre une dépense rattachée au transfert, avec sa TVA et son justificatif comme une dépense ordinaire. Elle est au nom de l'agence qui a demandé le véhicule. La carte **Frais du trajet** les additionne ; elle n'est visible que du siège.
+- **Signatures et dommages** : voir le guide de l'utilisateur d'agence. Le siège peut signer, noter un motif ou un dommage pour l'une ou l'autre agence.
+- **Nouveau dommage à l'arrivée** : une notification vous arrive à la réception (groupe « Dommages à l'arrivée des transferts » dans **Mes notifications**). Sur la fiche du transfert, **Déclarer un sinistre** ouvre la déclaration déjà remplie (véhicule, date, agence d'arrivée, liste des dommages) ; le sinistre garde le lien vers le transfert. Rien n'est refacturé au convoyeur.
+
 ### Amendes
 
 ![Fiche d'une amende à vérifier](captures/siege-amende.png)
@@ -110,6 +115,9 @@ Le menu **Parc → Amendes** ouvre le registre.
 3. **Décider de la suite** : conducteur désigné, à la charge d'Aviator, contestée ou annulée ; puis **Noter le paiement**.
 
 Une notification part avant l'échéance de paiement (7 jours par défaut). La refacturation au client n'est pas disponible : la clause du contrat et son traitement fiscal ne sont pas encore validés.
+
+- **Tableau de l'année**, en haut du registre : nombre d'amendes à traiter, échéances proches et montant à la charge d'Aviator, toutes agences. La colonne des clients récidivistes reste absente tant que sa base légale n'est pas confirmée par écrit (Q149).
+- **Fiche de l'amende** : les étapes (reçue, contrat retrouvé, décision, payée) et la frise du véhicule autour de l'infraction (contrats, réparations, transferts, l'heure de l'infraction marquée), pour vérifier qui avait le véhicule.
 
 ## 5. Leasing et financements
 
@@ -137,7 +145,9 @@ Les **sinistres** se déclarent depuis cette page, depuis le véhicule ou depuis
 
 - **Noter une étape** : déclaration à l'assureur, expertise, devis du garage, relance, indemnité…, avec sa date et sa pièce ;
 - **Ouvrir une réparation** : l'ordre de réparation est rattaché au sinistre et retire le véhicule du planning sur la période prévue ;
-- la carte **Bilan du sinistre** additionne réparations, franchise facturée, indemnité de l'assureur et reste à charge, avec les jours d'immobilisation.
+- la carte **Bilan du sinistre** additionne réparations, franchise facturée, indemnité de l'assureur et reste à charge, avec les jours d'immobilisation ;
+- la frise des étapes (déclaré, expertisé, indemnisé, clos ; une étape sautée est marquée « sans objet ») ;
+- **Pièces du dossier** : constat, devis, facture de réparation, photos, cochées au fil des étapes. Les photos du départ et du retour du contrat sont jointes d'office, avec le lien vers le dossier photo (PDF). Un sinistre déclaré depuis un transfert n'a pas de contrat : la ligne des photos est « sans objet », les photos du transfert restent sur sa fiche.
 
 Sans nouvelle de l'assureur après le délai réglé (15 jours par défaut, réglages « Parc »), une relance vous est notifiée.
 

@@ -95,6 +95,8 @@ Sur la fiche de la réservation, vous pouvez ensuite :
 
 Le **Planning** (menu **Opérations**) montre l'occupation de chaque véhicule. Les réservations sans véhicule y attendent une affectation, en haut de la page.
 
+Le bandeau **Manque de véhicules** signale les réservations confirmées des 7 prochains jours pour lesquelles aucun véhicule de la catégorie n'est libre dans votre agence. Il liste les véhicules libres des autres agences sur la période, avec un lien **Demander un transfert** déjà rempli (véhicule, agence, date). Il n'envoie aucune notification.
+
 ## 5. Faire un départ
 
 1. Sur « Aujourd'hui », cliquez sur **Démarrer le contrat** à la ligne du client. La réservation s'ouvre.
@@ -143,6 +145,12 @@ Un contrat clôturé ne se modifie plus. Une correction passe par un **Avenant**
 4. Cliquez sur **Clôturer le contrat**. Le contrat clôturé n'est plus modifiable.
 
 Un dommage nouveau ouvre un **Dossier de dommage**. Joignez-y le constat et le devis ou la facture, puis marquez-le complet.
+
+Sur le contrat, **Photos départ / retour** montre les photos des deux états des lieux, angle par angle :
+
+- un bandeau compare le kilométrage, le carburant et le nombre de dommages, au départ et au retour ;
+- pour chaque angle, **Côte à côte** ou **Superposées** : en mode superposé, le curseur fait glisser la photo du retour sur celle du départ ;
+- **Dossier photo (PDF)** imprime toutes les photos, avec le contrat, les dates et les signatures des états des lieux. Le même dossier s'ouvre depuis le dossier de dommage.
 
 ## 8. Facturer
 
@@ -201,9 +209,9 @@ Le **Journal de caisse** retrace toutes les opérations du jour. La flèche **�
 ## 12. Véhicules et maintenance
 
 - Menu **Parc → Véhicules** : les véhicules de votre agence, **en lecture**, avec leurs documents (assurance, visite technique) et leurs échéances. Depuis la fiche, vous pouvez **Déclarer un sinistre**. Le kilométrage se relève à chaque état des lieux ; les autres modifications sont faites par le siège.
-- Menu **Parc → Maintenance et sinistres** : les interventions et les sinistres de votre agence. Le siège fixe les montants, termine et annule les interventions.
+- Menu **Parc → Maintenance et sinistres** : les interventions et les sinistres de votre agence. Le siège fixe les montants, termine et annule les interventions. La fiche d'un sinistre montre ses étapes (déclaré, expertisé, indemnisé, clos) et la liste des **Pièces du dossier**, cochée au fil des étapes ; les photos du départ et du retour du contrat y sont jointes d'office.
 - Menu **Parc → Santé du parc** : les véhicules de votre agence, classés par urgence (documents échus, entretien dépassé, immobilisations).
-- Menu **Parc → Amendes** : les amendes des véhicules de votre agence, en lecture. Le siège les saisit et les traite.
+- Menu **Parc → Amendes** : les amendes des véhicules de votre agence, en lecture. Le siège les saisit et les traite. En haut de la liste, le tableau de l'année donne les chiffres de vos agences (à traiter, échéances proches, montant à la charge d'Aviator). Sur la fiche, la frise montre le véhicule autour de l'infraction : contrats, réparations et transferts des jours qui l'entourent ; ce qui appartient à une autre agence reste un bloc « occupé », sans numéro.
 
 ### Demander ou recevoir un véhicule d'une autre agence
 
@@ -211,8 +219,14 @@ Le **Journal de caisse** retrace toutes les opérations du jour. La flèche **�
 
 1. Menu **Parc → Transferts entre agences**, puis **+ Demander un transfert** : votre agence, la date souhaitée, le véhicule d'une autre agence, la distance du trajet et le motif. La demande part au super admin.
 2. Accordé : l'agence qui détient le véhicule clique sur **Remettre au convoyeur** : kilométrage, carburant, convoyeur (salarié d'Aviator ou prestataire), arrivée prévue, photos. Une réservation déjà posée sur le trajet empêche le départ : elle se réaffecte d'abord. Sans assurance valide, le véhicule ne part pas ; avec une visite technique échue, il part (pour aller la passer, par exemple), et la fiche du transfert le signale.
-3. Pendant le trajet, le véhicule est « ⇄ Transfert » au planning.
-4. À l'arrivée, votre agence clique sur **Réceptionner le véhicule** : kilométrage, carburant, photos. Le véhicule passe dans votre agence. Un écart de kilométrage trop grand avec la distance prévue est signalé.
+3. Pendant le trajet, le véhicule est « ⇄ Transfert » au planning. Sur la fiche du transfert, pendant le trajet :
+   - **Signatures** : l'agent et le convoyeur signent au départ (agence de départ) et à l'arrivée (agence d'arrivée), au doigt sur la tablette. Un convoyeur prestataire signe sous son nom. Si quelqu'un ne peut pas ou ne veut pas signer, notez le **motif** à la place ;
+   - **Dommages** : l'état du départ reprend les dommages du dernier retour du véhicule (« Déjà présent »). L'agence de départ le complète si besoin (**Noter le dommage** : zone, description, gravité). La signature de l'agent au départ, ou le motif de son absence, fige cet état. L'agence d'arrivée note ensuite les **nouveaux** dommages constatés.
+4. À l'arrivée, votre agence clique sur **Réceptionner le véhicule** : kilométrage, carburant, photos. La réception est refusée tant qu'une signature n'est ni faite ni motivée. Le véhicule passe dans votre agence. Un écart de kilométrage trop grand avec la distance prévue est signalé ; un nouveau dommage est signalé au siège, qui peut déclarer un sinistre.
+
+La fiche montre aussi les étapes du transfert (demandé, accordé, parti, réceptionné) et un schéma du trajet entre les agences, avec la distance prévue. La liste des transferts commence par le tableau du mois : nombre de transferts, en route, kilomètres, par agence (départs et arrivées).
+
+**Dommage noté à l'arrivée d'un transfert** : il n'est pas repris par l'état des lieux de départ du contrat suivant. Reportez-le sur le schéma au prochain départ, tant qu'il n'est pas réparé.
 
 Tant que le véhicule n'est pas parti, l'agence qui l'a demandé peut **Annuler le transfert**, avec un motif.
 

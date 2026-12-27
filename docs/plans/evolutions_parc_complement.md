@@ -8,7 +8,7 @@
 | Prix | **8 000 DT HT** (accord oral de la direction du 25/12/2026, D150, Q144) ; travail nouveau, hors lots 1 et 2 et hors avenant D147 |
 | Accord | Accord oral de la direction par téléphone le 25/12/2026 (D150) : formule complète ; **accord écrit attendu**, à déposer dans `docs/` |
 | Branche | `phase/13-complement-parc`, créée le 25/12/2026 depuis `main` (`eff410c`) |
-| Avancement | C1 réalisé le 25/12/2026 (frises du sinistre, de l'amende et du transfert, §7) ; C5a réalisé le 25/12/2026 (manque de véhicules au planning, §8) ; page d'essai du calque prête le 25/12/2026, à essayer sur une tablette d'agence (§9) ; C2b, C2c et C2d réalisés le 25/12/2026 (§9) ; C3 réalisé le 25/12/2026 (§10), tests complétés le 26/12/2026 après relecture ; C4 réalisé le 26/12/2026 (§11) ; C5b réalisé le 26/12/2026 (§12) ; C5e réalisé le 26/12/2026 (§13) ; C5f réalisé le 26/12/2026 (§14) ; C5g réalisé le 26/12/2026 (§15) ; C5c réalisé le 27/12/2026 (§16), tests et verrou complétés le 27/12/2026 après relecture ; C5d réalisé le 27/12/2026 (§17), tests complétés le 27/12/2026 après relecture ; suite : C6 |
+| Avancement | C1 réalisé le 25/12/2026 (frises du sinistre, de l'amende et du transfert, §7) ; C5a réalisé le 25/12/2026 (manque de véhicules au planning, §8) ; page d'essai du calque prête le 25/12/2026, à essayer sur une tablette d'agence (§9) ; C2b, C2c et C2d réalisés le 25/12/2026 (§9) ; C3 réalisé le 25/12/2026 (§10), tests complétés le 26/12/2026 après relecture ; C4 réalisé le 26/12/2026 (§11) ; C5b réalisé le 26/12/2026 (§12) ; C5e réalisé le 26/12/2026 (§13) ; C5f réalisé le 26/12/2026 (§14) ; C5g réalisé le 26/12/2026 (§15) ; C5c réalisé le 27/12/2026 (§16), tests et verrou complétés le 27/12/2026 après relecture ; C5d réalisé le 27/12/2026 (§17), tests complétés le 27/12/2026 après relecture ; C6 : droits et guides le 27/12/2026 (§18), captures et essai sur tablette à faire |
 | Statut | **Validé** (25/12/2026, D150) |
 
 ## 1. Lots
@@ -215,3 +215,28 @@ Risque : C5d. Si la confirmation du départ (Q153) demande un schéma complet au
 - **Après relecture (27/12/2026)** : deux tests ajoutés. L'état de départ est aussi figé quand l'absence de signature de l'agent au départ est motivée (pas seulement par sa signature). La reprise lit le dernier retour validé du véhicule même s'il a été fait dans une autre agence, que l'agent de départ ne voit pas (lecture hors portée, `withoutGlobalScopes`), et ignore un retour plus récent encore en saisie (non validé).
 - **Charge** : 2,25 j pour 2,5 j prévus (pas de schéma ; 0,25 j de relecture).
 
+
+## 18. Lot C6 (droits et sécurité) : revue du 27/12/2026
+
+Revue de tout ce que le complément ajoute au back-office, contre RG-13 (portée par agence) et RG-14 (carnet d'adresses), sur le modèle du lot E9 (`docs/plans/evolutions_parc.md` §7).
+
+| Point | Constat |
+| --- | --- |
+| Écrans sans paramètre | Une seule page ajoutée, l'essai de l'appareil photo (C2a, `parc/essai-appareil-photo`, mêmes droits que les contrats), classée par profil dans `RouteSweepTest` ; les autres ajouts sont des cartes de pages existantes |
+| Fiches | Photos départ / retour et dossier photo (C2) sous ContractPolicy ; pièces du sinistre (C3) : photos du contrat seulement si l'utilisateur voit le contrat ; frise de l'amende (C4) : contrat, réparation ou transfert hors de portée réduit à un bloc « occupé », sans numéro ni lien ; transfert (C5) : les deux agences concernées et le siège, comme en E7 |
+| Fichiers privés | Signature de transfert (C5c) et dossier photo en PDF (C2d) : servis après la policy, désignés par l'enregistrement, double authentification des profils privilégiés ; hors de portée : 404 (`TransferTest`, `PhotoComparisonTest`) ; admin sans double authentification active : renvoyé vers son activation, rien n'est servi (`TransferTest`, ajouté en C6) |
+| Chiffres par agence | Tableau de l'année des amendes (C4) : l'agent ne voit que ses agences, sans la colonne des récidivistes (absente pour tous tant que Q149 est ouverte) ; tableau du mois des transferts (C5f) : l'agent voit les transferts de ses agences, sans les frais (D70, Q158) ; frais du trajet (C5e) : siège seulement |
+| Autres agences | Manque de véhicules (C5a) : véhicules libres des autres agences par plaque et agence, comme le sélecteur de la demande de transfert accepté en E9 ; aucun client ni aucune réservation d'une autre agence |
+| Recherche globale, exports, sélecteurs | Aucune ressource, aucun export, aucun sélecteur de clients ajouté ; sinistre déclaré depuis un transfert : réservé au siège (C5d) |
+| Notifications | Push générique (« Dommage à l'arrivée d'un transfert »), détail dans le centre de notifications seulement (`PushTextTest`) ; destinataires : `fleet.manage` |
+| **Corrigé** | Fiche du transfert, carte « Dommages » : l'agent de l'agence de départ voyait le numéro du sinistre déclaré depuis le transfert, qui appartient à l'agence d'arrivée et qu'il ne peut pas ouvrir ; ne restent que les sinistres qu'il peut ouvrir (IncidentPolicy), comme la sinistralité corrigée en E9 |
+| **Corrigé** (affichage) | Frise de l'amende (C4) : le transfert gardait la classe des blocs « occupé » ; il prend le style propre du transfert au planning (C5g), glyphe ⇄ |
+
+Tests : `TransferTest` (numéro du sinistre absent pour l'agence de départ) et `FineTest` (classe du transfert dans la frise), qui échouent sans la correction et passent avec. Ajouté aussi : la route des signatures refuse un admin sans double authentification active (`TransferTest`).
+
+Reste de C6 :
+
+- **Captures** comparées aux vidéos (rapport de l'avenant §5), avec les trois points notés aux §12 et §15 : glyphe ⇄ au planning, deux agences de la même ville superposées sur le schéma du trajet, libellé d'une ville inconnue qui déborde. **Reportées à l'essai sur tablette** (décision de Hafedh, 27/12/2026) : le site local sert `D:\aviator`, utilisé par une autre branche ; les captures se feront au même moment que l'essai.
+- **Essai sur tablette** (C2a, C5c) : avec une agence ; le reste de C2a en dépend.
+- **Guides** : complétés le 27/12/2026 (agence, siège, super admin).
+- **Rapport** : `docs/rapports/phase_13.md`, en brouillon jusqu'aux captures et à l'essai.

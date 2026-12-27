@@ -916,6 +916,12 @@ it('montre les cases de signature sur la fiche et sert les images aux seules age
     }
 
     $this->actingAs($this->agentTunis)->get($file)->assertNotFound();
+
+    // C6 : profil privilégié sans double authentification active : renvoyé vers son activation,
+    // l'image n'est pas servie (EnsurePrivilegedTwoFactor).
+    $adminWithoutTwoFactor = userWithProfile(Role::Admin);
+    $this->actingAs($adminWithoutTwoFactor)->get($file)->assertRedirect();
+
     $missing = TransferSignature::query()->where('stage', 'arrival')->sole();
     $this->actingAs($this->admin)->get(route('filament.admin.private-files.transfer-signature', ['signature' => $missing->id]))->assertNotFound();
 });
@@ -1070,6 +1076,11 @@ it('déclare un sinistre depuis le transfert reçu, prérempli avec les nouveaux
     Livewire::actingAs($this->admin)->test(ViewTransfer::class, ['record' => $transfer->getRouteKey()])
         ->assertSee('Sinistre déclaré')
         ->assertSee($incident->number);
+
+    // C6 : l'agence de départ ne voit pas le numéro du sinistre de l'agence d'arrivée.
+    Livewire::actingAs($this->agentSfax)->test(ViewTransfer::class, ['record' => $transfer->getRouteKey()])
+        ->assertSee('Rayure longue aile arrière')
+        ->assertDontSee($incident->number);
 
     // Autre véhicule, ou paramètre isolé coupé : refusé.
     $other = Vehicle::factory()->create(['agency_id' => $this->sousse->id, 'vehicle_category_id' => $this->category->id]);

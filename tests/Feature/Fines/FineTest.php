@@ -612,6 +612,8 @@ it('masque à l’agent le numéro et le lien d’un transfert entre deux autres
         [$fine->contract?->number, '▶', true],
         ['Transfert', '⇄', false],
     ]);
+    // C6 : le transfert garde son style propre (C5g), comme au planning.
+    expect($blocks[1]['class'])->toBe('av-plan-transfer');
 
     // Le siège voit le numéro et le lien.
     Livewire::actingAs($this->admin)->test(ViewFine::class, ['record' => $fine->getRouteKey()])
