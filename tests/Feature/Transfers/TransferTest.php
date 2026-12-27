@@ -1117,3 +1117,48 @@ it('montre les dommages sur la fiche et les fait noter par l\'agence de l\'étap
         ->assertNotified('Dommage retiré.')
         ->assertDontSee('Grêle sur le toit');
 });
+
+it('fige aussi l\'état de départ quand l\'absence de signature de l\'agent est motivée (C5d)', function () {
+    $transfer = departedTransfer();
+    $record = app(RecordTransferDamage::class);
+
+    expect(TransferDamages::departureConfirmed($transfer))->toBeFalse();
+
+    app(SignTransfer::class)->markMissing($transfer, 'departure', 'agent', 'Agent appelé en urgence au comptoir', $this->agentSfax);
+
+    expect(TransferDamages::departureConfirmed($transfer))->toBeTrue()
+        ->and(fn () => $record->add($transfer, 'departure', ['zone' => 'hood', 'description' => 'Oubli', 'severity' => 'minor'], $this->agentSfax))
+        ->toThrow(TransferException::class, 'Action non autorisée');
+});
+
+it('reprend le dernier retour validé fait dans une autre agence et ignore un retour non validé plus récent (C5d)', function () {
+    $customer = Customer::factory()->create(['origin_agency_id' => $this->sousse->id]);
+    $contract = fn (string $number, string $endsAt): Contract => Contract::query()->create([
+        'number' => $number, 'agency_id' => $this->sousse->id, 'return_agency_id' => $this->sousse->id, 'vehicle_id' => $this->vehicle->id,
+        'vehicle_category_id' => $this->vehicle->vehicle_category_id, 'customer_id' => $customer->id, 'starts_at' => '2027-04-01 09:00',
+        'ends_at' => $endsAt, 'status' => ContractStatus::Returned, 'mileage_policy' => Contract::MILEAGE_UNLIMITED,
+        'fuel_policy' => Contract::FUEL_SAME_LEVEL, 'daily_rate_amount' => '100.000', 'rental_amount' => '300.000',
+        'options_amount' => '0.000', 'total_amount' => '300.000', 'quote' => [],
+    ]);
+    $damage = fn (Inspection $inspection, string $description) => InspectionDamage::query()->create([
+        'inspection_id' => $inspection->id, 'zone' => 'trunk', 'x' => '50.00', 'y' => '90.00', 'description' => $description, 'severity' => 'minor', 'is_new' => true,
+    ]);
+
+    // Retour validé à Sousse, puis un retour plus récent encore en saisie (non validé).
+    $validated = Inspection::query()->create(['contract_id' => $contract('CTR-2027-00011', '2027-04-20 18:00')->id, 'type' => InspectionType::Return, 'mileage' => 41800, 'fuel_eighths' => 8]);
+    $damage($validated, 'Rayure coffre relevée à Sousse');
+    $validated->forceFill(['validated_at' => '2027-04-20 18:30'])->save();
+    $draft = Inspection::query()->create(['contract_id' => $contract('CTR-2027-00012', '2027-04-30 18:00')->id, 'type' => InspectionType::Return, 'mileage' => 41950, 'fuel_eighths' => 8]);
+    $damage($draft, 'Dommage d\'un retour non validé');
+
+    // Départ fait par l'agent de Sfax, qui ne voit pas les contrats de Sousse (AgencyScope).
+    $approved = approvedTransfer();
+    $this->actingAs($this->agentSfax);
+    $transfer = app(DepartTransfer::class)->handle($approved, [
+        'mileage' => 42010, 'fuel_eighths' => 6, 'driver_kind' => 'employee', 'driver_name' => 'Karim Trabelsi',
+        'planned_arrival_at' => '2027-05-03 14:00', 'photos' => [transferPhotoUpload()],
+    ], $this->agentSfax);
+
+    expect(Contract::query()->whereKey($validated->contract_id)->exists())->toBeFalse()
+        ->and(TransferDamage::query()->where('transfer_id', $transfer->id)->pluck('description')->all())->toBe(['Rayure coffre relevée à Sousse']);
+});

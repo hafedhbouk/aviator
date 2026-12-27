@@ -8,7 +8,7 @@
 | Prix | **8 000 DT HT** (accord oral de la direction du 25/12/2026, D150, Q144) ; travail nouveau, hors lots 1 et 2 et hors avenant D147 |
 | Accord | Accord oral de la direction par téléphone le 25/12/2026 (D150) : formule complète ; **accord écrit attendu**, à déposer dans `docs/` |
 | Branche | `phase/13-complement-parc`, créée le 25/12/2026 depuis `main` (`eff410c`) |
-| Avancement | C1 réalisé le 25/12/2026 (frises du sinistre, de l'amende et du transfert, §7) ; C5a réalisé le 25/12/2026 (manque de véhicules au planning, §8) ; page d'essai du calque prête le 25/12/2026, à essayer sur une tablette d'agence (§9) ; C2b, C2c et C2d réalisés le 25/12/2026 (§9) ; C3 réalisé le 25/12/2026 (§10), tests complétés le 26/12/2026 après relecture ; C4 réalisé le 26/12/2026 (§11) ; C5b réalisé le 26/12/2026 (§12) ; C5e réalisé le 26/12/2026 (§13) ; C5f réalisé le 26/12/2026 (§14) ; C5g réalisé le 26/12/2026 (§15) ; C5c réalisé le 27/12/2026 (§16), tests et verrou complétés le 27/12/2026 après relecture ; C5d réalisé le 27/12/2026 (§17) ; suite : C6 |
+| Avancement | C1 réalisé le 25/12/2026 (frises du sinistre, de l'amende et du transfert, §7) ; C5a réalisé le 25/12/2026 (manque de véhicules au planning, §8) ; page d'essai du calque prête le 25/12/2026, à essayer sur une tablette d'agence (§9) ; C2b, C2c et C2d réalisés le 25/12/2026 (§9) ; C3 réalisé le 25/12/2026 (§10), tests complétés le 26/12/2026 après relecture ; C4 réalisé le 26/12/2026 (§11) ; C5b réalisé le 26/12/2026 (§12) ; C5e réalisé le 26/12/2026 (§13) ; C5f réalisé le 26/12/2026 (§14) ; C5g réalisé le 26/12/2026 (§15) ; C5c réalisé le 27/12/2026 (§16), tests et verrou complétés le 27/12/2026 après relecture ; C5d réalisé le 27/12/2026 (§17), tests complétés le 27/12/2026 après relecture ; suite : C6 |
 | Statut | **Validé** (25/12/2026, D150) |
 
 ## 1. Lots
@@ -93,7 +93,7 @@ Charge estimée en jours, faute de relevé horaire. Seuil d'alerte : 30,6 j.
 | C5f | 1 | 1 | 14,25 | 16,25 |
 | C5g | 0,25 | 0,25 | 14,5 | 16,5 |
 | C5c | 1,5 | 1,75 | 16,25 | 18 |
-| C5d | 2,5 | 2 | 18,25 | 20,5 |
+| C5d | 2,5 | 2,25 | 18,5 | 20,5 |
 
 Prévision du reste de C5, avec les valeurs par défaut de Q151 à Q159 (26/12/2026). C5 = 10,5 j, dont 3 j prévus pour C5a, donc 7,5 j pour C5b à C5g :
 
@@ -212,5 +212,6 @@ Risque : C5d. Si la confirmation du départ (Q153) demande un schéma complet au
 - **Sinistre sans contrat** : c'est le sinistre E5 (`incidents`) qui est ouvert, pas le dossier de dommage d'un contrat (`damage_files`, dont `contract_id` reste obligatoire et n'est pas touché). `incidents.contract_id` est déjà facultatif depuis E5 (sinistre d'un véhicule non loué) : seule la colonne `incidents.transfer_id`, facultative, est ajoutée. Effets vérifiés : la policy du sinistre et AgencyScope ne lisent pas le contrat (le sinistre appartient à l'agence courante du véhicule, celle d'arrivée après la réception) ; la frise du sinistre (C1, `IncidentProgress`) ne dépend pas du contrat ; les pièces du dossier (`IncidentPieces`) ne proposent les photos d'état des lieux que pour un contrat, donc aucune pour un sinistre de transfert (les photos du transfert restent sur sa fiche) ; les statistiques des sinistres (`CustomersReport::depositsAndIncidents`) filtrent par agence et véhicule, sans contrat ; aucun export comptable ne lit les sinistres. Le champ « Dossier de dommage » de la déclaration reste masqué sans contrat.
 - **Limite signalée** : l'état des lieux de départ du contrat suivant reprend toujours les dommages du dernier retour de contrat (lot D-06), pas ceux notés à l'arrivée d'un transfert. Un dommage découvert à l'arrivée et non réparé doit donc être reporté à la main sur l'état des lieux suivant. À présenter avec Q153 et Q154 ; le relier demanderait de toucher l'état des lieux du contrat, hors de ce lot.
 - **Journal** : ajout et retrait de dommage journalisés (audit, « Dommage de transfert »).
-- **Charge** : 2 j pour 2,5 j prévus (pas de schéma).
+- **Après relecture (27/12/2026)** : deux tests ajoutés. L'état de départ est aussi figé quand l'absence de signature de l'agent au départ est motivée (pas seulement par sa signature). La reprise lit le dernier retour validé du véhicule même s'il a été fait dans une autre agence, que l'agent de départ ne voit pas (lecture hors portée, `withoutGlobalScopes`), et ignore un retour plus récent encore en saisie (non validé).
+- **Charge** : 2,25 j pour 2,5 j prévus (pas de schéma ; 0,25 j de relecture).
 
