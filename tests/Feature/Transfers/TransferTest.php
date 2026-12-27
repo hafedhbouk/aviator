@@ -56,6 +56,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use Livewire\Livewire;
+use Spatie\Activitylog\Models\Activity;
 use Tests\Fixtures\Models\AgencyDocument;
 
 uses(RefreshDatabase::class);
@@ -806,6 +807,41 @@ it('réserve chaque étape à son agence, pendant le trajet, et exige un motif o
     expect(TransferSignature::query()->count())->toBe(2);
 });
 
+it('efface l\'image d\'une case signée puis passée « sans signature » (C5c)', function () {
+    $transfer = departedTransfer();
+    $sign = app(SignTransfer::class);
+
+    $signed = $sign->sign($transfer, 'departure', 'driver', transferSignatureDataUrl(), $this->agentSfax);
+    $image = (string) $signed->path;
+    expect(Storage::disk(PrivateFiles::DISK)->exists($image))->toBeTrue();
+
+    $sign->markMissing($transfer, 'departure', 'driver', 'Le convoyeur a refusé de signer', $this->agentSfax);
+    $slot = TransferSignature::query()->where('transfer_id', $transfer->id)->where('stage', 'departure')->where('role', 'driver')->sole();
+
+    expect($slot->path)->toBeNull()
+        ->and($slot->sha256)->toBeNull()
+        ->and($slot->missing_reason)->toBe('Le convoyeur a refusé de signer')
+        ->and(Storage::disk(PrivateFiles::DISK)->exists($image))->toBeFalse();
+});
+
+it('journalise la signature, son remplacement et le motif noté (C5c)', function () {
+    $transfer = departedTransfer();
+    $sign = app(SignTransfer::class);
+    $this->actingAs($this->agentSfax);
+
+    $first = $sign->sign($transfer, 'departure', 'agent', transferSignatureDataUrl(), $this->agentSfax);
+    $sign->sign($transfer, 'departure', 'agent', transferSignatureDataUrl(), $this->agentSfax);
+    $sign->markMissing($transfer, 'departure', 'agent', 'Signature illisible, agent absent', $this->agentSfax);
+
+    $logged = Activity::query()->where('log_name', 'audit')
+        ->where('subject_type', (new TransferSignature)->getMorphClass())->where('subject_id', $first->id)
+        ->orderBy('id')->get();
+
+    expect($logged->pluck('event')->all())->toBe(['created', 'updated', 'updated'])
+        ->and($logged->pluck('causer_id')->unique()->all())->toBe([$this->agentSfax->id])
+        ->and($logged->last()->properties['attributes']['missing_reason'] ?? null)->toBe('Signature illisible, agent absent');
+});
+
 it('suit les paramètres isolés : convoyeur prestataire sans signature (Q151), signatures facultatives (Q152) (C5c)', function () {
     $transfer = departedTransfer(['driver_kind' => 'contractor', 'driver_name' => 'Convoyage Sud']);
 
@@ -837,8 +873,9 @@ it('montre les cases de signature sur la fiche et sert les images aux seules age
         ->call('saveTransferSignature', 'departure', 'agent', transferSignatureDataUrl())
         ->set('signerNames.departure_driver', 'Karim T.')
         ->call('saveTransferSignature', 'departure', 'driver', transferSignatureDataUrl())
+        // Motif vide : refusé, la signature du convoyeur reste en place.
         ->call('markSignatureMissing', 'departure', 'driver')
-        ->assertSee('Signée')
+        ->assertNotified('Motif obligatoire (5 caractères au moins).')
         ->assertSee('Karim T.')
         ->call('saveTransferSignature', 'arrival', 'agent', transferSignatureDataUrl())
         ->assertNotified('Action non autorisée : les signatures de cette étape du transfert.');
@@ -850,6 +887,8 @@ it('montre les cases de signature sur la fiche et sert les images aux seules age
         ->assertSee('Motif : Convoyeur reparti avant la réception');
 
     $signature = TransferSignature::query()->where('role', 'driver')->where('stage', 'departure')->sole();
+    expect($signature->path)->not->toBeNull()
+        ->and($signature->missing_reason)->toBeNull();
     $file = route('filament.admin.private-files.transfer-signature', ['signature' => $signature->id]);
 
     expect($signature->signer_name)->toBe('Karim T.')

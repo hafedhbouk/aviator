@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use Throwable;
 
 /**
  * Signe une case d'un transfert, ou note pourquoi elle reste vide (complément « Évolutions du
@@ -53,19 +54,28 @@ final class SignTransfer
         $disk->put($path, $image['bytes']);
 
         $previous = null;
-        $signature = DB::transaction(function () use ($transfer, $stage, $role, $name, $path, $image, $actor, &$previous): TransferSignature {
-            $signature = $this->slot($transfer, $stage, $role);
-            $previous = $signature->path;
-            $signature->fill([
-                'signer_name' => $name,
-                'path' => $path,
-                'sha256' => hash('sha256', $image['bytes']),
-                'missing_reason' => null,
-                'recorded_by' => $actor->id,
-            ])->save();
 
-            return $signature;
-        });
+        try {
+            $signature = DB::transaction(function () use ($transfer, $stage, $role, $name, $path, $image, $actor, &$previous): TransferSignature {
+                $signature = $this->slot($transfer, $stage, $role, $actor);
+                $previous = $signature->path;
+                $signature->fill([
+                    'signer_name' => $name,
+                    'path' => $path,
+                    'sha256' => hash('sha256', $image['bytes']),
+                    'missing_reason' => null,
+                    'recorded_by' => $actor->id,
+                ])->save();
+
+                return $signature;
+            });
+        } catch (Throwable $exception) {
+            // Transaction refusée (transfert reçu entre-temps, conflit) : l'image écrite avant
+            // ne doit pas rester orpheline sur le disque privé.
+            $disk->delete($path);
+
+            throw $exception;
+        }
 
         if ($previous !== null) {
             $disk->delete($previous);
@@ -88,7 +98,7 @@ final class SignTransfer
 
         $previous = null;
         $signature = DB::transaction(function () use ($transfer, $stage, $role, $reason, $actor, &$previous): TransferSignature {
-            $signature = $this->slot($transfer, $stage, $role);
+            $signature = $this->slot($transfer, $stage, $role, $actor);
             $previous = $signature->path;
             $signature->fill([
                 'signer_name' => $signature->signer_name ?? ($role === TransferSignature::DRIVER ? (string) $transfer->driver_name : $actor->name),
@@ -136,9 +146,19 @@ final class SignTransfer
         return mb_substr($name, 0, 120);
     }
 
-    private function slot(Transfer $transfer, string $stage, string $role): TransferSignature
+    /**
+     * Case à écrire, sous verrou du transfert. Les droits sont revérifiés sur le transfert
+     * verrouillé (comme RecordExpense avec acceptsCosts) : une signature envoyée au moment même de
+     * la réception ne s'enregistre pas sur un transfert déjà reçu. Ce conflit, difficile à
+     * reproduire en test, n'est pas couvert par un test dédié.
+     */
+    private function slot(Transfer $transfer, string $stage, string $role, User $actor): TransferSignature
     {
-        Transfer::query()->lockForUpdate()->findOrFail($transfer->id);
+        $locked = Transfer::query()->lockForUpdate()->findOrFail($transfer->id);
+
+        if (! TransferSignatures::canRecord($actor, $locked, $stage)) {
+            throw TransferException::notAllowed('les signatures de cette étape du transfert');
+        }
 
         return TransferSignature::query()->firstOrNew(['transfer_id' => $transfer->id, 'stage' => $stage, 'role' => $role]);
     }

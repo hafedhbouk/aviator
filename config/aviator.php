@@ -148,6 +148,11 @@ return [
          * la charge de ses agences) : faux tant que la direction ne revient pas sur D70 (dépenses
          * réservées au siège, cahier des charges §3.1).
          */
+        'month_board' => [
+            'kilometres' => 'actual',
+            'agent_costs' => false,
+        ],
+
         /*
          * Signatures du transfert (C5c) : l'agent et le convoyeur, au départ et à l'arrivée.
          * TODO(Q151) : le convoyeur prestataire, sans compte, signe sur la tablette avec son nom
@@ -158,11 +163,6 @@ return [
         'signatures' => [
             'contractor_signs' => true,
             'required' => true,
-        ],
-
-        'month_board' => [
-            'kilometres' => 'actual',
-            'agent_costs' => false,
         ],
 
         'route_diagram' => [
