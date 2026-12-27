@@ -8,6 +8,7 @@ use App\Domain\Availability\BlockRegistry;
 use App\Domain\Fleet\Actions\RecordMileage;
 use App\Domain\Transfers\Exceptions\TransferException;
 use App\Domain\Transfers\TransferPhotos;
+use App\Domain\Transfers\TransferSignatures;
 use App\Enums\TransferStatus;
 use App\Models\Transfer;
 use App\Models\TransferPhoto;
@@ -21,7 +22,8 @@ use Illuminate\Support\Facades\Validator;
  * Réception d'un transfert (lot E7) par l'agence d'arrivée : kilométrage (relevé du
  * véhicule, jamais inférieur au départ) et carburant, photos. Le véhicule change d'agence
  * courante, son occupation « Transfert » est libérée ; l'écart entre le trajet relevé et la
- * distance prévue est enregistré (signalé au-delà de la tolérance réglée, Q138).
+ * distance prévue est enregistré (signalé au-delà de la tolérance réglée, Q138). Les
+ * signatures du départ et de l'arrivée doivent être faites ou motivées (C5c, TODO(Q152)).
  */
 final class ReceiveTransfer
 {
@@ -49,6 +51,13 @@ final class ReceiveTransfer
                 throw $locked->status === TransferStatus::InTransit
                     ? TransferException::notAllowed('réception du transfert')
                     : TransferException::invalidStatus($locked->status->label(), 'reçu');
+            }
+
+            // C5c, TODO(Q152) : les cases de signature demandées sont signées ou motivées.
+            $missing = (bool) config('aviator.transfers.signatures.required') ? TransferSignatures::missing($locked) : [];
+
+            if ($missing !== []) {
+                throw TransferException::signaturesMissing(implode(', ', $missing));
             }
 
             $mileage = (int) $values['mileage'];

@@ -18,11 +18,13 @@ use App\Domain\Transfers\Actions\CancelTransfer;
 use App\Domain\Transfers\Actions\DepartTransfer;
 use App\Domain\Transfers\Actions\ReceiveTransfer;
 use App\Domain\Transfers\Actions\RequestTransfer;
+use App\Domain\Transfers\Actions\SignTransfer;
 use App\Domain\Transfers\Exceptions\TransferException;
 use App\Domain\Transfers\TransferCosts;
 use App\Domain\Transfers\TransferMonthBoard;
 use App\Domain\Transfers\TransferProgress;
 use App\Domain\Transfers\TransferRouteDiagram;
+use App\Domain\Transfers\TransferSignatures;
 use App\Enums\ApprovalStatus;
 use App\Enums\ApprovalType;
 use App\Enums\ExpenseNature;
@@ -41,6 +43,7 @@ use App\Models\ApprovalRequest;
 use App\Models\Expense;
 use App\Models\Transfer;
 use App\Models\TransferPhoto;
+use App\Models\TransferSignature;
 use App\Models\Vehicle;
 use App\Models\VehicleCategory;
 use App\Models\VehicleDocument;
@@ -117,6 +120,27 @@ function departedTransfer(array $overrides = []): Transfer
         'mileage' => 42010, 'fuel_eighths' => 6, 'driver_kind' => 'employee', 'driver_name' => 'Karim Trabelsi',
         'planned_arrival_at' => '2027-05-03 14:00', 'photos' => [transferPhotoUpload()],
     ], $overrides), test()->agentSfax);
+}
+
+/** Signature PNG d'essai, comme celle du champ de signature (C5c). */
+function transferSignatureDataUrl(): string
+{
+    $image = imagecreatetruecolor(300, 120);
+    imagefill($image, 0, 0, (int) imagecolorallocate($image, 255, 255, 255));
+    imageline($image, 10, 100, 290, 20, (int) imagecolorallocate($image, 17, 24, 39));
+    ob_start();
+    imagepng($image);
+
+    return 'data:image/png;base64,'.base64_encode((string) ob_get_clean());
+}
+
+/** Les quatre cases de signature remplies par le siège (C5c), pour réceptionner le transfert. */
+function transferSigned(Transfer $transfer): void
+{
+    foreach (TransferSignatures::slots($transfer) as $slot) {
+        [$stage, $role] = explode('.', $slot);
+        app(SignTransfer::class)->sign($transfer, $stage, $role, transferSignatureDataUrl(), test()->admin);
+    }
 }
 
 function transferPhotoUpload(): string
@@ -230,6 +254,7 @@ it('refuse le départ quand une occupation chevauche le trajet', function () {
 it('change le véhicule d\'agence à la réception et calcule l\'écart de kilométrage', function () {
     $transfer = departedTransfer();
     CarbonImmutable::setTestNow('2027-05-03 13:30');
+    transferSigned($transfer);
 
     expect(fn () => app(ReceiveTransfer::class)->handle($transfer, ['mileage' => 42200, 'fuel_eighths' => 4], $this->agentSfax))
         ->toThrow(TransferException::class)
@@ -272,6 +297,7 @@ it('demande un transfert depuis l\'écran, puis le suit de bout en bout', functi
         ->callAction('depart', ['mileage' => 42010, 'fuel_eighths' => 6, 'driver_kind' => 'contractor', 'driver_name' => 'Convoyage Sud', 'planned_arrival_at' => '2027-05-03 15:00'])
         ->assertHasNoActionErrors();
     expect($transfer->fresh()->status)->toBe(TransferStatus::InTransit);
+    transferSigned($transfer->fresh());
 
     Livewire::actingAs($this->agentSousse)->test(ViewTransfer::class, ['record' => $transfer->getRouteKey()])
         ->callAction('receive', ['mileage' => 42150, 'fuel_eighths' => 5])
@@ -361,6 +387,7 @@ it('suit le transfert sur une frise datée jusqu\'à la réception, ou jusqu\'au
     ]);
 
     CarbonImmutable::setTestNow('2027-05-03 13:30');
+    transferSigned($transfer);
     $transfer = app(ReceiveTransfer::class)->handle($transfer, ['mileage' => 42200, 'fuel_eighths' => 4, 'photos' => [transferPhotoUpload()]], $this->agentSousse);
     expect(progressRows(app(TransferProgress::class)->for($transfer->fresh()))[3])->toBe(['Réceptionné', 'done', '03/05 13:30', null]);
     Livewire::actingAs($this->agentSousse)->test(ViewTransfer::class, ['record' => $transfer->getRouteKey()])
@@ -499,6 +526,7 @@ it('enregistre les frais du trajet au nom de l\'agence demandeuse, sur le véhic
         ->and($costs['total_incl_tax']->toDecimalString())->toBe('182.000');
 
     // Le véhicule reçu, les frais se saisissent encore.
+    transferSigned($transfer);
     app(ReceiveTransfer::class)->handle($transfer->fresh(), ['mileage' => 42150, 'fuel_eighths' => 5, 'photos' => [transferPhotoUpload()]], $this->agentSousse);
     $record->handle(transferCost(['nature' => 'other', 'amount_excl_tax' => '12.000']), $this->admin, transfer: $transfer->fresh());
 
@@ -592,6 +620,7 @@ it('saisit et montre les frais sur la fiche du transfert, pour le siège seuleme
 function monthBoardTransfers(): array
 {
     $first = departedTransfer();
+    transferSigned($first);
     app(ReceiveTransfer::class)->handle($first, ['mileage' => 42150, 'fuel_eighths' => 5, 'photos' => [transferPhotoUpload()]], test()->agentSousse);
 
     $tunisVehicle = Vehicle::factory()->create(['agency_id' => test()->tunis->id, 'vehicle_category_id' => test()->category->id, 'mileage' => 30000])->refresh();
@@ -708,4 +737,129 @@ it('marque le transfert au planning par le glyphe ⇄, sans couleur propre (C5g,
         ->and($theme)->toContain(".av-plan-transfer {\n    @apply border border-line bg-neutral-50 text-neutral-700;");
 
     $this->actingAs($this->agentSfax)->get(Planning::getUrl())->assertOk()->assertSee('av-plan-transfer', false);
+});
+
+/*
+ * Complément « Évolutions du parc », lot C5c (Q151, Q152) : signatures de l'agent et du
+ * convoyeur, au départ (agence de départ) et à l'arrivée (agence d'arrivée), pendant le trajet ;
+ * case vide : motif noté ; la réception attend les quatre cases.
+ */
+
+it('fait signer l\'agent et le convoyeur, au départ puis à l\'arrivée, et note un refus (C5c)', function () {
+    $transfer = departedTransfer();
+    $sign = app(SignTransfer::class);
+
+    $agent = $sign->sign($transfer, 'departure', 'agent', transferSignatureDataUrl(), $this->agentSfax);
+    $driver = $sign->sign($transfer, 'departure', 'driver', transferSignatureDataUrl(), $this->agentSfax, 'Karim T.');
+    $refused = $sign->markMissing($transfer, 'arrival', 'driver', 'Le convoyeur est reparti avant la réception', $this->agentSousse);
+
+    expect($agent->signer_name)->toBe($this->agentSfax->name)
+        ->and($driver->signer_name)->toBe('Karim T.')
+        ->and(Storage::disk(PrivateFiles::DISK)->exists((string) $driver->path))->toBeTrue()
+        ->and($driver->sha256)->toHaveLength(64)
+        ->and($refused->path)->toBeNull()
+        ->and($refused->signer_name)->toBe('Karim Trabelsi')
+        ->and(TransferSignatures::missing($transfer))->toBe(['agent à l’arrivée']);
+
+    expect(fn () => app(ReceiveTransfer::class)->handle($transfer, ['mileage' => 42150, 'fuel_eighths' => 5], $this->agentSousse))
+        ->toThrow(TransferException::class, 'agent à l’arrivée');
+
+    // Une signature remplace le motif, et l'ancienne image est effacée quand on signe de nouveau.
+    $signed = $sign->sign($transfer, 'arrival', 'driver', transferSignatureDataUrl(), $this->agentSousse);
+    $old = (string) $driver->path;
+    $again = $sign->sign($transfer, 'departure', 'driver', transferSignatureDataUrl(), $this->agentSfax);
+
+    expect($signed->missing_reason)->toBeNull()
+        ->and($again->signer_name)->toBe('Karim Trabelsi')
+        ->and(Storage::disk(PrivateFiles::DISK)->exists($old))->toBeFalse();
+
+    $sign->sign($transfer, 'arrival', 'agent', transferSignatureDataUrl(), $this->agentSousse);
+    app(ReceiveTransfer::class)->handle($transfer, ['mileage' => 42150, 'fuel_eighths' => 5, 'photos' => [transferPhotoUpload()]], $this->agentSousse);
+
+    expect($transfer->fresh()->status)->toBe(TransferStatus::Received)
+        ->and(TransferSignature::query()->where('transfer_id', $transfer->id)->count())->toBe(4)
+        // Reçu : plus aucune signature ne change.
+        ->and(fn () => $sign->sign($transfer, 'arrival', 'agent', transferSignatureDataUrl(), $this->agentSousse))->toThrow(TransferException::class);
+});
+
+it('réserve chaque étape à son agence, pendant le trajet, et exige un motif ou une image lisible (C5c)', function () {
+    $requested = requestTransfer();
+    $sign = app(SignTransfer::class);
+
+    expect(fn () => $sign->sign($requested, 'departure', 'agent', transferSignatureDataUrl(), $this->agentSfax))->toThrow(TransferException::class);
+
+    app(CancelTransfer::class)->handle($requested, 'Réservations servies autrement', $this->agentSousse);
+    $transfer = departedTransfer();
+
+    expect(fn () => $sign->sign($transfer, 'departure', 'agent', transferSignatureDataUrl(), $this->agentSousse))->toThrow(TransferException::class, 'Action non autorisée')
+        ->and(fn () => $sign->sign($transfer, 'arrival', 'agent', transferSignatureDataUrl(), $this->agentSfax))->toThrow(TransferException::class, 'Action non autorisée')
+        ->and(fn () => $sign->markMissing($transfer, 'arrival', 'agent', 'Absent ce jour', $this->agentTunis))->toThrow(TransferException::class, 'Action non autorisée')
+        ->and(fn () => $sign->sign($transfer, 'departure', 'witness', transferSignatureDataUrl(), $this->admin))->toThrow(TransferException::class)
+        ->and(fn () => $sign->sign($transfer, 'departure', 'agent', 'data:image/jpeg;base64,AAAA', $this->agentSfax))->toThrow(TransferException::class, 'illisible')
+        ->and(fn () => $sign->sign($transfer, 'departure', 'driver', transferSignatureDataUrl(), $this->agentSfax, '  '))->toThrow(TransferException::class, 'Nom du convoyeur')
+        ->and(fn () => $sign->markMissing($transfer, 'departure', 'driver', 'non', $this->agentSfax))->toThrow(ValidationException::class);
+
+    // Le siège peut signer les deux étapes.
+    $sign->sign($transfer, 'departure', 'agent', transferSignatureDataUrl(), $this->admin);
+    $sign->sign($transfer, 'arrival', 'agent', transferSignatureDataUrl(), $this->admin);
+
+    expect(TransferSignature::query()->count())->toBe(2);
+});
+
+it('suit les paramètres isolés : convoyeur prestataire sans signature (Q151), signatures facultatives (Q152) (C5c)', function () {
+    $transfer = departedTransfer(['driver_kind' => 'contractor', 'driver_name' => 'Convoyage Sud']);
+
+    expect(TransferSignatures::slots($transfer))->toHaveCount(4);
+
+    config(['aviator.transfers.signatures.contractor_signs' => false]);
+    expect(TransferSignatures::slots($transfer))->toBe(['departure.agent', 'arrival.agent'])
+        ->and(fn () => app(SignTransfer::class)->sign($transfer, 'departure', 'driver', transferSignatureDataUrl(), $this->agentSfax))->toThrow(TransferException::class);
+
+    config(['aviator.transfers.signatures.required' => false]);
+    app(ReceiveTransfer::class)->handle($transfer, ['mileage' => 42150, 'fuel_eighths' => 5, 'photos' => [transferPhotoUpload()]], $this->agentSousse);
+
+    expect($transfer->fresh()->status)->toBe(TransferStatus::Received);
+});
+
+it('montre les cases de signature sur la fiche et sert les images aux seules agences du transfert (C5c)', function () {
+    $requested = requestTransfer();
+    Livewire::actingAs($this->agentSfax)->test(ViewTransfer::class, ['record' => $requested->getRouteKey()])
+        ->assertDontSee('Agent au départ');
+    $this->actingAs($this->agentSousse);
+    app(CancelTransfer::class)->handle($requested, 'Réservations servies autrement', $this->agentSousse);
+
+    $transfer = departedTransfer();
+
+    Livewire::actingAs($this->agentSfax)->test(ViewTransfer::class, ['record' => $transfer->getRouteKey()])
+        ->assertSee('Signatures')
+        ->assertSee('Agent au départ')
+        ->assertSee('À signer')
+        ->call('saveTransferSignature', 'departure', 'agent', transferSignatureDataUrl())
+        ->set('signerNames.departure_driver', 'Karim T.')
+        ->call('saveTransferSignature', 'departure', 'driver', transferSignatureDataUrl())
+        ->call('markSignatureMissing', 'departure', 'driver')
+        ->assertSee('Signée')
+        ->assertSee('Karim T.')
+        ->call('saveTransferSignature', 'arrival', 'agent', transferSignatureDataUrl())
+        ->assertNotified('Action non autorisée : les signatures de cette étape du transfert.');
+
+    Livewire::actingAs($this->agentSousse)->test(ViewTransfer::class, ['record' => $transfer->getRouteKey()])
+        ->set('missingReasons.arrival_driver', 'Convoyeur reparti avant la réception')
+        ->call('markSignatureMissing', 'arrival', 'driver')
+        ->assertSee('Sans signature')
+        ->assertSee('Motif : Convoyeur reparti avant la réception');
+
+    $signature = TransferSignature::query()->where('role', 'driver')->where('stage', 'departure')->sole();
+    $file = route('filament.admin.private-files.transfer-signature', ['signature' => $signature->id]);
+
+    expect($signature->signer_name)->toBe('Karim T.')
+        ->and(TransferSignature::query()->where('transfer_id', $transfer->id)->count())->toBe(3);
+
+    foreach ([$this->agentSfax, $this->agentSousse, $this->admin] as $user) {
+        $this->actingAs($user)->get($file)->assertOk();
+    }
+
+    $this->actingAs($this->agentTunis)->get($file)->assertNotFound();
+    $missing = TransferSignature::query()->where('stage', 'arrival')->sole();
+    $this->actingAs($this->admin)->get(route('filament.admin.private-files.transfer-signature', ['signature' => $missing->id]))->assertNotFound();
 });

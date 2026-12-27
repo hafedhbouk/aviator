@@ -8,9 +8,12 @@ use App\Domain\Maintenance\AffectedReservations;
 use App\Domain\Transfers\Actions\CancelTransfer;
 use App\Domain\Transfers\Actions\DepartTransfer;
 use App\Domain\Transfers\Actions\ReceiveTransfer;
+use App\Domain\Transfers\Actions\SignTransfer;
+use App\Domain\Transfers\Exceptions\TransferException;
 use App\Domain\Transfers\TransferCosts;
 use App\Domain\Transfers\TransferProgress;
 use App\Domain\Transfers\TransferRouteDiagram;
+use App\Domain\Transfers\TransferSignatures;
 use App\Enums\ExpenseStatus;
 use App\Enums\TransferDriverKind;
 use App\Enums\TransferStatus;
@@ -24,6 +27,7 @@ use App\Models\Expense;
 use App\Models\Reservation;
 use App\Models\Transfer;
 use App\Models\TransferPhoto;
+use App\Models\TransferSignature;
 use App\Models\User;
 use App\Settings\FleetSettings;
 use App\Settings\InspectionSettings;
@@ -40,6 +44,8 @@ use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ViewRecord;
 use Illuminate\Contracts\Support\Htmlable;
+use Illuminate\Validation\ValidationException;
+use InvalidArgumentException;
 
 /**
  * Fiche d'un transfert (lot E7) : trajet demandé, accord, départ, arrivée, écart de
@@ -55,7 +61,87 @@ class ViewTransfer extends ViewRecord
 
     protected string $view = 'filament.transfers.view-transfer';
 
+    /** @var array<string, string> Nom du convoyeur saisi par case « stage_role » (C5c, Q151). */
+    public array $signerNames = [];
+
+    /** @var array<string, string> Motif d'absence saisi par case « stage_role » (C5c, Q152). */
+    public array $missingReasons = [];
+
     protected function fillForm(): void {}
+
+    /**
+     * Cases de signature (lot C5c) : signée (image), motivée, ou à faire ; modifiables pendant le
+     * trajet par l'agence de l'étape (TransferSignatures::canRecord). Aucune avant le départ.
+     *
+     * Clé « stage_role » : un point serait lu par Livewire comme un tableau imbriqué.
+     *
+     * @return list<array{slot: string, stage: string, role: string, label: string, signer: string|null, url: string|null, reason: string|null, editable: bool, driver: bool}>
+     */
+    public function signatureSlots(): array
+    {
+        $transfer = $this->transfer();
+
+        if (! in_array($transfer->status, [TransferStatus::InTransit, TransferStatus::Received], true)) {
+            return [];
+        }
+
+        $user = auth()->user();
+        $recorded = $transfer->signatures()->get()->keyBy(fn (TransferSignature $signature): string => $signature->stage.'.'.$signature->role);
+        $slots = [];
+
+        foreach (TransferSignatures::slots($transfer) as $slot) {
+            [$stage, $role] = explode('.', $slot);
+            $signature = $recorded->get($slot);
+            $slots[] = [
+                'slot' => "{$stage}_{$role}",
+                'stage' => $stage,
+                'role' => $role,
+                'label' => ucfirst(TransferSignatures::LABELS[$slot]),
+                'signer' => $signature?->signer_name,
+                'url' => $signature?->path === null ? null
+                    : route('filament.admin.private-files.transfer-signature', ['signature' => $signature->id]).'?v='.substr((string) $signature->sha256, 0, 8),
+                'reason' => $signature?->missing_reason,
+                'editable' => $user instanceof User && TransferSignatures::canRecord($user, $transfer, $stage),
+                'driver' => $role === TransferSignature::DRIVER,
+            ];
+            $this->signerNames["{$stage}_{$role}"] ??= (string) ($role === TransferSignature::DRIVER ? $transfer->driver_name : '');
+        }
+
+        return $slots;
+    }
+
+    public function saveTransferSignature(string $stage, string $role, string $dataUrl): void
+    {
+        $this->attemptSignature(fn (User $actor) => app(SignTransfer::class)->sign($this->transfer(), $stage, $role, $dataUrl, $actor, $this->signerNames["{$stage}_{$role}"] ?? null), 'Signature enregistrée.');
+    }
+
+    public function markSignatureMissing(string $stage, string $role): void
+    {
+        $this->attemptSignature(fn (User $actor) => app(SignTransfer::class)->markMissing($this->transfer(), $stage, $role, (string) ($this->missingReasons["{$stage}_{$role}"] ?? ''), $actor), 'Absence de signature notée.');
+    }
+
+    /**
+     * @param  callable(User): mixed  $action
+     */
+    private function attemptSignature(callable $action, string $success): void
+    {
+        $actor = auth()->user();
+        abort_unless($actor instanceof User, 403);
+
+        try {
+            $action($actor);
+        } catch (TransferException|InvalidArgumentException $exception) {
+            Notification::make()->danger()->title($exception->getMessage())->send();
+
+            return;
+        } catch (ValidationException $exception) {
+            Notification::make()->danger()->title((string) collect($exception->errors())->flatten()->first())->send();
+
+            return;
+        }
+
+        Notification::make()->success()->title($success)->send();
+    }
 
     public function transfer(): Transfer
     {

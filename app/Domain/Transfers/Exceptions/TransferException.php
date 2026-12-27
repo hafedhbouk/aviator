@@ -60,4 +60,22 @@ final class TransferException extends RuntimeException
     {
         return new self("Le kilométrage d'arrivée ne peut pas être inférieur à celui du départ ({$departure} km).");
     }
+
+    /**
+     * Signatures du transfert (C5c, Q152).
+     */
+    public static function signaturesMissing(string $missing): self
+    {
+        return new self("Signatures à compléter avant la réception : {$missing}. Faites signer, ou notez le motif de l'absence.");
+    }
+
+    public static function signatureUnreadable(): self
+    {
+        return new self('Signature illisible : faites signer de nouveau.');
+    }
+
+    public static function signerNameRequired(): self
+    {
+        return new self('Nom du convoyeur obligatoire pour sa signature.');
+    }
 }

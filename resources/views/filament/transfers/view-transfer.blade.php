@@ -9,9 +9,13 @@
     $affected = $this->affectedReservations();
     $route = $this->routeDiagram();
     $costs = $this->costs();
+    $signatures = $this->signatureSlots();
+    $field = 'min-h-12 w-full rounded-md border border-line-strong bg-surface px-3 text-input text-ink placeholder:text-subtle focus-within:border-lagon focus-within:outline-2 focus-within:outline-solid focus-within:outline-lagon';
 @endphp
 
 <x-filament-panels::page>
+    @vite('resources/js/inspection.js')
+
     {{-- Lot C1 : frise d'étapes préparée par le domaine (page::progress). --}}
     <x-av.card>
         <x-av.steps :progress="$this->progress()" label="Étapes du transfert" />
@@ -112,6 +116,59 @@
                     </div>
                 </dl>
             </x-av.card>
+
+            {{-- Lot C5c : signatures de l'agent et du convoyeur, au départ et à l'arrivée, pendant le trajet ;
+                 case vide : motif de l'absence (TODO(Q151), TODO(Q152)). Cases préparées par la page. --}}
+            @if ($signatures !== [])
+            <x-av.card title="Signatures">
+                <div class="grid gap-4 md:grid-cols-2">
+                    @foreach ($signatures as $slot)
+                        <div class="flex flex-col gap-2 rounded-md border border-line-soft p-3" wire:key="signature-{{ $slot['slot'] }}">
+                            <div class="flex items-baseline justify-between gap-2">
+                                <h3 class="text-label font-semibold text-ink">{{ $slot['label'] }}</h3>
+                                @if ($slot['url'] !== null)
+                                    <x-av.badge tone="success" glyph="✓" label="Signée" />
+                                @elseif ($slot['reason'] !== null)
+                                    <x-av.badge tone="warning" glyph="▲" label="Sans signature" />
+                                @else
+                                    <x-av.badge tone="neutral" glyph="○" label="À signer" />
+                                @endif
+                            </div>
+                            @if ($slot['url'] !== null)
+                                <img src="{{ $slot['url'] }}" alt="Signature : {{ $slot['label'] }}" class="max-h-24 rounded-md bg-surface">
+                                <p class="text-caption text-ink-700">{{ $slot['signer'] }}</p>
+                            @elseif ($slot['reason'] !== null)
+                                <p class="text-body text-ink">Motif : {{ $slot['reason'] }}</p>
+                            @endif
+
+                            @if ($slot['editable'])
+                                @if ($slot['driver'])
+                                    <label class="flex flex-col gap-1 text-label font-semibold text-ink-700">Nom du convoyeur
+                                        <input type="text" wire:model="signerNames.{{ $slot['slot'] }}" maxlength="120" class="{{ $field }}">
+                                    </label>
+                                @endif
+                                <div x-data="window.aviatorInspection.signatureField($wire, 'saveTransferSignature', ['{{ $slot['stage'] }}', '{{ $slot['role'] }}'])" wire:ignore>
+                                    <canvas x-ref="canvas" class="h-32 w-full touch-none rounded-md border-2 border-dashed border-dropzone-line bg-surface" aria-label="Zone de signature : {{ $slot['label'] }}"></canvas>
+                                    <div class="mt-2 flex flex-wrap gap-2">
+                                        <button type="button" @click="save()" :disabled="empty || saving"
+                                            class="inline-flex h-12 items-center rounded-md bg-lagon px-5 font-semibold text-white hover:bg-lagon-700 disabled:cursor-not-allowed disabled:bg-disabled disabled:text-subtle">
+                                            {{ $slot['url'] === null ? 'Enregistrer la signature' : 'Remplacer la signature' }}
+                                        </button>
+                                        <x-av.button size="lg" variant="secondary" x-on:click="clear()">Effacer</x-av.button>
+                                    </div>
+                                </div>
+                                <div class="flex flex-wrap items-end gap-2">
+                                    <label class="flex min-w-48 flex-1 flex-col gap-1 text-label font-semibold text-ink-700">Pas de signature (refus, absence) : motif
+                                        <input type="text" wire:model="missingReasons.{{ $slot['slot'] }}" maxlength="255" class="{{ $field }}">
+                                    </label>
+                                    <x-av.button size="lg" variant="secondary" wire:click="markSignatureMissing('{{ $slot['stage'] }}', '{{ $slot['role'] }}')">Noter le motif</x-av.button>
+                                </div>
+                            @endif
+                        </div>
+                    @endforeach
+                </div>
+            </x-av.card>
+            @endif
 
             <x-av.card title="Photos">
                 <div class="grid gap-4 md:grid-cols-2">

@@ -29,7 +29,8 @@ async function compressImage(file) {
     return new File([blob], 'photo.jpg', { type: 'image/jpeg' });
 }
 
-function signatureField(wire) {
+// method, args : autre méthode Livewire que saveSignature (signatures du transfert, C5c), avec ses arguments.
+function signatureField(wire, method = 'saveSignature', args = []) {
     return {
         pad: null,
         empty: true,
@@ -63,7 +64,7 @@ function signatureField(wire) {
             this.saving = true;
 
             try {
-                await wire.saveSignature(this.pad.toDataURL('image/png'));
+                await wire[method](...args, this.pad.toDataURL('image/png'));
                 this.clear();
             } finally {
                 this.saving = false;

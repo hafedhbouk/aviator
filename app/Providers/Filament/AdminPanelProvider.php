@@ -26,6 +26,7 @@ use App\Http\Controllers\PrintFiscalConfigurationReport;
 use App\Http\Controllers\PushSubscriptionController;
 use App\Http\Controllers\SitePreviewController;
 use App\Http\Controllers\TransferPhotoController;
+use App\Http\Controllers\TransferSignatureController;
 use App\Http\Controllers\VehicleDocumentFileController;
 use App\Http\Middleware\EnsurePrivilegedTwoFactor;
 use App\Models\User;
@@ -161,6 +162,10 @@ class AdminPanelProvider extends PanelProvider
                     ->whereNumber('photo')
                     ->middleware(EnsurePrivilegedTwoFactor::class)
                     ->name('private-files.transfer-photo');
+                Route::get('fichiers/transferts/signatures/{signature}', TransferSignatureController::class)
+                    ->whereNumber('signature')
+                    ->middleware(EnsurePrivilegedTwoFactor::class)
+                    ->name('private-files.transfer-signature');
                 // Pièces envoyées en ligne (L-04, D118) : par leur ULID, accès de la fiche du client.
                 Route::get('fichiers/pieces-en-ligne/{document}', CustomerDocumentFileController::class)
                     ->middleware(EnsurePrivilegedTwoFactor::class)

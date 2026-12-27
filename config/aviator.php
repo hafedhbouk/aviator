@@ -148,6 +148,18 @@ return [
          * la charge de ses agences) : faux tant que la direction ne revient pas sur D70 (dépenses
          * réservées au siège, cahier des charges §3.1).
          */
+        /*
+         * Signatures du transfert (C5c) : l'agent et le convoyeur, au départ et à l'arrivée.
+         * TODO(Q151) : le convoyeur prestataire, sans compte, signe sur la tablette avec son nom
+         * saisi (false : sa signature n'est pas demandée). TODO(Q152) : une signature manquante
+         * exige un motif, noté sur le transfert ; la réception attend les quatre cases (signée ou
+         * motif) (false : signatures facultatives).
+         */
+        'signatures' => [
+            'contractor_signs' => true,
+            'required' => true,
+        ],
+
         'month_board' => [
             'kilometres' => 'actual',
             'agent_costs' => false,

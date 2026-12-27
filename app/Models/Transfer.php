@@ -167,4 +167,14 @@ class Transfer extends Model
     {
         return $this->hasMany(Expense::class)->orderBy('spent_on')->orderBy('id');
     }
+
+    /**
+     * Signatures du départ et de l'arrivée (C5c).
+     *
+     * @return HasMany<TransferSignature, $this>
+     */
+    public function signatures(): HasMany
+    {
+        return $this->hasMany(TransferSignature::class)->orderBy('id');
+    }
 }

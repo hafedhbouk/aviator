@@ -8,7 +8,7 @@
 | Prix | **8 000 DT HT** (accord oral de la direction du 25/12/2026, D150, Q144) ; travail nouveau, hors lots 1 et 2 et hors avenant D147 |
 | Accord | Accord oral de la direction par téléphone le 25/12/2026 (D150) : formule complète ; **accord écrit attendu**, à déposer dans `docs/` |
 | Branche | `phase/13-complement-parc`, créée le 25/12/2026 depuis `main` (`eff410c`) |
-| Avancement | C1 réalisé le 25/12/2026 (frises du sinistre, de l'amende et du transfert, §7) ; C5a réalisé le 25/12/2026 (manque de véhicules au planning, §8) ; page d'essai du calque prête le 25/12/2026, à essayer sur une tablette d'agence (§9) ; C2b, C2c et C2d réalisés le 25/12/2026 (§9) ; C3 réalisé le 25/12/2026 (§10), tests complétés le 26/12/2026 après relecture ; C4 réalisé le 26/12/2026 (§11) ; C5b réalisé le 26/12/2026 (§12) ; C5e réalisé le 26/12/2026 (§13) ; C5f réalisé le 26/12/2026 (§14) ; C5g réalisé le 26/12/2026 (§15) ; suite : C5c et C5d |
+| Avancement | C1 réalisé le 25/12/2026 (frises du sinistre, de l'amende et du transfert, §7) ; C5a réalisé le 25/12/2026 (manque de véhicules au planning, §8) ; page d'essai du calque prête le 25/12/2026, à essayer sur une tablette d'agence (§9) ; C2b, C2c et C2d réalisés le 25/12/2026 (§9) ; C3 réalisé le 25/12/2026 (§10), tests complétés le 26/12/2026 après relecture ; C4 réalisé le 26/12/2026 (§11) ; C5b réalisé le 26/12/2026 (§12) ; C5e réalisé le 26/12/2026 (§13) ; C5f réalisé le 26/12/2026 (§14) ; C5g réalisé le 26/12/2026 (§15) ; C5c réalisé le 27/12/2026 (§16) ; suite : C5d |
 | Statut | **Validé** (25/12/2026, D150) |
 
 ## 1. Lots
@@ -92,6 +92,7 @@ Charge estimée en jours, faute de relevé horaire. Seuil d'alerte : 30,6 j.
 | C5e | 1 | 1 | 13,25 | 15,25 |
 | C5f | 1 | 1 | 14,25 | 16,25 |
 | C5g | 0,25 | 0,25 | 14,5 | 16,5 |
+| C5c | 1,5 | 1,5 | 16 | 18 |
 
 Prévision du reste de C5, avec les valeurs par défaut de Q151 à Q159 (26/12/2026). C5 = 10,5 j, dont 3 j prévus pour C5a, donc 7,5 j pour C5b à C5g :
 
@@ -190,4 +191,12 @@ Risque : C5d. Si la confirmation du départ (Q153) demande un schéma complet au
 - **Sans token** (Q150, `TODO(Q150)`) : aucune couleur propre au transfert n'est ajoutée à la référence UI ; le bloc garde les couleurs du bloc « occupé » (`neutral-50`).
 - **Écart corrigé** : vérification faite, le calendrier du poste fixe affichait devant un transfert le glyphe ○ des blocs « occupé » (le thème met le glyphe d'après la classe), alors que la légende et la vue mobile annoncent ⇄. Une classe `av-plan-transfer` reprend les couleurs du bloc « occupé » et affiche ⇄. Une autre agence voit toujours un simple bloc « Occupé » (○), sans détail (Q38).
 - **Quand le token arrivera** : il s'ajoute d'abord à `docs/ui/tokens/`, puis au thème (copie exacte), et seule la règle `.av-plan-transfer` change.
+- **À vérifier en C6, sur les captures** (relecture du 26/12/2026) : le glyphe ⇄ s'affiche devant le transfert dans le calendrier du poste fixe, et la légende est cohérente ; Pest ne peut pas le prouver.
 - **Charge** : 0,25 j pour 0,25 j prévu.
+
+## 16. Lot C5c (signatures du transfert) : choix de réalisation
+
+- **Quatre cases** : l'agent et le convoyeur, au départ et à l'arrivée (table `transfer_signatures`, une ligne par case). Elles se remplissent sur la fiche du transfert pendant le trajet (véhicule parti, pas encore reçu) : le départ par l'agence de départ, l'arrivée par l'agence d'arrivée, le siège (`fleet.manage`) pour les deux. Champ de signature de l'état des lieux (même script, autre méthode Livewire) ; image réencodée en PNG sur le disque privé, servie après la policy du transfert. Une nouvelle signature remplace la précédente (ancienne image effacée) ; tout changement est journalisé (audit). Le transfert reçu, plus rien ne change.
+- **Signataires** (`TODO(Q151)`) : l'agent signe sous son nom de compte ; le convoyeur sous le nom saisi, celui du transfert par défaut, même prestataire sans compte. Paramètre isolé `aviator.transfers.signatures.contractor_signs` (vrai ; faux : la signature du convoyeur prestataire n'est pas demandée).
+- **Case vide** (`TODO(Q152)`) : refus ou absence, motif obligatoire (5 caractères au moins), noté sur la case. La réception refuse tant qu'une case demandée n'est ni signée ni motivée, et nomme les cases manquantes. Paramètre isolé `aviator.transfers.signatures.required` (vrai ; faux : signatures facultatives).
+- **Charge** : 1,5 j pour 1,5 j prévu.
