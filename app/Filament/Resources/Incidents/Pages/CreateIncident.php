@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Filament\Resources\Incidents\Pages;
 
 use App\Domain\Maintenance\Actions\DeclareIncident;
+use App\Domain\Transfers\TransferDamages;
 use App\Enums\VehicleStatus;
 use App\Filament\Forms\AmountField;
 use App\Filament\Resources\Incidents\IncidentResource;
@@ -13,6 +14,7 @@ use App\Filament\Resources\MaintenanceOrders\MaintenanceScreens;
 use App\Models\Contract;
 use App\Models\DamageFile;
 use App\Models\Supplier;
+use App\Models\Transfer;
 use App\Models\User;
 use App\Models\Vehicle;
 use App\Support\Authorization\Permission;
@@ -22,6 +24,7 @@ use Carbon\CarbonImmutable;
 use Filament\Actions\Action;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -69,13 +72,20 @@ class CreateIncident extends CreateRecord
     protected function fillForm(): void
     {
         $contract = request()->integer('contract') > 0 ? Contract::query()->find(request()->integer('contract')) : null;
-        $vehicleId = $contract !== null ? $contract->vehicle_id : (request()->integer('vehicle') ?: null);
+        // C5d, TODO(Q154) : sinistre déclaré par le siège depuis un transfert reçu (contrôlé par DeclareIncident).
+        $transfer = request()->integer('transfer') > 0 ? Transfer::query()->find(request()->integer('transfer')) : null;
+        $transfer = $transfer !== null && (auth()->user()?->can(Permission::FleetManage->value) ?? false) ? $transfer : null;
+        $vehicleId = $contract !== null ? $contract->vehicle_id : ($transfer !== null ? $transfer->vehicle_id : (request()->integer('vehicle') ?: null));
         $vehicle = $vehicleId !== null ? Vehicle::query()->find($vehicleId) : null;
+        $now = CarbonImmutable::now()->timezone((string) config('app.timezone'))->startOfMinute();
 
         $this->form->fill([
             'vehicle_id' => $vehicle?->id,
             'contract_id' => $contract?->id,
-            'occurred_at' => CarbonImmutable::now()->timezone((string) config('app.timezone'))->startOfMinute()->toDateTimeString(),
+            'transfer_id' => $transfer?->id,
+            'occurred_at' => ($transfer?->arrived_at?->timezone((string) config('app.timezone'))->startOfMinute() ?? $now)->toDateTimeString(),
+            'location' => $transfer?->toAgency?->name,
+            'description' => $transfer !== null ? TransferDamages::incidentDescription($transfer) : null,
             'insurer_supplier_id' => $vehicle !== null ? DeclareIncident::insurerOf($vehicle) : null,
         ]);
     }
@@ -104,6 +114,7 @@ class CreateIncident extends CreateRecord
                         DateTimePicker::make('occurred_at')->label('Date et heure')->required()->seconds(false)->maxDate(now()),
                         TextInput::make('location')->label('Lieu')->maxLength(255)->columnSpan(['default' => 1, 'md' => 2]),
                         Textarea::make('description')->label('Circonstances')->required()->minLength(DeclareIncident::MIN_DESCRIPTION_LENGTH)->rows(3)->columnSpanFull(),
+                        Hidden::make('transfer_id'),
                     ]),
                     Section::make('2. Constat et tiers')->columns(['default' => 1, 'md' => 2])->schema([
                         Textarea::make('third_party')->label('Tiers impliqué (facultatif)')->rows(3)

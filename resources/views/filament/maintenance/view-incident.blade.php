@@ -54,7 +54,7 @@
                         'Date et heure' => \App\Support\Ui\Format::dateTime($incident->occurred_at),
                         'Lieu' => $incident->location ?? '—',
                         'Contrat' => $incident->contract?->number ?? '—',
-                    ] as $label => $value)
+                    ] + ($incident->transfer_id !== null ? ['Transfert' => $incident->transfer?->number ?? '—'] : []) as $label => $value)
                         <div class="flex flex-col gap-1">
                             <dt class="text-label text-ink-700">{{ $label }}</dt>
                             <dd class="font-semibold text-ink tabular">{{ $value }}</dd>

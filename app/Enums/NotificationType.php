@@ -28,6 +28,7 @@ enum NotificationType: string
     case CustomerRequest = 'customer_request';
     case IncidentReminder = 'incident_reminder';
     case FineDue = 'fine_due';
+    case TransferDamage = 'transfer_damage';
 
     public function label(): string
     {
@@ -48,6 +49,7 @@ enum NotificationType: string
             self::CustomerRequest => 'Demande de prolongation en ligne',
             self::IncidentReminder => 'Relance de l\'assureur d\'un sinistre',
             self::FineDue => 'Échéance de paiement d\'une amende',
+            self::TransferDamage => 'Dommage constaté à l\'arrivée d\'un transfert',
         };
     }
 }

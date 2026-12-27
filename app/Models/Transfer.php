@@ -177,4 +177,24 @@ class Transfer extends Model
     {
         return $this->hasMany(TransferSignature::class)->orderBy('id');
     }
+
+    /**
+     * Dommages du départ et de l'arrivée (C5d).
+     *
+     * @return HasMany<TransferDamage, $this>
+     */
+    public function damages(): HasMany
+    {
+        return $this->hasMany(TransferDamage::class)->orderBy('id');
+    }
+
+    /**
+     * Sinistres déclarés depuis le transfert (C5d, Q154).
+     *
+     * @return HasMany<Incident, $this>
+     */
+    public function incidents(): HasMany
+    {
+        return $this->hasMany(Incident::class)->orderBy('id');
+    }
 }

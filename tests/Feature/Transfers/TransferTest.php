@@ -13,46 +13,63 @@ use App\Domain\Expenses\CostReport;
 use App\Domain\Expenses\Exceptions\ExpenseException;
 use App\Domain\Fleet\DocumentStatusSync;
 use App\Domain\Fleet\VehicleStatusService;
+use App\Domain\Maintenance\Actions\DeclareIncident;
+use App\Domain\Maintenance\Exceptions\MaintenanceException;
+use App\Domain\Notifications\MyNotifications;
 use App\Domain\Statistics\MonthlyVehicleKpis;
 use App\Domain\Transfers\Actions\CancelTransfer;
 use App\Domain\Transfers\Actions\DepartTransfer;
 use App\Domain\Transfers\Actions\ReceiveTransfer;
+use App\Domain\Transfers\Actions\RecordTransferDamage;
 use App\Domain\Transfers\Actions\RequestTransfer;
 use App\Domain\Transfers\Actions\SignTransfer;
 use App\Domain\Transfers\Exceptions\TransferException;
 use App\Domain\Transfers\TransferCosts;
+use App\Domain\Transfers\TransferDamages;
 use App\Domain\Transfers\TransferMonthBoard;
 use App\Domain\Transfers\TransferProgress;
 use App\Domain\Transfers\TransferRouteDiagram;
 use App\Domain\Transfers\TransferSignatures;
 use App\Enums\ApprovalStatus;
 use App\Enums\ApprovalType;
+use App\Enums\ContractStatus;
 use App\Enums\ExpenseNature;
+use App\Enums\InspectionType;
+use App\Enums\NotificationType;
 use App\Enums\TransferStatus;
 use App\Enums\VehicleStatus;
 use App\Filament\Pages\Planning;
 use App\Filament\Planning\PlanningCalendar;
 use App\Filament\Resources\ApprovalRequests\ApprovalRequestResource;
 use App\Filament\Resources\Expenses\Pages\ListExpenses;
+use App\Filament\Resources\Incidents\Pages\CreateIncident;
 use App\Filament\Resources\Transfers\Pages\CreateTransfer;
 use App\Filament\Resources\Transfers\Pages\ListTransfers;
 use App\Filament\Resources\Transfers\Pages\ViewTransfer;
 use App\Filament\Resources\Transfers\TransferResource;
 use App\Models\Agency;
 use App\Models\ApprovalRequest;
+use App\Models\Contract;
+use App\Models\Customer;
 use App\Models\Expense;
+use App\Models\Incident;
+use App\Models\Inspection;
+use App\Models\InspectionDamage;
 use App\Models\Transfer;
+use App\Models\TransferDamage;
 use App\Models\TransferPhoto;
 use App\Models\TransferSignature;
 use App\Models\Vehicle;
 use App\Models\VehicleCategory;
 use App\Models\VehicleDocument;
+use App\Notifications\TransferDamageNotification;
 use App\Support\Authorization\Role;
 use App\Support\Files\PrivateFiles;
 use App\Support\Sequences\SequenceAllocator;
 use App\Support\Ui\Format;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use Livewire\Livewire;
@@ -901,4 +918,202 @@ it('montre les cases de signature sur la fiche et sert les images aux seules age
     $this->actingAs($this->agentTunis)->get($file)->assertNotFound();
     $missing = TransferSignature::query()->where('stage', 'arrival')->sole();
     $this->actingAs($this->admin)->get(route('filament.admin.private-files.transfer-signature', ['signature' => $missing->id]))->assertNotFound();
+});
+
+/*
+ * Complément « Évolutions du parc », lot C5d (Q153, Q154) : dommages du trajet. État de départ
+ * repris du dernier état des lieux de retour validé, confirmé (signature de l'agent au départ)
+ * ou complété ; nouveaux dommages à l'arrivée signalés au siège ; sinistre déclaré depuis le
+ * transfert reçu.
+ */
+
+/** Deux retours validés du véhicule : le plus récent porte deux dommages. */
+function transferReturnInspections(): Inspection
+{
+    $customer = Customer::factory()->create(['origin_agency_id' => test()->sfax->id]);
+    $inspections = [];
+
+    foreach (['2027-04-10 18:00' => ['Rayure ancienne'], '2027-04-28 18:00' => ['Rayure porte avant', 'Éclat pare-brise']] as $validatedAt => $descriptions) {
+        $contract = Contract::query()->create([
+            'number' => 'CTR-2027-'.str_pad((string) (count($inspections) + 1), 5, '0', STR_PAD_LEFT), 'agency_id' => test()->sfax->id,
+            'return_agency_id' => test()->sfax->id, 'vehicle_id' => test()->vehicle->id, 'vehicle_category_id' => test()->vehicle->vehicle_category_id,
+            'customer_id' => $customer->id, 'starts_at' => '2027-04-01 09:00', 'ends_at' => $validatedAt, 'status' => ContractStatus::Returned,
+            'mileage_policy' => Contract::MILEAGE_UNLIMITED, 'fuel_policy' => Contract::FUEL_SAME_LEVEL, 'daily_rate_amount' => '100.000',
+            'rental_amount' => '300.000', 'options_amount' => '0.000', 'total_amount' => '300.000', 'quote' => [],
+        ]);
+        $inspection = Inspection::query()->create(['contract_id' => $contract->id, 'type' => InspectionType::Return, 'mileage' => 41900, 'fuel_eighths' => 8]);
+
+        foreach ($descriptions as $description) {
+            InspectionDamage::query()->create(['inspection_id' => $inspection->id, 'zone' => 'front_left', 'x' => '20.00', 'y' => '30.00', 'description' => $description, 'severity' => 'minor', 'is_new' => true]);
+        }
+
+        $inspection->forceFill(['validated_at' => $validatedAt])->save();
+        $inspections[] = $inspection;
+    }
+
+    return $inspections[1];
+}
+
+it('reprend l\'état de départ du dernier retour, le fait confirmer ou compléter, puis note et signale les nouveaux dommages (C5d)', function () {
+    $latest = transferReturnInspections();
+    Notification::fake();
+    $transfer = departedTransfer();
+    $record = app(RecordTransferDamage::class);
+
+    $carried = TransferDamage::query()->where('transfer_id', $transfer->id)->where('stage', 'departure')->orderBy('id')->get();
+    expect($carried->pluck('description')->all())->toBe(['Rayure porte avant', 'Éclat pare-brise'])
+        ->and($carried->every(fn (TransferDamage $damage): bool => ! $damage->is_new))->toBeTrue()
+        ->and($carried->pluck('carried_from_id')->all())->toBe($latest->damages->pluck('id')->all());
+
+    // Départ : l'agence de départ complète ; un dommage repris ne se retire pas.
+    $added = $record->add($transfer, 'departure', ['zone' => 'rear_bumper', 'description' => 'Bosse pare-chocs', 'severity' => 'moderate'], $this->agentSfax);
+    $extra = $record->add($transfer, 'departure', ['zone' => 'hood', 'description' => 'Saisie en double', 'severity' => 'minor'], $this->agentSfax);
+    $record->remove($extra, $this->agentSfax);
+
+    expect(fn () => $record->remove($carried->first(), $this->agentSfax))->toThrow(TransferException::class, 'ne se retire pas')
+        ->and(fn () => $record->add($transfer, 'departure', ['zone' => 'hood', 'description' => 'Rayure', 'severity' => 'minor'], $this->agentSousse))->toThrow(TransferException::class, 'Action non autorisée')
+        ->and(fn () => $record->add($transfer, 'arrival', ['zone' => 'hood', 'description' => 'Rayure', 'severity' => 'minor'], $this->agentSfax))->toThrow(TransferException::class, 'Action non autorisée')
+        ->and(fn () => $record->add($transfer, 'arrival', ['zone' => 'hood', 'description' => 'Rayure', 'severity' => 'minor'], $this->agentTunis))->toThrow(TransferException::class, 'Action non autorisée')
+        ->and(fn () => $record->add($transfer, 'arrival', ['zone' => 'aile', 'description' => 'Rayure', 'severity' => 'minor'], $this->agentSousse))->toThrow(ValidationException::class)
+        ->and($added->is_new)->toBeTrue();
+
+    // La signature de l'agent au départ fige l'état de départ.
+    app(SignTransfer::class)->sign($transfer, 'departure', 'agent', transferSignatureDataUrl(), $this->agentSfax);
+
+    expect(TransferDamages::departureConfirmed($transfer))->toBeTrue()
+        ->and(fn () => $record->add($transfer, 'departure', ['zone' => 'hood', 'description' => 'Oubli', 'severity' => 'minor'], $this->agentSfax))->toThrow(TransferException::class, 'Action non autorisée')
+        ->and(fn () => $record->remove($added, $this->agentSfax))->toThrow(TransferException::class, 'Action non autorisée');
+
+    // Arrivée : nouveau dommage noté par l'agence d'arrivée, signalé au siège à la réception.
+    $record->add($transfer, 'arrival', ['zone' => 'rear_right', 'description' => 'Rayure longue aile arrière', 'severity' => 'moderate'], $this->agentSousse);
+    transferSigned($transfer);
+    app(ReceiveTransfer::class)->handle($transfer, ['mileage' => 42150, 'fuel_eighths' => 5], $this->agentSousse);
+
+    Notification::assertSentTo([$this->superAdmin, $this->admin], TransferDamageNotification::class,
+        fn (TransferDamageNotification $notification): bool => $notification->transferId === $transfer->id && $notification->count === 1);
+    Notification::assertNotSentTo([$this->agentSfax, $this->agentSousse], TransferDamageNotification::class);
+
+    expect(TransferDamage::query()->where('transfer_id', $transfer->id)->count())->toBe(4)
+        ->and(fn () => $record->add($transfer, 'arrival', ['zone' => 'hood', 'description' => 'Après coup', 'severity' => 'minor'], $this->admin))->toThrow(TransferException::class, 'Action non autorisée')
+        ->and(Activity::query()->where('log_name', 'audit')->where('subject_type', (new TransferDamage)->getMorphClass())->where('event', 'deleted')->where('subject_id', $extra->id)->exists())->toBeTrue();
+});
+
+it('suit les paramètres isolés : sans reprise du dernier retour (Q153), sans signalement au siège (Q154) (C5d)', function () {
+    transferReturnInspections();
+    Notification::fake();
+    config(['aviator.transfers.damages.carry_from_last_inspection' => false, 'aviator.transfers.damages.notify_head_office' => false]);
+    $transfer = departedTransfer();
+
+    expect(TransferDamage::query()->where('transfer_id', $transfer->id)->count())->toBe(0);
+
+    app(RecordTransferDamage::class)->add($transfer, 'arrival', ['zone' => 'roof', 'description' => 'Grêle', 'severity' => 'minor'], $this->agentSousse);
+    transferSigned($transfer);
+    app(ReceiveTransfer::class)->handle($transfer, ['mileage' => 42150, 'fuel_eighths' => 5], $this->agentSousse);
+
+    Notification::assertNotSentTo([$this->superAdmin, $this->admin], TransferDamageNotification::class);
+});
+
+it('ne signale rien au siège sans nouveau dommage à l\'arrivée (C5d)', function () {
+    Notification::fake();
+    $transfer = departedTransfer();
+    transferSigned($transfer);
+    app(ReceiveTransfer::class)->handle($transfer, ['mileage' => 42150, 'fuel_eighths' => 5], $this->agentSousse);
+
+    Notification::assertNotSentTo([$this->superAdmin, $this->admin], TransferDamageNotification::class);
+    expect(MyNotifications::GROUPS)->toHaveKey('transfer_damages')
+        ->and(app(MyNotifications::class)->receives($this->admin, NotificationType::TransferDamage))->toBeTrue()
+        ->and(app(MyNotifications::class)->receives($this->agentSousse, NotificationType::TransferDamage))->toBeFalse();
+});
+
+it('déclare un sinistre depuis le transfert reçu, prérempli avec les nouveaux dommages (C5d, Q154)', function () {
+    app(SequenceAllocator::class)->prepare(DeclareIncident::sequence());
+    $transfer = departedTransfer();
+    app(RecordTransferDamage::class)->add($transfer, 'arrival', ['zone' => 'rear_right', 'description' => 'Rayure longue aile arrière', 'severity' => 'moderate'], $this->agentSousse);
+
+    // Pas encore reçu : pas de sinistre rattaché au transfert.
+    $declare = fn (array $data, $actor) => app(DeclareIncident::class)->handle($data + [
+        'vehicle_id' => $this->vehicle->id, 'occurred_at' => '2027-05-03 09:00', 'description' => 'Rayure constatée à l\'arrivée',
+    ], $actor);
+    expect(fn () => $declare(['transfer_id' => $transfer->id], $this->admin))->toThrow(MaintenanceException::class, 'pas encore reçu');
+
+    Livewire::actingAs($this->admin)->test(ViewTransfer::class, ['record' => $transfer->getRouteKey()])
+        ->assertActionHidden('declareIncident');
+
+    transferSigned($transfer);
+    app(ReceiveTransfer::class)->handle($transfer, ['mileage' => 42150, 'fuel_eighths' => 5], $this->agentSousse);
+
+    Livewire::actingAs($this->admin)->test(ViewTransfer::class, ['record' => $transfer->getRouteKey()])
+        ->assertActionVisible('declareIncident')
+        ->assertSee('Rayure longue aile arrière');
+
+    // Réservé au siège : l'agence d'arrivée ne déclare pas depuis le transfert (valeur annoncée de Q154).
+    Livewire::actingAs($this->agentSousse)->test(ViewTransfer::class, ['record' => $transfer->getRouteKey()])
+        ->assertActionHidden('declareIncident');
+    expect(fn () => $declare(['transfer_id' => $transfer->id], $this->agentSousse))->toThrow(MaintenanceException::class);
+
+    $this->actingAs($this->admin);
+    Livewire::withQueryParams(['transfer' => $transfer->id])
+        ->test(CreateIncident::class)
+        ->assertFormSet([
+            'vehicle_id' => $this->vehicle->id,
+            'transfer_id' => $transfer->id,
+            'location' => 'Sousse',
+            'description' => "Dommages constatés à l'arrivée du transfert {$transfer->number} :\n- Arrière droit (aile, portière) : Rayure longue aile arrière (Moyen (bosse, rayure profonde))",
+        ])
+        ->call('create')
+        ->assertHasNoFormErrors();
+
+    $incident = Incident::query()->sole();
+    expect($incident->transfer_id)->toBe($transfer->id)
+        ->and($transfer->incidents()->pluck('number')->all())->toBe([$incident->number]);
+
+    Livewire::actingAs($this->admin)->test(ViewTransfer::class, ['record' => $transfer->getRouteKey()])
+        ->assertSee('Sinistre déclaré')
+        ->assertSee($incident->number);
+
+    // Autre véhicule, ou paramètre isolé coupé : refusé.
+    $other = Vehicle::factory()->create(['agency_id' => $this->sousse->id, 'vehicle_category_id' => $this->category->id]);
+    expect(fn () => $declare(['transfer_id' => $transfer->id, 'vehicle_id' => $other->id], $this->admin))->toThrow(MaintenanceException::class);
+
+    config(['aviator.transfers.damages.incident_from_transfer' => false]);
+    expect(fn () => $declare(['transfer_id' => $transfer->id], $this->admin))->toThrow(MaintenanceException::class);
+    Livewire::actingAs($this->admin)->test(ViewTransfer::class, ['record' => $transfer->getRouteKey()])
+        ->assertActionHidden('declareIncident');
+});
+
+it('montre les dommages sur la fiche et les fait noter par l\'agence de l\'étape (C5d)', function () {
+    transferReturnInspections();
+    $transfer = departedTransfer();
+
+    Livewire::actingAs($this->agentSfax)->test(ViewTransfer::class, ['record' => $transfer->getRouteKey()])
+        ->assertSee('Dommages')
+        ->assertSee('Rayure porte avant')
+        ->assertSee('Déjà présent')
+        ->set('damageForms.departure.zone', 'rear_bumper')
+        ->set('damageForms.departure.description', 'Bosse pare-chocs')
+        ->set('damageForms.departure.severity', 'moderate')
+        ->call('addTransferDamage', 'departure')
+        ->assertNotified('Dommage noté.')
+        ->assertSee('Ajouté au départ')
+        // L'arrivée revient à l'agence d'arrivée.
+        ->set('damageForms.arrival.zone', 'roof')
+        ->set('damageForms.arrival.description', 'Grêle sur le toit')
+        ->call('addTransferDamage', 'arrival')
+        ->assertNotified('Action non autorisée : les dommages de cette étape du transfert.');
+
+    Livewire::actingAs($this->agentSousse)->test(ViewTransfer::class, ['record' => $transfer->getRouteKey()])
+        ->set('damageForms.arrival.zone', 'roof')
+        ->set('damageForms.arrival.description', 'Ab')
+        ->call('addTransferDamage', 'arrival')
+        ->assertNotified('Le champ description doit contenir au moins 3 caractères.')
+        ->set('damageForms.arrival.description', 'Grêle sur le toit')
+        ->call('addTransferDamage', 'arrival')
+        ->assertSee('Grêle sur le toit')
+        ->assertSee('Nouveau');
+
+    $arrival = TransferDamage::query()->where('stage', 'arrival')->sole();
+    Livewire::actingAs($this->agentSousse)->test(ViewTransfer::class, ['record' => $transfer->getRouteKey()])
+        ->call('removeTransferDamage', $arrival->id)
+        ->assertNotified('Dommage retiré.')
+        ->assertDontSee('Grêle sur le toit');
 });

@@ -28,6 +28,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property int $agency_id
  * @property int|null $contract_id
  * @property int|null $damage_file_id
+ * @property int|null $transfer_id
  * @property CarbonImmutable $occurred_at
  * @property string|null $location
  * @property string $description
@@ -43,7 +44,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property CarbonImmutable $created_at
  */
 #[Fillable([
-    'number', 'vehicle_id', 'agency_id', 'contract_id', 'damage_file_id', 'occurred_at', 'location', 'description',
+    'number', 'vehicle_id', 'agency_id', 'contract_id', 'damage_file_id', 'transfer_id', 'occurred_at', 'location', 'description',
     'third_party', 'insurer_supplier_id', 'report_reference', 'report_file_path', 'estimated_amount',
     'indemnified_amount', 'status', 'closed_at', 'created_by',
 ])]
@@ -100,6 +101,16 @@ class Incident extends Model
     public function damageFile(): BelongsTo
     {
         return $this->belongsTo(DamageFile::class);
+    }
+
+    /**
+     * Transfert d'où le sinistre a été déclaré (C5d, Q154).
+     *
+     * @return BelongsTo<Transfer, $this>
+     */
+    public function transfer(): BelongsTo
+    {
+        return $this->belongsTo(Transfer::class);
     }
 
     /**

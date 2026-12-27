@@ -75,6 +75,7 @@ final class SubjectNames
         Models\TaxCode::class => 'Code fiscal',
         Models\TaxRule::class => 'Règle de TVA',
         Models\Transfer::class => 'Transfert',
+        Models\TransferDamage::class => 'Dommage de transfert',
         Models\TransferSignature::class => 'Signature de transfert',
         Models\User::class => 'Utilisateur',
         Models\Vehicle::class => 'Véhicule',

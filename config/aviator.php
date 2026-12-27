@@ -165,6 +165,20 @@ return [
             'required' => true,
         ],
 
+        /*
+         * Dommages du trajet (C5d), relevés sans schéma : zone, description, gravité.
+         * TODO(Q153) : l'état de départ reprend les dommages du dernier état des lieux de retour
+         * validé du véhicule ; l'agent de départ le confirme (sa signature au départ le fige) ou le
+         * complète (false : liste de départ vide, saisie entière par l'agent). TODO(Q154) : un
+         * nouveau dommage à l'arrivée est noté sur le transfert et signalé au siège (fleet.manage) ;
+         * un sinistre (E5) peut être déclaré depuis le transfert ; aucune refacturation.
+         */
+        'damages' => [
+            'carry_from_last_inspection' => true,
+            'notify_head_office' => true,
+            'incident_from_transfer' => true,
+        ],
+
         'route_diagram' => [
             'cities' => [
                 'tunis' => ['latitude' => 36806, 'longitude' => 10181],

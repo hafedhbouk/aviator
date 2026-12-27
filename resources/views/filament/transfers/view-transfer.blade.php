@@ -10,6 +10,7 @@
     $route = $this->routeDiagram();
     $costs = $this->costs();
     $signatures = $this->signatureSlots();
+    $damages = $this->damages();
     $field = 'min-h-12 w-full rounded-md border border-line-strong bg-surface px-3 text-input text-ink placeholder:text-subtle focus-within:border-lagon focus-within:outline-2 focus-within:outline-solid focus-within:outline-lagon';
 @endphp
 
@@ -167,6 +168,88 @@
                         </div>
                     @endforeach
                 </div>
+            </x-av.card>
+            @endif
+
+            {{-- Lot C5d (Q153, Q154) : dommages du départ et nouveaux dommages à l'arrivée, préparés par la page. --}}
+            @if ($damages !== null)
+            <x-av.card title="Dommages">
+                <div class="grid gap-4 md:grid-cols-2">
+                    @foreach ($damages['stages'] as $stage)
+                        <div class="flex flex-col gap-2 rounded-md border border-line-soft p-3" wire:key="damages-{{ $stage['stage'] }}">
+                            <div class="flex items-baseline justify-between gap-2">
+                                <h3 class="text-label font-semibold text-ink">{{ $stage['title'] }}</h3>
+                                @if ($stage['confirmed'])
+                                    <x-av.badge tone="success" glyph="✓" label="Confirmé" />
+                                @endif
+                            </div>
+                            @if ($stage['rows'] === [])
+                                <x-av.state>{{ $stage['stage'] === 'departure' ? 'Aucun dommage relevé au départ.' : 'Aucun nouveau dommage.' }}</x-av.state>
+                            @else
+                                <ul class="flex flex-col gap-2">
+                                    @foreach ($stage['rows'] as $row)
+                                        <li class="flex items-start justify-between gap-3 text-body" wire:key="damage-{{ $row['id'] }}">
+                                            <span class="flex flex-col">
+                                                <span class="flex items-center gap-2 font-semibold">{{ $row['zone'] }}
+                                                    @if ($row['carried'])
+                                                        <x-av.badge tone="neutral" glyph="○" label="Déjà présent" />
+                                                    @elseif ($stage['stage'] === 'departure')
+                                                        <x-av.badge tone="info" glyph="●" label="Ajouté au départ" />
+                                                    @else
+                                                        <x-av.badge tone="warning" glyph="▲" label="Nouveau" />
+                                                    @endif
+                                                </span>
+                                                <span class="text-ink">{{ $row['description'] }}</span>
+                                                <span class="text-caption text-ink-700">{{ $row['severity'] }}</span>
+                                            </span>
+                                            @if ($row['removable'])
+                                                <x-av.button size="lg" variant="secondary" wire:click="removeTransferDamage({{ $row['id'] }})">Retirer</x-av.button>
+                                            @endif
+                                        </li>
+                                    @endforeach
+                                </ul>
+                            @endif
+
+                            @if ($stage['editable'])
+                                <div class="flex flex-col gap-2 border-t border-line-soft pt-2">
+                                    <label class="flex flex-col gap-1 text-label font-semibold text-ink-700">Zone
+                                        <select wire:model="damageForms.{{ $stage['stage'] }}.zone" class="{{ $field }}">
+                                            <option value="">Choisir une zone</option>
+                                            @foreach ($damages['zones'] as $value => $label)
+                                                <option value="{{ $value }}">{{ $label }}</option>
+                                            @endforeach
+                                        </select>
+                                    </label>
+                                    <label class="flex flex-col gap-1 text-label font-semibold text-ink-700">Description
+                                        <input type="text" wire:model="damageForms.{{ $stage['stage'] }}.description" maxlength="255" class="{{ $field }}">
+                                    </label>
+                                    <label class="flex flex-col gap-1 text-label font-semibold text-ink-700">Gravité
+                                        <select wire:model="damageForms.{{ $stage['stage'] }}.severity" class="{{ $field }}">
+                                            @foreach ($damages['severities'] as $value => $label)
+                                                <option value="{{ $value }}">{{ $label }}</option>
+                                            @endforeach
+                                        </select>
+                                    </label>
+                                    <x-av.button size="lg" variant="secondary" wire:click="addTransferDamage('{{ $stage['stage'] }}')">Noter le dommage</x-av.button>
+                                    @if ($stage['stage'] === 'departure')
+                                        <p class="text-caption text-ink-700">La signature de l’agent au départ confirme cet état : il ne change plus ensuite.</p>
+                                    @endif
+                                </div>
+                            @endif
+                        </div>
+                    @endforeach
+                </div>
+                @if ($damages['incidents'] !== [])
+                    <p class="mt-3 text-body text-ink-700">Sinistre déclaré :
+                        @foreach ($damages['incidents'] as $incident)
+                            @if ($incident['url'])
+                                <a href="{{ $incident['url'] }}" class="font-semibold text-brand underline">{{ $incident['number'] }}</a>
+                            @else
+                                <span class="font-semibold">{{ $incident['number'] }}</span>
+                            @endif
+                        @endforeach
+                    </p>
+                @endif
             </x-av.card>
             @endif
 

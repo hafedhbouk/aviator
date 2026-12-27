@@ -38,6 +38,7 @@ final class MyNotifications
         'online_reservations' => ['Demandes en ligne (réservations, prolongations, rattachements)', [NotificationType::OnlineReservation, NotificationType::CustomerRequest]],
         'incident_reminders' => ['Relances des assureurs (sinistres)', [NotificationType::IncidentReminder]],
         'fines' => ['Échéances des amendes', [NotificationType::FineDue]],
+        'transfer_damages' => ['Dommages à l\'arrivée des transferts', [NotificationType::TransferDamage]],
     ];
 
     public function __construct(private readonly NotificationSettings $settings) {}
@@ -132,6 +133,8 @@ final class MyNotifications
             NotificationType::IncidentReminder => $user->can(Permission::MaintenanceManage->value),
             // Amendes suivies par le siège (FinePolicy, lot E6).
             NotificationType::FineDue => $user->can(Permission::FleetManage->value),
+            // Dommages du transfert signalés au siège (C5d, Q154).
+            NotificationType::TransferDamage => $user->can(Permission::FleetManage->value),
             default => $this->alertReaches($user, $type->value),
         };
     }

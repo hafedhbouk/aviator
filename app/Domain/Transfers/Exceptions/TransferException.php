@@ -78,4 +78,12 @@ final class TransferException extends RuntimeException
     {
         return new self('Nom du convoyeur obligatoire pour sa signature.');
     }
+
+    /**
+     * Dommages du transfert (C5d, Q153).
+     */
+    public static function carriedDamage(): self
+    {
+        return new self('Un dommage repris du dernier état des lieux ne se retire pas : il existe toujours.');
+    }
 }

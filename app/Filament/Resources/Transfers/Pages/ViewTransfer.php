@@ -8,29 +8,37 @@ use App\Domain\Maintenance\AffectedReservations;
 use App\Domain\Transfers\Actions\CancelTransfer;
 use App\Domain\Transfers\Actions\DepartTransfer;
 use App\Domain\Transfers\Actions\ReceiveTransfer;
+use App\Domain\Transfers\Actions\RecordTransferDamage;
 use App\Domain\Transfers\Actions\SignTransfer;
 use App\Domain\Transfers\Exceptions\TransferException;
 use App\Domain\Transfers\TransferCosts;
+use App\Domain\Transfers\TransferDamages;
 use App\Domain\Transfers\TransferProgress;
 use App\Domain\Transfers\TransferRouteDiagram;
 use App\Domain\Transfers\TransferSignatures;
+use App\Enums\DamageSeverity;
 use App\Enums\ExpenseStatus;
 use App\Enums\TransferDriverKind;
 use App\Enums\TransferStatus;
+use App\Enums\VehicleZone;
 use App\Filament\Concerns\DocumentHeading;
 use App\Filament\Resources\ApprovalRequests\ApprovalRequestResource;
 use App\Filament\Resources\Expenses\ExpenseForm;
+use App\Filament\Resources\Incidents\IncidentResource;
 use App\Filament\Resources\MaintenanceOrders\MaintenanceScreens;
 use App\Filament\Resources\Transfers\TransferResource;
 use App\Filament\Resources\Vehicles\VehicleResource;
 use App\Models\Expense;
+use App\Models\Incident;
 use App\Models\Reservation;
 use App\Models\Transfer;
+use App\Models\TransferDamage;
 use App\Models\TransferPhoto;
 use App\Models\TransferSignature;
 use App\Models\User;
 use App\Settings\FleetSettings;
 use App\Settings\InspectionSettings;
+use App\Support\Authorization\Permission;
 use App\Support\Files\PrivateFiles;
 use App\Support\Ui\Format;
 use App\Support\Ui\Progress;
@@ -67,7 +75,81 @@ class ViewTransfer extends ViewRecord
     /** @var array<string, string> Motif d'absence saisi par case « stage_role » (C5c, Q152). */
     public array $missingReasons = [];
 
+    /** @var array<string, array{zone: string, description: string, severity: string}> Dommage en saisie, par étape (C5d). */
+    public array $damageForms = [
+        TransferDamage::DEPARTURE => ['zone' => '', 'description' => '', 'severity' => 'minor'],
+        TransferDamage::ARRIVAL => ['zone' => '', 'description' => '', 'severity' => 'minor'],
+    ];
+
     protected function fillForm(): void {}
+
+    /**
+     * Dommages du trajet (lot C5d, Q153, Q154) : état de départ (repris du dernier état des lieux,
+     * confirmé ou complété) et nouveaux dommages à l'arrivée. Aucun avant le départ.
+     *
+     * @return array{
+     *     stages: list<array{stage: string, title: string, editable: bool, confirmed: bool, rows: list<array{id: int, zone: string, description: string, severity: string, carried: bool, removable: bool}>}>,
+     *     new_count: int,
+     *     zones: array<string, string>,
+     *     severities: array<string, string>,
+     *     incidents: list<array{number: string, url: string|null}>
+     * }|null
+     */
+    public function damages(): ?array
+    {
+        $transfer = $this->transfer();
+
+        if (! in_array($transfer->status, [TransferStatus::InTransit, TransferStatus::Received], true)) {
+            return null;
+        }
+
+        $user = auth()->user();
+        $recorded = $transfer->damages()->get()->groupBy('stage');
+        $stages = [];
+
+        foreach ([TransferDamage::DEPARTURE => 'Au départ', TransferDamage::ARRIVAL => 'Nouveaux à l’arrivée'] as $stage => $title) {
+            $editable = $user instanceof User && TransferDamages::canRecord($user, $transfer, $stage);
+            $stages[] = [
+                'stage' => $stage,
+                'title' => $title,
+                'editable' => $editable,
+                'confirmed' => $stage === TransferDamage::DEPARTURE && TransferDamages::departureConfirmed($transfer),
+                'rows' => array_values(($recorded->get($stage) ?? collect())->map(fn (TransferDamage $damage): array => [
+                    'id' => $damage->id,
+                    'zone' => $damage->zone->label(),
+                    'description' => $damage->description,
+                    'severity' => $damage->severity->label(),
+                    'carried' => ! $damage->is_new,
+                    'removable' => $editable && $damage->is_new,
+                ])->all()),
+            ];
+        }
+
+        return [
+            'stages' => $stages,
+            'new_count' => count($stages[1]['rows']),
+            'zones' => collect(VehicleZone::cases())->mapWithKeys(fn (VehicleZone $zone): array => [$zone->value => $zone->label()])->all(),
+            'severities' => collect(DamageSeverity::cases())->mapWithKeys(fn (DamageSeverity $severity): array => [$severity->value => $severity->label()])->all(),
+            'incidents' => $transfer->incidents()->get()->map(fn (Incident $incident): array => [
+                'number' => $incident->number,
+                'url' => ($user?->can('view', $incident) ?? false) ? IncidentResource::getUrl('view', ['record' => $incident]) : null,
+            ])->all(),
+        ];
+    }
+
+    public function addTransferDamage(string $stage): void
+    {
+        $this->attemptOnRecord(function (User $actor) use ($stage): void {
+            app(RecordTransferDamage::class)->add($this->transfer(), $stage, $this->damageForms[$stage] ?? [], $actor);
+            $this->damageForms[$stage] = ['zone' => '', 'description' => '', 'severity' => 'minor'];
+        }, 'Dommage noté.');
+    }
+
+    public function removeTransferDamage(int $damageId): void
+    {
+        $damage = TransferDamage::query()->where('transfer_id', $this->transfer()->id)->findOrFail($damageId);
+        $this->attemptOnRecord(fn (User $actor) => app(RecordTransferDamage::class)->remove($damage, $actor), 'Dommage retiré.');
+    }
 
     /**
      * Cases de signature (lot C5c) : signée (image), motivée, ou à faire ; modifiables pendant le
@@ -112,18 +194,20 @@ class ViewTransfer extends ViewRecord
 
     public function saveTransferSignature(string $stage, string $role, string $dataUrl): void
     {
-        $this->attemptSignature(fn (User $actor) => app(SignTransfer::class)->sign($this->transfer(), $stage, $role, $dataUrl, $actor, $this->signerNames["{$stage}_{$role}"] ?? null), 'Signature enregistrée.');
+        $this->attemptOnRecord(fn (User $actor) => app(SignTransfer::class)->sign($this->transfer(), $stage, $role, $dataUrl, $actor, $this->signerNames["{$stage}_{$role}"] ?? null), 'Signature enregistrée.');
     }
 
     public function markSignatureMissing(string $stage, string $role): void
     {
-        $this->attemptSignature(fn (User $actor) => app(SignTransfer::class)->markMissing($this->transfer(), $stage, $role, (string) ($this->missingReasons["{$stage}_{$role}"] ?? ''), $actor), 'Absence de signature notée.');
+        $this->attemptOnRecord(fn (User $actor) => app(SignTransfer::class)->markMissing($this->transfer(), $stage, $role, (string) ($this->missingReasons["{$stage}_{$role}"] ?? ''), $actor), 'Absence de signature notée.');
     }
 
     /**
+     * Action de la fiche (signature, dommage) : erreur du domaine en notification.
+     *
      * @param  callable(User): mixed  $action
      */
-    private function attemptSignature(callable $action, string $success): void
+    private function attemptOnRecord(callable $action, string $success): void
     {
         $actor = auth()->user();
         abort_unless($actor instanceof User, 403);
@@ -371,6 +455,14 @@ class ViewTransfer extends ViewRecord
                     ExpenseForm::record($data, transfer: $record);
                     Notification::make()->success()->title('Frais enregistré : il compte dans les dépenses du véhicule.')->send();
                 }),
+            // Lot C5d, TODO(Q154) : le siège déclare un sinistre depuis le transfert reçu, s'il a de nouveaux dommages.
+            Action::make('declareIncident')->label('Déclarer un sinistre')->color('gray')
+                ->visible(fn (Transfer $record): bool => (bool) config('aviator.transfers.damages.incident_from_transfer')
+                    && $record->status === TransferStatus::Received
+                    && TransferDamages::newOnArrival($record) > 0
+                    && $actor()->can(Permission::FleetManage->value)
+                    && $actor()->can('create', Incident::class))
+                ->url(fn (Transfer $record): string => IncidentResource::getUrl('create').'?transfer='.$record->id),
             Action::make('cancel')->label('Annuler le transfert')->color('gray')
                 ->visible(fn (Transfer $record): bool => $actor()->can('cancel', $record))
                 ->schema([Textarea::make('reason')->label('Motif')->required()->minLength(CancelTransfer::MIN_REASON_LENGTH)->rows(2)])

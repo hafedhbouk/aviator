@@ -10,6 +10,7 @@ use App\Domain\Fleet\Actions\RecordMileage;
 use App\Domain\Fleet\DepartureGuard;
 use App\Domain\Fleet\DocumentStatusSync;
 use App\Domain\Transfers\Exceptions\TransferException;
+use App\Domain\Transfers\TransferDamages;
 use App\Domain\Transfers\TransferPhotos;
 use App\Enums\TransferDriverKind;
 use App\Enums\TransferStatus;
@@ -32,7 +33,8 @@ use Illuminate\Validation\Rule;
  * réaffecte d'abord. Le véhicule doit être disponible, réservé plus tard, ou indisponible
  * pour ses seuls documents (Q143 : il peut aller passer sa visite technique ailleurs).
  * Documents (Q143) : sans assurance valide, le départ est refusé ; une visite technique
- * échue est acceptée et notée sur le transfert.
+ * échue est acceptée et notée sur le transfert. Dommages (C5d, TODO(Q153)) : ceux du dernier
+ * état des lieux de retour du véhicule sont repris comme état de départ.
  */
 final class DepartTransfer
 {
@@ -115,6 +117,9 @@ final class DepartTransfer
             ])->save();
 
             $this->photos->attach($locked, TransferPhoto::DEPARTURE, array_values((array) ($values['photos'] ?? [])), $actor);
+
+            // C5d, TODO(Q153) : état de départ repris du dernier état des lieux de retour.
+            TransferDamages::carry($locked, $actor);
 
             return $locked;
         });

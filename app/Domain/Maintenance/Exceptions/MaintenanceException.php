@@ -86,6 +86,12 @@ final class MaintenanceException extends RuntimeException
         return new self('Ce contrat ne porte pas sur ce véhicule.');
     }
 
+    /** Sinistre déclaré depuis un transfert (C5d, Q154). */
+    public static function transferMismatch(): self
+    {
+        return new self('Ce transfert ne porte pas sur ce véhicule, ou il n\'est pas encore reçu.');
+    }
+
     public static function damageFileMismatch(): self
     {
         return new self('Ce dossier de dommage n\'appartient pas au contrat du sinistre.');

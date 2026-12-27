@@ -9,11 +9,13 @@ use App\Domain\Maintenance\ImmobilisationState;
 use App\Domain\Maintenance\MaintenanceFiles;
 use App\Enums\ContractStatus;
 use App\Enums\IncidentStatus;
+use App\Enums\TransferStatus;
 use App\Enums\VehicleDocumentType;
 use App\Enums\VehicleStatus;
 use App\Models\Contract;
 use App\Models\DamageFile;
 use App\Models\Incident;
+use App\Models\Transfer;
 use App\Models\User;
 use App\Models\Vehicle;
 use App\Models\VehicleDocument;
@@ -34,6 +36,8 @@ use Illuminate\Validation\Rule;
  *
  * - Contrat : celui donné (même véhicule), sinon le contrat en cours du véhicule loué ;
  *   dossier de dommage facultatif, du même contrat.
+ * - Transfert (C5d, TODO(Q154)) : sinistre déclaré par le siège depuis un transfert reçu du même
+ *   véhicule.
  * - Montant estimé : maintenance.manage seulement.
  * - Véhicule non loué → « Indisponible » jusqu'à l'expertise ; loué → statut inchangé
  *   jusqu'au retour du contrat (D69).
@@ -71,7 +75,7 @@ final class DeclareIncident
     }
 
     /**
-     * @param  array<string, mixed>  $data  vehicle_id, contract_id, damage_file_id, occurred_at, location, description,
+     * @param  array<string, mixed>  $data  vehicle_id, contract_id, damage_file_id, transfer_id, occurred_at, location, description,
      *                                      third_party, insurer_supplier_id, report_reference, report_file, estimated_amount
      */
     public function handle(array $data, User $actor): Incident
@@ -93,18 +97,21 @@ final class DeclareIncident
 
         $contractId = $this->contractFor($vehicle, $values['contract_id']);
 
+        $transferId = $this->transferFor($vehicle, $values['transfer_id'], $actor);
+
         if ($values['damage_file_id'] !== null
             && ($contractId === null || ! DamageFile::query()->whereKey($values['damage_file_id'])->where('contract_id', $contractId)->exists())) {
             throw MaintenanceException::damageFileMismatch();
         }
 
-        return DB::transaction(function () use ($values, $vehicle, $actor, $contractId): Incident {
+        return DB::transaction(function () use ($values, $vehicle, $actor, $contractId, $transferId): Incident {
             $incident = Incident::query()->create([
                 'number' => $this->sequences->next(self::sequence()),
                 'vehicle_id' => $vehicle->id,
                 'agency_id' => $vehicle->current_agency_id,
                 'contract_id' => $contractId,
                 'damage_file_id' => $values['damage_file_id'],
+                'transfer_id' => $transferId,
                 'occurred_at' => $values['occurred_at'],
                 'location' => $values['location'],
                 'description' => $values['description'],
@@ -127,6 +134,29 @@ final class DeclareIncident
 
             return $incident;
         });
+    }
+
+    /**
+     * Transfert d'où le sinistre est déclaré (C5d, TODO(Q154)) : par le siège (fleet.manage), sur un
+     * transfert reçu du même véhicule ; refusé si le paramètre isolé incident_from_transfer est faux.
+     */
+    private function transferFor(Vehicle $vehicle, ?int $transferId, User $actor): ?int
+    {
+        if ($transferId === null) {
+            return null;
+        }
+
+        $transfer = Transfer::query()->find($transferId);
+
+        if (! (bool) config('aviator.transfers.damages.incident_from_transfer')
+            || $transfer === null
+            || $transfer->vehicle_id !== $vehicle->id
+            || $transfer->status !== TransferStatus::Received
+            || ! $actor->can(Permission::FleetManage->value)) {
+            throw MaintenanceException::transferMismatch();
+        }
+
+        return $transfer->id;
     }
 
     private function contractFor(Vehicle $vehicle, ?int $contractId): ?int
@@ -155,7 +185,7 @@ final class DeclareIncident
 
     /**
      * @param  array<string, mixed>  $data
-     * @return array{vehicle_id: int, contract_id: int|null, damage_file_id: int|null, occurred_at: CarbonImmutable, location: string|null, description: string, third_party: string|null, insurer_supplier_id: int|null, report_reference: string|null, report_file: mixed, estimated_amount: string|null}
+     * @return array{vehicle_id: int, contract_id: int|null, damage_file_id: int|null, transfer_id: int|null, occurred_at: CarbonImmutable, location: string|null, description: string, third_party: string|null, insurer_supplier_id: int|null, report_reference: string|null, report_file: mixed, estimated_amount: string|null}
      */
     public static function validate(array $data, bool $withVehicle = true): array
     {
@@ -163,6 +193,7 @@ final class DeclareIncident
             'vehicle_id' => $withVehicle ? ['required', 'integer', 'exists:vehicles,id'] : ['nullable'],
             'contract_id' => ['nullable', 'integer'],
             'damage_file_id' => ['nullable', 'integer'],
+            'transfer_id' => ['nullable', 'integer'],
             'occurred_at' => ['required', 'date'],
             'location' => ['nullable', 'string', 'max:255'],
             'description' => ['required', 'string', 'min:'.self::MIN_DESCRIPTION_LENGTH, 'max:5000'],
@@ -189,6 +220,7 @@ final class DeclareIncident
             'vehicle_id' => (int) ($validated['vehicle_id'] ?? 0),
             'contract_id' => $int($validated['contract_id'] ?? null),
             'damage_file_id' => $int($validated['damage_file_id'] ?? null),
+            'transfer_id' => $int($validated['transfer_id'] ?? null),
             'occurred_at' => $occurredAt,
             'location' => $str($validated['location'] ?? null),
             'description' => trim((string) $validated['description']),
