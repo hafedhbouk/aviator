@@ -78,7 +78,7 @@ return [
     | Contrôlés côté serveur avant toute lecture (D148) : taille du fichier
     | envoyé, et, pour un fichier Excel (archive ZIP), taille totale une fois
     | décompressé. Garde-fou contre un fichier piégé qui saturerait la mémoire
-    | (avis openspout GHSA-84qc-g7hh-cwgg, sans correctif pour PHP 8.3).
+    | (avis openspout GHSA-84qc-g7hh-cwgg, corrigé en 4.33.3 ; contrôle gardé).
     |
     */
 
