@@ -9,7 +9,7 @@ use OpenSpout\Writer\XLSX\Writer;
 /*
  * Garde-fou des fichiers importés (D148) : taille du fichier, puis taille d'un fichier Excel
  * une fois décompressé, contrôlées avant toute lecture par openspout (avis
- * GHSA-84qc-g7hh-cwgg, sans correctif pour PHP 8.3).
+ * GHSA-84qc-g7hh-cwgg, corrigé en openspout 4.33.3 ; contrôle gardé).
  */
 
 beforeEach(function () {
